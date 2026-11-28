@@ -20,13 +20,14 @@
   <script src="theme.page.js"></script>
   <link rel="stylesheet" href="navigation.shared.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="search.css">
 </head>
 <body class="home-page">
   <a class="skip" href="#content">본문 바로가기</a>
   <header class="krds-header">
     <div class="head-inner">
       <a class="brand" href="./" aria-current="page"><span class="brand-mark" aria-hidden="true"><i class="ph ph-cpu"></i></span><span class="brand-name">소부장 분석</span></a>
-      <div class="head-actions"><a class="btn-navi" href="companies.html#search" aria-label="기업 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>기업 검색</span></a></div>
+      <div class="head-actions"><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
     </div>
     <nav class="gnb site-grouped" aria-label="주 메뉴">
       <ul class="site-primary">
@@ -84,6 +85,11 @@
     </section>
     <section class="home-section" aria-labelledby="home-explore">
       <div class="home-section-heading"><h2 id="home-explore">산업 탐색</h2><a href="guide.html">자료와 지표 읽는 법 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
+      <form class="site-search-form home-search-form" role="search" action="search.html">
+        <label class="sr-only" for="home-query">회사명, 종목코드 또는 주소</label>
+        <input type="search" id="home-query" name="q" placeholder="회사명, 종목코드 또는 주소" maxlength="180" required>
+        <button class="btn btn-primary" type="submit">검색</button>
+      </form>
       <div class="home-explore">
         <article class="home-card">
           <div class="home-atlas-image"><img src="images/home-atlas.webp" alt="" width="800" height="450" loading="lazy"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></div>

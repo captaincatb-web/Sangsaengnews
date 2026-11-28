@@ -6,12 +6,8 @@
   const displayNames = new Intl.DisplayNames(["ko"], {type:"region"});
   const countryName = iso => displayNames.of(iso);
   const count = value => value.toLocaleString("ko-KR");
-  const roles = {hq:"본사",fab:"반도체·관련 소자 제조",packaging:"패키징·테스트",equipment:"장비",
-    materials:"소재·부품",research:"연구·개발",other:"기타"};
+  const {fold: normalize, terms, companyName, companyKey, siteRoles: roles, headquartersAddress, isAtlasCompany} = window.SemiconductorSearch;
   const category = {장비:"equipment",부품:"materials",소재:"materials",O:"packaging",D:"other"};
-  const normalize = value => String(value || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
-  const aliases = {samsungelectronics:"삼성전자",에스케이하이닉스:"sk하이닉스",디비하이텍:"db하이텍",
-    dbhitek:"db하이텍",taiwansemiconductormanufacturingcompany:"tsmc",엘지이노텍:"lg이노텍"};
   const registry = new Map();
   const sites = [], siteKeys = new Set(), markers = new Map();
   let map, layer, listMode = "site", limit = 45, matches, displayedCompanies, timeout;
@@ -31,12 +27,12 @@
     node.append(a);
   }
   function company(name, iso, options = {}) {
-    const clean = String(name || "").replace(/\(\s*주\s*\)|주식회사/g,"").replace(/[,\s]+(?:inc|llc|corporation|co\.?\s*ltd|corp|ltd)\.?$/i,"").trim();
-    const token = normalize(clean);
-    if (!token) return null;
-    const key = aliases[token] || token;
-    if (!registry.has(key)) registry.set(key,{name:clean,countries:new Set(),roles:new Set(),...options});
+    const clean = companyName(name);
+    const key = companyKey(clean);
+    if (!key) return null;
+    if (!registry.has(key)) registry.set(key,{name:clean,countries:new Set(),roles:new Set(),names:new Set(),...options});
     const item = registry.get(key);
+    item.names.add(clean);
     item.countries.add(iso);
     if (options.category) item.roles.add(options.category);
     return item;
@@ -57,14 +53,16 @@
     }
     for (const row of window.COMPANY_FINANCIALS || []) {
       const {kind} = window.classifyCompany(row,window.COMPANY_SEGMENTS);
-      if (kind === "수요" || kind === "IT·서비스") continue;
-      const item = byId.get(row.c) || company(row.n,"KR");
+      const included = isAtlasCompany(kind);
+      const item = byId.get(row.c) || (included && company(row.n,"KR"));
+      if (item) item.analysis = row.c;
+      if (!included || !item) continue;
       if (category[kind]) item.roles.add(category[kind]);
       if (!row.ad) continue;
       const point = positions[row.c];
       const detail = point?.[0] === row.ad ? {lat:point[1],lng:point[2],positionSource:point[3]} : {};
       addSite({company:item.name,name:item.name+" 본사",country:"KR",type:"hq",
-        address:row.ad.replace(/(?:\s+-|\s*&nbsp;?)\s*$/,""),
+        address:headquartersAddress(row.ad),
         source:"https://dart.fss.or.kr/dsab001/main.do?autoSearch=Y&textCrpCik="+row.c,...detail});
     }
     for (const row of window.SEMI_MASTER?.rows || []) {
@@ -74,6 +72,7 @@
   }
   function details(node,row,item) {
     addLink(node,"기업 프로필",item.profile && "profile.html#"+item.profile);
+    addLink(node,"경영분석",item.analysis && "dashboard.html?co="+item.analysis+"#company");
     addLink(node,"자료 출처",row?.source || item.source);
     if (row?.positionSource && row.positionSource !== row.source) addLink(node,"좌표 출처",row.positionSource);
   }
@@ -122,10 +121,10 @@
       map.fitBounds([...markers.values()].map(marker => marker.getLatLng()),{padding:[20,20],maxZoom:12,animate:false});
     }
   }
-  function focusSite(row) {
+  function focusSite(row, scroll = true) {
     const marker = markers.get(row);
     if (!marker) return;
-    $("map").scrollIntoView({block:"nearest"});
+    if (scroll) $("map").scrollIntoView({block:"nearest"});
     if (layer.zoomToShowLayer) layer.zoomToShowLayer(marker,() => marker.openPopup());
     else { map.setView(marker.getLatLng(),Math.max(map.getZoom(),13)); marker.openPopup(); }
   }
@@ -155,13 +154,13 @@
     const area = iso === "KR" ? $("province").value : "";
     const role = $("type").value;
     $("province-filter").hidden = iso !== "KR";
-    const terms = $("query").value.trim().split(/\s+/).map(normalize).filter(Boolean);
+    const queryTerms = terms($("query").value);
     const matchesText = fields => {
       const haystack = normalize(fields.join(" "));
-      return terms.every(term => haystack.includes(term));
+      return queryTerms.every(term => haystack.includes(term));
     };
     matches = sites.filter(site => (!iso || site.country === iso) && (!area || site.area === area) &&
-      (!role || site.type === role) && matchesText([site.name,site.owner.name,site.owner.ticker,site.address,countryName(site.country)]));
+      (!role || site.type === role) && matchesText([site.name,...site.owner.names,site.owner.ticker,site.address,countryName(site.country)]));
     displayedCompanies = new Map();
     const countries = new Set();
     for (const site of matches) {
@@ -170,7 +169,7 @@
     }
     if (!area) for (const item of registry.values()) {
       if (displayedCompanies.has(item) || (iso && !item.countries.has(iso)) || (role && !item.roles.has(role))) continue;
-      if (!matchesText([item.name,item.ticker,...Array.from(item.countries,countryName)])) continue;
+      if (!matchesText([...item.names,item.ticker,...Array.from(item.countries,countryName)])) continue;
       displayedCompanies.set(item,0);
       for (const country of item.countries) if (!iso || iso === country) countries.add(country);
     }
@@ -182,6 +181,18 @@
     updatePins();
     $("results").scrollTop = 0;
     renderList();
+  }
+  function applyFilters() {
+    clearTimeout(timeout);
+    const url = new URL(location.href);
+    for (const [key, id] of [["country","country"],["province","province"],["type","type"],["q","query"]]) {
+      const value = id === "province" && $("country").value !== "KR" ? "" : $(id).value.trim();
+      if (value) url.searchParams.set(key,value);
+      else url.searchParams.delete(key);
+    }
+    url.searchParams.delete("focus");
+    if (url.href !== location.href) history.replaceState(null,"",url);
+    render();
   }
   async function getJSON(url) {
     const response = await fetch(url);
@@ -201,8 +212,12 @@
       $("country").append(new Option(countryName(iso),iso));
     }
     for (const area of geo?.regions || []) $("province").append(new Option(area,area));
-    const initial = new URLSearchParams(location.search).get("country");
+    const params = new URLSearchParams(location.search);
+    const initial = params.get("country");
     if (places.has(initial)) $("country").value = initial;
+    if (initial === "KR" && geo?.regions.includes(params.get("province"))) $("province").value = params.get("province");
+    if (Object.hasOwn(roles,params.get("type"))) $("type").value = params.get("type");
+    $("query").value = (params.get("q") || "").slice(0,$("query").maxLength);
     for (const [name,url,note] of atlas.sources) {
       const li = element("li");
       addLink(li,name,url);
@@ -211,8 +226,12 @@
     }
     for (const [id,label] of Object.entries(roles)) $("legend").append(element("span",label,"atlas-"+id));
     render();
-    for (const id of ["country","province","type"]) $(id).addEventListener("change",render);
-    $("query").addEventListener("input",() => { clearTimeout(timeout); timeout = setTimeout(render,150); });
+    if (params.get("focus") === "1") {
+      const target = matches.find(site => normalize(site.name+" "+(site.address || "")) === normalize($("query").value));
+      if (target) focusSite(target,false);
+    }
+    for (const id of ["country","province","type"]) $(id).addEventListener("change",applyFilters);
+    $("query").addEventListener("input",() => { clearTimeout(timeout); timeout = setTimeout(applyFilters,150); });
     $("more").addEventListener("click",() => { limit += 45; renderList(); });
     for (const mode of ["site","company"]) $("by-"+mode).addEventListener("click",() => {
       listMode = mode;

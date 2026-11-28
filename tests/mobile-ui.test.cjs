@@ -48,6 +48,39 @@ async function overflowInfo(page) {
 }
 const PAGES = ["dashboard.html", "domestic.html#share", "compare.html", "companies.html", "analysis2.html", "guide.html"];
 
+test("통합 검색: 첫 화면에서 종목코드 검색, 프로필 연결, 사업장 조건을 지도에 전달", async () => {
+  const { page, ctx, errs } = await open(390, "", {dark: true});
+  try {
+    await page.route("https://unpkg.com/**", route => route.abort());
+    await page.keyboard.press("Control+k");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "home-query");
+    await page.locator("#home-query").fill("140860");
+    await page.locator("#home-query").press("Enter");
+    await page.waitForURL("**/search.html?q=140860");
+    const company = page.locator("#search-companies li", {hasText: "파크시스템스"}).first();
+    await company.waitFor();
+    assert.equal(await company.getByRole("link", {name: "기업 프로필"}).getAttribute("href"), "profile.html#00244747");
+    if (REAL) {
+      assert.match(await company.getByRole("link", {name: "경영분석"}).getAttribute("href"), /co=00244747#company$/);
+    }
+    assert.equal(await overflowInfo(page), "");
+
+    await page.goto(base + "search.html?" + new URLSearchParams({q: "TSMC"}));
+    const site = page.locator("#search-sites li").first();
+    await site.waitFor();
+    const mapLink = site.getByRole("link", {name: "지도에서 보기"});
+    const expected = new URL(await mapLink.getAttribute("href"), base);
+    await mapLink.click();
+    await page.waitForFunction(() => Number(document.getElementById("atlas-sites").textContent) > 0);
+    assert.equal(await page.locator("#atlas-query").inputValue(), expected.searchParams.get("q"));
+    assert.equal(await page.locator("#atlas-country").inputValue(), expected.searchParams.get("country"));
+    assert.equal(await page.locator("#atlas-type").inputValue(), expected.searchParams.get("type"));
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
+
 for (const w of [360, 390, 768]) {
   test(`모바일 ${w}px: 가로 넘침 없음·메뉴 접힘·제목 위치 동일·기준일 패널 맨 아래·화면 모드 버튼 머리글`, async () => {
     const tops = new Set();

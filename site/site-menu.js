@@ -30,7 +30,17 @@
   button.addEventListener("click",() => setMenu(!head.classList.contains("open")));
   for (const section of sections) section.addEventListener("toggle",() => { if (section.open) closeSections(section); });
   document.addEventListener("click",event => { if (!nav.contains(event.target)) closeSections(); });
+  const search = head.querySelector(".site-search-link");
   document.addEventListener("keydown",event => {
+    if (search && !event.defaultPrevented && !event.altKey && !event.shiftKey &&
+      (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" &&
+      !(event.target.isContentEditable || event.target.closest?.("input, textarea, select"))) {
+      event.preventDefault();
+      const input = document.querySelector("#site-query, #home-query");
+      if (input) { input.focus(); input.select(); }
+      else location.assign(search.href + "#site-query");
+      return;
+    }
     if (event.key !== "Escape") return;
     const opened = sections.find(section => section.open);
     if (opened) { opened.open = false; opened.querySelector("summary").focus(); }

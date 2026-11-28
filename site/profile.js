@@ -80,6 +80,24 @@
   }
 
   // ---------- 머리말 ----------
+  const financialRow = (window.COMPANY_FINANCIALS || []).find(row => row.c === code);
+  const industry = window.COMPANY_SEGMENTS?.[code];
+  const processReading = {
+    "증착·열처리": ["증착·배선", "dep"],
+    "식각·세정": ["식각·세정", "etch"],
+    "세정·CMP": ["CMP", "cmp"],
+    "CMP 슬러리": ["CMP", "cmp"],
+    "웨이퍼": ["웨이퍼", "wafer"],
+    "펠리클·마스크": ["노광", "photo"],
+    "검사·테스트": ["테스트", "test"],
+    "프로브카드·소켓": ["테스트", "test"],
+    "레이저·후공정": ["패키징", "pkg"],
+    "패키지 기판·PCB": ["패키징", "pkg"],
+    "패키징 소재": ["패키징", "pkg"],
+  };
+  const reading = industry && processReading[industry[1]];
+  const search = window.SemiconductorSearch;
+  const mapAvailable = financialRow?.ad && search.isAtlasCompany(window.classifyCompany(financialRow, window.COMPANY_SEGMENTS).kind);
   const meta = [
     `<span class="grp">${esc(company.group)}</span>`,
     company.note ? esc(company.note) : "",
@@ -87,6 +105,9 @@
     `DART ${esc(code)}`,
     updated ? `${esc(updated)} 갱신` : "",
   ].filter(Boolean).map((m) => `<li>${m}</li>`).join("")
+    + (financialRow ? `<li data-nocopy><a href="dashboard.html?co=${esc(code)}#company">경영분석</a></li>` : "")
+    + (mapAvailable ? `<li data-nocopy><a href="${esc(search.mapLink(company.name,{country:"KR"}))}">사업장 지도</a></li>` : "")
+    + (reading ? `<li data-nocopy><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#t-${reading[1]}">실리콘 서재 · ${reading[0]}</a></li>` : "")
     + (company.stockCode ? `<li data-nocopy><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${p.stock_name || company.name} 주가`)}" target="_blank" rel="noopener">네이버 증권<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>` : "")
     + `<li data-nocopy><a href="https://dart.fss.or.kr/dsab001/main.do?autoSearch=Y&textCrpCik=${esc(code)}&textCrpNm=${encodeURIComponent(p.stock_name || company.name)}" target="_blank" rel="noopener">DART 공시<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>`;
 
