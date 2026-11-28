@@ -93,26 +93,32 @@ jobs:
           path: |
             site/data/profiles.js
             site/data/financials.js
-          key: site-data-v2-${{ github.run_id }}
-          # 2026-10-31 정기 수집이 OpenDART 접속 오류로 134곳 중 76곳만 저장해 그 캐시(site-data-41156831573)가 최신이 됐다.
-          # 새 접두사(v2)로 바꾸고, v2가 없으면 마지막 전체 수집(2026-10-30 정기 실행) 캐시를 쓴다
-          restore-keys: |
-            site-data-v2-
-            site-data-40989705827
+          key: site-data-v3-${{ github.run_id }}
+          restore-keys: site-data-v3-
+
+      - name: Seed with the last complete profile collection
+        id: seed
+        if: ${{ steps.restore.outputs.cache-matched-key == '' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            site/data/profiles.js
+            site/data/financials.js
+          key: site-data-v2-46136456329
 
       # 저장해 둔 데이터가 없으면 새로 수집한다
       - name: Fall back to collecting
         id: need
         run: |
-          if [ "${{ steps.plan.outputs.collect }}" = "true" ] || [ "${{ steps.restore.outputs.cache-matched-key }}" = "" ]; then
+          if [ "${{ steps.plan.outputs.collect }}" = "true" ] || [ "${{ steps.restore.outputs.cache-matched-key || steps.seed.outputs.cache-matched-key }}" = "" ]; then
             echo "collect=true" >> "$GITHUB_OUTPUT"
           else
             echo "collect=false" >> "$GITHUB_OUTPUT"
-            echo "저장된 데이터 사용: ${{ steps.restore.outputs.cache-matched-key }}"
+            echo "저장된 데이터 사용: ${{ steps.restore.outputs.cache-matched-key || steps.seed.outputs.cache-matched-key }}"
           fi
 
       - name: Keep existing profiles before collection
-        if: ${{ steps.need.outputs.collect == 'true' && steps.restore.outputs.cache-matched-key != '' }}
+        if: ${{ steps.need.outputs.collect == 'true' && (steps.restore.outputs.cache-matched-key != '' || steps.seed.outputs.cache-matched-key != '') }}
         run: cp site/data/profiles.js "$RUNNER_TEMP/previous-profiles.js"
 
       - uses: actions/setup-python@v5
@@ -156,12 +162,8 @@ jobs:
           path: |
             site/data/profiles.js
             site/data/financials.js
-          key: site-data-v2-${{ github.run_id }}
-          # 2026-10-31 정기 수집이 OpenDART 접속 오류로 134곳 중 76곳만 저장해 그 캐시(site-data-41156831573)가 최신이 됐다.
-          # 새 접두사(v2)로 바꾸고, v2가 없으면 마지막 전체 수집(2026-10-30 정기 실행) 캐시를 쓴다
-          restore-keys: |
-            site-data-v2-
-            site-data-40989705827
+          key: site-data-v3-${{ github.run_id }}
+          restore-keys: site-data-v3-
 
       - name: Put fresh results back
         if: ${{ steps.need.outputs.collect == 'true' && (steps.profiles.outcome == 'failure' || steps.financials.outcome == 'failure') }}
@@ -171,22 +173,13 @@ jobs:
 
       - name: Verify and fill new listed profiles
         env:
-          COLLECT_LISTED: ${{ steps.plan.outputs.listed }}
+          COLLECT_LISTED: ${{ steps.plan.outputs.listed == 'true' || steps.restore.outputs.cache-matched-key == '' }}
         run: |
           if [ "$COLLECT_LISTED" = "true" ]; then
             python scripts/fill_listed_profiles.py --collect --previous "$RUNNER_TEMP/previous-profiles.js"
           else
             python scripts/fill_listed_profiles.py --previous "$RUNNER_TEMP/previous-profiles.js"
           fi
-
-      - name: Save collected profiles and financials
-        if: ${{ (steps.profiles.outcome == 'success' && steps.financials.outcome == 'success') || (steps.plan.outputs.listed == 'true' && steps.need.outputs.collect == 'false') }}
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            site/data/profiles.js
-            site/data/financials.js
-          key: site-data-v2-${{ github.run_id }}
 
       # 해외 비교 기업(DART·SEC·야후)과 시장 정보(네이버증권).
       # 화면만 고친 푸시는 저장해 둔 값을 그대로 쓰고(수집 12분 절약), 정기 실행·수동 실행·수집 코드 변경일 때만 새로 받는다.
@@ -308,6 +301,15 @@ jobs:
 
       - name: Fill missing new profiles with published financials
         run: python scripts/build_company_profiles.py --fill-dashboard-missing
+
+      - name: Save collected profiles and financials
+        if: ${{ (steps.profiles.outcome == 'success' && steps.financials.outcome == 'success') || ((steps.plan.outputs.listed == 'true' || steps.seed.outputs.cache-matched-key != '') && steps.need.outputs.collect == 'false') }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            site/data/profiles.js
+            site/data/financials.js
+          key: site-data-v3-${{ github.run_id }}
 
       - name: Build data freshness manifest
         env:

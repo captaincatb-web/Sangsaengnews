@@ -42,7 +42,8 @@ def main(collect, previous=None):
     if previous:
         cached = published_data(previous, "COMPANY_PROFILES") or {}
         for corp, profile in cached.items():
-            if corp not in roster or (profile.get("stock_code") and roster[corp] != profile["stock_code"]):
+            ticker = roster.get(corp)
+            if ticker is None or (ticker and profile.get("stock_code") and ticker != profile["stock_code"]):
                 continue
             current = profiles.get(corp)
             if current is None or (profile.get("financials") and not current.get("financials")):
