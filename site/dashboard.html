@@ -15,7 +15,8 @@
   <link rel="stylesheet" href="sidebar.shared.css?v=202611081200">
   <link rel="stylesheet" href="navigation.shared.css?v=202611022100">
   <link rel="stylesheet" href="data-status.css?v=202611081000">
-  <link rel="stylesheet" href="dashboard-map.css?v=202611030701">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="dashboard-map.css?v=20261128">
 </head>
 <body class="db">
   <a class="db-skip" href="#main">본문 바로가기</a>
@@ -159,7 +160,7 @@
         </div>
         <div class="sb-map-grid">
           <div class="sb-map-visual">
-            <div id="sb-map-svg" aria-label="대한민국 시도별 소부장 기업 지도" aria-live="polite">행정구역 지도를 불러오는 중…</div>
+            <div id="sb-map-svg" aria-label="대한민국 시도별 소부장 기업 지도"><span role="status">지도를 불러오는 중…</span></div>
             <div id="sb-map-legend" class="sb-map-legend">지역별 분석값을 지도 색상으로 표시합니다.</div>
             <p class="sb-map-pin-hint"><i class="ph ph-map-pin" aria-hidden="true"></i>핀은 <strong>시·도별 집계값</strong>을 표시합니다. 기업별 실제 주소·공장 위치가 아닙니다. 핀을 누르면 지역 상세를 볼 수 있습니다.</p>
             <div id="sb-map-coverage" class="sb-map-coverage">기업 주소를 확인하는 중…</div>
@@ -174,7 +175,7 @@
           시가총액은 <strong>상장사 전체 시총의 합계</strong>로, 시장·밸류에이션 화면의 네이버증권 수집 데이터를 사용합니다.
           시가총액 수집일과 재무 사업연도는 다르며, 비상장사 및 시가총액 미확인 기업은 합계에서 제외합니다.
           주소가 없거나 식별되지 않는 기업은 지도에서 제외하고 별도 집계합니다.
-          경계: SGIS 기반 StatGarten 간소화 SVG(2020년 경계) ·
+          경계: SGIS 기반 StatGarten 간소화 경계(2020년) ·
           <a href="https://github.com/statgarten/maps" target="_blank" rel="noopener noreferrer">지도 출처·라이선스</a>.
           세부 행정경계 변경사항은 반영되지 않을 수 있습니다.
         </p>
@@ -307,7 +308,8 @@
   <script src="internal.js?v=202610300900"></script>
   <script src="market.js?v=202610300900"></script>
   <script src="dashboard-map-utils.js?v=202611030701"></script>
-  <script src="dashboard-map.js?v=202611030701"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script src="dashboard-map.js?v=20261128"></script>
   <script src="dashboard.js?v=202610300900"></script>
   <script src="data/status.js?v=202611011230"></script>
   <script src="data-status.js?v=202611021500"></script>

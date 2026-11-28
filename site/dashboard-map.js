@@ -26,7 +26,18 @@
   const pct = SB.fmt.sg;
   const groupOf = (r) => U.provinceOf(r.ad);
   let rows = [], fy = null, selected = "", metric = "count", svg = null, loaded = false;
-  let pinStats = [], pinFrame = 0;
+  let pinStats = [], pinFrame = 0, baseMap = null, initialBounds = null;
+  const anchors = {
+    "서울특별시": [37.566, 126.978], "부산광역시": [35.179, 129.075],
+    "대구광역시": [35.872, 128.601], "인천광역시": [37.456, 126.705],
+    "광주광역시": [35.160, 126.852], "대전광역시": [36.350, 127.385],
+    "울산광역시": [35.539, 129.311], "세종특별자치시": [36.504, 127.266],
+    "경기도": [37.290, 127.257], "강원특별자치도": [37.742, 128.182],
+    "충청북도": [36.817, 127.787], "충청남도": [36.492, 126.865],
+    "전북특별자치도": [35.818, 127.153], "전라남도": [34.982, 126.785],
+    "경상북도": [36.569, 128.729], "경상남도": [35.322, 128.266],
+    "제주특별자치도": [33.398, 126.542]
+  };
   function grouped() {
     const { byProvince, unknown } = U.group(rows);
     return { groups: byProvince, missing: unknown };
@@ -58,13 +69,25 @@
   }
   function renderPins() {
     if (!loaded || !svg || !pinMode || !mapEl.isConnected) return;
-    pinLayer.replaceChildren();
-    if (pinMode.value === "none" || !pinStats.length) return;
     const box = mapEl.getBoundingClientRect();
     if (box.width < 150 || box.height < 150) return;
+    if (baseMap) {
+      baseMap.invalidateSize({pan: false});
+      if (initialBounds) {
+        baseMap.fitBounds(initialBounds, {padding: [24, 24], animate: false});
+        initialBounds = null;
+      }
+    }
+    pinLayer.replaceChildren();
+    if (pinMode.value === "none" || !pinStats.length) return;
     const summaries = U.pinSummaries(pinStats, metric, pinMode.value, selected, box.width < 470 ? 6 : 8);
     const candidates = [];
     for (const item of summaries) {
+      if (baseMap) {
+        const { x, y } = baseMap.latLngToContainerPoint(anchors[item.name]);
+        if (x >= 0 && y >= 0 && x <= box.width && y <= box.height) candidates.push({...item, x, y});
+        continue;
+      }
       const p = [...svg.querySelectorAll("path[data-region]")].find(el=>el.dataset.region===item.name);
       if (!p || !p.getScreenCTM()) continue;
       const anchor = anchorOnProvince(p,item.name);
@@ -125,6 +148,7 @@
       const st=stats.find(s=>s.name===name);
       if (!st) { p.style.fill="#dfe6e2"; return; }
       p.style.fill=fillFor(st.v,mx,st.rows.length > 0);
+      if (baseMap) p.style.fillOpacity = selected === name ? ".72" : ".45";
       p.classList.toggle("is-selected",selected===name);
       p.setAttribute("role","button");
       p.setAttribute("tabindex","0");
@@ -204,47 +228,108 @@
   root.addEventListener("keydown",e=>{
     const path=e.target.closest && e.target.closest("path[data-region]");
     if (!path) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(path.dataset.region); return; }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); pick(path.dataset.region); return; }
     const directions = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1};
     if (Object.prototype.hasOwnProperty.call(directions, e.key)) {
       e.preventDefault();
+      e.stopPropagation();
       const paths=[...svg.querySelectorAll("path[data-region]")];
       const idx=paths.indexOf(path);
       const next=paths[(idx+directions[e.key]+paths.length)%paths.length];
       if (next) next.focus();
     }
-  });
-  fetch("data/geo/korea-sido.svg").then(r=>{
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    return r.text();
-  }).then(t=>{
-    const doc = new DOMParser().parseFromString(t, "image/svg+xml");
-    const original = doc.documentElement;
-    const paths = [...original.querySelectorAll("path[id]")];
-    const mapped = paths.map(p => U.canonical(p.id));
-    if (original.localName !== "svg" || paths.length !== 17 ||
-        mapped.some(n => !n) || new Set(mapped).size !== 17 ||
-        paths.some(p => !p.getAttribute("d"))) {
-      throw new Error("17개 시·도 경계 검증 실패");
-    }
-    // Import only a viewBox and geometry paths. Never inject upstream XML into the DOM.
-    const ns = "http://www.w3.org/2000/svg";
-    svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", original.getAttribute("viewBox") || "0 0 800 759");
-    const g = document.createElementNS(ns, "g");
-    paths.forEach(p => {
-      const copy = document.createElementNS(ns, "path");
-      copy.setAttribute("id", p.id);
-      copy.setAttribute("d", p.getAttribute("d"));
-      if (p.hasAttribute("fill-rule")) copy.setAttribute("fill-rule", p.getAttribute("fill-rule"));
-      g.appendChild(copy);
-    });
-    svg.appendChild(g);
-    svg.classList.add("sb-map-shape");
+  }, true);
+
+  async function loadBaseMap() {
+    const L = window.L;
+    const response = await fetch("data/geo/korea-sido.geojson");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const geo = await response.json();
+    const names = geo.features.map(feature => U.canonical(feature.properties.title));
+    if (names.length !== regionNames.length || names.some(name => !name) ||
+        new Set(names).size !== regionNames.length) throw new Error("17개 시·도 경계 검증 실패");
+
+    const canvas = document.createElement("div");
+    canvas.className = "sb-map-canvas";
+    canvas.setAttribute("aria-label", "도로와 지명이 표시된 대한민국 지도");
+    mapEl.classList.add("has-basemap");
+    mapEl.replaceChildren(canvas, pinLayer);
+    baseMap = L.map(canvas, {
+      scrollWheelZoom: false, zoomSnap: .25, minZoom: 5, maxZoom: 14
+    }).setView([36.2, 127.8], 6);
+    baseMap.attributionControl.setPrefix(false);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 14,
+      attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>'
+    }).addTo(baseMap);
+    const renderer = L.svg({padding: .25}).addTo(baseMap);
+    L.geoJSON(geo, {
+      renderer,
+      style: {className: "sb-map-province"},
+      onEachFeature(feature, layer) {
+        layer.once("add", () => {
+          const path = layer.getElement();
+          path.id = feature.properties.title;
+          svg = path.ownerSVGElement;
+        });
+      }
+    }).addTo(baseMap);
+    if (!svg) throw new Error("시·도 경계를 표시할 수 없습니다.");
     svg.setAttribute("aria-label", "대한민국 시·도별 기업 분포");
     svg.setAttribute("role", "group");
-    mapEl.replaceChildren(svg,pinLayer); loaded=true; redraw();
-  }).catch(err=>{mapEl.textContent="지도를 불러오지 못했습니다: "+err.message;mapEl.classList.add("sb-map-error");});
+    // Fit the mainland, Jeju and the outlying east and west islands on first display.
+    initialBounds = [[33.05, 124.5], [38.65, 131.95]];
+    baseMap.on("movestart", () => { pinLayer.hidden = true; });
+    baseMap.on("moveend", () => { pinLayer.hidden = false; schedulePins(); });
+    loaded = true;
+    redraw();
+  }
+
+  function loadOutline() {
+    return fetch("data/geo/korea-sido.svg").then(r=>{
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return r.text();
+    }).then(t=>{
+      const doc = new DOMParser().parseFromString(t, "image/svg+xml");
+      const original = doc.documentElement;
+      const paths = [...original.querySelectorAll("path[id]")];
+      const mapped = paths.map(p => U.canonical(p.id));
+      if (original.localName !== "svg" || paths.length !== 17 ||
+          mapped.some(n => !n) || new Set(mapped).size !== 17 ||
+          paths.some(p => !p.getAttribute("d"))) {
+        throw new Error("17개 시·도 경계 검증 실패");
+      }
+      // Import only a viewBox and geometry paths. Never inject upstream XML into the DOM.
+      const ns = "http://www.w3.org/2000/svg";
+      svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", original.getAttribute("viewBox") || "0 0 800 759");
+      const g = document.createElementNS(ns, "g");
+      paths.forEach(p => {
+        const copy = document.createElementNS(ns, "path");
+        copy.setAttribute("id", p.id);
+        copy.setAttribute("d", p.getAttribute("d"));
+        if (p.hasAttribute("fill-rule")) copy.setAttribute("fill-rule", p.getAttribute("fill-rule"));
+        g.appendChild(copy);
+      });
+      svg.appendChild(g);
+      svg.classList.add("sb-map-shape");
+      svg.setAttribute("aria-label", "대한민국 시·도별 기업 분포");
+      svg.setAttribute("role", "group");
+      mapEl.replaceChildren(svg,pinLayer); loaded=true; redraw();
+    });
+  }
+
+  const loadMap = window.L ? loadBaseMap().catch(() => {
+    if (baseMap) baseMap.remove();
+    baseMap = null;
+    svg = null;
+    mapEl.classList.remove("has-basemap");
+    return loadOutline();
+  }) : loadOutline();
+  loadMap.catch(err=>{
+    mapEl.textContent="지도를 불러오지 못했습니다: "+err.message;
+    mapEl.classList.add("sb-map-error");
+  });
   window.SobujangMap={
     render(nextRows,year) {
       rows=Array.isArray(nextRows)?nextRows:[];

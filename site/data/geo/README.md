@@ -1,8 +1,10 @@
-# 지역별 소부장 산업지도 v1 (프로토타입)
+# 지역별 소부장 산업지도
 
 - 위치: `site/dashboard.html` → 산업·업종 분석의 독립 지도 카드
-- 경계: `site/data/geo/korea-sido.svg` (17개 시·도, 단순화 SVG)
-- 원본: [StatGarten/maps](https://github.com/statgarten/maps), `svg/simple/전국_시도_경계.svg`
+- 경계: `site/data/geo/korea-sido.geojson` (17개 시·도). 배경지도 초기화 실패 시 `korea-sido.svg`를 표시합니다.
+- 배경지도: Leaflet 1.9.4에서 OpenStreetMap 표준 타일 사용.
+- 원본: [StatGarten/maps](https://github.com/statgarten/maps), `json/전국_시도_경계.json` 및 `svg/simple/전국_시도_경계.svg`
+- GeoJSON 생성: Mapshaper 0.6.113으로 원본 좌표(EPSG:5179)를 WGS84로 변환 후 `-simplify 1% keep-shapes -o precision=0.00001 format=geojson` 적용.
 - 원본 명시 시점: SGIS 2020년 경계. 최신 2026년 행정경계라고 주장하지 않음.
 - 원본 저장소 코드 라이선스: MIT (Copyright (c) 2022 StatGarten). 경계의 원자료는 통계청 SGIS이고, 화면에 출처를 표시함.
 - 데이터: 기존 DART 본사 주소(`r.ad`)와 같은 시점의 대시보드 필터 결과(`SB.panel` 이후)만 사용.
@@ -16,7 +18,7 @@
 
 ## 파일 및 검증
 
-- `site/dashboard-map.js`: SVG 로드/집계/호버/선택/기업 목록/키보드 조작
+- `site/dashboard-map.js`: 배경지도·경계 로드/집계/호버/선택/기업 목록/키보드 조작
 - `site/dashboard-map.css`: PC·모바일·다크 모드 대응
 - `site/dashboard.js`: 렌더링 시 기존 필터 결과만 지도에 전달하는 한 줄 추가
 - `site/dashboard.html`: 산업 분석 카드, CSS 및 JS 링크 추가

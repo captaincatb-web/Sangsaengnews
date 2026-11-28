@@ -11,9 +11,9 @@
 .sb-map-visual{min-width:0;display:flex;flex-direction:column;gap:8px}
 #sb-map-svg{width:100%;max-width:570px;min-height:310px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--grid) 35%,var(--card));border-radius:14px;overflow:hidden;color:var(--text-3)}
 .sb-map-shape{display:block;width:100%;max-height:500px;aspect-ratio:800/759}
-.sb-map-shape path{stroke:var(--card);stroke-width:1.7;vector-effect:non-scaling-stroke;cursor:pointer;outline:none;transition:filter .15s,stroke-width .15s}
-.sb-map-shape path:hover,.sb-map-shape path:focus-visible{stroke:var(--text);stroke-width:2.8;filter:brightness(1.1)}
-.sb-map-shape path.is-selected{stroke:var(--text);stroke-width:3.4;filter:brightness(1.07)}
+.sb-map-shape path,.sb-map-province{stroke:var(--card);stroke-width:1.7;vector-effect:non-scaling-stroke;cursor:pointer;outline:none;transition:filter .15s,stroke-width .15s}
+.sb-map-shape path:hover,.sb-map-shape path:focus-visible,.sb-map-province:hover,.sb-map-province:focus-visible{stroke:var(--text);stroke-width:2.8;filter:brightness(1.1)}
+.sb-map-shape path.is-selected,.sb-map-province.is-selected{stroke:var(--text);stroke-width:3.4;filter:brightness(1.07)}
 .sb-map-legend{font-size:12px;color:var(--text-3);line-height:1.6}
 .sb-map-coverage{font-size:12px;color:var(--text-2)}
 .sb-map-panel{min-width:0;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);min-height:340px}
@@ -40,7 +40,7 @@
 .sb-map-error{padding:20px;text-align:center}
 @media(max-width:900px){.sb-map-grid{grid-template-columns:1fr}.sb-map-panel{min-height:0}#sb-map-svg{max-width:520px}}
 @media(max-width:520px){.sb-map-tools{width:100%}.sb-map-grid{gap:12px}.sb-map-panel{padding:12px}#sb-map-svg{min-height:240px}.sb-map-shape{max-height:420px}}
-@media(prefers-reduced-motion:reduce){.sb-map-shape path{transition:none}}
+@media(prefers-reduced-motion:reduce){.sb-map-shape path,.sb-map-province{transition:none}}
 
 /* Readable, collision-avoiding HTML badges pinned to actual SVG province geometry.
    Markers represent REGION AGGREGATES, not individual company coordinates. */
@@ -64,3 +64,14 @@
 @media(max-width:550px){.sb-map-pin{min-height:36px;min-width:43px;padding:3px 6px;font-size:11px}
 .sb-map-pin-hint{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.sb-map-pin{scroll-behavior:auto}}
+
+
+#sb-map-svg.has-basemap{max-width:none;height:clamp(420px,60vh,600px)}
+.sb-map-canvas{position:absolute;inset:0}
+.sb-map-canvas.leaflet-container{background:#e8eff1}
+.sb-map-canvas .leaflet-control-attribution{color:#29383a;background:rgba(255,255,255,.92)}
+.sb-map-canvas .leaflet-control-attribution a{color:#205964}
+.has-basemap .sb-map-pin-layer{z-index:450}
+.sb-map-province{stroke:#faffff}
+.sb-map-province.is-selected{stroke:#823c15}
+@media(max-width:520px){#sb-map-svg.has-basemap{height:400px}}
