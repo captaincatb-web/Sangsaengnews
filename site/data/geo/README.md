@@ -33,3 +33,14 @@
 7. 기존 CSV, 보고서, 산업 그래프, URL 필터 및 데이터 수집 파이프라인 회귀 시험
 
 후속 단계: 검증된 2026 행정경계로 교체, 정확도 높은 시군구/사업장 지점 매핑, 17개 시도 전역 필터 통합 등.
+
+## 본사 위치와 반도체 산업지도
+
+`company-locations.json`에는 DART 고유번호별 원문 본사 주소, WGS84 위도·경도와 좌표 출처가 있습니다. 본사 주소가 달라진 기업의 이전 좌표는 표시하지 않습니다. 주소나 부지 수준에서 확인된 점만 표시합니다.
+
+`semiconductor-sites.json`에는 사업장 목록과 자료 출처가 있습니다. `country`는 ISO 3166-1 alpha-2 코드입니다. `source`는 사업장 근거이며, `positionSource`는 좌표 근거가 다를 경우 사용합니다. 도시 단위 위치만 확인된 곳은 `address`에 남기고 좌표를 생략합니다.
+
+- 한국산업단지공단 [전국공장등록현황](https://aird.idx.or.kr/data/15106170) AIRD 데이터 팩 1.0.0(공공누리 제1유형)의 대표업종 26111·26112·26121·26129·29271을 사용합니다. [행정안전부 도로명주소 위치정보 요약DB](https://www.data.go.kr/data/15050410/fileData.do)의 [2017년 보관본](https://github.com/openaddresses/openaddresses/blob/master/sources/kr/41/provincewide.json)과 건물번호·도로명·관할 시·군·구를 대조했습니다. 다른 주소 자료와 기업 공식 안내로 추가 확인한 경우 레코드별 출처를 기록했습니다.
+- 미국 [EPA Facility Registry Service](https://www.epa.gov/frs/epa-frs-facilities-state-single-file-csv-download)의 NAICS 334413 등록 자료를 사용합니다. 등록 자료에는 현재 가동 상태가 반영되지 않을 수 있습니다.
+- Richard Stahl의 [European Semiconductor Atlas](https://github.com/RichardStahl99/european-semiconductor-atlas)([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))에서 이름·역할·지역·출처와 사업장 수준 좌표를 발췌했습니다.
+- 국제 목록에는 [Wikipedia의 반도체 제조시설 목록](https://en.wikipedia.org/wiki/List_of_semiconductor_fabrication_plants)에서 추린 회사명·시설명·소재지가 포함됩니다. 이 부분은 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)으로 제공합니다. 삼성전자, TSMC, Micron의 공식 사업장 안내와 [OpenStreetMap](https://www.openstreetmap.org/copyright)(ODbL) 개별 객체도 연결합니다.

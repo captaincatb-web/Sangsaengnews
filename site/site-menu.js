@@ -1,18 +1,39 @@
-/* 모바일(860px 이하): 상단 메뉴(프로필~이용 안내)는 접어 두고 머리글의 '메뉴' 버튼으로 연다. 모든 화면이 같은 방식을 쓴다. */
-(function () {
+/* 모바일 전체 메뉴와 주 메뉴의 하위 항목을 제어한다. */
+(() => {
   "use strict";
-  var head = document.querySelector(".krds-header"), nav = head && head.querySelector("nav.gnb");
+  const head = document.querySelector(".krds-header");
+  const nav = head?.querySelector("nav.gnb");
   if (!nav) return;
   if (!nav.id) nav.id = "site-gnb";
-  var btn = document.getElementById("site-menu");
-  if (!btn) {
-    var host = head.querySelector(".head-actions"); if (!host) return;
-    btn = document.createElement("button"); btn.type = "button"; btn.id = "site-menu"; btn.className = "btn-navi site-menu";
-    btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", nav.id);
-    btn.innerHTML = '<i class="ph ph-list" aria-hidden="true"></i>메뉴';
-    host.insertBefore(btn, host.querySelector(".btn-navi"));
+  let button = document.getElementById("site-menu");
+  if (!button) {
+    const host = head.querySelector(".head-actions");
+    if (!host) return;
+    button = document.createElement("button");
+    button.type = "button";
+    button.id = "site-menu";
+    button.className = "btn-navi site-menu";
+    button.setAttribute("aria-expanded","false");
+    button.setAttribute("aria-controls",nav.id);
+    button.innerHTML = '<i class="ph ph-list" aria-hidden="true"></i>메뉴';
+    host.insertBefore(button,host.querySelector(".btn-navi"));
   }
-  function set(open) { head.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false"); }
-  btn.addEventListener("click", function () { set(!head.classList.contains("open")); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && head.classList.contains("open")) { set(false); btn.focus(); } });
+  const sections = [...nav.querySelectorAll(".site-menu-section details")];
+  function closeSections(except) {
+    for (const section of sections) if (section !== except) section.open = false;
+  }
+  function setMenu(open) {
+    head.classList.toggle("open",open);
+    button.setAttribute("aria-expanded",String(open));
+    if (!open) closeSections();
+  }
+  button.addEventListener("click",() => setMenu(!head.classList.contains("open")));
+  for (const section of sections) section.addEventListener("toggle",() => { if (section.open) closeSections(section); });
+  document.addEventListener("click",event => { if (!nav.contains(event.target)) closeSections(); });
+  document.addEventListener("keydown",event => {
+    if (event.key !== "Escape") return;
+    const opened = sections.find(section => section.open);
+    if (opened) { opened.open = false; opened.querySelector("summary").focus(); }
+    else if (head.classList.contains("open")) { setMenu(false); button.focus(); }
+  });
 })();

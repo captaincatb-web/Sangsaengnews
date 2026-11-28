@@ -50,3 +50,24 @@ header.krds-header .head-actions .site-menu { margin-left: 0 !important; }
 header.krds-header .th-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: var(--text-2); font-size: 20px; cursor: pointer; transform: none; }
 header.krds-header .th-icon:hover { background: var(--brand-soft); color: var(--brand); transform: none; }
 header.krds-header .th-icon:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+header.krds-header nav.site-grouped{position:relative;overflow:visible}
+header.krds-header nav.site-grouped .site-primary{overflow:visible;align-items:center;gap:4px}
+.site-menu-section{position:relative}
+.site-menu-section summary{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:10px;color:var(--text-2);
+  font-family:var(--site-nav-font);font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;list-style:none}
+.site-menu-section summary::-webkit-details-marker{display:none}
+.site-menu-section summary:hover,.site-menu-section summary:focus-visible,.site-menu-section details[open]>summary,
+.site-menu-section .site-section-active>summary{background:var(--brand-soft,var(--nav-hover));color:var(--brand,var(--text))}
+.site-menu-section details[open]>summary i{transform:rotate(180deg)}
+header.krds-header nav.site-grouped .site-subnav{position:absolute;top:100%;left:0;z-index:20;display:grid;width:max-content;min-width:190px;
+  padding:6px;gap:2px;overflow:visible;border:1px solid var(--line);border-radius:12px;background:var(--surface,var(--card,#fff));box-shadow:0 10px 26px #101a1720}
+header.krds-header nav.site-grouped .site-subnav a{display:flex;justify-content:flex-start;min-height:42px;height:auto;padding:7px 11px;border-radius:7px;font-size:14px}
+header.krds-header nav.site-grouped .site-subnav a[aria-current="page"]{background:var(--brand-soft,var(--nav-hover))}
+header.krds-header nav.site-grouped .site-subnav a::after{display:none}
+@media(max-width:860px){
+ header.krds-header nav.site-grouped .site-primary{display:grid;grid-template-columns:minmax(0,1fr);padding:5px 0 8px}
+ .site-menu-section summary{justify-content:space-between;min-height:44px;padding:0 11px;font-size:15px}
+ header.krds-header nav.site-grouped .site-subnav{position:static;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:none;padding:4px}
+ header.krds-header nav.site-grouped .site-subnav a{white-space:normal}
+}

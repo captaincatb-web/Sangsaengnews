@@ -46,7 +46,7 @@ async function overflowInfo(page) {
     const bad = [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > w + 1 && getComputedStyle(e).position !== "fixed" && !clipped(e); }).slice(0, 5).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}#${e.id} right=${Math.round(e.getBoundingClientRect().right)}`);
     return `scrollWidth=${document.documentElement.scrollWidth} > ${w}; ${bad.join(" | ") || "원인 요소 미확인"}`; });
 }
-const PAGES = ["dashboard.html", "domestic.html#share", "compare.html", "index.html", "analysis2.html", "guide.html"];
+const PAGES = ["dashboard.html", "domestic.html#share", "compare.html", "companies.html", "analysis2.html", "guide.html"];
 
 for (const w of [360, 390, 768]) {
   test(`모바일 ${w}px: 가로 넘침 없음·메뉴 접힘·제목 위치 동일·기준일 패널 맨 아래·화면 모드 버튼 머리글`, async () => {

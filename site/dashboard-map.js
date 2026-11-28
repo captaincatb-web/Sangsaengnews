@@ -14,6 +14,7 @@
   const resetBtn = document.getElementById("sb-map-reset");
   const coverage = document.getElementById("sb-map-coverage");
   const legend = document.getElementById("sb-map-legend");
+  const pinHint = document.getElementById("sb-map-pin-hint");
   const pinMode = document.getElementById("sb-map-pins");
   const pinLayer = document.createElement("div");
   pinLayer.className = "sb-map-pin-layer";
@@ -27,6 +28,10 @@
   const groupOf = (r) => U.provinceOf(r.ad);
   let rows = [], fy = null, selected = "", metric = "count", svg = null, loaded = false;
   let pinStats = [], pinFrame = 0, baseMap = null, initialBounds = null;
+  let locations = null, loadingLocations = false, companyLayer;
+  const boundsByRegion = new Map();
+  const companyMarkers = new Map();
+  const countryBounds = [[33.05, 124.5], [38.65, 131.95]];
   const anchors = {
     "서울특별시": [37.566, 126.978], "부산광역시": [35.179, 129.075],
     "대구광역시": [35.872, 128.601], "인천광역시": [37.456, 126.705],
@@ -74,12 +79,12 @@
     if (baseMap) {
       baseMap.invalidateSize({pan: false});
       if (initialBounds) {
-        baseMap.fitBounds(initialBounds, {padding: [24, 24], animate: false});
         initialBounds = null;
+        fitSelection();
       }
     }
     pinLayer.replaceChildren();
-    if (pinMode.value === "none" || !pinStats.length) return;
+    if ((baseMap && selected) || pinMode.value === "none" || !pinStats.length) return;
     const summaries = U.pinSummaries(pinStats, metric, pinMode.value, selected, box.width < 470 ? 6 : 8);
     const candidates = [];
     for (const item of summaries) {
@@ -136,6 +141,89 @@
     new MutationObserver(schedulePins).observe(industryView,{attributes:true,attributeFilter:["hidden"]});
   window.addEventListener("resize",schedulePins);
   pinMode.addEventListener("change",schedulePins);
+  function exactLocation(row) {
+    const point = locations?.[row.c];
+    return point?.[0] === row.ad && Number.isFinite(point[1]) && Number.isFinite(point[2]) ? point : null;
+  }
+  function fitSelection() {
+    if (!baseMap || initialBounds) return;
+    const region = boundsByRegion.get(selected);
+    const bounds = region ? window.L.latLngBounds(region.getSouthWest(), region.getNorthEast()) : countryBounds;
+    if (region) {
+      for (const row of pinStats.find(stat => stat.name === selected)?.rows || []) {
+        const point = exactLocation(row);
+        if (point) bounds.extend([point[1], point[2]]);
+      }
+    }
+    baseMap.fitBounds(bounds, {padding:[24,24], animate:false, maxZoom:12});
+  }
+  function renderCompanies(focus) {
+    if (!companyLayer) return;
+    companyLayer.clearLayers();
+    companyMarkers.clear();
+    if (!focus) {
+      pinHint.textContent = "시·도나 집계 핀을 누르면 해당 지역으로 확대되고 기업 본사 위치가 표시됩니다.";
+      return;
+    }
+    const byPoint = new Map();
+    let located = 0;
+    for (const row of focus.rows) {
+      const point = exactLocation(row);
+      if (!point) continue;
+      located++;
+      const key = [point[1], point[2]].join(",");
+      if (!byPoint.has(key)) byPoint.set(key, {point, rows:[]});
+      byPoint.get(key).rows.push(row);
+    }
+    const markers = [];
+    for (const {point, rows: companies} of byPoint.values()) {
+      const names = companies.map(row => row.n).join(", ");
+      const marker = window.L.marker([point[1], point[2]], {
+        title:names, companyCount:companies.length,
+        icon:window.L.divIcon({className:"sb-map-company-pin",
+          html:companies.length > 1 ? String(companies.length) : "", iconSize:[24,24], iconAnchor:[12,12]})
+      });
+      const popup = document.createElement("div");
+      popup.className = "sb-map-company-popup";
+      for (const row of companies) {
+        const entry = document.createElement("div");
+        const link = document.createElement("a");
+        const params = new URLSearchParams(location.search);
+        params.set("co", row.c);
+        link.href = "?" + params + "#company";
+        link.textContent = row.n;
+        const address = document.createElement("p");
+        address.textContent = row.ad.replace(/(?:\s+-|\s*&nbsp;?)\s*$/, "");
+        entry.append(link, address);
+        popup.appendChild(entry);
+        companyMarkers.set(row.c, marker);
+      }
+      marker.bindPopup(popup);
+      marker.on("add", () => marker.getElement()?.setAttribute("aria-label", names + " 본사 위치"));
+      markers.push(marker);
+    }
+    if (companyLayer.addLayers) companyLayer.addLayers(markers);
+    else markers.forEach(marker => companyLayer.addLayer(marker));
+    const missing = focus.rows.length - located;
+    pinHint.textContent = loadingLocations ? "기업 본사 위치를 불러오는 중…" :
+      !locations ? "기업 본사 위치를 불러오지 못했습니다." :
+      "본사 위치 " + fmtNum(located) + "곳 표시" + (missing ? " · 좌표 미확인 " + fmtNum(missing) + "곳" : "") +
+      (located ? " · 숫자 핀은 가까운 본사를 묶어 표시합니다." : "");
+  }
+  async function loadCompanyLocations() {
+    loadingLocations = true;
+    try {
+      const response = await fetch("data/geo/company-locations.json");
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      locations = (await response.json()).locations;
+    } catch {
+      locations = null;
+    } finally {
+      loadingLocations = false;
+      redraw();
+      if (selected && locations) fitSelection();
+    }
+  }
   function redraw() {
     if (!loaded) return;
     const { groups, missing } = grouped();
@@ -175,6 +263,7 @@
       ? "시총 " + marketAsOf() + " 수집 · 기업 표본 " + String(fy || "-") + "년 재무"
       : String(fy || "-") + "년 재무 · 본사 소재지 기준";
     const focus = selected ? stats.find(s=>s.name===selected) : null;
+    renderCompanies(focus);
     const ranked = stats.filter(s => s.rows.length && (metric !== "cap" || s.v != null))
       .sort((a,b) => (b.v ?? -Infinity) - (a.v ?? -Infinity));
     const display = focus ? focus.rows.slice().sort((a,b) =>
@@ -192,10 +281,13 @@
           (metric === "cap" ? ' · 시총 확인 ' + fmtNum(U.capCoverage(display, marketList()).known) + '곳(상장사만 합산)' : '') +
           '</div>'+
         (display.length ? '<div class="sb-map-company-list">'+display.slice(0,10).map(r =>
-          '<a href="#company" data-co="' + esc(r.c) + '"><span><b>' + esc(r.n) +
+          '<div class="sb-map-company-row"><a href="#company" data-co="' + esc(r.c) + '"><span><b>' + esc(r.n) +
           '</b><small>' + esc(r.kind) + (metric === "cap" && !r.l ? ' · 비상장' : '') +
           '</small></span><span>' + (metric === "cap" ? (U.capOf(r, marketList()) == null ? '시총 미확인' : money(U.capOf(r, marketList()))) : money(r.s1)) +
-          '</span></a>').join("")+'</div>'+
+          '</span></a>' + (companyMarkers.has(r.c)
+            ? '<button type="button" data-sb-company="' + esc(r.c) + '" title="지도에서 보기" aria-label="' + esc(r.n) +
+              ' 본사 지도에서 보기"><i class="ph ph-map-pin" aria-hidden="true"></i></button>' : "") +
+          '</div>').join("")+'</div>'+
           (display.length>10?'<p class="sb-map-fine">' + (metric === "cap" ? "시총 확인 기업 우선 상위 10곳만 표시" : "매출 상위 10곳만 표시") + '</p>':'') :
           '<p class="sb-map-no-data">이 지역은 현재 필터 조건에서 분석 가능한 기업이 없습니다.</p>')
         :
@@ -206,17 +298,31 @@
     resetBtn.disabled=!selected;
     schedulePins();
   }
-  function pick(name) { selected=selected===name?"":name; redraw(); }
+  function pick(name) {
+    selected = selected === name ? "" : name;
+    if (baseMap && selected && !locations && !loadingLocations) loadCompanyLocations();
+    redraw();
+    fitSelection();
+  }
   metricSel.addEventListener("change",()=>{
     metric=metricSel.value; redraw();
   });
-  resetBtn.addEventListener("click",()=>{selected="";redraw();});
+  resetBtn.addEventListener("click",()=>{selected="";redraw();fitSelection();});
   root.addEventListener("click",e=>{
+    const company = e.target.closest("[data-sb-company]");
+    if (company) {
+      const marker = companyMarkers.get(company.dataset.sbCompany);
+      if (!marker) return;
+      mapEl.scrollIntoView({block:"nearest"});
+      if (companyLayer.zoomToShowLayer) companyLayer.zoomToShowLayer(marker, () => marker.openPopup());
+      else { baseMap.setView(marker.getLatLng(), 15); marker.openPopup(); }
+      return;
+    }
     const pin=e.target.closest("[data-sb-pin]");
     if(pin){
       pick(pin.dataset.sbPin);
       // On narrow screens the detail card sits below the map.
-      if (window.innerWidth < 900 && typeof details.scrollIntoView === "function")
+      if (!baseMap && window.innerWidth < 900 && typeof details.scrollIntoView === "function")
         details.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
       return;
     }
@@ -255,18 +361,34 @@
     mapEl.classList.add("has-basemap");
     mapEl.replaceChildren(canvas, pinLayer);
     baseMap = L.map(canvas, {
-      scrollWheelZoom: false, zoomSnap: .25, minZoom: 5, maxZoom: 14
+      scrollWheelZoom: false, zoomSnap: .25, minZoom: 5, maxZoom: 17
     }).setView([36.2, 127.8], 6);
     baseMap.attributionControl.setPrefix(false);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 14,
+      maxZoom: 17,
       attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>'
     }).addTo(baseMap);
+    companyLayer = L.markerClusterGroup ? L.markerClusterGroup({
+      maxClusterRadius:30,
+      iconCreateFunction(cluster) {
+        const count = cluster.getAllChildMarkers().reduce((sum, marker) => sum + marker.options.companyCount, 0);
+        return L.divIcon({className:"sb-map-company-pin sb-map-company-cluster",
+          html:String(count), iconSize:[30,30], iconAnchor:[15,15]});
+      }
+    }) : L.layerGroup();
+    companyLayer.addTo(baseMap);
     const renderer = L.svg({padding: .25}).addTo(baseMap);
     L.geoJSON(geo, {
       renderer,
       style: {className: "sb-map-province"},
       onEachFeature(feature, layer) {
+        // Fit the largest part of the province and extend the view to any nearby company sites.
+        const shape = feature.geometry;
+        const polygons = shape.type === "MultiPolygon" ? shape.coordinates : [shape.coordinates];
+        const boxes = polygons.map(polygon => L.latLngBounds(polygon[0].map(([lng, lat]) => [lat, lng])));
+        const size = box => (box.getEast() - box.getWest()) * (box.getNorth() - box.getSouth());
+        boundsByRegion.set(U.canonical(feature.properties.title),
+          boxes.reduce((largest, box) => size(box) > size(largest) ? box : largest));
         layer.once("add", () => {
           const path = layer.getElement();
           path.id = feature.properties.title;
@@ -278,7 +400,7 @@
     svg.setAttribute("aria-label", "대한민국 시·도별 기업 분포");
     svg.setAttribute("role", "group");
     // Fit the mainland, Jeju and the outlying east and west islands on first display.
-    initialBounds = [[33.05, 124.5], [38.65, 131.95]];
+    initialBounds = countryBounds;
     baseMap.on("movestart", () => { pinLayer.hidden = true; });
     baseMap.on("moveend", () => { pinLayer.hidden = false; schedulePins(); });
     loaded = true;
@@ -323,6 +445,7 @@
     if (baseMap) baseMap.remove();
     baseMap = null;
     svg = null;
+    companyLayer = null;
     mapEl.classList.remove("has-basemap");
     return loadOutline();
   }) : loadOutline();

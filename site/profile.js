@@ -13,7 +13,7 @@
   if (!company) {
     root.innerHTML = `<div class="empty"><p class="empty-title">기업을 찾을 수 없습니다</p>
       <p>주소가 바뀌었을 수 있습니다. 기업 목록에서 다시 선택해 주세요.</p>
-      <a class="btn" href="./#companies">기업 목록으로</a></div>`;
+      <a class="btn" href="companies.html#companies">기업 목록으로</a></div>`;
     return;
   }
 
@@ -288,7 +288,7 @@
     const items = FIN.filter(([, k]) => data.rows[k] && cols.some((i) => data.rows[k][i] != null));
     if (!cols.length || !items.length) return "";
     return table(["구분", "항목", ...cols.map((i) => labels[i]), yoyLabel],
-      items.map(([g, k]) => [g, k, ...cols.map((i) => num(data.rows[k][i])), rate(data.yoy[k])]),
+      items.map(([g, k]) => [g, k, ...cols.map((i) => num(data.rows[k][i])), rate(data.yoy?.[k])]),
       { groupCol: true, caption: `(단위: 억원)${accNote}` });
   }
 

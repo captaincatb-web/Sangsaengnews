@@ -75,3 +75,16 @@
 .sb-map-province{stroke:#faffff}
 .sb-map-province.is-selected{stroke:#823c15}
 @media(max-width:520px){#sb-map-svg.has-basemap{height:400px}}
+
+.sb-map-company-pin{box-sizing:border-box;display:grid;place-items:center;border:2px solid white;border-radius:50%;
+  background:#a24524;color:white;box-shadow:0 1px 5px #161e1e80;font:700 12px/1 system-ui,sans-serif}
+.sb-map-company-pin:empty::after{content:"";width:6px;height:6px;background:white;border-radius:50%}
+.sb-map-company-cluster{background:#753315}
+.sb-map-company-pin:focus-visible{outline:3px solid #162d35;outline-offset:2px}
+.sb-map-company-popup>div+div{border-top:1px solid #dce2e1;padding-top:6px;margin-top:6px}
+.sb-map-company-popup a{font-weight:700}
+.sb-map-company-popup p{margin:3px 0 0}
+.sb-map-company-row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.sb-map-company-row a{flex:1;min-width:0;border:0}
+.sb-map-company-row button{min-height:36px;min-width:36px;border:0;border-radius:8px;background:transparent;color:var(--brand,var(--text));font:inherit;cursor:pointer}
+.sb-map-company-row button:hover,.sb-map-company-row button:focus-visible{background:var(--grid)}
