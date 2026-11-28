@@ -108,6 +108,7 @@
     + (financialRow ? `<li data-nocopy><a href="dashboard.html?co=${esc(code)}#company">경영분석</a></li>` : "")
     + (mapAvailable ? `<li data-nocopy><a href="${esc(search.mapLink(company.name,{country:"KR"}))}">사업장 지도</a></li>` : "")
     + (reading ? `<li data-nocopy><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#t-${reading[1]}">실리콘 서재 · ${reading[0]}</a></li>` : "")
+    + (p.corp_name || p.financials ? '<li data-nocopy><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbook?book=FIN">교과서 · 공시 읽기</a></li>' : "")
     + (/^https:\/\/dart\.fss\.or\.kr\/dsae001\/selectPopup\.ax\?selectKey=\d{8}$/.test(p.overview_source || "") ? `<li data-nocopy><a href="${esc(p.overview_source)}" target="_blank" rel="noopener">DART 기업개황</a></li>` : "")
     + (company.stockCode ? `<li data-nocopy><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${p.stock_name || company.name} 주가`)}" target="_blank" rel="noopener">네이버 증권<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>` : "")
     + `<li data-nocopy><a href="https://dart.fss.or.kr/dsab001/main.do?autoSearch=Y&textCrpCik=${esc(code)}&textCrpNm=${encodeURIComponent(p.stock_name || company.name)}" target="_blank" rel="noopener">DART 공시<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>`;
@@ -423,7 +424,9 @@
   else if (emp.count) kpiList.push(["인력", `${num(emp.count)}명`, esc(emp.as_of || "")]);
   const kpis = kpiList.length ? `<dl class="pf-kpis" data-nocopy>${kpiList.map(([k, v, s]) => `<div class="pf-kpi"><dt>${k}</dt><dd>${v}</dd><small>${s}</small></div>`).join("")}</dl>` : "";
 
-  root.innerHTML = `<header class="pf-head"><h1>${esc(company.name)} 프로필</h1><ul class="meta">${meta}</ul>${kpis}</header>`
+  const overviewOnly = p.overview_source && !p.financials
+    ? '<p class="pf-missing" data-nocopy>DART에서 확인한 기업개황을 표시합니다. 연간 재무 수치는 수집되지 않았습니다.</p>' : "";
+  root.innerHTML = `<header class="pf-head"><h1>${esc(company.name)} 프로필</h1><ul class="meta">${meta}</ul>${overviewOnly}${kpis}</header>`
     + `<div class="pf-items" id="pf-overview">${overview}</div>`
     + (analysis ? `<h2 class="pf-part" id="pf-analysis">재무현황 분석</h2><div class="pf-items">${analysis}</div>` : "")
     + (extra ? `<h2 class="pf-part" id="pf-extra">추가 정보</h2><div class="pf-items">${extra}</div>` : "")
