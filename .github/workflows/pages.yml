@@ -88,7 +88,6 @@ jobs:
 
       - name: Restore saved data
         id: restore
-        if: ${{ steps.plan.outputs.collect == 'false' }}
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -111,6 +110,10 @@ jobs:
             echo "collect=false" >> "$GITHUB_OUTPUT"
             echo "저장된 데이터 사용: ${{ steps.restore.outputs.cache-matched-key }}"
           fi
+
+      - name: Keep existing profiles before collection
+        if: ${{ steps.need.outputs.collect == 'true' && steps.restore.outputs.cache-matched-key != '' }}
+        run: cp site/data/profiles.js "$RUNNER_TEMP/previous-profiles.js"
 
       - uses: actions/setup-python@v5
         with:
@@ -136,16 +139,6 @@ jobs:
         # 351곳 연간·분기·임직원 조회로 40분 안팎 걸린다. 여유를 둔다
         timeout-minutes: 75
         run: python scripts/build_financials.py
-
-      # 둘 다 성공했을 때만 저장한다(실패한 반쪽 데이터가 다음 배포에 쓰이지 않게)
-      - name: Save collected data
-        if: ${{ steps.profiles.outcome == 'success' && steps.financials.outcome == 'success' }}
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            site/data/profiles.js
-            site/data/financials.js
-          key: site-data-v2-${{ github.run_id }}
 
       # 새로 수집하다 한쪽이 실패하면, 실패한 쪽은 지난번 저장 값으로 되돌린다(기본 틀 파일이 배포되지 않게)
       - name: Keep fresh results before fallback
@@ -181,13 +174,13 @@ jobs:
           COLLECT_LISTED: ${{ steps.plan.outputs.listed }}
         run: |
           if [ "$COLLECT_LISTED" = "true" ]; then
-            python scripts/fill_listed_profiles.py --collect
+            python scripts/fill_listed_profiles.py --collect --previous "$RUNNER_TEMP/previous-profiles.js"
           else
-            python scripts/fill_listed_profiles.py
+            python scripts/fill_listed_profiles.py --previous "$RUNNER_TEMP/previous-profiles.js"
           fi
 
-      - name: Cache new listed profiles
-        if: ${{ steps.plan.outputs.listed == 'true' && steps.need.outputs.collect == 'false' }}
+      - name: Save collected profiles and financials
+        if: ${{ (steps.profiles.outcome == 'success' && steps.financials.outcome == 'success') || (steps.plan.outputs.listed == 'true' && steps.need.outputs.collect == 'false') }}
         uses: actions/cache/save@v4
         with:
           path: |

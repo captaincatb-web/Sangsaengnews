@@ -9,6 +9,7 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from pathlib import Path
 
 from build_company_profiles import (
     ANNUAL, COMPANIES_PATH, PROFILES_PATH, ROOT_DIR, DartUnreachable,
@@ -22,22 +23,30 @@ def enrich_annual(profile, corp, api_key):
     year = date.today().year - 1
     try:
         years = annual_by_year(statement_rows(api_key, corp, year, ANNUAL), year)
-        if not years.get(year, {}).get("매출액"):
+        if years.get(year, {}).get("매출액") is None:
             year -= 1
             years = annual_by_year(statement_rows(api_key, corp, year, ANNUAL), year)
     except DartUnreachable:
         return False
-    if not years.get(year, {}).get("매출액"):
+    if years.get(year, {}).get("매출액") is None:
         return False
     profile.update(fin_source="annual", report_year=year)
     financial_sections(profile, years, year)
     return True
 
 
-def main(collect):
+def main(collect, previous=None):
     profiles = published_data(PROFILES_PATH, "COMPANY_PROFILES") or {}
     updated = published_data(PROFILES_PATH, "COMPANY_PROFILES_UPDATED") or ""
-    roster = dict(re.findall(r'\[\s*"[^"]+"\s*,\s*"(\d{8})"\s*,\s*"([0-9A-Z]{6})"', COMPANIES_PATH.read_text(encoding="utf-8")))
+    roster = dict(re.findall(r'\[\s*"[^"]+"\s*,\s*"(\d{8})"\s*,\s*"([0-9A-Z]{6})?"', COMPANIES_PATH.read_text(encoding="utf-8")))
+    if previous:
+        cached = published_data(previous, "COMPANY_PROFILES") or {}
+        for corp, profile in cached.items():
+            if corp not in roster or (profile.get("stock_code") and roster[corp] != profile["stock_code"]):
+                continue
+            current = profiles.get(corp)
+            if current is None or (profile.get("financials") and not current.get("financials")):
+                profiles[corp] = profile
     snapshot = json.loads(SOURCE.read_text(encoding="utf-8"))
     new = {}
     for corp, overview in snapshot.items():
@@ -61,4 +70,6 @@ def main(collect):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collect", action="store_true", help="이번에 추가된 기업의 연간 재무제표를 OpenDART에서 수집")
-    main(parser.parse_args().collect)
+    parser.add_argument("--previous", type=Path, help="수집이 비어 있는 기업을 보완할 이전 프로필")
+    args = parser.parse_args()
+    main(args.collect, args.previous)
