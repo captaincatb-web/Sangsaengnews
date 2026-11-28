@@ -51,6 +51,6 @@ chk("CSV 핵심(CORE_*)과 화면 명단의 종목코드·분류·구분이 전�
 chk("CSV 별도 관리(HOLD/OSAT/DIST)와 화면 managed가 일치", {m["c"]: m["g"] for m in caps["managed"]} == {r["stock_code"]: {"HOLD_REVIEW": "H", "SEPARATE_OSAT": "O", "SEPARATE_DISTRIBUTION": "D"}[r["implementation_group"]] for r in src if not r["implementation_group"].startswith("CORE")})
 comp = open(f"{DATA}/companies.js", encoding="utf-8").read(); prof = {code: corp for _, corp, code in re.findall(r'\[\s*"([^"]+)"\s*,\s*"(\d{8})"\s*,\s*"(\d{6})?"', comp) if code}
 links = {r["c"]: r["corp"] for r in mst["rows"] if r["corp"]}
-chk("프로필·재무 분석 링크는 종목코드가 정확히 같은 기업에만 연결(DART 고유번호 일치)", all(prof.get(c) == corp for c, corp in links.items()) and len(links) == sum(1 for c in byc if c in prof), f"링크 {len(links)}곳")
+chk("프로필·재무 분석 링크는 종목코드가 정확히 같은 기업에만 연결(DART 고유번호 일치)", links == {r["c"]: prof[r["c"]] for r in mst["rows"] if r["c"] in prof}, f"링크 {len(links)}곳")
 chk("링크 대상은 핵심·별도 관리 명단에 있는 종목", set(links) <= {r["c"] for r in mst["rows"]})
 sys.exit(0 if ok else 1)

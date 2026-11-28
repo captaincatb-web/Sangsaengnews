@@ -813,6 +813,69 @@ def load_companies() -> dict:
     return out
 
 
+def published_data(path: Path, variable: str):
+    """Read a JSON assignment from a generated site data file."""
+    if not path.exists():
+        return None
+    match = re.search(rf"^window\.{variable}\s*=\s*(.+);$", path.read_text(encoding="utf-8"), re.M)
+    return json.loads(match[1]) if match else None
+
+
+def fill_dashboard_profiles():
+    """Use published OpenDART figures for new profiles awaiting a full collection."""
+    data = PROFILES_PATH.parent
+    profiles = published_data(PROFILES_PATH, "COMPANY_PROFILES") or {}
+    financials = published_data(data / "financials.js", "COMPANY_FINANCIALS") or []
+    market = published_data(data / "market.js", "MARKET") or {}
+    groups = COMPANIES_PATH.read_text(encoding="utf-8")
+    added_groups = re.search(r'\bid:\s*"g4"', groups)
+    if not added_groups:
+        return
+    added_codes = set(re.findall(r'\[\s*"[^"]+",\s*"(\d{8})"', groups[added_groups.start():]))
+    fields = {"매출액": "s", "영업이익": "o", "당기순이익": "ni",
+              "총자산": "ta", "부채총계": "tl", "자본총계": "te"}
+    filled = 0
+    for row in financials:
+        code = row["c"]
+        years = row["y"]
+        if code not in added_codes or code in profiles or not years:
+            continue
+        values = {name: row.get(key, [None] * len(years)) for name, key in fields.items()}
+        margins = [
+            round(100 * op / sales, 1) if op is not None and sales else None
+            for sales, op in zip(values["매출액"], values["영업이익"])
+        ]
+        month = row.get("mt") or "12"
+        entry = {
+            "stock_name": row["n"], "corp_cls": row.get("cls", ""),
+            "adres": row.get("ad", ""), "acc_mt": month,
+            "report_year": years[-1] - (int(month) != 12),
+            "fin_source": "audit" if row.get("src") == "감사보고서" else "annual",
+            "financials": {"years": years, "rows": values},
+            "performance": {"years": years, "매출액": values["매출액"],
+                            "영업이익": values["영업이익"], "영업이익률": margins},
+        }
+        quote = market.get("list", {}).get(code)
+        if quote:
+            entry["market"] = {"price": quote.get("price"), "cap": quote.get("cap"), "date": market.get("updated")}
+        profiles[code] = entry
+        filled += 1
+
+    if filled:
+        updated = published_data(PROFILES_PATH, "COMPANY_PROFILES_UPDATED") or ""
+        write_profiles(profiles, updated)
+    print(f"경영 정보로 보완한 기업 프로필: {filled}곳")
+
+
+def write_profiles(profiles, updated):
+    PROFILES_PATH.write_text(
+        "// scripts/build_company_profiles.py 가 생성한 파일입니다. 직접 수정하지 마세요.\n"
+        f"window.COMPANY_PROFILES = {json.dumps(profiles, ensure_ascii=False, separators=(',', ':'))};\n"
+        f'window.COMPANY_PROFILES_UPDATED = "{updated}";\n',
+        encoding="utf-8",
+    )
+
+
 def print_review(profiles: dict, companies: dict):
     """회사마다 화면 항목이 채워졌는지 한 줄로 남긴다 (Actions 로그에서 빠진 곳을 찾기 위해)."""
     print("===== 항목 점검 =====")
@@ -883,15 +946,13 @@ def main() -> int:
     print_review(ordered, companies)
     print_history_full(ordered, companies)
     updated = datetime.now().strftime("%Y-%m-%d")
-    PROFILES_PATH.write_text(
-        "// scripts/build_company_profiles.py 가 생성한 파일입니다. 직접 수정하지 마세요.\n"
-        f"window.COMPANY_PROFILES = {json.dumps(ordered, ensure_ascii=False, separators=(',', ':'))};\n"
-        f'window.COMPANY_PROFILES_UPDATED = "{updated}";\n',
-        encoding="utf-8",
-    )
+    write_profiles(ordered, updated)
     print(f"{len(ordered)}개 기업 정보를 저장했습니다: {PROFILES_PATH}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.argv[1:] == ["--fill-dashboard-missing"]:
+        fill_dashboard_profiles()
+    else:
+        sys.exit(main())

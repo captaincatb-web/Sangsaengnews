@@ -285,6 +285,9 @@ jobs:
           path: .lastgood
           key: semi-caps-${{ github.run_id }}
 
+      - name: Fill missing new profiles with published financials
+        run: python scripts/build_company_profiles.py --fill-dashboard-missing
+
       - name: Build data freshness manifest
         env:
           CAPS_OUTCOME: ${{ steps.caps.outputs.state || steps.caps.outcome }}

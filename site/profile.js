@@ -367,7 +367,7 @@
   ].join("");
 
   // ---------- 맺음: 표시하지 않은 항목, 참고 ----------
-  const missingNote = p.corp_name
+  const missingNote = p.corp_name || p.financials
     ? `<p class="pf-missing">공시로 확인할 수 없어 표시하지 않은 항목: ${[...missing].join(", ")}</p>`
     : `<p class="pf-missing">아직 DART 데이터를 받지 못했습니다. 월~금 오후 11시에 갱신됩니다.</p>`;
 
