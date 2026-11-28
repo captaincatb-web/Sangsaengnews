@@ -108,6 +108,7 @@
     + (financialRow ? `<li data-nocopy><a href="dashboard.html?co=${esc(code)}#company">경영분석</a></li>` : "")
     + (mapAvailable ? `<li data-nocopy><a href="${esc(search.mapLink(company.name,{country:"KR"}))}">사업장 지도</a></li>` : "")
     + (reading ? `<li data-nocopy><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#t-${reading[1]}">실리콘 서재 · ${reading[0]}</a></li>` : "")
+    + (/^https:\/\/dart\.fss\.or\.kr\/dsae001\/selectPopup\.ax\?selectKey=\d{8}$/.test(p.overview_source || "") ? `<li data-nocopy><a href="${esc(p.overview_source)}" target="_blank" rel="noopener">DART 기업개황</a></li>` : "")
     + (company.stockCode ? `<li data-nocopy><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${p.stock_name || company.name} 주가`)}" target="_blank" rel="noopener">네이버 증권<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>` : "")
     + `<li data-nocopy><a href="https://dart.fss.or.kr/dsab001/main.do?autoSearch=Y&textCrpCik=${esc(code)}&textCrpNm=${encodeURIComponent(p.stock_name || company.name)}" target="_blank" rel="noopener">DART 공시<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>`;
 

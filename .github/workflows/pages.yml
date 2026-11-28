@@ -8,6 +8,8 @@ on:
     paths:
       - "site/**"
       - "scripts/build_company_profiles.py"
+      - "scripts/fill_listed_profiles.py"
+      - "scripts/data/listed-profile-overviews.json"
       - "scripts/build_financials.py"
       - "scripts/dart_documents.py"
       - "scripts/build_peers.py"
@@ -67,16 +69,21 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           collect=true
+          listed=false
           if [ "$SCHEDULE" = "30 22 * * 1-5" ]; then collect=false; fi  # 아침 보조 실행은 시세만
           if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' && git cat-file -e "$BEFORE" 2>/dev/null; then
             # 해외 비교·시장 정보 수집기는 매번 따로 돌리므로 바뀌어도 DART 전체 수집을 다시 하지 않는다
             changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
             echo "$changed"
             # Only DART collection inputs trigger the expensive full refresh. UI tests and freshness-manifest code do not.
-            if ! echo "$changed" | grep -qE '^(scripts/(build_company_profiles|build_financials|dart_documents)\.py|requirements\.txt$|site/data/(companies|universe)\.js$)'; then collect=false; fi
+            if echo "$changed" | grep -qx 'scripts/data/listed-profile-overviews.json'; then listed=true; fi
+            if ! echo "$changed" | grep -qE '^(scripts/(build_company_profiles|build_financials|dart_documents)\.py|requirements\.txt$|site/data/universe\.js$)' && {
+              [ "$listed" = "true" ] || ! echo "$changed" | grep -qx 'site/data/companies.js';
+            }; then collect=false; fi
           fi
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFRESH" = "false" ]; then collect=false; fi
           echo "collect=$collect" >> "$GITHUB_OUTPUT"
+          echo "listed=$listed" >> "$GITHUB_OUTPUT"
           echo "새로 수집: $collect"
 
       - name: Restore saved data
@@ -169,6 +176,25 @@ jobs:
           cp /tmp/fresh/*.js site/data/ 2>/dev/null || true
           echo "이전 값으로 대체: profiles=${{ steps.profiles.outcome }}, financials=${{ steps.financials.outcome }}, 복원 키=${{ steps.fallback.outputs.cache-matched-key }}"
 
+      - name: Verify and fill new listed profiles
+        env:
+          COLLECT_LISTED: ${{ steps.plan.outputs.listed }}
+        run: |
+          if [ "$COLLECT_LISTED" = "true" ]; then
+            python scripts/fill_listed_profiles.py --collect
+          else
+            python scripts/fill_listed_profiles.py
+          fi
+
+      - name: Cache new listed profiles
+        if: ${{ steps.plan.outputs.listed == 'true' && steps.need.outputs.collect == 'false' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            site/data/profiles.js
+            site/data/financials.js
+          key: site-data-v2-${{ github.run_id }}
+
       # 해외 비교 기업(DART·SEC·야후)과 시장 정보(네이버증권).
       # 화면만 고친 푸시는 저장해 둔 값을 그대로 쓰고(수집 12분 절약), 정기 실행·수동 실행·수집 코드 변경일 때만 새로 받는다.
       - name: Decide whether to collect peers and market data
@@ -183,7 +209,9 @@ jobs:
           if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' && git cat-file -e "$BEFORE" 2>/dev/null; then
             changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
             # Only peer/market collectors and their source lists require a refresh.
-            if ! echo "$changed" | grep -qE '^(scripts/(build_peers|peers_sec|build_market)\.py|scripts/peers_master\.csv|requirements\.txt$|site/data/(companies|universe|financials)\.js$)'; then run=false; fi
+            if ! echo "$changed" | grep -qE '^(scripts/(build_peers|peers_sec|build_market)\.py|scripts/peers_master\.csv|requirements\.txt$|site/data/(universe|financials)\.js$)' && {
+              echo "$changed" | grep -qx 'scripts/data/listed-profile-overviews.json' || ! echo "$changed" | grep -qx 'site/data/companies.js';
+            }; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "해외 비교·시장 정보 새로 수집: $run"

@@ -126,7 +126,10 @@
       const detail = pin.name + " · " + metricNames[metric] + " " + valueText(pin.value) + " · 분석 기업 " + fmtNum(pin.n) + "곳";
       button.title=detail+" (지역 집계 핀; 기업 위치 아님)";
       button.setAttribute("aria-label",detail+" · 지역 상세 보기");
-      button.textContent=pin.label;
+      const symbol = document.createElement("i");
+      symbol.className = "ph ph-stack";
+      symbol.setAttribute("aria-hidden","true");
+      button.append(symbol,pin.label);
       pinLayer.appendChild(button);
     }
   }
@@ -181,7 +184,8 @@
       const marker = window.L.marker([point[1], point[2]], {
         title:names, companyCount:companies.length,
         icon:window.L.divIcon({className:"sb-map-company-pin",
-          html:companies.length > 1 ? String(companies.length) : "", iconSize:[24,24], iconAnchor:[12,12]})
+          html:companies.length > 1 ? String(companies.length) : '<i class="ph ph-buildings" aria-hidden="true"></i>',
+          iconSize:[26,26], iconAnchor:[13,13]})
       });
       const popup = document.createElement("div");
       popup.className = "sb-map-company-popup";
@@ -369,7 +373,7 @@
       attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>'
     }).addTo(baseMap);
     companyLayer = L.markerClusterGroup ? L.markerClusterGroup({
-      maxClusterRadius:30,
+      maxClusterRadius:30,showCoverageOnHover:false,
       iconCreateFunction(cluster) {
         const count = cluster.getAllChildMarkers().reduce((sum, marker) => sum + marker.options.companyCount, 0);
         return L.divIcon({className:"sb-map-company-pin sb-map-company-cluster",

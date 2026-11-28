@@ -7,6 +7,9 @@
   const countryName = iso => displayNames.of(iso);
   const count = value => value.toLocaleString("ko-KR");
   const {fold: normalize, terms, companyName, companyKey, siteRoles: roles, headquartersAddress, isAtlasCompany} = window.SemiconductorSearch;
+  const roleIcons = {hq:"buildings",fab:"factory",packaging:"package",equipment:"gear-six",
+    materials:"cube",research:"flask",other:"map-pin"};
+  const iconHTML = icon => `<i class="ph ph-${icon}" aria-hidden="true"></i>`;
   const category = {장비:"equipment",부품:"materials",소재:"materials",O:"packaging",D:"other"};
   const registry = new Map();
   const sites = [], siteKeys = new Set(), markers = new Map();
@@ -81,7 +84,9 @@
   }
   function popup(row) {
     const card = element("div",null,"atlas-popup");
-    card.append(element("strong",row.name),element("p",description(row)));
+    const name = element("strong",row.name,"atlas-popup-title atlas-"+row.type);
+    name.insertAdjacentHTML("afterbegin",iconHTML(roleIcons[row.type]));
+    card.append(name,element("p",description(row)));
     details(card,row,row.owner);
     return card;
   }
@@ -96,8 +101,11 @@
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
       attribution:'<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>'
     }).addTo(map);
-    layer = L.markerClusterGroup ? L.markerClusterGroup({maxClusterRadius:42,iconCreateFunction(cluster) {
-      return L.divIcon({className:"atlas-dot atlas-cluster",html:count(cluster.getChildCount()),iconSize:[32,32],iconAnchor:[16,16]});
+    layer = L.markerClusterGroup ? L.markerClusterGroup({maxClusterRadius:52,showCoverageOnHover:false,iconCreateFunction(cluster) {
+      const total = count(cluster.getChildCount());
+      const width = Math.max(44,28+total.length*8);
+      return L.divIcon({className:"atlas-cluster",html:iconHTML("stack")+`<span aria-label="사업장 ${total}곳">${total}</span>`,
+        iconSize:[width,32],iconAnchor:[width/2,16]});
     }}) : L.layerGroup();
     layer.addTo(map);
   }
@@ -106,8 +114,8 @@
     markers.clear();
     layer.clearLayers();
     for (const site of matches.filter(hasCoordinates)) {
-      const marker = L.marker([site.lat,site.lng],{title:site.name,
-        icon:L.divIcon({className:"atlas-dot atlas-"+site.type,iconSize:[16,16],iconAnchor:[8,8]})
+      const marker = L.marker([site.lat,site.lng],{title:site.name,alt:roles[site.type]+" · "+site.name,
+        icon:L.divIcon({className:"atlas-pin atlas-"+site.type,html:iconHTML(roleIcons[site.type]),iconSize:[30,30],iconAnchor:[15,34],popupAnchor:[0,-32]})
       }).bindPopup(() => popup(site),{maxWidth:310});
       markers.set(site,marker);
     }
@@ -136,6 +144,8 @@
       if (listMode === "site") {
         const title = element(markers.has(item) ? "button" : "strong",item.name);
         if (markers.has(item)) { title.type = "button"; title.addEventListener("click",() => focusSite(item)); }
+        title.classList.add("atlas-result-title","atlas-"+item.type);
+        title.insertAdjacentHTML("afterbegin",iconHTML(roleIcons[item.type]));
         li.append(title,element("p",description(item)+(hasCoordinates(item) ? "" : " · 좌표 미확인")));
         details(li,item,item.owner);
       } else {
@@ -153,6 +163,9 @@
     const iso = $("country").value;
     const area = iso === "KR" ? $("province").value : "";
     const role = $("type").value;
+    for (const key of $("legend").querySelectorAll("[data-role]")) {
+      key.setAttribute("aria-pressed",String(key.dataset.role === role));
+    }
     $("province-filter").hidden = iso !== "KR";
     const queryTerms = terms($("query").value);
     const matchesText = fields => {
@@ -224,7 +237,17 @@
       li.append(" · "+note);
       $("sources").append(li);
     }
-    for (const [id,label] of Object.entries(roles)) $("legend").append(element("span",label,"atlas-"+id));
+    for (const [id,label] of Object.entries(roles)) {
+      const key = element("button",label,"atlas-"+id);
+      key.type = "button";
+      key.dataset.role = id;
+      key.insertAdjacentHTML("afterbegin",iconHTML(roleIcons[id]));
+      key.addEventListener("click",() => {
+        $("type").value = $("type").value === id ? "" : id;
+        applyFilters();
+      });
+      $("legend").append(key);
+    }
     render();
     if (params.get("focus") === "1") {
       const target = matches.find(site => normalize(site.name+" "+(site.address || "")) === normalize($("query").value));

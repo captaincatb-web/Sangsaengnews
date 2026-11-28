@@ -9,7 +9,7 @@ D = Path(__file__).resolve().parent.parent / "site" / "data"
 load = lambda p, v: json.loads(re.search(rf"window\.{v}\s*=\s*(\{{.*\}});", (D / p).read_text(encoding="utf-8"), re.S).group(1))
 caps = load("semi_caps.js", "SEMI_CAPS")
 comp = (D / "companies.js").read_text(encoding="utf-8")
-prof = {code: (name, corp) for name, corp, code in re.findall(r'\[\s*"([^"]+)"\s*,\s*"(\d{8})"\s*,\s*"(\d{6})?"', comp) if code}
+prof = {code: (name, corp) for name, corp, code in re.findall(r'\[\s*"([^"]+)"\s*,\s*"(\d{8})"\s*,\s*"([0-9A-Z]{6})?"', comp) if code}
 fin134 = len(re.findall(r'^\s*\[\s*"[^"]+"\s*,\s*"[^"]*"', (D / "universe.js").read_text(encoding="utf-8"), re.M))
 rows = []
 for r in caps["rows"]:
