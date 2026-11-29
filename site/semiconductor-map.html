@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.page.css">
   <script src="theme.page.js?v=20261129"></script>
-  <link rel="stylesheet" href="navigation.shared.css?v=20261130">
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130b">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="anonymous">
   <link rel="stylesheet" href="semiconductor-map.css">
@@ -120,12 +120,12 @@
           <div id="atlas-map" aria-label="반도체 사업장 지도"></div>
           <p id="atlas-map-key"><i class="ph ph-stack" aria-hidden="true"></i> 숫자가 표시된 묶음을 누르면 확대됩니다.</p>
         </div>
-        <aside class="atlas-panel" aria-label="검색 결과">
+        <section class="atlas-panel" aria-label="검색 결과">
           <div class="atlas-switch"><button type="button" id="atlas-by-site" aria-pressed="true">사업장</button><button type="button" id="atlas-by-company" aria-pressed="false">기업·기관</button></div>
           <p id="atlas-status" role="status">사업장 자료를 불러오는 중…</p>
           <ol id="atlas-results"></ol>
           <button type="button" id="atlas-more" hidden>더 보기</button>
-        </aside>
+        </section>
       </div>
     </section>
     <section class="atlas-card atlas-guide" id="atlas-guide" aria-labelledby="atlas-guide-title">
