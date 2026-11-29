@@ -117,6 +117,23 @@
         </div>
       </section>
     </section>
+    <section class="home-stats" aria-label="수록 현황">
+      <dl>
+        <div><dt>핵심 소부장 상장사</dt><dd><b data-stat="core">160</b>곳</dd></div>
+        <div><dt>재무 분석 대상</dt><dd><b data-stat="fin134">134</b>곳</dd></div>
+        <div><dt>DART 프로필</dt><dd><b data-stat="profile">214</b>곳</dd></div>
+        <div><dt>분기 실적 범위</dt><dd><b>'24.1Q</b>~최근</dd></div>
+      </dl>
+    </section>
+    <section class="home-section" aria-labelledby="home-goal">
+      <div class="home-section-heading"><h2 id="home-goal">무엇을 알고 싶으세요?</h2></div>
+      <div class="home-goals">
+        <a href="companies.html"><i class="ph ph-buildings" aria-hidden="true"></i><strong>이 회사는 어떤 곳?</strong><small>사업 내용·주소·공시를 한 화면에서</small><span>기업 프로필 <i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>
+        <a href="pair-compare.html"><i class="ph ph-columns" aria-hidden="true"></i><strong>두 회사를 견주면?</strong><small>같은 품목 업체의 매출·영업이익 대조</small><span>업체 비교 <i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>
+        <a href="dashboard.html"><i class="ph ph-chart-line-up" aria-hidden="true"></i><strong>업계 흐름은?</strong><small>분기 실적 추이와 지역별 기업 분포</small><span>소부장 경영 정보 <i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>
+        <a href="growth-comparison.html"><i class="ph ph-trend-up" aria-hidden="true"></i><strong>어디가 크고 있나?</strong><small>성장률과 수익성을 분류별로</small><span>성장 분석 <i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>
+      </div>
+    </section>
     <section class="home-section" aria-labelledby="home-explore">
       <div class="home-section-heading"><h2 id="home-explore">산업 탐색</h2><a href="guide.html">자료와 지표 읽는 법 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
       <form class="site-search-form home-search-form" role="search" action="search.html">
@@ -162,8 +179,19 @@
         <a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbook?book=FIN"><strong>공시로 읽는 반도체 기업</strong><small>사업보고서와 재무제표를 같은 기준으로 비교하기</small></a>
       </div>
     </section>
+    <section class="home-section" aria-labelledby="home-trust">
+      <div class="home-section-heading"><h2 id="home-trust">데이터는 이렇게 만듭니다</h2><a href="guide.html">출처와 지표 정의 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
+      <ol class="home-steps">
+        <li><strong>공시 수집</strong><small>금융감독원 OpenDART의 사업·분기·반기보고서를 평일 자동 수집합니다.</small></li>
+        <li><strong>같은 기준으로 정리</strong><small>회계기간·연결/개별·통화를 맞추고, 누적 공시는 분기 값으로 환산합니다.</small></li>
+        <li><strong>합산·비교</strong><small>기업별 성장률을 평균하지 않고 금액을 합산해 계산합니다. 빠진 회사는 사유를 표시합니다.</small></li>
+        <li><strong>기준일 공개</strong><small>각 화면 아래에 데이터 기준일과 수집 상태를 표시합니다.</small></li>
+      </ol>
+    </section>
   </main>
   <footer class="home-footer"><span>소부장 분석</span><a href="guide.html">이용안내 및 출처</a></footer>
+  <script src="data/master.js"></script>
+  <script>(function(){var p=(window.SEMI_MASTER||{}).populations||{};document.querySelectorAll("[data-stat]").forEach(function(e){var n=(p[e.dataset.stat]||{}).n;if(n)e.textContent=n})})()</script>
   <script src="site-menu.js?v=20261129"></script>
 </body>
 </html>
