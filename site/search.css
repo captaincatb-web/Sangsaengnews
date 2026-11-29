@@ -28,3 +28,4 @@
 .search-help strong{color:var(--text)}
 .search-help kbd{padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font-size:12px;background:var(--subtle,#f2f4f7)}
 .search-main section[id]{scroll-margin-top:16px}
+.nf-links{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:24px 0 0}.nf-links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);font-weight:700}.nf-links a:hover{background:var(--brand-soft,var(--primary-5));color:var(--brand,var(--primary-text))}

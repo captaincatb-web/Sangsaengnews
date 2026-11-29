@@ -195,7 +195,7 @@
 .pc-insight-filters{margin:0 0 0 auto;flex:0 1 auto;flex-wrap:wrap;gap:6px;justify-content:flex-end;overflow:visible}
 .pc-insight-filters .db-sel{flex:0 0 auto;min-width:0;padding:3px 8px;column-gap:6px;border-radius:7px;background:var(--bg)}
 .pc-insight-filters .db-sel i{font-size:15px}
-.pc-insight-filters .db-sel span{font-size:10px;line-height:1.2}
+.pc-insight-filters .db-sel span{font-size:11px;line-height:1.2}
 .pc-insight-filters .db-sel select,.pc-insight-filters .pc-exc-btn{font-size:12.5px;padding-right:14px}
 .pc-insight-filters .pc-exc-btn{max-width:130px}
 .pc-insight-filters .db-sel::after,.pc-insight-filters .pc-exc-btn::after{right:6px;width:5px;height:5px}

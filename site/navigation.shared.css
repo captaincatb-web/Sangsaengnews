@@ -179,3 +179,34 @@ body.db > .site-footer{grid-column:1/-1}
 }
 .with-side .pf-bar .back{display:none}
 .with-side .pf-bar{justify-content:flex-end}
+
+/* ===== 공통 품질 보정 (2026-11 점검) ===== */
+/* 본문 바로가기: 모든 화면에서 같은 모양 */
+a.skip{position:absolute;left:12px;top:-60px;z-index:200;padding:10px 14px;border-radius:10px;background:var(--brand,#185a52);color:#fff;font-weight:700;text-decoration:none}
+a.skip:focus{top:12px}
+/* 키보드 초점은 모든 화면에서 같은 청록 윤곽 */
+:where(a,button,summary,select,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--brand,#185a52);outline-offset:2px}
+/* 바닥글·섹션 머리 링크의 터치 영역 */
+.site-footer nav a{display:inline-flex;align-items:center;min-height:36px}
+.home-section-heading>a{display:inline-flex;align-items:center;min-height:36px}
+details>summary{min-height:36px;cursor:pointer}
+/* 아주 작은 글자(10px)를 최소 11px로 */
+.home-atlas-image>a{font-size:11px!important}
+/* 표 숫자는 자리 맞춤 */
+table td,table th{font-variant-numeric:tabular-nums}
+/* 긴 한글 단어가 어색하게 끊기지 않게 */
+main :is(p,li,dd,td,h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}
+/* 선택 영역 색 */
+::selection{background:color-mix(in srgb,var(--brand,#1f6f66) 22%,transparent)}
+/* 움직임 줄이기 설정 존중 */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* 모바일 표 안 링크·헤더 정렬 버튼의 터치 영역 */
+@media (max-width:860px){
+ main table a{display:inline-block;padding-block:6px}
+ main table th button{min-height:32px}
+ input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
+}
+/* 인쇄: 메뉴·바닥글 없이 본문만 */
+@media print{header.krds-header,.local-side,.site-side,.db-side,.site-footer,a.skip,.home-motion{display:none!important}
+ .with-side,body.db{display:block!important}}
+main small{font-size:max(11px,.85em)}
