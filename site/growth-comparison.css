@@ -55,3 +55,8 @@ body.db .db-main .db-top>div>p.gc-key{display:flex;-webkit-line-clamp:unset;line
 .gc-co-tools input::placeholder{color:var(--text-3);opacity:1}
 .gc-co-tbl tbody th small.co-calc{color:var(--gc-ink-2);font-weight:600}
 .co-calc-note b{color:var(--gc-ink-2)}
+/* 필터: 다른 분석 화면과 같은 호버·초점, 모바일은 두 칸씩 */
+.gc-filters .db-sel:hover{border-color:var(--brand-line,var(--brand))}
+.gc-filters .db-sel:focus-within{border-color:var(--brand)}
+@media(max-width:860px){.gc-filters{flex-wrap:wrap;overflow:visible}.gc-filters .db-sel{flex:1 1 calc(50% - 8px);min-width:0}}
+@media(max-width:860px){.gc-co-tbl thead button,.cp-tbl thead th button,.cm-tbl thead th button{display:inline-flex;align-items:center;min-height:40px}}

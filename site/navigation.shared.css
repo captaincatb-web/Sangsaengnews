@@ -203,7 +203,7 @@ main :is(p,li,dd,td,h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}
 /* 모바일 표 안 링크·헤더 정렬 버튼의 터치 영역 */
 @media (max-width:860px){
  main table a{display:inline-block;padding-block:6px}
- main table th button{min-height:32px}
+ main table th button{display:inline-flex;align-items:center;min-height:40px;padding-block:6px}
  input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
 }
 /* 인쇄: 메뉴·바닥글 없이 본문만 */
