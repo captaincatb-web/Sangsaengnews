@@ -9,7 +9,7 @@
   // ── 종목 목록: 협력사 그룹(종목코드 있는 곳) + 소부장 시가총액 명단 + 대표 종목 ──
   const map = new Map();
   const add = (code, name, corp, extra) => {
-    if (!/^\d{6}$/.test(code || "")) return;
+    if (!/^[0-9A-Z]{6}$/.test(code || "")) return;
     const cur = map.get(code) || { code, name, corp: "", group: "", cap: null, price: null, market: "" };
     map.set(code, Object.assign(cur, { name: cur.name || name }, corp ? { corp } : {}, extra || {}));
   };
@@ -21,7 +21,7 @@
   const fin = new Map((window.COMPANY_FINANCIALS || []).map((r) => [r.c, r]));
   const capAsOf = (window.SEMI_CAPS || {}).asOf || "";
 
-  let cur = null;
+  let cur = null, market, roomMode = "market";
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   $("sr-asof").value = today;
 
@@ -51,7 +51,7 @@
     if (!cur) return;
     if (push) history.replaceState(null, "", `?code=${cur.code}${location.hash}`);
     $("sr-job").value = jobId(cur, $("sr-asof").value || today);
-    renderHead(); renderPrompt(); renderList(); resetRoom();
+    renderHead(); renderPrompt(); renderList(); showMarket();
     document.title = `${cur.name} 종목 리포트 | 소부장 분석`;
   }
 
@@ -103,7 +103,7 @@ ${ROLES.map(([id, g, r], i) => `- ${String(i + 1).padStart(2, " ")}. ${g} · ${r
 - 계산 값: 산식과 사용한 기간(예: RSI = 14일 평균 상승폭 ÷ (평균 상승폭 + 평균 하락폭) × 100).
 - 지지선: 기준일 전 20거래일의 최저가와 그 날짜. 저항선: 같은 기간 최고가와 날짜. 빗각: 두 고점 또는 두 저점의 날짜·가격.
 - 뉴스: 발표 날짜, 제목, 확인한 핵심 문장 한 줄.
-- 수급: 최근 5거래일 개인·외국인·기관 순매수(주)와, 세 주체 합이 0 근처인지 검산한 결과.
+- 수급: 최근 5거래일 개인·외국인·기관 순매수(주)와 원문 대조 결과. 기타 투자자 수급이 별도 집계될 수 있으므로 세 주체의 합계를 0으로 맞추지 말 것.
 - 자료를 확보하지 못하면 그 칸에 미확인 사유를 적어 줘. 추정 값을 만들지 마.
 
 4) 기록 파일
@@ -114,7 +114,13 @@ ${ROLES.map(([id, g, r], i) => `- ${String(i + 1).padStart(2, " ")}. ${g} · ${r
 - 확인된 카드만으로 결론을 두 문장으로 정리해 줘.
 - 보드에서 결과 카드를 다시 열어 화면의 가격·문장·원문 링크와 대조하고, 다른 값이 있으면 목록으로 알려 줘.`;
   }
-  ["sr-job", "sr-asof"].forEach((id) => $(id).addEventListener("input", () => { if (id === "sr-asof") $("sr-job").value = jobId(cur, $("sr-asof").value || today); renderPrompt(); }));
+  ["sr-job", "sr-asof"].forEach((id) => $(id).addEventListener("input", () => {
+    if (id === "sr-asof") {
+      $("sr-job").value = jobId(cur, $("sr-asof").value || today);
+      if (roomMode === "market") showMarket();
+    }
+    renderPrompt();
+  }));
   $("sr-copy").addEventListener("click", async () => {
     const text = $("sr-prompt").textContent;
     try { await navigator.clipboard.writeText(text); $("sr-copied").textContent = "지시문을 복사했습니다. Claude Code에 붙여 넣으세요."; }
@@ -140,6 +146,8 @@ ${ROLES.map(([id, g, r], i) => `- ${String(i + 1).padStart(2, " ")}. ${g} · ${r
   function load(json, sample) {
     if (!json || !Array.isArray(json.agents) || !Array.isArray(json.events) || typeof json.cards !== "object") throw new Error("형식이 맞지 않습니다(agents·events·cards 필요).");
     rep = json;
+    roomMode = "record";
+    $("sr-market-meta").hidden = true;
     const code = json.stock && json.stock.code;
     if (code && map.has(code) && (!cur || cur.code !== code)) { cur = map.get(code); renderHead(); renderPrompt(); renderList(); }
     $("sr-banner").hidden = !sample;
@@ -217,14 +225,75 @@ ${ROLES.map(([id, g, r], i) => `- ${String(i + 1).padStart(2, " ")}. ${g} · ${r
       $("sr-news").append(li); typeInto(li.querySelector("q"), n.quote || "", cEl);
     }
     if (role === "flow-table" && Array.isArray(card.flow)) {
-      const mx = Math.max(...card.flow.flatMap((r) => [r.indiv, r.foreign, r.inst].map((v) => Math.abs(+v || 0)))) || 1;
-      const cellH = (v) => `<td><span class="sr-bar ${+v >= 0 ? "up" : "down"}" style="--w:${Math.round(Math.abs(+v || 0) / mx * 100)}%"></span>${num(v)}</td>`;
-      card.flow.forEach((r, i) => timers.push(setTimeout(() => $("sr-flow").tBodies[0].insertAdjacentHTML("beforeend", `<tr><td>${esc(String(r.date).slice(5))}</td>${cellH(r.indiv)}${cellH(r.foreign)}${cellH(r.inst)}</tr>`), i * 220)));
+      flowRows(card.flow).forEach((row, i) => timers.push(setTimeout(() =>
+        $("sr-flow").tBodies[0].insertAdjacentHTML("beforeend", row), i * 220)));
     }
     if (role === "flow-check" && card.values) $("sr-ana").insertAdjacentHTML("beforeend", `<p class="sr-ana-row"><span>수급 검산</span><b>${esc(card.values.map((v) => `${v.value}${v.unit || ""}`).join(" · "))}</b></p>`);
     if (role === "ana-rsi" && card.rsi != null) $("sr-ana").insertAdjacentHTML("beforeend", `<div class="sr-gauge"><span>RSI(14)</span><b>${num(card.rsi, 1)}</b><i style="--p:${Math.min(100, Math.max(0, +card.rsi))}%"></i><small>${+card.rsi >= 70 ? "과열 구간" : +card.rsi <= 30 ? "침체 구간" : "중립 구간"}</small></div>`);
     if (role === "ana-ma20" && card.ma20) { const m = card.ma20, d = (m.close / m.ma - 1) * 100; $("sr-ana").insertAdjacentHTML("beforeend", `<p class="sr-ana-row"><span>종가 / 20일선</span><b>${num(m.close)} / ${num(m.ma)}원</b><em class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "+" : ""}${d.toFixed(1)}%</em></p>`); }
   }
+
+  function flowRows(rows) {
+    const max = Math.max(1, ...rows.flatMap(row => [row.indiv, row.foreign, row.inst].map(v => Math.abs(Number(v) || 0))));
+    const cell = value => {
+      if (value == null || value === "" || !Number.isFinite(Number(value))) return '<td aria-label="미확인">–</td>';
+      const sign = Number(value) >= 0 ? "up" : "down";
+      return `<td><span class="sr-bar ${sign}" style="--w:${Math.round(Math.abs(value) / max * 100)}%"></span>${num(value)}</td>`;
+    };
+    return rows.map(row => `<tr><td>${esc(String(row.date).slice(5))}</td>${cell(row.indiv)}${cell(row.foreign)}${cell(row.inst)}</tr>`);
+  }
+
+  function showMarket() {
+    roomMode = "market";
+    rep = null;
+    $("sr-banner").hidden = true;
+    $("sr-play").disabled = true;
+    $("sr-market-meta").hidden = false;
+    resetRoom();
+
+    const note = $("sr-market-note");
+    const stats = $("sr-market-ohlc");
+    stats.hidden = true;
+    const sources = $("sr-market-sources");
+    sources.replaceChildren();
+    const ticker = cur.code;
+    const asof = $("sr-asof").value || today;
+    const data = market?.stocks?.[ticker];
+    const candles = (data?.candles || []).filter(row => row.d <= asof).slice(-30);
+    if (!candles.length) {
+      note.textContent = market === undefined ? "일별 시세와 수급을 불러오는 중입니다."
+        : market === null ? "시세 파일을 불러오지 못했습니다. 원문에서 확인할 수 있습니다."
+        : "선택한 종목·기준일에 수집된 일별 시세가 없습니다.";
+      if (market === undefined) return;
+    }
+    const source = (label, href) => {
+      const link = document.createElement("a");
+      link.href = href;
+      link.rel = "noopener";
+      link.target = "_blank";
+      link.textContent = label;
+      return link;
+    };
+    sources.append(
+      source("네이버 증권 일별 시세", `https://finance.naver.com/item/sise_day.naver?code=${ticker}`),
+      source("투자자별 순매수 원문", `https://finance.naver.com/item/frgn.naver?code=${ticker}`),
+    );
+    if (!candles.length) return;
+
+    const last = candles.at(-1);
+    const end = last.d;
+    const records = new Map((data.flow || []).map(row => [row.date, row]));
+    const rows = candles.slice(-5).map(row => records.get(row.d) || { date: row.d });
+    const verified = rows.filter(row => [row.indiv, row.foreign, row.inst].every(Number.isFinite)).length;
+    note.textContent = `거래 기준일 ${end} · 수급 확인 ${verified}/${rows.length}거래일 · 단위 주`;
+    stats.textContent = `시가 ${num(last.o)}원 · 고가 ${num(last.h)}원 · 저가 ${num(last.l)}원 · 종가 ${num(last.c)}원 · 거래량 ${num(last.v)}주`;
+    stats.hidden = false;
+    drawCandles(candles);
+    $("sr-chart-note").textContent = `일봉 ${candles.length}개 · ${candles[0].d} ~ ${end}`;
+    $("sr-flow").tBodies[0].innerHTML = flowRows(rows).join("");
+  }
+
+  $("sr-real").addEventListener("click", showMarket);
 
   function play() {
     if (!rep) return;
@@ -308,4 +377,11 @@ ${ROLES.map(([id, g, r], i) => `- ${String(i + 1).padStart(2, " ")}. ${g} · ${r
   const qcode = new URLSearchParams(location.search).get("code");
   select(map.has(qcode) ? qcode : "005930", false);
   $("sr-schema").textContent = JSON.stringify(template(), null, 2);
+  fetch("data/stock-report-market.json")
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null)
+    .then(data => {
+      market = data?.version === 1 ? data : null;
+      if (roomMode === "market") showMarket();
+    });
 })();

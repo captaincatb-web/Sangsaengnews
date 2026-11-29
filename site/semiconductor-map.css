@@ -34,7 +34,7 @@
 .atlas-cluster{gap:4px;font:700 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .atlas-cluster i{font-size:14px}
 .atlas-pin:focus-visible,.atlas-cluster:focus-visible{outline:3px solid #ffcf6a;outline-offset:2px}
-#atlas-map-key{margin:6px 2px 0;color:var(--text-2);font-size:.85rem}
+#atlas-position-status,#atlas-map-key{margin:6px 2px 0;color:var(--text-2);font-size:.85rem}
 .atlas-panel{padding:11px;border-left:1px solid var(--line);min-width:0}
 .atlas-switch{display:flex;gap:4px;background:var(--subtle);border-radius:9px;padding:4px}
 .atlas-switch button,#atlas-more{font:inherit;font-size:14px;font-weight:700;color:var(--text-2);background:transparent;border:1px solid transparent;border-radius:7px;padding:6px 10px;cursor:pointer}

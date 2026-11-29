@@ -188,7 +188,11 @@
     }
     $("companies").textContent = count(displayedCompanies.size);
     $("sites").textContent = count(matches.length);
-    $("pins").textContent = count(matches.filter(hasCoordinates).length);
+    const pinCount = matches.filter(hasCoordinates).length;
+    $("pins").textContent = count(pinCount);
+    $("position-status").textContent = matches.length
+      ? "검색 범위 · 지도 표시 " + count(pinCount) + "곳 · 좌표 미확인 " + count(matches.length - pinCount) + "곳"
+      : "";
     $("countries").textContent = count(countries.size);
     limit = 45;
     updatePins();

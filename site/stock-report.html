@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="theme.page.css">
   <script src="theme.page.js?v=20261129"></script>
   <link rel="stylesheet" href="navigation.shared.css?v=20261130b">
-  <link rel="stylesheet" href="stock-report.css">
+  <link rel="stylesheet" href="stock-report.css?v=2">
 </head>
 <body>
   <a class="skip" href="#content">본문 바로가기</a>
@@ -90,7 +90,7 @@
       <li><a href="#sr-check-sec"><i class="ph ph-check-square" aria-hidden="true"></i>결론·대조</a></li>
       <li><a href="#sr-schema-sec"><i class="ph ph-brackets-curly" aria-hidden="true"></i>기록 형식</a></li>
     </ul></nav>
-    <p class="local-side-note">이 화면은 지시문을 만들고 결과 기록을 재생합니다. 시세·수급 수집과 PMX 보드 기록은 Claude Code 에이전트가 실행합니다.</p>
+    <p class="local-side-note">일봉과 수급을 바로 확인하고, Claude Code에서 만든 PMX 작업 기록을 재생할 수 있습니다.</p>
   </aside>
   <main id="content" class="sr-main">
     <section class="sr-head" id="sr-head" aria-live="polite"></section>
@@ -117,13 +117,19 @@
         <h2 id="sr-room-title">9:16 작업실</h2>
         <div class="sr-actions">
           <label class="sr-btn"><i class="ph ph-upload-simple" aria-hidden="true"></i>기록 파일 열기<input type="file" id="sr-file" accept=".json,application/json" hidden></label>
+          <button type="button" class="sr-btn sr-btn-primary" id="sr-real"><i class="ph ph-chart-line" aria-hidden="true"></i>실제 시세 보기</button>
           <button type="button" class="sr-btn" id="sr-demo"><i class="ph ph-play-circle" aria-hidden="true"></i>예시로 재생</button>
           <button type="button" class="sr-btn" id="sr-play" disabled><i class="ph ph-play" aria-hidden="true"></i>재생</button>
           <label>속도 <select id="sr-speed"><option value="1">1배</option><option value="2" selected>2배</option><option value="4">4배</option></select></label>
         </div>
       </div>
-      <p class="sr-help">Claude Code가 저장한 기록 파일(report-작업번호.json)을 끌어다 놓거나 열면, 작업 번호의 진행 기록을 읽어 네 칸을 동시에 채웁니다. 커서에는 보고한 담당자 이름이 붙고, 화면에 쓰는 값은 그 담당자의 결과 카드에서 읽습니다.</p>
-      <p class="sr-banner" id="sr-banner" hidden></p>
+      <p class="sr-help">선택한 기준일의 일봉과 최근 5거래일 수급을 표시합니다. Claude Code 기록 파일을 열거나 끌어다 놓으면 담당자별 결과와 진행 기록을 재생합니다.</p>
+      <p class="sr-banner" id="sr-banner" role="status" hidden></p>
+      <div class="sr-market-meta" id="sr-market-meta">
+        <p id="sr-market-note" role="status">일별 시세와 수급을 불러오는 중입니다.</p>
+        <p id="sr-market-ohlc" hidden></p>
+        <div class="sr-links" id="sr-market-sources"></div>
+      </div>
       <div class="sr-room-wrap">
         <div class="sr-room" id="sr-room" aria-label="9:16 작업실 화면">
           <div class="sr-room-top"><b id="sr-room-name">종목</b><span id="sr-room-job">작업 번호 -</span></div>
@@ -166,7 +172,7 @@
   <script src="data/companies.js"></script>
   <script src="data/semi_caps.js"></script>
   <script src="data/financials.js"></script>
-  <script src="stock-report.js?v=1"></script>
+  <script src="stock-report.js?v=2"></script>
   <script src="site-menu.js?v=20261129"></script>
 </body>
 </html>

@@ -81,6 +81,41 @@ test("통합 검색: 첫 화면에서 종목코드 검색, 프로필 연결, 사
   }
 });
 
+test("종목 리포트: 실제 일봉과 수급을 표시하고 기준일과 재생 전환을 반영한다", async () => {
+  const { page, ctx, errs } = await open(390, "stock-report.html?code=005930");
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(SITE, "data/stock-report-market.json"), "utf8")).stocks["005930"];
+    const note = page.locator("#sr-market-note");
+    await page.waitForFunction(() => document.querySelector("#sr-market-note").textContent.includes("거래 기준일"));
+    const cutoff = await page.locator("#sr-asof").inputValue();
+    const candles = data.candles.filter(row => row.d <= cutoff).slice(-30);
+    const last = candles.at(-1);
+    assert.ok((await note.textContent()).includes(last.d));
+    assert.ok((await page.locator("#sr-market-ohlc").textContent()).includes(last.c.toLocaleString("ko-KR") + "원"));
+    assert.equal(await page.locator("#sr-chart .sr-grow").count(), candles.length);
+    assert.equal(await page.locator("#sr-flow tbody tr").count(), 5);
+    const flow = data.flow.find(row => row.date === last.d);
+    if (flow) {
+      const cells = page.locator("#sr-flow tbody tr").last().locator("td");
+      for (const [index, key] of ["indiv", "foreign", "inst"].entries()) {
+        assert.equal(await cells.nth(index + 1).textContent(), flow[key]?.toLocaleString("ko-KR") ?? "–");
+      }
+    }
+    assert.match(await page.locator("#sr-market-sources a").last().getAttribute("href"), /code=005930$/);
+    const prior = candles.at(-7).d;
+    await page.locator("#sr-asof").fill(prior);
+    assert.ok((await note.textContent()).includes(prior));
+    await page.locator("#sr-demo").click();
+    assert.equal(await note.isVisible(), false);
+    await page.locator("#sr-real").click();
+    assert.equal(await note.isVisible(), true);
+    assert.ok((await note.textContent()).includes(prior));
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
+
 test("첫 화면 모션: 모션 줄이기와 키보드 카드 전환", async () => {
   const { page, ctx, errs } = await open(390, "");
   try {

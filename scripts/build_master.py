@@ -9,7 +9,9 @@ D = Path(__file__).resolve().parent.parent / "site" / "data"
 load = lambda p, v: json.loads(re.search(rf"window\.{v}\s*=\s*(\{{.*\}});", (D / p).read_text(encoding="utf-8"), re.S).group(1))
 caps = load("semi_caps.js", "SEMI_CAPS")
 comp = (D / "companies.js").read_text(encoding="utf-8")
-prof = {code: (name, corp) for name, corp, code in re.findall(r'\[\s*"([^"]+)"\s*,\s*"(\d{8})"\s*,\s*"([0-9A-Z]{6})?"', comp) if code}
+profile_rows = re.findall(r'\[\s*"([^"]+)"\s*,\s*"(\d{8})"\s*,\s*"([0-9A-Z]{6})?"', comp)
+prof = {code: (name, corp) for name, corp, code in profile_rows if code}
+profile_total = len({corp for _, corp, _ in profile_rows})
 fin134 = len(re.findall(r'^\s*\[\s*"[^"]+"\s*,\s*"[^"]*"', (D / "universe.js").read_text(encoding="utf-8"), re.M))
 rows = []
 for r in caps["rows"]:
@@ -22,7 +24,8 @@ out = {"key": "종목코드(6자리 문자열)", "populations": {
     "core": {"label": "핵심 소부장 모집단(분류·시가총액 분석)", "n": sum(1 for r in rows if r["g"] in "EN")},
     "managed": {"label": "별도 관리(보류·OSAT·유통)", "n": sum(1 for r in rows if r["g"] in "HOD")},
     "fin134": {"label": "재무 분석 명단(universe.js, 이름 기준)", "n": fin134},
-    "profile": {"label": "DART 프로필 명단(companies.js 중 종목코드가 있는 상장사)", "n": len(prof)}},
+    "profile": {"label": "DART 프로필 명단(companies.js 중 종목코드가 있는 상장사)", "n": len(prof)},
+    "profileTotal": {"label": "기업 프로필 전체(상장·비상장)", "n": profile_total}},
     "coreWithProfile": sum(1 for r in rows if r["g"] in "EN" and r["corp"]), "rows": rows}
 (D / "master.js").write_text("// 자동 생성(scripts/build_master.py). 직접 수정하지 마세요. 모집단별 소속과 DART 연결 정보를 담은 기업 마스터입니다.\nwindow.SEMI_MASTER = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
 print({k: v["n"] for k, v in out["populations"].items()}, "핵심 중 프로필 연결", out["coreWithProfile"])

@@ -88,6 +88,7 @@
 .home-stats dl>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .home-stats dt{font-size:13px;color:var(--text-2)}
 .home-stats dd{margin:2px 0 0;font-size:15px;color:var(--text-2)}
+.home-stats dd small{display:block;font-size:12px}
 .home-stats dd b{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.04em;color:var(--text);margin-right:2px;font-variant-numeric:tabular-nums}
 .home-goals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .home-goals a{display:flex;flex-direction:column;gap:2px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;

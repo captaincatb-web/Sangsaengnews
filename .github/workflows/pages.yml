@@ -15,6 +15,7 @@ on:
       - "scripts/build_peers.py"
       - "scripts/peers_sec.py"
       - "scripts/build_market.py"
+      - "scripts/build_stock_report_market.py"
       - "scripts/peers_master.csv"
       - "scripts/company_highlights.py"
       - "scripts/build_data_status.py"
@@ -298,6 +299,33 @@ jobs:
         with:
           path: .lastgood
           key: semi-caps-${{ github.run_id }}
+
+      - name: Restore last stock-report market snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: .stock-report-cache
+          key: stock-report-market-none
+          restore-keys: stock-report-market-
+      - name: Apply stock-report market snapshot
+        run: |
+          if [ -s .stock-report-cache/market.json ]; then
+            cp .stock-report-cache/market.json site/data/stock-report-market.json
+          fi
+      - name: Refresh stock-report daily prices and flows
+        id: stock_report_market
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          python scripts/build_stock_report_market.py
+          mkdir -p .stock-report-cache
+          cp site/data/stock-report-market.json .stock-report-cache/market.json
+      - name: Keep latest stock-report snapshot
+        if: steps.stock_report_market.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .stock-report-cache
+          key: stock-report-market-${{ github.run_id }}
 
       - name: Fill missing new profiles with published financials
         run: python scripts/build_company_profiles.py --fill-dashboard-missing

@@ -99,3 +99,7 @@
 .sr-room{width:100%}
 .sr-list a{padding-right:8px}
 .sr-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.sr-market-meta { margin-block: 10px 14px; color: var(--text-2); font-size: 14px; }
+.sr-market-meta[hidden] { display: none; }
+.sr-market-meta p { margin: 0 0 4px; }
