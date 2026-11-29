@@ -46,7 +46,62 @@ async function overflowInfo(page) {
     const bad = [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > w + 1 && getComputedStyle(e).position !== "fixed" && !clipped(e); }).slice(0, 5).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)}#${e.id} right=${Math.round(e.getBoundingClientRect().right)}`);
     return `scrollWidth=${document.documentElement.scrollWidth} > ${w}; ${bad.join(" | ") || "원인 요소 미확인"}`; });
 }
-const PAGES = ["dashboard.html", "domestic.html#share", "compare.html", "index.html", "analysis2.html", "guide.html"];
+const PAGES = ["dashboard.html", "domestic.html#share", "compare.html", "companies.html", "analysis2.html", "guide.html"];
+
+test("통합 검색: 첫 화면에서 종목코드 검색, 프로필 연결, 사업장 조건을 지도에 전달", async () => {
+  const { page, ctx, errs } = await open(390, "", {dark: true});
+  try {
+    await page.route("https://unpkg.com/**", route => route.abort());
+    await page.keyboard.press("Control+k");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "home-query");
+    await page.locator("#home-query").fill("140860");
+    await page.locator("#home-query").press("Enter");
+    await page.waitForURL("**/search.html?q=140860");
+    const company = page.locator("#search-companies li", {hasText: "파크시스템스"}).first();
+    await company.waitFor();
+    assert.equal(await company.getByRole("link", {name: "기업 프로필"}).getAttribute("href"), "profile.html#00244747");
+    if (REAL) {
+      assert.match(await company.getByRole("link", {name: "경영분석"}).getAttribute("href"), /co=00244747#company$/);
+    }
+    assert.equal(await overflowInfo(page), "");
+
+    await page.goto(base + "search.html?" + new URLSearchParams({q: "TSMC"}));
+    const site = page.locator("#search-sites li").first();
+    await site.waitFor();
+    const mapLink = site.getByRole("link", {name: "지도에서 보기"});
+    const expected = new URL(await mapLink.getAttribute("href"), base);
+    await mapLink.click();
+    await page.waitForFunction(() => Number(document.getElementById("atlas-sites").textContent) > 0);
+    assert.equal(await page.locator("#atlas-query").inputValue(), expected.searchParams.get("q"));
+    assert.equal(await page.locator("#atlas-country").inputValue(), expected.searchParams.get("country"));
+    assert.equal(await page.locator("#atlas-type").inputValue(), expected.searchParams.get("type"));
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("첫 화면 모션: 모션 줄이기와 키보드 카드 전환", async () => {
+  const { page, ctx, errs } = await open(390, "");
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const motion = page.getByRole("region", { name: "산업 데이터 모션" });
+    await motion.getByRole("button", { name: "입자", exact: true }).click();
+    assert.equal(await motion.locator(".home-motion-play").isVisible(), false);
+    const canvas = motion.getByRole("img", { name: /소부장/ });
+    assert.equal(await canvas.isVisible(), true);
+    await motion.getByRole("button", { name: "카드", exact: true }).click();
+    const flip = motion.getByRole("button", { name: "기업 카드 뒤집기" });
+    await flip.press("Enter");
+    assert.equal(await flip.getAttribute("aria-pressed"), "true");
+    assert.match(await motion.locator("#home-motion-card-status").textContent(), /공시와 재무/);
+    assert.equal(await canvas.isVisible(), false);
+    assert.equal(await overflowInfo(page), "");
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
 
 for (const w of [360, 390, 768]) {
   test(`모바일 ${w}px: 가로 넘침 없음·메뉴 접힘·제목 위치 동일·기준일 패널 맨 아래·화면 모드 버튼 머리글`, async () => {
@@ -57,6 +112,9 @@ for (const w of [360, 390, 768]) {
         return { hs: document.documentElement.scrollWidth > innerWidth, gnb: document.querySelector("nav.gnb").offsetHeight > 0, menu: !!document.getElementById("site-menu") && document.getElementById("site-menu").offsetHeight > 0, top: Math.round(t), statusLast: vis[vis.length - 1] === st, themeInHeader: !!h.querySelector("#theme-btn, .th-btn, .th-icon") }; });
       assert.equal(r.hs, false, `${u} 가로 넘침: ${await overflowInfo(page)}`); assert.equal(r.gnb, false, `${u} 상단 메뉴가 접혀 있어야 함`); assert.equal(r.menu, true, `${u} 메뉴 버튼`);
       assert.equal(r.statusLast, true, `${u} 데이터 기준일 패널은 본문 맨 아래`); assert.equal(r.themeInHeader, true, `${u} 화면 모드 버튼은 머리글`);
+      const home = page.getByRole("link", { name: "소부장 분석 홈", exact: true });
+      assert.equal(await home.locator(".site-home-label").isVisible(), true, `${u} 상단 홈 링크`);
+      assert.equal(await home.getAttribute("href"), "./", `${u} 홈 링크 주소`);
       tops.add(r.top); assert.deepEqual(errs, [], `${u} 스크립트 오류`);
       await page.click("#site-menu"); assert.equal(await page.evaluate(() => document.querySelector("nav.gnb").offsetHeight > 0), true, `${u} 메뉴 열림`);
       await ctx.close();

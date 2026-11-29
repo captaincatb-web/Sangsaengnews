@@ -9,10 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 # These are the six primary pages that expose the shared sidebar navigation.
-PAGES = ["index.html", "analysis2.html", "dashboard.html", "domestic.html", "compare.html", "pair-compare.html", "guide.html", "growth-comparison.html"]
-AUXILIARY_PAGES = ["profile.html", "analysis.html"]
-EXPECTED_LABELS = ["프로필", "성장 분석", "소부장 경영 정보", "국내 소부장", "해외 비교", "업체 비교", "이용 안내"]
+PAGES = ["companies.html", "analysis2.html", "dashboard.html", "domestic.html", "compare.html", "pair-compare.html", "guide.html", "growth-comparison.html"]
+AUXILIARY_PAGES = ["profile.html", "analysis.html", "index.html", "semiconductor-map.html", "search.html"]
+EXPECTED_LABELS = ["프로필", "책장", "소부장 경영 정보", "성장 분석", "국내 소부장", "해외 비교", "업체 비교", "반도체 산업지도", "한국 산업지도", "지역별 기업 본사 지도", "반도체 공정 지도", "교과서", "학습 랩", "학습 경로·용어집", "OpenDART 기업 공시", "뉴스레터", "이용안내"]
+NEWSLETTER_LINK = ("https://captaincatb-web.github.io/sobujang-news/", "뉴스레터")
 REQUIRED_ASSETS = ["navigation.shared.css", "data-status.css", "data/status.js", "data-status.js"]
+HOME_LINK = re.compile(r'<a class="brand" href="\./"[^>]* aria-label="소부장 분석 홈"[^>]*>.*?<span class="site-home-label">홈</span></a>')
 
 
 class PageParser(HTMLParser):
@@ -60,7 +62,9 @@ def inspect_page(page: str, *, require_sidebar: bool):
     assert parser.body_open == 1 and parser.body_close == 1, f"{page}: expected exactly one body pair"
     labels = [label for _, label in parser.gnb_links]
     assert labels == EXPECTED_LABELS, f"{page}: GNB labels/order mismatch: {labels}"
+    assert NEWSLETTER_LINK in parser.gnb_links, f"{page}: incorrect newsletter link"
     assert "navigation.shared.css" in html, f"{page}: shared GNB stylesheet missing"
+    assert len(HOME_LINK.findall(html)) == 1, f"{page}: visible home link missing"
     if require_sidebar:
         assert "sidebar.shared.css" in html, f"{page}: missing shared sidebar stylesheet"
         for asset in REQUIRED_ASSETS[1:]:
@@ -78,7 +82,9 @@ utility_parser = PageParser()
 utility_parser.feed(utility_html)
 assert utility_parser.body_open == 1 and utility_parser.body_close == 1, "internal-tool.html: expected exactly one body pair"
 assert [label for _, label in utility_parser.gnb_links] == EXPECTED_LABELS, "internal-tool.html: GNB labels/order mismatch"
+assert NEWSLETTER_LINK in utility_parser.gnb_links, "internal-tool.html: incorrect newsletter link"
 assert "navigation.shared.css" in utility_html, "internal-tool.html: shared GNB stylesheet missing"
+assert len(HOME_LINK.findall(utility_html)) == 1, "internal-tool.html: visible home link missing"
 
 compare = (SITE / "compare.html").read_text(encoding="utf-8")
 assert compare.count("<body") == 1, "compare.html: duplicate body tag remains"

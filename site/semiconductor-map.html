@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>반도체 산업지도 | 소부장 분석</title>
+  <meta name="description" content="세계와 한국 반도체 기업의 본사, 공장, 연구거점과 공개 출처를 찾아보세요.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/phosphor/style.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.page.css">
+  <script src="theme.page.js?v=20261129"></script>
+  <link rel="stylesheet" href="navigation.shared.css?v=20261129">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="anonymous">
+  <link rel="stylesheet" href="semiconductor-map.css">
+</head>
+<body>
+  <a class="skip" href="#content">본문 바로가기</a>
+  <header class="krds-header">
+    <div class="inner head-inner">
+      <div class="branding">
+        <a class="brand" href="./" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-cpu"></i></span><span class="brand-name">소부장 분석</span><span class="site-home-label">홈</span></a>
+        <div class="head-actions"><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K"><i class="ph ph-magnifying-glass" aria-hidden="true"></i>검색</a></div>
+      </div>
+    </div>
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
+      <ul class="site-primary">
+        <li><a href="companies.html">프로필</a></li>
+        <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">책장</a></li>
+        <li class="site-menu-section">
+          <details>
+            <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="dashboard.html">소부장 경영 정보</a></li>
+              <li><a href="growth-comparison.html">성장 분석</a></li>
+              <li><a href="domestic.html">국내 소부장</a></li>
+              <li><a href="compare.html">해외 비교</a></li>
+              <li><a href="pair-compare.html">업체 비교</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>지도 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="semiconductor-map.html" aria-current="page">반도체 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>반도체 자료 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map">반도체 공정 지도</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn">학습 경로·용어집</a></li>
+              <li><a href="https://dart.fss.or.kr/">OpenDART 기업 공시</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></li>
+        <li><a href="guide.html">이용안내</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="content" class="atlas">
+    <h1>반도체 산업지도</h1>
+    <p class="atlas-lead">세계와 한국의 반도체 기업, 본사, 제조시설을 찾아보세요.</p>
+    <dl class="atlas-stats" aria-label="검색 결과 집계">
+      <div><dt>기업·기관</dt><dd id="atlas-companies">–</dd></div>
+      <div><dt>등록 사업장</dt><dd id="atlas-sites">–</dd></div>
+      <div><dt>지도 표시 사업장</dt><dd id="atlas-pins">–</dd></div>
+      <div><dt>국가·지역</dt><dd id="atlas-countries">–</dd></div>
+    </dl>
+    <section class="atlas-card" aria-labelledby="atlas-title">
+      <div class="atlas-toolbar">
+        <h2 id="atlas-title">사업장 위치</h2>
+        <div class="atlas-filters">
+          <label>국가·지역<select id="atlas-country"><option value="">세계</option><option value="KR">대한민국</option></select></label>
+          <label id="atlas-province-filter" hidden>시·도<select id="atlas-province"><option value="">전국</option></select></label>
+          <label>사업장 유형<select id="atlas-type"><option value="">전체</option><option value="hq">본사</option><option value="fab">반도체·관련 소자 제조</option><option value="packaging">패키징·테스트</option><option value="equipment">장비</option><option value="materials">소재·부품</option><option value="research">연구·개발</option><option value="other">기타</option></select></label>
+          <label>기업·주소 검색<input id="atlas-query" type="search" placeholder="회사명 또는 사업장 주소" autocomplete="off" maxlength="300"></label>
+        </div>
+      </div>
+      <div class="atlas-layout">
+        <div class="atlas-map-area">
+          <div id="atlas-legend" role="group" aria-label="지도 범례와 사업장 유형 필터"></div>
+          <div id="atlas-map" aria-label="반도체 사업장 지도"></div>
+          <p id="atlas-map-key"><i class="ph ph-stack" aria-hidden="true"></i> 숫자가 표시된 묶음을 누르면 확대됩니다.</p>
+        </div>
+        <aside class="atlas-panel" aria-label="검색 결과">
+          <div class="atlas-switch"><button type="button" id="atlas-by-site" aria-pressed="true">사업장</button><button type="button" id="atlas-by-company" aria-pressed="false">기업·기관</button></div>
+          <p id="atlas-status" role="status">사업장 자료를 불러오는 중…</p>
+          <ol id="atlas-results"></ol>
+          <button type="button" id="atlas-more" hidden>더 보기</button>
+        </aside>
+      </div>
+    </section>
+    <details class="atlas-card atlas-sources">
+      <summary>자료 출처와 지도 표시 기준</summary>
+      <p>주소 또는 부지 수준 좌표가 확인된 사업장에 핀을 표시합니다. 좌표가 없거나 도시 수준만 확인된 곳은 목록에 남깁니다. 등록 자료에는 최신 가동 상태가 반영되지 않을 수 있습니다.</p>
+      <ul id="atlas-sources"></ul>
+    </details>
+  </main>
+  <script src="data/companies.js"></script>
+  <script src="data/financials.js"></script>
+  <script src="data/segments.js"></script>
+  <script src="data/classify.js"></script>
+  <script src="data/master.js"></script>
+  <script src="dashboard-map-utils.js"></script>
+  <script src="search-utils.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg=" crossorigin="anonymous"></script>
+  <script src="semiconductor-map.js"></script>
+  <script src="site-menu.js?v=20261129"></script>
+</body>
+</html>

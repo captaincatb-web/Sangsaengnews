@@ -13,7 +13,7 @@
   if (!company) {
     root.innerHTML = `<div class="empty"><p class="empty-title">기업을 찾을 수 없습니다</p>
       <p>주소가 바뀌었을 수 있습니다. 기업 목록에서 다시 선택해 주세요.</p>
-      <a class="btn" href="./#companies">기업 목록으로</a></div>`;
+      <a class="btn" href="companies.html#companies">기업 목록으로</a></div>`;
     return;
   }
 
@@ -80,6 +80,24 @@
   }
 
   // ---------- 머리말 ----------
+  const financialRow = (window.COMPANY_FINANCIALS || []).find(row => row.c === code);
+  const industry = window.COMPANY_SEGMENTS?.[code];
+  const processReading = {
+    "증착·열처리": ["증착·배선", "dep"],
+    "식각·세정": ["식각·세정", "etch"],
+    "세정·CMP": ["CMP", "cmp"],
+    "CMP 슬러리": ["CMP", "cmp"],
+    "웨이퍼": ["웨이퍼", "wafer"],
+    "펠리클·마스크": ["노광", "photo"],
+    "검사·테스트": ["테스트", "test"],
+    "프로브카드·소켓": ["테스트", "test"],
+    "레이저·후공정": ["패키징", "pkg"],
+    "패키지 기판·PCB": ["패키징", "pkg"],
+    "패키징 소재": ["패키징", "pkg"],
+  };
+  const reading = industry && processReading[industry[1]];
+  const search = window.SemiconductorSearch;
+  const mapAvailable = financialRow?.ad && search.isAtlasCompany(window.classifyCompany(financialRow, window.COMPANY_SEGMENTS).kind);
   const meta = [
     `<span class="grp">${esc(company.group)}</span>`,
     company.note ? esc(company.note) : "",
@@ -87,6 +105,11 @@
     `DART ${esc(code)}`,
     updated ? `${esc(updated)} 갱신` : "",
   ].filter(Boolean).map((m) => `<li>${m}</li>`).join("")
+    + (financialRow ? `<li data-nocopy><a href="dashboard.html?co=${esc(code)}#company">경영분석</a></li>` : "")
+    + (mapAvailable ? `<li data-nocopy><a href="${esc(search.mapLink(company.name,{country:"KR"}))}">사업장 지도</a></li>` : "")
+    + (reading ? `<li data-nocopy><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#t-${reading[1]}">실리콘 서재 · ${reading[0]}</a></li>` : "")
+    + (p.corp_name || p.financials ? '<li data-nocopy><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbook?book=FIN">교과서 · 공시 읽기</a></li>' : "")
+    + (/^https:\/\/dart\.fss\.or\.kr\/dsae001\/selectPopup\.ax\?selectKey=\d{8}$/.test(p.overview_source || "") ? `<li data-nocopy><a href="${esc(p.overview_source)}" target="_blank" rel="noopener">DART 기업개황</a></li>` : "")
     + (company.stockCode ? `<li data-nocopy><a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`${p.stock_name || company.name} 주가`)}" target="_blank" rel="noopener">네이버 증권<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>` : "")
     + `<li data-nocopy><a href="https://dart.fss.or.kr/dsab001/main.do?autoSearch=Y&textCrpCik=${esc(code)}&textCrpNm=${encodeURIComponent(p.stock_name || company.name)}" target="_blank" rel="noopener">DART 공시<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></li>`;
 
@@ -288,7 +311,7 @@
     const items = FIN.filter(([, k]) => data.rows[k] && cols.some((i) => data.rows[k][i] != null));
     if (!cols.length || !items.length) return "";
     return table(["구분", "항목", ...cols.map((i) => labels[i]), yoyLabel],
-      items.map(([g, k]) => [g, k, ...cols.map((i) => num(data.rows[k][i])), rate(data.yoy[k])]),
+      items.map(([g, k]) => [g, k, ...cols.map((i) => num(data.rows[k][i])), rate(data.yoy?.[k])]),
       { groupCol: true, caption: `(단위: 억원)${accNote}` });
   }
 
@@ -367,7 +390,7 @@
   ].join("");
 
   // ---------- 맺음: 표시하지 않은 항목, 참고 ----------
-  const missingNote = p.corp_name
+  const missingNote = p.corp_name || p.financials
     ? `<p class="pf-missing">공시로 확인할 수 없어 표시하지 않은 항목: ${[...missing].join(", ")}</p>`
     : `<p class="pf-missing">아직 DART 데이터를 받지 못했습니다. 월~금 오후 11시에 갱신됩니다.</p>`;
 
@@ -401,7 +424,9 @@
   else if (emp.count) kpiList.push(["인력", `${num(emp.count)}명`, esc(emp.as_of || "")]);
   const kpis = kpiList.length ? `<dl class="pf-kpis" data-nocopy>${kpiList.map(([k, v, s]) => `<div class="pf-kpi"><dt>${k}</dt><dd>${v}</dd><small>${s}</small></div>`).join("")}</dl>` : "";
 
-  root.innerHTML = `<header class="pf-head"><h1>${esc(company.name)} 프로필</h1><ul class="meta">${meta}</ul>${kpis}</header>`
+  const overviewOnly = p.overview_source && !p.financials
+    ? '<p class="pf-missing" data-nocopy>DART에서 확인한 기업개황을 표시합니다. 연간 재무 수치는 수집되지 않았습니다.</p>' : "";
+  root.innerHTML = `<header class="pf-head"><h1>${esc(company.name)} 프로필</h1><ul class="meta">${meta}</ul>${overviewOnly}${kpis}</header>`
     + `<div class="pf-items" id="pf-overview">${overview}</div>`
     + (analysis ? `<h2 class="pf-part" id="pf-analysis">재무현황 분석</h2><div class="pf-items">${analysis}</div>` : "")
     + (extra ? `<h2 class="pf-part" id="pf-extra">추가 정보</h2><div class="pf-items">${extra}</div>` : "")

@@ -1,0 +1,188 @@
+.home-hero.has-motion {
+  background: linear-gradient(110deg, #0c201c 42%, #0b1a16 100%);
+}
+.home-hero.has-motion .home-hero-text {
+  width: 48%;
+  padding-inline-end: 10px;
+}
+.home-hero.has-motion .home-hero-image,
+.home-hero.has-motion::after {
+  display: none;
+}
+.home-motion {
+  width: 52%;
+  min-width: 0;
+  padding: clamp(14px, 2.6vw, 36px) clamp(14px, 2.6vw, 36px) clamp(14px, 2.6vw, 36px) 12px;
+}
+.home-motion-stage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.3;
+  overflow: hidden;
+  border: 1px solid #a1c7a72b;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 54% 48%, #2c462b66, transparent 70%),
+    linear-gradient(155deg, #142924, #071411 82%);
+}
+.home-motion[data-scene="particles"] .home-motion-stage {
+  background:
+    radial-gradient(ellipse at 32% 49%, #82562d38, transparent 61%),
+    radial-gradient(ellipse at 59% 51%, #61763d4f, transparent 72%),
+    linear-gradient(155deg, #142924, #071411 82%);
+}
+.home-motion[data-scene="card"] .home-motion-stage {
+  background:
+    radial-gradient(ellipse at 52% 46%, #86663863, transparent 70%),
+    linear-gradient(155deg, #142924, #071411 82%);
+}
+.home-motion canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.home-motion[data-scene="globe"] canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.home-motion[data-scene="globe"] canvas:active { cursor: grabbing; }
+.home-motion-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 13px;
+}
+.home-motion-flip {
+  display: block;
+  width: clamp(166px, 31vw, 340px);
+  max-width: 100%;
+  aspect-ratio: 1.62;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  perspective: 850px;
+  cursor: pointer;
+}
+.home-motion-rotor {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(10deg) rotateY(-15deg) rotateZ(-4deg);
+  transition: transform .74s cubic-bezier(.22, .7, .2, 1);
+}
+.home-motion-flip[aria-pressed="true"] .home-motion-rotor {
+  transform: rotateX(4deg) rotateY(170deg) rotateZ(3deg);
+}
+.home-motion-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  overflow: hidden;
+  gap: 4px;
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid #c9e8a37a;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 106% -15%, #c8eb8355, transparent 65%),
+    linear-gradient(140deg, #486852, #173b30 73%);
+  box-shadow: 0 18px 40px #0007, inset 0 1px #ecffbf44;
+  color: #f4f9ed;
+  text-align: start;
+  backface-visibility: hidden;
+}
+.home-motion-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(ellipse at 93% 2%, #b5a2707a, transparent 74%),
+    linear-gradient(145deg, #52664b, #183a2c);
+}
+.home-motion-face::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 54%;
+  height: 77%;
+  background:
+    repeating-linear-gradient(45deg, #e1ecad42 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(135deg, #e1ecad32 0 1px, transparent 1px 17px);
+  mask-image: radial-gradient(ellipse at top right, #000, transparent 75%);
+  pointer-events: none;
+}
+.home-motion-face strong {
+  font-size: clamp(19px, 3vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.home-motion-card-brand {
+  position: absolute;
+  top: clamp(10px, 1.6vw, 20px);
+  left: clamp(12px, 2vw, 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.home-motion-card-detail,
+.home-motion-card-hint {
+  font-size: 12px;
+  color: #d7e7d7;
+}
+.home-motion-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+}
+.home-motion-options {
+  display: flex;
+  gap: 4px;
+}
+.home-motion-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #d5e7dd;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.home-motion-controls button:hover { background: #254239; color: #f3f7ef; }
+.home-motion-controls button[aria-pressed="true"] { background: #e1eeea; color: #185a52; }
+.home-motion :is(button, canvas):focus-visible {
+  outline: 2px solid #d7f3a0;
+  outline-offset: -2px;
+}
+.home-motion [hidden],
+.home-motion[hidden] { display: none; }
+@media (max-width: 680px) {
+  .home-hero.has-motion .home-hero-text,
+  .home-motion { width: 100%; }
+  .home-motion { padding: 6px 13px 0; }
+  .home-motion-stage { border-radius: 13px; }
+  .home-motion-flip { width: min(200px, 58vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-motion-rotor { transition: none !important; }
+}

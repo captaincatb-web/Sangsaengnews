@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.page.css?v=202611011400">
   <link rel="stylesheet" href="sidebar.shared.css?v=202611081200">
-  <script src="theme.page.js?v=202611011400"></script>
-  <link rel="stylesheet" href="navigation.shared.css?v=202611022100">
+  <script src="theme.page.js?v=20261129"></script>
+  <link rel="stylesheet" href="navigation.shared.css?v=20261129">
   <link rel="stylesheet" href="data-status.css?v=202611081000">
 </head>
 <body>
@@ -22,22 +22,51 @@
   <header class="krds-header">
     <div class="inner head-inner">
       <div class="branding">
-        <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i class="ph ph-chart-bar"></i></span><span class="brand-name">소부장 분석<small>반도체 소재·부품·장비 기업 정보</small></span></a>
-        <div class="head-actions"><a class="btn-navi" href="./#search"><i class="ph ph-magnifying-glass" aria-hidden="true"></i>검색</a></div>
+        <a class="brand" href="./" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-chart-bar"></i></span><span class="brand-name">소부장 분석<small>반도체 소재·부품·장비 기업 정보</small></span><span class="site-home-label">홈</span></a>
+        <div class="head-actions"><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K"><i class="ph ph-magnifying-glass" aria-hidden="true"></i>검색</a></div>
       </div>
     </div>
-    <nav class="gnb" aria-label="주 메뉴">
-      <div class="inner">
-        <ul>
-          <li><a href="./">프로필</a></li>
-          <li><a href="analysis2.html" aria-current="page">성장 분석</a></li>
-          <li><a href="dashboard.html">소부장 경영 정보</a></li>
-          <li><a href="domestic.html">국내 소부장</a></li>
-          <li><a href="compare.html">해외 비교</a></li>
-          <li><a href="pair-compare.html">업체 비교</a></li>
-          <li><a href="guide.html">이용 안내</a></li>
-        </ul>
-      </div>
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
+      <ul class="site-primary">
+        <li><a href="companies.html">프로필</a></li>
+        <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">책장</a></li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="dashboard.html">소부장 경영 정보</a></li>
+              <li><a href="growth-comparison.html" aria-current="page">성장 분석</a></li>
+              <li><a href="domestic.html">국내 소부장</a></li>
+              <li><a href="compare.html">해외 비교</a></li>
+              <li><a href="pair-compare.html">업체 비교</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>지도 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="semiconductor-map.html">반도체 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>반도체 자료 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map">반도체 공정 지도</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn">학습 경로·용어집</a></li>
+              <li><a href="https://dart.fss.or.kr/">OpenDART 기업 공시</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></li>
+        <li><a href="guide.html">이용안내</a></li>
+      </ul>
     </nav>
   </header>
 
@@ -141,6 +170,6 @@
   </script>
   <script src="data/status.js?v=202611011230"></script>
   <script src="data-status.js?v=202611021500"></script>
-  <script src="site-menu.js?v=202611022000"></script>
+  <script src="site-menu.js?v=20261129"></script>
 </body>
 </html>

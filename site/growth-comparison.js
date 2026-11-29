@@ -155,7 +155,6 @@ function legend(){$('legend').innerHTML=GR.map(g=>'<li><i class="sq" style="back
  tl.addEventListener('keydown',e=>{const i=ts.indexOf(document.activeElement);if(i<0)return;const n={ArrowRight:(i+1)%ts.length,ArrowLeft:(i-1+ts.length)%ts.length,Home:0,End:ts.length-1}[e.key];if(n==null)return;e.preventDefault();pick(ts[n],true)})})();
 
 /* ---------- 초기화 ---------- */
-const tb=$('theme-btn');if(tb){const cur=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const paint=()=>{const d=cur()==='dark';tb.innerHTML='<i class="ph ph-'+(d?'sun':'moon')+'" aria-hidden="true"></i>';tb.title=d?'밝은 화면으로':'어두운 화면으로'};tb.addEventListener('click',()=>{const t=cur()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('sobujang:theme',t)}catch(e){}paint()});paint()}
 fetch('data/growth-comparison-summary.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{S=j;
  const vs=$('f-view'),one=modes().length<2;modes().forEach((m,i)=>vs.add(new Option(m.label,m.id)));
  /* 모드가 하나뿐이면 전환 버튼과 제목만 숨기고 재무 범위 설명은 그대로 보인다 */
