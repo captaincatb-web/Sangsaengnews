@@ -11,7 +11,7 @@ SITE = ROOT / "site"
 # These are the six primary pages that expose the shared sidebar navigation.
 PAGES = ["companies.html", "analysis2.html", "dashboard.html", "domestic.html", "compare.html", "pair-compare.html", "guide.html", "growth-comparison.html"]
 AUXILIARY_PAGES = ["profile.html", "analysis.html", "index.html", "semiconductor-map.html", "search.html"]
-EXPECTED_LABELS = ["프로필", "책장", "소부장 경영 정보", "성장 분석", "국내 소부장", "해외 비교", "업체 비교", "반도체 산업지도", "한국 산업지도", "지역별 기업 본사 지도", "반도체 공정 지도", "교과서", "학습 랩", "학습 경로·용어집", "OpenDART 기업 공시", "뉴스레터", "이용안내"]
+EXPECTED_LABELS = ["프로필", "책장", "소부장 경영 정보", "성장 분석", "국내 소부장", "해외 비교", "업체 비교", "종목 리포트", "반도체 산업지도", "한국 산업지도", "지역별 기업 본사 지도", "반도체 공정 지도", "교과서", "학습 랩", "학습 경로·용어집", "OpenDART 기업 공시", "뉴스레터", "이용안내"]
 NEWSLETTER_LINK = ("https://captaincatb-web.github.io/sobujang-news/", "뉴스레터")
 REQUIRED_ASSETS = ["navigation.shared.css", "data-status.css", "data/status.js", "data-status.js"]
 HOME_LINK = re.compile(r'<a class="brand" href="\./"[^>]* aria-label="소부장 분석 홈"[^>]*>.*?<span class="site-home-label">홈</span></a>')

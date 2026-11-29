@@ -175,7 +175,7 @@ body.db > .site-footer{grid-column:1/-1}
 }
 /* 사이드바 화면의 본문 여백을 다른 분석 화면(24px·좌우 20~36px)과 맞춘다 */
 @media(min-width:861px){
- .with-side>main.atlas,.with-side>main.search-main,.with-side>main.pf-wrap{box-sizing:border-box;width:100%;max-width:1600px;margin:0;padding:24px clamp(20px,2.2vw,36px) 36px}
+ .with-side>main.atlas,.with-side>main.search-main,.with-side>main.pf-wrap,.with-side>main.sr-main{box-sizing:border-box;width:100%;max-width:1600px;margin:0;padding:24px clamp(20px,2.2vw,36px) 36px}
 }
 .with-side .pf-bar .back{display:none}
 .with-side .pf-bar{justify-content:flex-end}

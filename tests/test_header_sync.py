@@ -17,3 +17,14 @@ class HeaderSync(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StockReport(unittest.TestCase):
+    def test_stock_report_menu_and_claude_code_prompt(self):
+        site = ROOT / "site"
+        self.assertIn('href="stock-report.html"', (site / "index.html").read_text(encoding="utf-8"))
+        js = (site / "stock-report.js").read_text(encoding="utf-8")
+        self.assertIn("Claude Code", js)
+        self.assertNotIn("Codex", js)
+        for role in ("chart-daily", "chart-support", "chart-resist", "chart-trend", "news-dart", "news-ir", "flow-table", "flow-check", "ana-rsi", "ana-ma20"):
+            self.assertIn(role, js)

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>종목 리포트 | 소부장 분석</title>
+  <!-- site-meta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/stock-report.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="소부장 분석">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="종목 리포트 | 소부장 분석">
+  <meta property="og:description" content="종목을 고르면 Claude Code 하위 에이전트 10명이 차트·뉴스·수급·분석을 나눠 확인하는 리포트 지시문을 만들고, 결과 기록을 9:16 작업실로 재생합니다.">
+  <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/stock-report.html">
+  <meta name="twitter:card" content="summary">
+  <!-- /site-meta -->
+  <meta name="description" content="종목을 고르면 Claude Code 하위 에이전트 10명이 차트·뉴스·수급·분석을 나눠 확인하는 리포트 지시문을 만들고, 결과 기록을 9:16 작업실로 재생합니다.">
+  <link rel="stylesheet" href="vendor/phosphor/style.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.page.css">
+  <script src="theme.page.js?v=20261129"></script>
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130">
+  <link rel="stylesheet" href="stock-report.css">
+</head>
+<body>
+  <a class="skip" href="#content">본문 바로가기</a>
+  <header class="krds-header">
+    <div class="head-inner">
+      <a class="brand" href="./" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-cpu"></i></span><span class="brand-name">소부장 분석</span><span class="site-home-label">홈</span></a>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
+    </div>
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
+      <ul class="site-primary">
+        <li><a href="companies.html">프로필</a></li>
+        <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">책장</a></li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="dashboard.html">소부장 경영 정보</a></li>
+              <li><a href="growth-comparison.html">성장 분석</a></li>
+              <li><a href="domestic.html">국내 소부장</a></li>
+              <li><a href="compare.html">해외 비교</a></li>
+              <li><a href="pair-compare.html">업체 비교</a></li>
+              <li><a href="stock-report.html" aria-current="page">종목 리포트</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>지도 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="semiconductor-map.html">반도체 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>반도체 자료 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map">반도체 공정 지도</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn">학습 경로·용어집</a></li>
+              <li><a href="https://dart.fss.or.kr/">OpenDART 기업 공시</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></li>
+        <li><a href="guide.html">이용안내</a></li>
+      </ul>
+    </nav>
+  </header>
+  <div class="with-side">
+  <aside class="local-side sr-side" aria-label="종목 리포트 메뉴">
+    <p class="local-side-title">종목 선택</p>
+    <label class="sr-only" for="sr-q">회사명 또는 종목코드</label>
+    <input id="sr-q" class="sr-q" type="search" placeholder="회사명·종목코드" autocomplete="off" maxlength="40">
+    <ul class="sr-list" id="sr-list" aria-label="종목 목록"></ul>
+    <p class="local-side-title">이 화면</p>
+    <nav aria-label="종목 리포트 구역"><ul>
+      <li><a href="#sr-head"><i class="ph ph-identification-card" aria-hidden="true"></i>종목 요약</a></li>
+      <li><a href="#sr-prompt-sec"><i class="ph ph-terminal-window" aria-hidden="true"></i>Claude Code 지시문</a></li>
+      <li><a href="#sr-room-sec"><i class="ph ph-device-mobile" aria-hidden="true"></i>9:16 작업실</a></li>
+      <li><a href="#sr-check-sec"><i class="ph ph-check-square" aria-hidden="true"></i>결론·대조</a></li>
+      <li><a href="#sr-schema-sec"><i class="ph ph-brackets-curly" aria-hidden="true"></i>기록 형식</a></li>
+    </ul></nav>
+    <p class="local-side-note">이 화면은 지시문을 만들고 결과 기록을 재생합니다. 시세·수급 수집과 PMX 보드 기록은 Claude Code 에이전트가 실행합니다.</p>
+  </aside>
+  <main id="content" class="sr-main">
+    <section class="sr-head" id="sr-head" aria-live="polite"></section>
+
+    <section class="sr-card" id="sr-prompt-sec" aria-labelledby="sr-prompt-title">
+      <div class="sr-card-head">
+        <h2 id="sr-prompt-title">Claude Code 지시문</h2>
+        <div class="sr-actions">
+          <label>작업 번호 <input id="sr-job" maxlength="40" spellcheck="false"></label>
+          <label>기준일 <input id="sr-asof" type="date"></label>
+          <button type="button" class="sr-btn sr-btn-primary" id="sr-copy"><i class="ph ph-copy" aria-hidden="true"></i>복사</button>
+        </div>
+      </div>
+      <p class="sr-help">Claude Code 터미널에 붙여 넣으면 PMX Canvas 보드를 확인·연결한 뒤 하위 에이전트 10명이 역할별로 자료를 확인하고, 끝나면 이 화면이 읽는 기록 파일을 저장합니다.</p>
+      <ol class="sr-steps" aria-label="진행 순서">
+        <li><b>1</b>PMX 확인·연결</li><li><b>2</b>보드·빈 카드 4장</li><li><b>3</b>담당자 10명 실행</li><li><b>4</b>결과 카드 기록</li><li><b>5</b>결론·대조</li>
+      </ol>
+      <pre class="sr-prompt" id="sr-prompt" tabindex="0" aria-label="Claude Code 지시문"></pre>
+      <p class="sr-copied" id="sr-copied" role="status"></p>
+    </section>
+
+    <section class="sr-card" id="sr-room-sec" aria-labelledby="sr-room-title">
+      <div class="sr-card-head">
+        <h2 id="sr-room-title">9:16 작업실</h2>
+        <div class="sr-actions">
+          <label class="sr-btn"><i class="ph ph-upload-simple" aria-hidden="true"></i>기록 파일 열기<input type="file" id="sr-file" accept=".json,application/json" hidden></label>
+          <button type="button" class="sr-btn" id="sr-demo"><i class="ph ph-play-circle" aria-hidden="true"></i>예시로 재생</button>
+          <button type="button" class="sr-btn" id="sr-play" disabled><i class="ph ph-play" aria-hidden="true"></i>재생</button>
+          <label>속도 <select id="sr-speed"><option value="1">1배</option><option value="2" selected>2배</option><option value="4">4배</option></select></label>
+        </div>
+      </div>
+      <p class="sr-help">Claude Code가 저장한 기록 파일(report-작업번호.json)을 끌어다 놓거나 열면, 작업 번호의 진행 기록을 읽어 네 칸을 동시에 채웁니다. 커서에는 보고한 담당자 이름이 붙고, 화면에 쓰는 값은 그 담당자의 결과 카드에서 읽습니다.</p>
+      <p class="sr-banner" id="sr-banner" hidden></p>
+      <div class="sr-room-wrap">
+        <div class="sr-room" id="sr-room" aria-label="9:16 작업실 화면">
+          <div class="sr-room-top"><b id="sr-room-name">종목</b><span id="sr-room-job">작업 번호 -</span></div>
+          <div class="sr-q4">
+            <section class="sr-cell" data-cell="chart"><h3>차트</h3><svg id="sr-chart" viewBox="0 0 300 330" role="img" aria-label="일봉 차트"></svg><p class="sr-cell-note" id="sr-chart-note">일봉·지지선·저항선·빗각 대기</p></section>
+            <section class="sr-cell" data-cell="news"><h3>뉴스</h3><ol class="sr-news" id="sr-news"></ol></section>
+            <section class="sr-cell" data-cell="flow"><h3>수급 <small>최근 5거래일 순매수</small></h3><table class="sr-flow" id="sr-flow"><thead><tr><th>일자</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody></tbody></table></section>
+            <section class="sr-cell" data-cell="analysis"><h3>분석</h3><div class="sr-ana" id="sr-ana"></div></section>
+          </div>
+          <div class="sr-cursors" id="sr-cursors" aria-hidden="true"></div>
+        </div>
+        <div class="sr-roster-wrap">
+          <h3>담당자 10명</h3>
+          <table class="sr-roster"><thead><tr><th>역할</th><th>실행 ID</th><th>상태</th></tr></thead><tbody id="sr-roster"></tbody></table>
+          <h3>진행 기록</h3>
+          <ol class="sr-log" id="sr-log" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="sr-card" id="sr-check-sec" aria-labelledby="sr-check-title">
+      <h2 id="sr-check-title">결론·결과 카드 대조</h2>
+      <div class="sr-concl" id="sr-concl"><p>기록을 재생하면 확인된 카드로 정리한 결론 두 문장이 여기에 나옵니다.</p></div>
+      <div class="sr-table-scroll"><table class="sr-check"><thead><tr><th>역할</th><th>확인한 값</th><th>산식·기간</th><th>원문</th><th>대조</th></tr></thead><tbody id="sr-check"></tbody></table></div>
+    </section>
+
+    <section class="sr-card" id="sr-schema-sec" aria-labelledby="sr-schema-title">
+      <div class="sr-card-head"><h2 id="sr-schema-title">기록 형식</h2><button type="button" class="sr-btn" id="sr-template"><i class="ph ph-download-simple" aria-hidden="true"></i>빈 기록 파일 받기</button></div>
+      <p class="sr-help">지시문은 Claude Code가 이 형식으로 기록 파일을 저장하도록 요청합니다. 값을 얻지 못한 칸은 <code>missing</code>에 미확인 사유를 적습니다.</p>
+      <pre class="sr-schema" id="sr-schema"></pre>
+    </section>
+  </main>
+  </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
+  <script src="data/companies.js"></script>
+  <script src="data/semi_caps.js"></script>
+  <script src="data/financials.js"></script>
+  <script src="stock-report.js?v=1"></script>
+  <script src="site-menu.js?v=20261129"></script>
+</body>
+</html>
