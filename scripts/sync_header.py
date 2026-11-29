@@ -22,7 +22,7 @@ FOOTER = """
   </footer>"""
 PAGES = ["index.html", "companies.html", "analysis.html", "analysis2.html", "dashboard.html", "domestic.html",
          "compare.html", "pair-compare.html", "guide.html", "growth-comparison.html", "profile.html",
-         "semiconductor-map.html", "search.html", "internal-tool.html"]
+         "semiconductor-map.html", "search.html", "internal-tool.html", "stock-report.html"]
 
 
 def canonical() -> str:
