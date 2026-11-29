@@ -61,6 +61,8 @@ def main() -> int:
         if page != "internal-tool.html" and "</main>" in new:
             new = OLD_FOOTER.sub("", new)
             i = new.rindex("</main>") + len("</main>")
+            if new[i:].lstrip().startswith("</div>"):  # 왼쪽 메뉴 틀(.with-side) 밖에 둔다
+                i = new.index("</div>", i) + len("</div>")
             new = new[:i] + FOOTER + new[i:]
         if new != html:
             stale.append(page)
