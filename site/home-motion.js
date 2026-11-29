@@ -1,6 +1,17 @@
 (() => {
   "use strict";
 
+  if ("IntersectionObserver" in window) {
+    const enter = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("home-entered");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .12 });
+    document.querySelectorAll("[data-home-enter]").forEach(element => enter.observe(element));
+  }
+
   const motion = document.querySelector(".home-motion");
   if (!motion) return;
   const canvas = motion.querySelector("canvas");
@@ -250,11 +261,170 @@
     context.globalAlpha = 1;
   }
 
+  function drawWafer(time) {
+    const radius = Math.min(width, height) * .45;
+    const grid = radius / 8.5;
+    const phase = time * 1.15;
+
+    context.save();
+    context.translate(width * .5, height * .49);
+    context.rotate(-.24);
+    context.scale(1, .75);
+
+    function edge() {
+      context.beginPath();
+      context.arc(0, 0, radius, Math.PI / 2 + .055, Math.PI * 2.5 - .055);
+      context.lineTo(0, radius * .94);
+      context.closePath();
+    }
+
+    context.save();
+    context.translate(0, radius * .067);
+    edge();
+    context.fillStyle = "#112e30";
+    context.strokeStyle = "#43a09a8c";
+    context.lineWidth = 2;
+    context.fill();
+    context.stroke();
+    context.restore();
+
+    edge();
+    context.save();
+    context.clip();
+    const base = context.createLinearGradient(-radius, -radius, radius, radius);
+    base.addColorStop(0, "#234869");
+    base.addColorStop(.42, "#143b37");
+    base.addColorStop(.72, "#3e353e");
+    base.addColorStop(1, "#182f39");
+    context.fillStyle = base;
+    context.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+    for (let row = -9; row <= 8; row++) {
+      for (let col = -9; col <= 8; col++) {
+        const x = col * grid;
+        const y = row * grid;
+        const wave = Math.sin(col * .42 - row * .26 - phase);
+        context.globalAlpha = .16 + Math.max(0, wave) * .43;
+        context.fillStyle = wave > .35 ? "#a1e8b1" : (row + col) % 3 ? "#658ccb" : "#efac86";
+        context.fillRect(x + 1.25, y + 1.25, grid - 2.5, grid - 2.5);
+        context.globalAlpha = .34;
+        context.fillStyle = "#e5f2ce";
+        context.fillRect(x + grid * .31, y + grid * .24, grid * .39, .75);
+      }
+    }
+
+    context.globalAlpha = 1;
+    const band = Math.sin(phase * .57) * radius;
+    const glint = context.createLinearGradient(band - radius * .34, -radius, band + radius * .38, radius);
+    glint.addColorStop(0, "#bbf8d400");
+    glint.addColorStop(.43, "#bbf8d400");
+    glint.addColorStop(.51, "#f5ffc878");
+    glint.addColorStop(.63, "#aaedd021");
+    glint.addColorStop(1, "#c5cfff00");
+    context.fillStyle = glint;
+    context.fillRect(-radius, -radius, radius * 2, radius * 2);
+    context.restore();
+
+    const rim = context.createLinearGradient(-radius, -radius, radius, radius);
+    rim.addColorStop(0, "#94dbe8");
+    rim.addColorStop(.37, "#d9ffdf");
+    rim.addColorStop(.75, "#89bf9266");
+    rim.addColorStop(1, "#a3bcff");
+    edge();
+    context.strokeStyle = rim;
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.restore();
+  }
+
+  const circuits = Array.from({ length: 4 }, (_, side) => {
+    const angle = side * Math.PI / 2;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    return Array.from({ length: 5 }, (_, line) => {
+      const offset = (line - 2) * .042;
+      const elbow = .228 + line * .018;
+      const bend = offset * 1.7 + .02;
+      const end = .39 + ((line + side) % 3) * .027;
+      return [[.13, offset], [elbow, offset], [elbow + Math.abs(bend - offset), bend], [end, bend]]
+        .map(([x, y]) => ({ x: x * cosine - y * sine, y: x * sine + y * cosine }));
+    });
+  }).flat();
+
+  function drawCircuit(time) {
+    const size = Math.min(width, height * 1.02);
+    context.save();
+    context.translate(width * .5, height * .5);
+    context.rotate(-.12);
+    context.scale(size, size);
+    context.lineCap = "round";
+    context.lineJoin = "round";
+
+    circuits.forEach((points, index) => {
+      const color = index % 4 === 0 ? "#edbd76" : "#8de3bf";
+      context.strokeStyle = color;
+      context.globalAlpha = .38;
+      context.lineWidth = .003;
+      context.beginPath();
+      points.forEach((point, step) => {
+        if (step === 0) context.moveTo(point.x, point.y);
+        else context.lineTo(point.x, point.y);
+      });
+      context.stroke();
+
+      const end = points[points.length - 1];
+      context.beginPath();
+      context.arc(end.x, end.y, .009, 0, turn);
+      context.stroke();
+
+      const phase = (time * .36 + index * .173) % 1;
+      const position = (index % 2 ? phase : 1 - phase) * (points.length - 1);
+      const step = Math.min(Math.floor(position), points.length - 2);
+      const fraction = position - step;
+      const a = points[step];
+      const b = points[step + 1];
+      const x = a.x + (b.x - a.x) * fraction;
+      const y = a.y + (b.y - a.y) * fraction;
+      context.fillStyle = color;
+      context.globalAlpha = .22;
+      context.beginPath();
+      context.arc(x, y, .013, 0, turn);
+      context.fill();
+      context.globalAlpha = .95;
+      context.beginPath();
+      context.arc(x, y, .005, 0, turn);
+      context.fill();
+    });
+
+    context.globalAlpha = 1;
+    const face = context.createLinearGradient(-.13, -.13, .13, .13);
+    face.addColorStop(0, "#32665e");
+    face.addColorStop(1, "#0c2424");
+    context.fillStyle = face;
+    context.strokeStyle = "#abd4a7";
+    context.lineWidth = .003;
+    context.fillRect(-.13, -.13, .26, .26);
+    context.strokeRect(-.13, -.13, .26, .26);
+    context.strokeStyle = "#85a99491";
+    context.lineWidth = .002;
+    context.strokeRect(-.108, -.108, .216, .216);
+    context.scale(1 / size, 1 / size);
+    context.fillStyle = "#e4f5bc";
+    context.font = `700 ${size * .1}px system-ui`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("Si", 0, size * .004);
+    context.restore();
+  }
+
   function paint() {
     if (!width || !height || scene === "card") return;
     context.clearRect(0, 0, width, height);
+    const time = reduced.matches ? 3.5 : seconds;
     if (scene === "globe") drawGlobe(seconds);
-    else drawParticles(reduced.matches ? 3.5 : seconds);
+    else if (scene === "particles") drawParticles(time);
+    else if (scene === "wafer") drawWafer(time);
+    else drawCircuit(time);
   }
 
   function canPlay() {
@@ -300,9 +470,13 @@
     for (const choice of choices) choice.setAttribute("aria-pressed", String(choice.dataset.motion === scene));
     canvas.hidden = scene === "card";
     canvas.tabIndex = scene === "globe" ? 0 : -1;
-    canvas.setAttribute("aria-label", scene === "globe"
-      ? "점으로 그린 세계 지도와 대표 반도체 거점. 좌우 화살표로 회전"
-      : "입자가 모여 소부장 글자를 만듭니다");
+    const labels = {
+      globe: "점으로 그린 세계 지도와 대표 반도체 거점. 좌우 화살표로 회전",
+      particles: "입자가 모여 소부장 글자를 만듭니다",
+      wafer: "웨이퍼의 칩 격자 위를 흐르는 빛의 물결",
+      circuit: "칩에 연결된 회로를 따라 흐르는 빛",
+    };
+    if (labels[scene]) canvas.setAttribute("aria-label", labels[scene]);
     card.hidden = scene !== "card";
     updateControls();
     paint();

@@ -216,3 +216,17 @@ main small{font-size:max(11px,.85em)}
  .db-nav a{position:relative}
 }
 .data .muted{color:var(--text-2)}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes site-menu-enter {
+    from { opacity: .6; translate: 0 -5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  header.krds-header nav.site-grouped details[open] > .site-subnav {
+    animation: site-menu-enter 150ms ease-out;
+  }
+  .site-menu-section summary i { transition: transform 150ms ease; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  header.krds-header.open nav.site-grouped { animation: site-menu-enter 180ms ease-out; }
+}

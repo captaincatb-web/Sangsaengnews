@@ -125,12 +125,14 @@
             <button type="button" data-motion="globe" aria-pressed="true">지구본</button>
             <button type="button" data-motion="particles" aria-pressed="false">입자</button>
             <button type="button" data-motion="card" aria-pressed="false">카드</button>
+            <button type="button" data-motion="wafer" aria-pressed="false">웨이퍼</button>
+            <button type="button" data-motion="circuit" aria-pressed="false">회로</button>
           </div>
           <button type="button" class="home-motion-play"><i class="ph ph-pause" aria-hidden="true"></i><span>일시 정지</span></button>
         </div>
       </section>
     </section>
-    <section class="home-stats" aria-label="수록 현황">
+    <section class="home-stats" aria-label="수록 현황" data-home-enter>
       <dl>
         <div><dt>핵심 소부장 상장사</dt><dd><b data-stat="core">160</b>곳</dd></div>
         <div><dt>재무 분석 대상</dt><dd><b data-stat="fin134">134</b>곳</dd></div>
@@ -139,8 +141,8 @@
       </dl>
     </section>
     <section class="home-section" aria-labelledby="home-goal">
-      <div class="home-section-heading"><h2 id="home-goal">무엇을 알고 싶으세요?</h2></div>
-      <div class="home-goals">
+      <div class="home-section-heading" data-home-enter><h2 id="home-goal">무엇을 알고 싶으세요?</h2></div>
+      <div class="home-goals" data-home-enter="stagger">
         <a href="companies.html"><i class="ph ph-buildings" aria-hidden="true"></i><strong>이 회사는 어떤 곳?</strong><small>사업 내용·주소·공시를 한 화면에서</small><span>기업 프로필 <i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>
         <a href="pair-compare.html"><i class="ph ph-columns" aria-hidden="true"></i><strong>두 회사를 견주면?</strong><small>같은 품목 업체의 매출·영업이익 대조</small><span>업체 비교 <i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>
         <a href="dashboard.html"><i class="ph ph-chart-line-up" aria-hidden="true"></i><strong>업계 흐름은?</strong><small>분기 실적 추이와 지역별 기업 분포</small><span>소부장 경영 정보 <i class="ph ph-arrow-right" aria-hidden="true"></i></span></a>
@@ -149,21 +151,21 @@
       </div>
     </section>
     <section class="home-section" aria-labelledby="home-explore">
-      <div class="home-section-heading"><h2 id="home-explore">산업 탐색</h2><a href="guide.html">자료와 지표 읽는 법 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
+      <div class="home-section-heading" data-home-enter><h2 id="home-explore">산업 탐색</h2><a href="guide.html">자료와 지표 읽는 법 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
       <form class="site-search-form home-search-form" role="search" action="search.html">
         <label class="sr-only" for="home-query">회사명, 종목코드 또는 주소</label>
         <input type="search" id="home-query" name="q" placeholder="회사명, 종목코드 또는 주소" maxlength="180" required>
         <button class="btn btn-primary" type="submit">검색</button>
       </form>
       <div class="home-explore">
-        <article class="home-card">
+        <article class="home-card" data-home-enter>
           <div class="home-atlas-image"><img src="images/home-atlas.webp" alt="" width="800" height="450" loading="lazy"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></div>
           <div class="home-card-body">
             <h3>반도체 산업지도</h3><p>본사·제조시설·연구거점을 나라와 사업장 유형으로 찾아보세요.</p>
             <div class="home-links"><a href="semiconductor-map.html">세계 지도 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a><a href="semiconductor-map.html?country=KR">한국 지도 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
           </div>
         </article>
-        <div class="home-tools">
+        <div class="home-tools" data-home-enter="stagger">
           <a href="domestic.html"><i class="ph ph-chart-pie-slice" aria-hidden="true"></i><strong>국내 소부장</strong><small>상장기업의 시가총액과 시장 비중</small></a>
           <a href="compare.html"><i class="ph ph-globe-hemisphere-west" aria-hidden="true"></i><strong>해외 비교</strong><small>해외 주요 기업 실적·주가를 원화로 환산</small></a>
           <a href="https://captaincatb-web.github.io/sobujang-news/"><i class="ph ph-newspaper" aria-hidden="true"></i><strong>주간 뉴스레터</strong><small>협력사 뉴스·공시를 매주 목요일 정리</small></a>
@@ -172,8 +174,8 @@
       </div>
     </section>
     <section class="home-section" aria-labelledby="home-library">
-      <div class="home-section-heading"><h2 id="home-library">실리콘 서재</h2><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">책장 열기 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
-      <div class="home-card home-library">
+      <div class="home-section-heading" data-home-enter><h2 id="home-library">실리콘 서재</h2><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">책장 열기 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
+      <div class="home-card home-library" data-home-enter>
         <a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/" aria-label="실리콘 서재 책장 열기"><img src="images/home-library.webp" alt="" width="900" height="510" loading="lazy"></a>
         <div class="home-card-body">
           <h3>공정부터 실습까지</h3><p>어떤 소재가 어느 공정에 쓰이는지 살펴보고, 교과서와 실습으로 원리를 익혀보세요.</p>
@@ -185,15 +187,15 @@
           </div>
         </div>
       </div>
-      <div class="home-reading" aria-label="추천 교과서">
+      <div class="home-reading" aria-label="추천 교과서" data-home-enter="stagger">
         <a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbook?book=PRC"><strong>반도체 제조 흐름</strong><small>웨이퍼에서 칩까지, 반복되는 패턴 전사</small></a>
         <a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbook?book=MET"><strong>계측·검사와 수율</strong><small>측정값에서 공정의 변화를 찾아내는 법</small></a>
         <a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbook?book=FIN"><strong>공시로 읽는 반도체 기업</strong><small>사업보고서와 재무제표를 같은 기준으로 비교하기</small></a>
       </div>
     </section>
     <section class="home-section" aria-labelledby="home-trust">
-      <div class="home-section-heading"><h2 id="home-trust">데이터는 이렇게 만듭니다</h2><a href="guide.html">출처와 지표 정의 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
-      <ol class="home-steps">
+      <div class="home-section-heading" data-home-enter><h2 id="home-trust">데이터는 이렇게 만듭니다</h2><a href="guide.html">출처와 지표 정의 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
+      <ol class="home-steps" data-home-enter>
         <li><strong>공시 수집</strong><small>금융감독원 OpenDART의 사업·분기·반기보고서를 평일 자동 수집합니다.</small></li>
         <li><strong>같은 기준으로 정리</strong><small>회계기간·연결/개별·통화를 맞추고, 누적 공시는 분기 값으로 환산합니다.</small></li>
         <li><strong>합산·비교</strong><small>기업별 성장률을 평균하지 않고 금액을 합산해 계산합니다. 빠진 회사는 사유를 표시합니다.</small></li>

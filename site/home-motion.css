@@ -36,6 +36,18 @@
     radial-gradient(ellipse at 52% 46%, #86663863, transparent 70%),
     linear-gradient(155deg, #142924, #071411 82%);
 }
+.home-motion[data-scene="wafer"] .home-motion-stage {
+  background:
+    radial-gradient(ellipse at 51% 49%, #51678466, transparent 66%),
+    linear-gradient(155deg, #172d39, #081719 82%);
+}
+.home-motion[data-scene="circuit"] .home-motion-stage {
+  background:
+    radial-gradient(ellipse at 50% 50%, #467d5636, transparent 64%),
+    repeating-linear-gradient(0deg, transparent 0 16px, #73988012 16px 17px),
+    repeating-linear-gradient(90deg, transparent 0 16px, #73988012 16px 17px),
+    #091c17;
+}
 .home-motion canvas {
   display: block;
   width: 100%;
@@ -149,6 +161,7 @@
 }
 .home-motion-options {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 .home-motion-controls button {
@@ -182,6 +195,19 @@
   .home-motion { padding: 6px 13px 0; }
   .home-motion-stage { border-radius: 13px; }
   .home-motion-flip { width: min(200px, 58vw); }
+}
+@media (max-width: 450px) {
+  .home-motion-controls { grid-template-columns: minmax(0, 1fr) 44px; }
+  .home-motion-options { gap: 2px; }
+  .home-motion-options button { padding-inline: 7px; }
+  .home-motion-play .ph { font-size: 19px; }
+  .home-motion-play span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-motion-rotor { transition: none !important; }

@@ -90,6 +90,10 @@ test("첫 화면 모션: 모션 줄이기와 키보드 카드 전환", async () 
     assert.equal(await motion.locator(".home-motion-play").isVisible(), false);
     const canvas = motion.getByRole("img", { name: /소부장/ });
     assert.equal(await canvas.isVisible(), true);
+    await motion.getByRole("button", { name: "웨이퍼", exact: true }).click();
+    assert.equal(await motion.getByRole("img", { name: /웨이퍼의 칩 격자/ }).isVisible(), true);
+    await motion.getByRole("button", { name: "회로", exact: true }).click();
+    assert.equal(await motion.getByRole("img", { name: /회로를 따라/ }).isVisible(), true);
     await motion.getByRole("button", { name: "카드", exact: true }).click();
     const flip = motion.getByRole("button", { name: "기업 카드 뒤집기" });
     await flip.press("Enter");
