@@ -63,3 +63,11 @@
  .atlas-panel{border-left:0;border-top:1px solid var(--line)}
  #atlas-results{max-height:365px}
 }
+.atlas-guide h2{margin:0 0 12px;font-size:20px;letter-spacing:-.03em}
+.atlas-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.atlas-types div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.atlas-types dt{font-weight:700}
+.atlas-types dd{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--text-2);word-break:keep-all}
+@media(max-width:900px){.atlas-types{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.atlas-types{grid-template-columns:1fr}}
+.atlas-guide,.atlas-sources{scroll-margin-top:16px}

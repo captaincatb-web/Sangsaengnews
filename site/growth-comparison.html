@@ -3,9 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>국내·해외 성장 비교 | 소부장 분석</title>
+  <title>성장 분석 | 소부장 분석</title>
+  <!-- site-meta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/growth-comparison.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="소부장 분석">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="성장 분석 | 소부장 분석">
+  <meta property="og:description" content="국내·해외 소부장 기업군의 매출·영업이익률 추이를 소재·부품·장비별로 비교합니다.">
+  <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/growth-comparison.html">
+  <meta name="twitter:card" content="summary">
+  <!-- /site-meta -->
   <meta name="description" content="국내·해외 소부장 기업군의 매출·영업이익률 추이를 소재·부품·장비별로 비교합니다.">
-  <link rel="icon" href="data:,">
   <link rel="preload" href="vendor/pretendard-gov/PretendardGOV-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/pretendard-gov/PretendardGOV-Bold.subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/phosphor/style.css">
@@ -13,22 +25,19 @@
   <link rel="stylesheet" href="dashboard.css?v=202611031300">
   <link rel="stylesheet" href="dashboard.theme.css?v=202611031300">
   <link rel="stylesheet" href="sidebar.shared.css?v=202611081200">
-  <link rel="stylesheet" href="navigation.shared.css?v=20261129">
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130">
   <link rel="stylesheet" href="data-status.css?v=202611081000">
   <link rel="stylesheet" href="growth-comparison.css?v=8">
 </head>
 <body class="db">
+  <a class="skip" href="#main">본문 바로가기</a>
   <a class="db-skip" href="#main">본문 바로가기</a>
   <header class="krds-header">
     <div class="head-inner">
-      <a class="brand" href="./" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-chart-bar"></i></span><span class="brand-name">소부장 분석<small>반도체 소재·부품·장비 기업 정보</small></span><span class="site-home-label">홈</span></a>
-      <div class="head-actions">
-        <button class="th-icon" type="button" id="theme-btn" aria-label="화면 모드 전환(밝게·어둡게)"></button>
-        <button class="btn-navi site-menu" type="button" id="site-menu" aria-expanded="false" aria-controls="site-gnb"><i class="ph ph-list" aria-hidden="true"></i>메뉴</button>
-        <a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K"><i class="ph ph-magnifying-glass" aria-hidden="true"></i>검색</a>
-      </div>
+      <a class="brand" href="./" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-cpu"></i></span><span class="brand-name">소부장 분석</span><span class="site-home-label">홈</span></a>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
     </div>
-    <nav class="gnb site-grouped" id="site-gnb" aria-label="주 메뉴">
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
       <ul class="site-primary">
         <li><a href="companies.html">프로필</a></li>
         <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">책장</a></li>
@@ -136,6 +145,12 @@
       <section class="db-card" id="notes-card" aria-labelledby="nt"><div class="db-card-head"><h2 id="nt">산출 기준과 한계</h2></div><ul class="gc-notes" id="notes"></ul><div id="cov"></div></section>
     </div>
   </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
   <script src="data/status.js?v=202611011230"></script>
   <script>window.SITE_DATA_STATUS_KEYS=["growth"];window.SITE_DATA_STATUS_EXTRA={growth:{label:"성장 비교 집계",updated:"",note:"집계 파일 불러오는 중"}};</script>
   <script src="data-status.js?v=202611041200"></script>

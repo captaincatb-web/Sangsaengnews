@@ -39,22 +39,22 @@ function revChart(d,mode,mx){
  const H=226,m=14,gw=W-2*m,sw=gw/Y.length,k=GR.length,bw=Math.min(34,sw*.8/k),BASE=150,BH=118;
  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':d.c+' 매출 '+(mode==='idx'?'지수(2023=100)':mode==='avg'?'기업당 평균':'합계')});
  const bx=(yi,gi)=>m+yi*sw+(sw-bw*k)/2+gi*bw;
- if(mode==='idx'){const gy=BASE-(100/mx)*BH;svg.append(svgEl('line',{x1:m,x2:W-m,y1:gy,y2:gy,stroke:'var(--text-3)','stroke-width':.8,'stroke-dasharray':'2 3'}));svg.append(svgEl('text',{x:W-m,y:gy-3,'text-anchor':'end','font-size':'9.5',style:'fill:var(--text-3)'},'100'))}
+ if(mode==='idx'){const gy=BASE-(100/mx)*BH;svg.append(svgEl('line',{x1:m,x2:W-m,y1:gy,y2:gy,stroke:'var(--text-3)','stroke-width':.8,'stroke-dasharray':'2 3'}));svg.append(svgEl('text',{x:W-m,y:gy-3,'text-anchor':'end','font-size':'11',style:'fill:var(--text-3)'},'100'))}
  svg.append(svgEl('line',{x1:m,x2:W-m,y1:BASE,y2:BASE,stroke:'var(--line)','stroke-width':1}));
  GR.forEach((g,gi)=>{const s=d.x&&d.x[g.key],v=series(s,mode),gr=growthOf(s);if(!v)return;
   v.forEach((val,yi)=>{if(val==null)return;const h=Math.max(1,(val/mx)*BH),r=svgEl('rect',{x:bx(yi,gi),y:BASE-h,width:bw*.92,height:h,fill:g.color,class:'gc-bar'});
    r.append(svgEl('title',{},g.full+' '+Y[yi]+' · '+(mode==='idx'?'매출지수 '+val.toFixed(1)+' (매출 '+fmt(s.rev[yi])+'억 원)':(mode==='avg'?'기업당 평균 매출 ':'매출 ')+fmt(val)+'억 원')+(gr&&gr[yi]!=null?' · 전년 대비 '+sg(gr[yi]):'')));svg.append(r);
-   svg.append(svgEl('text',{x:bx(yi,gi)+bw*.46,y:BASE-h-3,'text-anchor':'middle','font-size':'10.5','font-weight':'600',style:'fill:'+g.ink},mode==='idx'?val.toFixed(0):compact(val)))})});
+   svg.append(svgEl('text',{x:bx(yi,gi)+bw*.46,y:BASE-h-3,'text-anchor':'middle','font-size':'11','font-weight':'600',style:'fill:'+g.ink},mode==='idx'?val.toFixed(0):compact(val)))})});
  Y.forEach((y,yi)=>svg.append(svgEl('text',{x:m+yi*sw+sw/2,y:BASE+15,'text-anchor':'middle','font-size':'11.5'},String(y))));
  GR.forEach((g,gi)=>{const gr=growthOf(d.x&&d.x[g.key]);
   Y.forEach((y,yi)=>{if(!gr||gr[yi]==null)return;svg.append(svgEl('text',{x:m+yi*sw+sw/2,y:BASE+32+gi*14,'text-anchor':'middle','font-size':'11',style:'fill:'+g.ink},g.short+' '+sg(gr[yi])))})});
- svg.append(svgEl('text',{x:W/2,y:H-3,'text-anchor':'middle','font-size':'10.5',style:'fill:var(--text-3)'},'막대: '+(mode==='idx'?'매출지수(2023=100)':mode==='avg'?'기업당 평균 매출':'매출 합계')+' · 아래 숫자: 전년 대비'));
+ svg.append(svgEl('text',{x:W/2,y:H-3,'text-anchor':'middle','font-size':'11',style:'fill:var(--text-3)'},'막대: '+(mode==='idx'?'매출지수(2023=100)':mode==='avg'?'기업당 평균 매출':'매출 합계')+' · 아래 숫자: 전년 대비'));
  return svg}
 function marginChart(d,lo,hi){
  const H=148,m=14,gw=W-2*m,sw=gw/Y.length,T=24,B=88,span=(hi-lo)||1;
  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':d.c+' 영업이익률 추이'});
  const X=yi=>m+yi*sw+sw/2,Yp=v=>B-((v-lo)/span)*(B-T);
- if(lo<0&&hi>0){const z=Yp(0);svg.append(svgEl('line',{x1:m,x2:W-m,y1:z,y2:z,stroke:'var(--text-3)','stroke-width':.8,'stroke-dasharray':'2 3'}));svg.append(svgEl('text',{x:W-m,y:z-3,'text-anchor':'end','font-size':'9.5',style:'fill:var(--text-3)'},'0%'))}
+ if(lo<0&&hi>0){const z=Yp(0);svg.append(svgEl('line',{x1:m,x2:W-m,y1:z,y2:z,stroke:'var(--text-3)','stroke-width':.8,'stroke-dasharray':'2 3'}));svg.append(svgEl('text',{x:W-m,y:z-3,'text-anchor':'end','font-size':'11',style:'fill:var(--text-3)'},'0%'))}
  GR.forEach((g,gi)=>{const s=d.x&&d.x[g.key];if(!s||!s.n)return;const mg=s.margin;
   const pts=mg.map((v,yi)=>v==null?null:[X(yi),Yp(v)]).filter(Boolean);
   if(pts.length>1)svg.append(svgEl('polyline',{points:pts.map(q=>q.join(',')).join(' '),fill:'none',stroke:g.color,'stroke-width':1.8}));
@@ -63,7 +63,7 @@ function marginChart(d,lo,hi){
  Y.forEach((y,yi)=>{const vals=GR.map((g,gi)=>{const s=d.x&&d.x[g.key];return s&&s.n&&s.margin[yi]!=null?{g,v:s.margin[yi]}:null}).filter(Boolean).sort((a,b)=>b.v-a.v);
   vals.forEach((o,i)=>{const up=i===0||vals.length===1;svg.append(svgEl('text',{x:X(yi),y:Yp(o.v)+(up?-7:13),'text-anchor':'middle','font-size':'11','font-weight':'600',style:'fill:'+o.g.ink},pct(o.v)))});
   svg.append(svgEl('text',{x:X(yi),y:H-24,'text-anchor':'middle','font-size':'11.5'},String(y)))});
- svg.append(svgEl('text',{x:W/2,y:H-4,'text-anchor':'middle','font-size':'10.5',style:'fill:var(--text-3)'},'영업이익률 = 영업이익 합계 ÷ 매출 합계'));
+ svg.append(svgEl('text',{x:W/2,y:H-4,'text-anchor':'middle','font-size':'11',style:'fill:var(--text-3)'},'영업이익률 = 영업이익 합계 ÷ 매출 합계'));
  return svg}
 
 function counts(d){return GR.map(g=>{const s=d.x&&d.x[g.key];return '<span style="color:'+g.ink+'">'+esc(g.label)+' '+(s&&s.n?s.n+'곳':'공개 기준 미달')+'</span>'}).join(' · ')}

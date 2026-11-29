@@ -4,8 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>소부장 분석 | 반도체 기업과 공급망</title>
+  <!-- site-meta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="소부장 분석">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="소부장 분석 | 반도체 기업과 공급망">
+  <meta property="og:description" content="반도체 사업장을 찾고 기업 실적을 비교하고, 실리콘 서재에서 공정을 배웁니다.">
+  <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/">
+  <meta name="twitter:card" content="summary">
+  <!-- /site-meta -->
   <meta name="description" content="반도체 사업장을 찾고 기업 실적을 비교하고, 실리콘 서재에서 공정을 배웁니다.">
-  <link rel="icon" href="data:,">
   <script>
     function openLegacyCompanyLink() {
       if (/^#(?:search|companies)$/.test(location.hash)) location.replace("companies.html" + location.search + location.hash);
@@ -18,7 +30,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.page.css">
   <script src="theme.page.js?v=20261129"></script>
-  <link rel="stylesheet" href="navigation.shared.css?v=20261129">
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="home-motion.css">
   <script src="home-motion.js" defer></script>
@@ -29,7 +41,7 @@
   <header class="krds-header">
     <div class="head-inner">
       <a class="brand" href="./" aria-current="page" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-cpu"></i></span><span class="brand-name">소부장 분석</span><span class="site-home-label">홈</span></a>
-      <div class="head-actions"><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
     </div>
     <nav class="gnb site-grouped" aria-label="주 메뉴">
       <ul class="site-primary">
@@ -189,7 +201,12 @@
       </ol>
     </section>
   </main>
-  <footer class="home-footer"><span>소부장 분석</span><a href="guide.html">이용안내 및 출처</a></footer>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
   <script src="data/master.js"></script>
   <script>(function(){var p=(window.SEMI_MASTER||{}).populations||{};document.querySelectorAll("[data-stat]").forEach(function(e){var n=(p[e.dataset.stat]||{}).n;if(n)e.textContent=n})})()</script>
   <script src="site-menu.js?v=20261129"></script>

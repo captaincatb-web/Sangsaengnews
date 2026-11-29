@@ -48,3 +48,16 @@
 /* 사이드바 선택에 따라 이용 안내 콘텐츠 뷰를 전환 */
 .guide-page .gd-sec[hidden] { display: none !important; }
 .guide-page .gd-sec:not([hidden]) { margin-top: 0; }
+
+.gd-faq{display:grid;gap:8px}
+.gd-faq details{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 16px}
+.gd-faq summary{display:flex;align-items:center;min-height:52px;font-weight:700;list-style:none}
+.gd-faq summary::-webkit-details-marker{display:none}
+.gd-faq summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--brand)}
+.gd-faq details[open] summary::after{content:"−"}
+.gd-faq p{margin:0 0 14px;color:var(--text-2);line-height:1.65}
+.gd-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.gd-terms div{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.gd-terms dt{font-weight:800}
+.gd-terms dd{margin:4px 0 0;color:var(--text-2);font-size:14.5px;line-height:1.55}
+@media(max-width:700px){.gd-terms{grid-template-columns:1fr}}
