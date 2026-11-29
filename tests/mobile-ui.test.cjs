@@ -81,6 +81,28 @@ test("통합 검색: 첫 화면에서 종목코드 검색, 프로필 연결, 사
   }
 });
 
+test("첫 화면 모션: 모션 줄이기와 키보드 카드 전환", async () => {
+  const { page, ctx, errs } = await open(390, "");
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const motion = page.getByRole("region", { name: "산업 데이터 모션" });
+    await motion.getByRole("button", { name: "입자", exact: true }).click();
+    assert.equal(await motion.locator(".home-motion-play").isVisible(), false);
+    const canvas = motion.getByRole("img", { name: /소부장/ });
+    assert.equal(await canvas.isVisible(), true);
+    await motion.getByRole("button", { name: "카드", exact: true }).click();
+    const flip = motion.getByRole("button", { name: "기업 카드 뒤집기" });
+    await flip.press("Enter");
+    assert.equal(await flip.getAttribute("aria-pressed"), "true");
+    assert.match(await motion.locator("#home-motion-card-status").textContent(), /공시와 재무/);
+    assert.equal(await canvas.isVisible(), false);
+    assert.equal(await overflowInfo(page), "");
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
+
 for (const w of [360, 390, 768]) {
   test(`모바일 ${w}px: 가로 넘침 없음·메뉴 접힘·제목 위치 동일·기준일 패널 맨 아래·화면 모드 버튼 머리글`, async () => {
     const tops = new Set();

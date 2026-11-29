@@ -20,6 +20,8 @@
   <script src="theme.page.js?v=20261129"></script>
   <link rel="stylesheet" href="navigation.shared.css?v=20261129">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="home-motion.css">
+  <script src="home-motion.js" defer></script>
   <link rel="stylesheet" href="search.css">
 </head>
 <body class="home-page">
@@ -83,6 +85,37 @@
         </div>
       </div>
       <img class="home-hero-image" src="images/home-wafer.webp" alt="" width="1150" height="760" fetchpriority="high">
+      <section class="home-motion" aria-label="산업 데이터 모션" hidden>
+        <div class="home-motion-stage">
+          <canvas role="img" aria-label="점으로 그린 세계 지도와 대표 반도체 거점"></canvas>
+          <div class="home-motion-card" hidden>
+            <button class="home-motion-flip" type="button" aria-label="기업 카드 뒤집기" aria-pressed="false" aria-describedby="home-motion-card-status">
+              <span class="home-motion-rotor" aria-hidden="true">
+                <span class="home-motion-face">
+                  <span class="home-motion-card-brand"><i class="ph ph-cpu"></i> 소부장 분석</span>
+                  <strong>기업 프로필</strong>
+                  <span class="home-motion-card-detail">소재 · 부품 · 장비</span>
+                </span>
+                <span class="home-motion-face home-motion-back">
+                  <span class="home-motion-card-brand"><i class="ph ph-chart-bar"></i> 소부장 분석</span>
+                  <strong>공시와 재무</strong>
+                  <span class="home-motion-card-detail">매출 · 영업이익 · 순이익</span>
+                </span>
+              </span>
+            </button>
+            <span class="home-motion-card-hint" aria-hidden="true">카드를 눌러 뒤집기</span>
+            <span class="sr-only" id="home-motion-card-status">기업 프로필 · 소재, 부품, 장비</span>
+          </div>
+        </div>
+        <div class="home-motion-controls">
+          <div class="home-motion-options" role="group" aria-label="모션 선택">
+            <button type="button" data-motion="globe" aria-pressed="true">지구본</button>
+            <button type="button" data-motion="particles" aria-pressed="false">입자</button>
+            <button type="button" data-motion="card" aria-pressed="false">카드</button>
+          </div>
+          <button type="button" class="home-motion-play"><i class="ph ph-pause" aria-hidden="true"></i><span>일시 정지</span></button>
+        </div>
+      </section>
     </section>
     <section class="home-section" aria-labelledby="home-explore">
       <div class="home-section-heading"><h2 id="home-explore">산업 탐색</h2><a href="guide.html">자료와 지표 읽는 법 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
