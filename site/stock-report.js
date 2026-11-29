@@ -274,9 +274,10 @@ ${ROLES.map(([id, g, r], i) => `- ${String(i + 1).padStart(2, " ")}. ${g} · ${r
       link.textContent = label;
       return link;
     };
+    const sourceBase = `https://stock.naver.com/domestic/stock/${ticker}`;
     sources.append(
-      source("네이버 증권 일별 시세", `https://finance.naver.com/item/sise_day.naver?code=${ticker}`),
-      source("투자자별 순매수 원문", `https://finance.naver.com/item/frgn.naver?code=${ticker}`),
+      source("네이버 증권 차트·시세", sourceBase + "/price"),
+      source("네이버 증권 투자자 동향", sourceBase + "/investmentinfo"),
     );
     if (!candles.length) return;
 

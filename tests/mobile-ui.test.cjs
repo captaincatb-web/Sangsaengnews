@@ -101,7 +101,7 @@ test("종목 리포트: 실제 일봉과 수급을 표시하고 기준일과 재
         assert.equal(await cells.nth(index + 1).textContent(), flow[key]?.toLocaleString("ko-KR") ?? "–");
       }
     }
-    assert.match(await page.locator("#sr-market-sources a").last().getAttribute("href"), /code=005930$/);
+    assert.match(await page.locator("#sr-market-sources a").last().getAttribute("href"), /\/005930\/investmentinfo$/);
     const prior = candles.at(-7).d;
     await page.locator("#sr-asof").fill(prior);
     assert.ok((await note.textContent()).includes(prior));
