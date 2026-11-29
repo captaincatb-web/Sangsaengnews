@@ -124,3 +124,6 @@ body[data-view="caps"] .db-filters, body[data-view="caps"] #filter-toggle, body[
 /* 시장별 카드: 두 카드가 나란히 놓이는 폭에서 주요 종목 열이 잘리지 않게 칸 여백을 줄이고, 좁으면 한 줄에 하나 */
 .ms-mk .ms-tbl th,.ms-mk .ms-tbl td{padding:11px 9px}
 @media (max-width: 1360px) { .ms-mks { grid-template-columns: minmax(0, 1fr); } }
+.cm-alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cm-alt a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;font-weight:700;text-decoration:none}
+.cm-alt a:hover{background:var(--brand-soft);color:var(--brand)}

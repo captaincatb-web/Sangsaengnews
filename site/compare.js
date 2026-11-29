@@ -632,7 +632,11 @@
     $("sub").textContent = `해외 ${rows.length}곳 · 원화 환산 · 국내 소부장(${FY}년 개별 기준)과 비교`;
     if (!rows.length) {
       $("empty-panel").hidden = false;
-      $("empty-panel").innerHTML = `<i class="ph ph-funnel-x" aria-hidden="true"></i><div><b>${all.length ? "조건에 맞는 해외 기업이 없습니다." : "해외 기업 데이터를 아직 받지 못했습니다."}</b><p>${all.length ? "업종·국가 조건을 풀어 보세요." : "매일 아침 자동으로 다시 수집합니다."}</p></div>`;
+      const upd = (window.PEERS || {}).updated;
+      $("empty-panel").innerHTML = all.length
+        ? `<i class="ph ph-funnel-x" aria-hidden="true"></i><div><b>조건에 맞는 해외 기업이 없습니다.</b><p>업종·국가 조건을 풀어 보세요.</p></div>`
+        : `<i class="ph ph-cloud-slash" aria-hidden="true"></i><div><b>해외 기업 시세·실적을 이번에 받지 못했습니다.</b><p>${upd ? `마지막으로 받은 자료는 ${upd} 기준입니다. ` : ""}매일 아침 자동으로 다시 수집합니다. 그동안 아래 화면에서 해외 업체 실적을 볼 수 있습니다.</p>`
+          + `<div class="db-empty-chips cm-alt"><a href="pair-compare.html"><i class="ph ph-columns" aria-hidden="true"></i>업체 비교 · 글로벌 본사 3개년 실적</a><a href="growth-comparison.html"><i class="ph ph-trend-up" aria-hidden="true"></i>성장 분석 · 국내 vs 해외 합계</a><a href="guide.html#cycle"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>갱신 주기 안내</a></div></div>`;
       document.querySelectorAll(".db-view").forEach((el) => (el.hidden = true));
       return;
     }
