@@ -51,6 +51,30 @@ header.krds-header .th-icon { display: inline-flex; align-items: center; justify
 header.krds-header .th-icon:hover { background: var(--brand-soft); color: var(--brand); transform: none; }
 header.krds-header .th-icon:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
+header.krds-header .brand { min-block-size: 44px; }
+.site-home-label {
+  flex: none;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--brand-soft, #e1eeea);
+  color: var(--brand, #185a52);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+header.krds-header .brand:hover .site-home-label { text-decoration: underline; }
+@media (max-width: 480px) {
+  header.krds-header .brand { gap: 6px; }
+  header.krds-header .brand-mark { flex: none; }
+  header.krds-header .brand-name { white-space: nowrap; }
+  header.krds-header .head-actions { gap: 4px; }
+  header.krds-header .head-actions :is(.site-menu, .site-search-link) { padding-inline: 6px; }
+  .site-home-label { padding-inline: 6px; }
+}
+@media (max-width: 359px) {
+  header.krds-header .brand .brand-name { font-size: 17px; }
+}
+
 header.krds-header nav.site-grouped{position:relative;overflow:visible}
 header.krds-header nav.site-grouped .site-primary{overflow:visible;align-items:center;gap:4px}
 header.krds-header nav.site-grouped .site-primary > li > a{

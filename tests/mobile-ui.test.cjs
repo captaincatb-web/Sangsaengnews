@@ -112,6 +112,9 @@ for (const w of [360, 390, 768]) {
         return { hs: document.documentElement.scrollWidth > innerWidth, gnb: document.querySelector("nav.gnb").offsetHeight > 0, menu: !!document.getElementById("site-menu") && document.getElementById("site-menu").offsetHeight > 0, top: Math.round(t), statusLast: vis[vis.length - 1] === st, themeInHeader: !!h.querySelector("#theme-btn, .th-btn, .th-icon") }; });
       assert.equal(r.hs, false, `${u} 가로 넘침: ${await overflowInfo(page)}`); assert.equal(r.gnb, false, `${u} 상단 메뉴가 접혀 있어야 함`); assert.equal(r.menu, true, `${u} 메뉴 버튼`);
       assert.equal(r.statusLast, true, `${u} 데이터 기준일 패널은 본문 맨 아래`); assert.equal(r.themeInHeader, true, `${u} 화면 모드 버튼은 머리글`);
+      const home = page.getByRole("link", { name: "소부장 분석 홈", exact: true });
+      assert.equal(await home.locator(".site-home-label").isVisible(), true, `${u} 상단 홈 링크`);
+      assert.equal(await home.getAttribute("href"), "./", `${u} 홈 링크 주소`);
       tops.add(r.top); assert.deepEqual(errs, [], `${u} 스크립트 오류`);
       await page.click("#site-menu"); assert.equal(await page.evaluate(() => document.querySelector("nav.gnb").offsetHeight > 0), true, `${u} 메뉴 열림`);
       await ctx.close();

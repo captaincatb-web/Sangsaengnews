@@ -59,6 +59,10 @@
   display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);font-size:14px;color:var(--text-2)}
 .home-footer a{color:var(--primary-text)}
 @media(max-width:1060px){.home-page .head-actions a.btn-navi span{display:none}}
+@media(min-width:861px) and (max-width:1000px){
+ .home-page header.krds-header{column-gap:10px}
+ .home-page header.krds-header .site-primary > li > a,.home-page .site-menu-section summary{padding-inline:8px}
+}
 @media(max-width:860px){
  .home-page header.krds-header{grid-template-columns:minmax(0,1fr) auto;gap:4px}
  .home-page .head-actions{grid-column:2}
