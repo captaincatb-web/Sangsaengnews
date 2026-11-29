@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="dashboard.css?v=202611031300">
   <link rel="stylesheet" href="dashboard.theme.css?v=202611031300">
   <link rel="stylesheet" href="sidebar.shared.css?v=202611081200">
-  <link rel="stylesheet" href="navigation.shared.css?v=20261130">
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130b">
   <link rel="stylesheet" href="data-status.css?v=202611081000">
   <link rel="stylesheet" href="growth-comparison.css?v=9">
 </head>
@@ -128,7 +128,7 @@
           <button type="button" role="tab" id="tab-rev" aria-controls="tp-rev" aria-selected="true">매출·성장</button>
           <button type="button" role="tab" id="tab-pm" aria-controls="tp-pm" aria-selected="false" tabindex="-1">영업이익률 변화(%p)</button>
         </div>
-        <div role="tabpanel" id="tp-rev" aria-labelledby="tab-rev" tabindex="0"><div class="db-tbl-wrap" style="overflow-x:auto"><table class="db-tbl" id="tbl"></table></div></div>
+        <div role="tabpanel" id="tp-rev" aria-labelledby="tab-rev" tabindex="0"><div class="db-tbl-wrap" style="overflow-x:auto" tabindex="0" role="region" aria-label="매출·성장 표(좌우로 스크롤)"><table class="db-tbl" id="tbl"></table></div></div>
         <div role="tabpanel" id="tp-pm" aria-labelledby="tab-pm" tabindex="0" hidden><div class="db-tbl-wrap" style="overflow-x:auto"><table class="db-tbl" id="ptbl"></table></div></div>
       </section>
       <section class="db-card" id="company-card" aria-labelledby="cot"><div class="db-card-head"><h2 id="cot">회사별 상세 <small>집계에 포함된 법인의 공시 수치</small></h2></div>
@@ -156,7 +156,7 @@
   <script>window.SITE_DATA_STATUS_KEYS=["growth"];window.SITE_DATA_STATUS_EXTRA={growth:{label:"성장 비교 집계",updated:"",note:"집계 파일 불러오는 중"}};</script>
   <script src="data-status.js?v=202611041200"></script>
   <script src="site-menu.js?v=20261129"></script>
-  <script src="growth-comparison.js?v=20261129"></script>
+  <script src="growth-comparison.js?v=20261130"></script>
   <script src="growth-companies.js?v=8"></script>
 </body>
 </html>

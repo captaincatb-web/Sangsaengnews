@@ -210,3 +210,9 @@ main :is(p,li,dd,td,h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}
 @media print{header.krds-header,.local-side,.site-side,.db-side,.site-footer,a.skip,.home-motion{display:none!important}
  .with-side,body.db{display:block!important}}
 main small{font-size:max(11px,.85em)}
+/* 모바일 하단 메뉴: 긴 이름(.l)을 화면에서만 숨기고 스크린리더에는 남긴다(짧은 이름 .s 는 aria-hidden) */
+@media (max-width:860px){
+ .db-nav a .l{display:inline!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}
+ .db-nav a{position:relative}
+}
+.data .muted{color:var(--text-2)}
