@@ -103,3 +103,79 @@ header.krds-header nav.site-grouped .site-subnav a::after{display:none}
  header.krds-header nav.site-grouped .site-subnav{position:static;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:none;padding:4px}
  header.krds-header nav.site-grouped .site-subnav a{white-space:normal}
 }
+
+/* ===== 공통 머리글: 모든 화면이 홈과 같은 한 줄 머리글을 쓴다 (scripts/sync_header.py 로 마크업 동기화) ===== */
+html body header.krds-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px;
+  min-height:68px;box-sizing:border-box;margin:0;padding:10px clamp(16px,3vw,40px);position:relative;z-index:50;
+  background:color-mix(in srgb,var(--surface,var(--card,#fff)) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);
+  border:0;border-bottom:1px solid var(--line,#e5e7eb);box-shadow:none;font-family:var(--site-nav-font)}
+html body header.krds-header .head-inner{display:contents}
+html body header.krds-header .brand{grid-column:1;grid-row:1;display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--text,#101828)}
+html body header.krds-header .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--brand,#185a52);color:#fff;font-size:19px}
+html body header.krds-header .brand-name{font-size:18px;font-weight:800;letter-spacing:-.03em;color:var(--text,#101828)}
+html body header.krds-header .brand-name small{display:none}
+html body header.krds-header .head-actions{grid-column:3;grid-row:1;margin:0;gap:6px}
+html body header.krds-header nav.gnb{grid-column:2;grid-row:1;justify-self:end;border:0;padding:0;background:none}
+html body header.krds-header nav.gnb .site-primary>li>a,html body header.krds-header .site-menu-section summary{font-size:15px;min-height:40px;padding:0 11px}
+html body header.krds-header .btn-navi{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#e5e7eb);
+  background:var(--surface,var(--card,#fff));color:var(--text,#101828);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}
+html body header.krds-header .btn-navi:hover{background:var(--brand-soft,#e1eeea);color:var(--brand,#185a52)}
+html body header.krds-header .btn-navi i{font-size:17px}
+html body header.krds-header .th-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--text-2,#475467);font-size:20px;cursor:pointer}
+html body header.krds-header .th-btn:hover{background:var(--brand-soft,#e1eeea);color:var(--brand,#185a52)}
+html body header.krds-header .th-btn:focus-visible,html body header.krds-header .btn-navi:focus-visible{outline:2px solid var(--brand,#185a52);outline-offset:2px}
+@media(max-width:1140px){html body header.krds-header .site-search-link span{display:none}
+ html body header.krds-header nav.gnb .site-primary>li>a,html body header.krds-header .site-menu-section summary{padding-inline:8px;font-size:14px}}
+@media(max-width:860px){
+ html body header.krds-header{grid-template-columns:minmax(0,1fr) auto;min-height:60px;padding-block:8px}
+ html body header.krds-header .head-actions{grid-column:2}
+ html body header.krds-header nav.gnb{grid-column:1/-1;grid-row:2;justify-self:stretch}
+}
+@media print{html body header.krds-header{position:static;backdrop-filter:none}}
+
+/* ===== 공통 바닥글 ===== */
+.site-footer{box-sizing:border-box;width:100%;margin-top:clamp(32px,5vw,64px);padding:22px clamp(16px,3vw,40px) 28px;border-top:1px solid var(--line,#e5e7eb);
+  color:var(--text-2,#475467);font-size:13px;line-height:1.6;font-family:var(--site-nav-font)}
+.site-footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;max-width:1320px;margin:0 auto}
+.site-footer strong{color:var(--text,#101828);font-size:14px}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:4px 14px}
+.site-footer a{color:var(--text-2,#475467);text-decoration:none}
+.site-footer a:hover{color:var(--brand,#185a52);text-decoration:underline}
+html body header.krds-header .btn-navi{flex-direction:row}
+@media(min-width:861px){html body header.krds-header .site-menu{display:none}}
+
+/* ===== 공통 화면 제목: 모든 화면의 첫 제목 크기·간격을 맞춘다(홈 제외) ===== */
+body:not(.home-page) main h1:first-of-type,body.search-page main h1{font-size:clamp(26px,2.6vw,34px)!important;line-height:1.25!important;letter-spacing:-.04em!important;font-weight:800!important;margin-top:0}
+body.db > .site-footer{grid-column:1/-1}
+
+/* ===== 왼쪽 메뉴(사이드바)가 없던 화면용 공통 사이드바: 지도·검색·기업 프로필 ===== */
+.with-side{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start;font-family:var(--site-nav-font)}
+.with-side>main{min-width:0}
+.local-side{position:sticky;top:0;box-sizing:border-box;height:100vh;overflow-y:auto;padding:16px 12px;
+  border-right:1px solid var(--line,#e5e7eb);background:color-mix(in srgb,var(--surface,#fff) 96%,transparent);scrollbar-width:thin}
+.local-side ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:2px}
+.local-side-title{margin:14px 10px 6px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--text-3,var(--text-2,#667085))}
+.local-side-title:first-child{margin-top:4px}
+.local-side a,.local-side .pf-nav a{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 12px;border-radius:12px;
+  color:var(--text-2,#475467);font-size:15px;font-weight:600;text-decoration:none;line-height:1.35;background:none}
+.local-side a i{font-size:18px;flex:none}
+.local-side a:hover{background:var(--brand-soft,#e1eeea);color:var(--brand,#185a52)}
+.local-side a[aria-current]{background:var(--brand-soft,#e1eeea);color:var(--brand,#185a52);font-weight:700}
+.local-side a:focus-visible{outline:2px solid var(--brand,#185a52);outline-offset:-2px}
+.local-side .pf-nav{position:static;display:grid;gap:2px;margin:0 0 6px;padding:0;border:0;background:none;overflow:visible}
+.local-side .local-back{border:1px solid var(--line,#e5e7eb);margin-bottom:6px}
+.local-side-note{margin:16px 10px 0;padding-top:12px;border-top:1px solid var(--line,#e5e7eb);font-size:12.5px;line-height:1.55;color:var(--text-2,#667085);word-break:keep-all}
+@media(max-width:860px){
+ .with-side{display:block}
+ .local-side{position:static;height:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line,#e5e7eb);scrollbar-width:none}
+ .local-side::-webkit-scrollbar{display:none}
+ .local-side-title,.local-side-note{display:none}
+ .local-side ul,.local-side .pf-nav{display:flex;gap:6px;margin:0;flex:none}
+ .local-side a,.local-side .pf-nav a{white-space:nowrap;min-height:38px;padding:6px 12px;font-size:14px;border:1px solid var(--line,#e5e7eb)}
+}
+/* 사이드바 화면의 본문 여백을 다른 분석 화면(24px·좌우 20~36px)과 맞춘다 */
+@media(min-width:861px){
+ .with-side>main.atlas,.with-side>main.search-main,.with-side>main.pf-wrap{box-sizing:border-box;width:100%;max-width:1600px;margin:0;padding:24px clamp(20px,2.2vw,36px) 36px}
+}
+.with-side .pf-bar .back{display:none}
+.with-side .pf-bar{justify-content:flex-end}

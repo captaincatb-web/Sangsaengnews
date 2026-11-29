@@ -29,7 +29,7 @@
   <header class="krds-header">
     <div class="head-inner">
       <a class="brand" href="./" aria-current="page" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-cpu"></i></span><span class="brand-name">소부장 분석</span><span class="site-home-label">홈</span></a>
-      <div class="head-actions"><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
     </div>
     <nav class="gnb site-grouped" aria-label="주 메뉴">
       <ul class="site-primary">
@@ -189,7 +189,12 @@
       </ol>
     </section>
   </main>
-  <footer class="home-footer"><span>소부장 분석</span><a href="guide.html">이용안내 및 출처</a></footer>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
   <script src="data/master.js"></script>
   <script>(function(){var p=(window.SEMI_MASTER||{}).populations||{};document.querySelectorAll("[data-stat]").forEach(function(e){var n=(p[e.dataset.stat]||{}).n;if(n)e.textContent=n})})()</script>
   <script src="site-menu.js?v=20261129"></script>
