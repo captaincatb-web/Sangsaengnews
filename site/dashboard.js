@@ -851,23 +851,6 @@
     gsL.addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (li) gsPick(Number(li.dataset.i)); });
     gsQ.addEventListener("blur", () => setTimeout(() => { gsL.hidden = true; gsQ.setAttribute("aria-expanded", "false"); }, 150));
   }
-  // 화면 모드(밝게·어둡게): 고르면 이 브라우저에 기억한다
-  const themeBtn = $("theme-btn");
-  if (themeBtn) {
-    const cur = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    const paint = () => { const d = cur() === "dark"; themeBtn.innerHTML = `<i class="ph ph-${d ? "sun" : "moon"}" aria-hidden="true"></i>`; themeBtn.setAttribute("aria-pressed", String(d)); themeBtn.title = d ? "밝은 화면으로" : "어두운 화면으로"; };
-    themeBtn.addEventListener("click", () => {
-      const t = cur() === "dark" ? "light" : "dark";
-      const root = document.documentElement;
-      root.classList.add("th-switch"); setTimeout(() => root.classList.remove("th-switch"), 600); // 색이 부드럽게 바뀐다
-      root.dataset.theme = t;
-      try { localStorage.setItem("sobujang:theme", t); } catch (e) { /* 저장 불가 환경 */ }
-      paint();
-      themeBtn.classList.remove("spin"); void themeBtn.offsetWidth; themeBtn.classList.add("spin");
-    });
-    paint();
-  }
-
   // 좁은 화면의 사이트 메뉴 버튼은 site-menu.js 가 처리한다(모든 화면 공통).
   $("updated").textContent = SB.meta.updated || "-";
   const offFy = recs.filter((r) => r.mt && r.mt !== "12").length;

@@ -53,8 +53,15 @@ header.krds-header .th-icon:focus-visible { outline: 2px solid var(--brand); out
 
 header.krds-header nav.site-grouped{position:relative;overflow:visible}
 header.krds-header nav.site-grouped .site-primary{overflow:visible;align-items:center;gap:4px}
+header.krds-header nav.site-grouped .site-primary > li > a{
+  min-height:44px;border-radius:10px;color:var(--text-2)
+}
+header.krds-header nav.site-grouped .site-primary > li > a:is(:hover,:focus-visible,[aria-current="page"],.on){
+  background:var(--brand-soft,var(--nav-hover));color:var(--brand,var(--text))
+}
+header.krds-header nav.site-grouped .site-primary > li > a::after{display:none}
 .site-menu-section{position:relative}
-.site-menu-section summary{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:10px;color:var(--text-2);
+.site-menu-section summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;color:var(--text-2);
   font-family:var(--site-nav-font);font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;list-style:none}
 .site-menu-section summary::-webkit-details-marker{display:none}
 .site-menu-section summary:hover,.site-menu-section summary:focus-visible,.site-menu-section details[open]>summary,
@@ -67,6 +74,7 @@ header.krds-header nav.site-grouped .site-subnav a[aria-current="page"]{backgrou
 header.krds-header nav.site-grouped .site-subnav a::after{display:none}
 @media(max-width:860px){
  header.krds-header nav.site-grouped .site-primary{display:grid;grid-template-columns:minmax(0,1fr);padding:5px 0 8px}
+ header.krds-header nav.site-grouped .site-primary > li > a{display:flex;justify-content:flex-start}
  .site-menu-section summary{justify-content:space-between;min-height:44px;padding:0 11px;font-size:15px}
  header.krds-header nav.site-grouped .site-subnav{position:static;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:none;padding:4px}
  header.krds-header nav.site-grouped .site-subnav a{white-space:normal}

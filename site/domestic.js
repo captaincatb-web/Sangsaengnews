@@ -420,13 +420,6 @@
   document.addEventListener("scroll", () => (tip.hidden = true), true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") tip.hidden = true; });
 
-  const tb = $("theme-btn");
-  if (tb) {
-    const cur = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    const paint = () => { const d = cur() === "dark"; tb.innerHTML = `<i class="ph ph-${d ? "sun" : "moon"}" aria-hidden="true"></i>`; tb.title = d ? "밝은 화면으로" : "어두운 화면으로"; };
-    tb.addEventListener("click", () => { const t = cur() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("sobujang:theme", t); } catch (e) { /* 저장 불가 */ } paint(); });
-    paint();
-  }
   $("updated").textContent = SB.meta.updated || "-";
   drawFilters();
   render();
