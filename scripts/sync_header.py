@@ -20,7 +20,7 @@ FOOTER = """
       <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
     </div>
   </footer>"""
-PAGES = ["index.html", "companies.html", "analysis.html", "analysis2.html", "dashboard.html", "domestic.html",
+PAGES = ["index.html", "404.html", "companies.html", "analysis.html", "analysis2.html", "dashboard.html", "domestic.html",
          "compare.html", "pair-compare.html", "guide.html", "growth-comparison.html", "profile.html",
          "semiconductor-map.html", "workforce.html", "search.html", "internal-tool.html", "stock-report.html"]
 
