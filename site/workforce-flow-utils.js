@@ -24,8 +24,39 @@
 
   /** 회사 1곳의 1년 임직원 증감. end(예: "'26.2Q")를 주면 그 시점과 1년 전을 비교한다.
    *  주지 않으면 가장 최근 같은 분기끼리(반기·사업보고서) 비교하고, 없으면 연간 사업보고서 두 해를 비교한다. */
-  function yearChange(row, end) {
+  /** 연간 임직원 수 {결산연도: 명} — 최근 6개년 기록(eh)과 실적 연도(y·e)를 합친다 */
+  function annual(row) {
+    const out = {};
+    const eh = (row && row.eh) || {};
+    for (const k of Object.keys(eh)) if (Number(eh[k]) > 0) out[Number(k)] = Number(eh[k]);
+    const years = (row && row.y) || [], emp = (row && row.e) || [];
+    years.forEach((y, i) => { if (Number(emp[i]) > 0) out[Number(y)] = Number(emp[i]); });
+    return out;
+  }
+
+  /** 연간 비교 끝 연도 목록: span 년 전 값이 함께 있는 회사가 가장 많은 해의 minShare 이상인 해 (오래된 순) */
+  function annualYears(rows, span, minShare) {
+    const count = {};
+    for (const row of rows || []) {
+      const a = annual(row);
+      for (const y of Object.keys(a)) if (a[Number(y) - (span || 1)]) count[y] = (count[y] || 0) + 1;
+    }
+    const top = Math.max(0, ...Object.values(count));
+    return Object.keys(count).map(Number).filter((y) => count[y] >= top * (minShare == null ? 0.3 : minShare)).sort((a, b) => a - b);
+  }
+
+  /** 연도별 합계: 모든 해에 값이 있는 회사만 더해 같은 회사끼리 비교한다 */
+  function yearlyTotals(rows, years) {
+    const keep = (rows || []).map(annual).filter((a) => years.every((y) => a[y]));
+    return { companies: keep.length, totals: years.map((y) => keep.reduce((t, a) => t + a[y], 0)) };
+  }
+
+  function yearChange(row, end, span) {
     const qe = (row && row.qe) || {};
+    if (typeof end === "number") {
+      const a = annual(row), from = a[end - (span || 1)], to = a[end];
+      return from && to ? { from, to, period: String(end - (span || 1)) + "→" + String(end) } : null;
+    }
     if (end) {
       const prev = prevLabel(end);
       return qe[end] > 0 && qe[prev] > 0 ? { from: qe[prev], to: qe[end], period: prev + "→" + end } : null;
@@ -56,10 +87,10 @@
   }
 
   /** rows: COMPANY_FINANCIALS, provinceOf: 주소 → 시·도 */
-  function companies(rows, provinceOf, end) {
+  function companies(rows, provinceOf, end, span) {
     const out = [];
     for (const row of rows || []) {
-      const ch = yearChange(row, end);
+      const ch = yearChange(row, end, span);
       if (!ch) continue;
       const delta = ch.to - ch.from;
       out.push({ code: row.c, name: row.n, province: provinceOf(row.ad) || null, from: ch.from, to: ch.to,
@@ -121,5 +152,5 @@
     return Object.keys(count).sort((a, b) => count[b] - count[a])[0] || "";
   }
 
-  return { CENTERS, yearChange, periods, companies, provinces, flows, classOf, arc, mainPeriod };
+  return { CENTERS, annual, annualYears, yearlyTotals, yearChange, periods, companies, provinces, flows, classOf, arc, mainPeriod };
 });

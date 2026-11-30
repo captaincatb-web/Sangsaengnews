@@ -143,8 +143,8 @@ jobs:
         id: financials
         if: ${{ env.DART_API_KEY != '' && steps.need.outputs.collect == 'true' }}
         continue-on-error: true
-        # 351곳 연간·분기·임직원 조회로 40분 안팎 걸린다. 여유를 둔다
-        timeout-minutes: 75
+        # 351곳 연간·분기·임직원(최근 6개년) 조회로 50분 안팎 걸린다. 여유를 둔다
+        timeout-minutes: 95
         run: python scripts/build_financials.py
 
       # 새로 수집하다 한쪽이 실패하면, 실패한 쪽은 지난번 저장 값으로 되돌린다(기본 틀 파일이 배포되지 않게)

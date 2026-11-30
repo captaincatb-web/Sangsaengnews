@@ -17,14 +17,24 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
   const rows = window.COMPANY_FINANCIALS || [];
-  const periods = W.periods(rows);
-  const state = { end: periods[periods.length - 1] || null, selected: "", list: [], provs: [], flows: [] };
+  // 재생 단계: 최근 5개년의 해마다 1년 증감(사업보고서) + 그보다 새로운 반기 비교('26.2Q 등)
+  const prevQ = (l) => "'" + String(Number(l.slice(1, 3)) - 1).padStart(2, "0") + l.slice(3);
+  const years = W.annualYears(rows, 1).slice(-5);
+  const lastYear = years[years.length - 1] || 0;
+  const halves = W.periods(rows).filter((l) => 2000 + Number(l.slice(1, 3)) > lastYear);
+  const periods = years.map((y) => ({ end: y, span: 1, label: (y - 1) + " → " + y, tick: y + "년" }))
+    .concat(halves.map((l) => ({ end: l, span: 1, label: prevQ(l) + " → " + l, tick: l + " 반기" })));
+  if (!periods.length) periods.push({ end: undefined, span: 1, label: "", tick: "" });
+  // 5년 누적: 5년 전 값이 있는 회사가 충분한 가장 최근 해 (없으면 4·3년)
+  const LONG = [5, 4, 3].map((n) => ({ n, y: W.annualYears(rows, n).slice(-1)[0] })).find((x) => x.y);
+  const state = { step: periods[periods.length - 1], mode: "1y", selected: "", list: [], provs: [], flows: [] };
   let svg, canvas, ctx, vb = { x: 0, y: 0, w: 800, h: 759 }, full, anchors = {}, project = null, locations = {};
   let dots = [], unit = 10, raf = 0, playTimer = 0, built = false, cycleAt = 0;
 
   // ── 자료 계산 ──────────────────────────────────────────
   function compute() {
-    state.list = W.companies(rows, geo.provinceOf, state.end || undefined);
+    const st = state.mode === "long" && LONG ? { end: LONG.y, span: LONG.n } : state.step;
+    state.list = W.companies(rows, geo.provinceOf, st.end, st.span);
     state.provs = W.provinces(state.list);
     state.flows = W.flows(state.provs, 16);
     const ref = state.flows.map((f) => f.value).sort((a, b) => b - a)[Math.min(3, state.flows.length - 1)] || 1;
@@ -41,7 +51,7 @@
     const list = state.list.filter(inSel);
     const up = list.filter((c) => c.delta > 0).length, down = list.filter((c) => c.delta < 0).length;
     const from = list.reduce((a, c) => a + c.from, 0), to = list.reduce((a, c) => a + c.to, 0);
-    $("period").textContent = state.end ? "'" + String(Number(state.end.slice(1, 3)) - 1).padStart(2, "0") + state.end.slice(3) + " → " + state.end : W.mainPeriod(list) || "–";
+    $("period").textContent = state.mode === "long" && LONG ? (LONG.y - LONG.n) + " → " + LONG.y + " (" + LONG.n + "년)" : state.step.label || W.mainPeriod(list) || "–";
     $("n").textContent = fmt(list.length) + "곳" + (state.selected ? " · " + short(state.selected) : "");
     $("updown").textContent = "늘어남 " + fmt(up) + " · 줄어듦 " + fmt(down);
     $("net").textContent = signed(to - from) + "명 (" + pct(from ? (to - from) / from : 0) + ")";
@@ -278,11 +288,42 @@
     render();
   }
   function setPeriod(i) {
-    state.end = periods[i] || null;
+    state.step = periods[i] || periods[periods.length - 1];
     $("slider").value = String(i);
-    $("slider").setAttribute("aria-valuetext", state.end ? state.end + " 기준 1년" : "");
-    $("tick").textContent = state.end ? state.end + " 기준" : "";
+    $("slider").setAttribute("aria-valuetext", state.step.label + " 1년 증감");
+    $("tick").textContent = state.step.tick;
     compute(); render();
+  }
+  function setMode(mode) {
+    state.mode = mode;
+    togglePlay(false);
+    for (const b of document.querySelectorAll("[data-wf-mode]")) b.setAttribute("aria-pressed", String(b.dataset.wfMode === mode));
+    $("player").hidden = mode === "long" || periods.length < 2;
+    $("title-span").textContent = mode === "long" && LONG ? "최근 " + LONG.n + "년 누적" : "1년 증감";
+    compute(); render();
+  }
+  // 연도별 합계 막대: 모든 해에 값이 있는 회사만 더해 같은 회사끼리 비교
+  function trend() {
+    const host = $("trend");
+    if (!host) return;
+    const ys = W.annualYears(rows, 1).slice(-5);
+    const all = ys.length ? [ys[0] - 1].concat(ys) : [];
+    const t = W.yearlyTotals(rows, all);
+    if (all.length < 2 || !t.companies) { host.hidden = true; return; }
+    const max = Math.max(...t.totals), min = Math.min(...t.totals), W0 = 640, H0 = 190, bw = W0 / all.length;
+    const base = Math.max(0, min - (max - min) * 1.2), h = (v) => 20 + (v - base) / (max - base || 1) * (H0 - 70);
+    let g = "";
+    all.forEach((y, i) => {
+      const v = t.totals[i], x = i * bw + bw * 0.2, hh = h(v), prev = t.totals[i - 1];
+      const ch = prev ? (v - prev) / prev : null;
+      g += '<rect x="' + x.toFixed(1) + '" y="' + (H0 - 28 - hh).toFixed(1) + '" width="' + (bw * 0.6).toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="4" class="wf-bar' + (ch == null ? "" : ch >= 0 ? " up" : " down") + '"><title>' + y + "년 " + fmt(v) + "명</title></rect>"
+        + '<text x="' + (x + bw * 0.3).toFixed(1) + '" y="' + (H0 - 34 - hh).toFixed(1) + '" text-anchor="middle" class="wf-bar-v">' + fmt(v) + "</text>"
+        + '<text x="' + (x + bw * 0.3).toFixed(1) + '" y="' + (H0 - 12) + '" text-anchor="middle" class="wf-bar-y">' + y + (ch == null ? "" : " (" + pct(ch) + ")") + "</text>";
+    });
+    host.querySelector("svg").innerHTML = g;
+    host.querySelector("svg").setAttribute("viewBox", "0 0 " + W0 + " " + H0);
+    host.querySelector(".wf-trend-note").textContent = "같은 " + fmt(t.companies) + "곳의 연말 임직원 합계 · " + all[0] + " → " + all[all.length - 1] + " " + signed(t.totals[t.totals.length - 1] - t.totals[0]) + "명 (" + pct((t.totals[t.totals.length - 1] - t.totals[0]) / t.totals[0]) + ")";
+    host.hidden = false;
   }
   function togglePlay(force) {
     const on = force != null ? force : !playTimer;
@@ -357,7 +398,13 @@
     $("player").hidden = periods.length < 2;
     $("slider").max = String(Math.max(0, periods.length - 1));
     $("slider").value = String(Math.max(0, periods.length - 1));
-    $("tick").textContent = state.end ? state.end + " 기준" : "";
+    $("tick").textContent = state.step.tick;
+    for (const b of document.querySelectorAll("[data-wf-mode]")) {
+      if (b.dataset.wfMode === "long" && !LONG) { b.hidden = true; continue; }
+      if (b.dataset.wfMode === "long") b.textContent = "최근 " + LONG.n + "년 누적";
+      b.addEventListener("click", () => setMode(b.dataset.wfMode));
+    }
+    trend();
     $("slider").addEventListener("input", (e) => { togglePlay(false); setPeriod(Number(e.target.value)); });
     $("play").addEventListener("click", () => togglePlay());
     $("reset").addEventListener("click", () => select(""));
@@ -366,7 +413,8 @@
     mountMap();
   }
   function sync(event) {
-    const kr = event && event.target ? event.target.value === "KR" : new URLSearchParams(location.search).get("country") === "KR";
+    const standalone = !document.getElementById("atlas-country");  // 인력 이동 흐름 전용 화면
+    const kr = standalone || (event && event.target ? event.target.value === "KR" : new URLSearchParams(location.search).get("country") === "KR");
     card.hidden = !kr;
     if (kr) { build(); resize(); jump(); } else togglePlay(false);
   }
