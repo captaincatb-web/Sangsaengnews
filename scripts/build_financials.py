@@ -260,6 +260,22 @@ def collect(api_key: str, corp_code: str, name: str, key: str | None) -> dict | 
                 emp.append(None)
         if any(v is not None for v in emp):
             rec["e"] = emp
+        # 인력 이동 흐름(최근 5년 증감)용: 결산 종료연도 기준 최근 6개년 임직원 수 {연도: 명}. 위에서 읽은 해는 다시 조회하지 않는다
+        hist = {y: v for y, v in zip(years, emp) if v}
+        for y in range(this_year - 6, this_year):
+            if y in hist or y in years:
+                continue
+            try:
+                v = bcp.fetch_employees(api_key, corp_code, y - fy_shift(mt)).get("count")
+            except bcp.DartUnreachable:
+                raise
+            except Exception as e:
+                print(f"[employees-history] {corp_code} {name} {y}: {e}")
+                v = None
+            if v:
+                hist[y] = v
+        if hist:
+            rec["eh"] = {str(y): hist[y] for y in sorted(hist)}
     if listed:
         try:
             rec["q"] = quarter_series(api_key, corp_code, this_year)

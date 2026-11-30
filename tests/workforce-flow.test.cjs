@@ -44,3 +44,17 @@ test("playback periods and fixed-end comparison", () => {
 test("diverging classes", () => {
   assert.deepEqual([0.2, 0.05, 0.02, 0.001, -0.02, -0.05, -0.2].map(W.classOf), [3, 2, 1, 0, -1, -2, -3]);
 });
+
+test("five-year annual history", () => {
+  const rows = [
+    { c: "1", n: "A", ad: "경기도 x", eh: { 2020: 100, 2021: 110, 2022: 120, 2023: 130, 2024: 140 }, y: [2025], e: [150] },
+    { c: "2", n: "B", ad: "충청남도 x", eh: { 2021: 50, 2022: 45 }, y: [2023, 2024, 2025], e: [40, 38, 30] },
+  ];
+  assert.deepEqual(W.annual(rows[0])[2025], 150);
+  assert.deepEqual(W.yearChange(rows[0], 2025, 5), { from: 100, to: 150, period: "2020→2025" });
+  assert.equal(W.yearChange(rows[1], 2025, 5), null);
+  assert.deepEqual(W.annualYears(rows, 1), [2021, 2022, 2023, 2024, 2025]);
+  assert.deepEqual(W.annualYears(rows, 5), [2025]);
+  assert.deepEqual(W.yearlyTotals(rows, [2021, 2025]), { companies: 2, totals: [160, 180] });
+  assert.equal(W.companies(rows, () => "경기도", 2025, 5).length, 1);
+});

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>인력 이동 흐름 | 소부장 분석</title>
+  <!-- site-meta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/workforce.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="소부장 분석">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="인력 이동 흐름 | 소부장 분석">
+  <meta property="og:description" content="수집한 반도체 소부장 회사의 임직원 수가 최근 1년·5년 동안 시·도별로 얼마나 늘고 줄었는지, 추정 이동 흐름과 함께 봅니다.">
+  <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/workforce.html">
+  <meta name="twitter:card" content="summary">
+  <!-- /site-meta -->
+  <meta name="description" content="수집한 반도체 소부장 회사의 임직원 수가 최근 1년·5년 동안 시·도별로 얼마나 늘고 줄었는지, 추정 이동 흐름과 함께 봅니다.">
+  <link rel="stylesheet" href="vendor/phosphor/style.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.page.css">
+  <script src="theme.page.js?v=20261129"></script>
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
+  <link rel="stylesheet" href="workforce.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#content">본문 바로가기</a>
+  <header class="krds-header">
+    <div class="head-inner">
+      <a class="brand" href="./" aria-label="소부장 정보 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg></span><span class="brand-name">소부장 정보</span></a>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
+    </div>
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
+      <ul class="site-primary">
+        <li class="site-menu-section">
+          <details>
+            <summary>프로필 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="companies.html">기업 프로필 목록</a></li>
+              <li><a href="companies.html#guide">프로필 보는 법</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>책장 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">실리콘 서재</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#profiles">기업 서가</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서 책장</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#explore">통합 탐색</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#updates">주간 자료</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="dashboard.html">소부장 경영 정보</a></li>
+              <li><a href="growth-comparison.html">성장 분석</a></li>
+              <li><a href="domestic.html">국내 소부장</a></li>
+              <li><a href="compare.html">해외 비교</a></li>
+              <li><a href="pair-compare.html">업체 비교</a></li>
+              <li><a href="stock-report.html">종목 리포트</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>지도 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="semiconductor-map.html">반도체 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="workforce.html" aria-current="page">인력 이동 흐름</a></li>
+              <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>반도체 자료 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map">반도체 공정 지도</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn">학습 경로·용어집</a></li>
+              <li><a href="https://dart.fss.or.kr/">OpenDART 기업 공시</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>뉴스레터 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/">전체 주차</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/dashboard.html">올해 대시보드</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/quality.html">수집 품질</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="guide.html">이용안내</a></li>
+      </ul>
+    </nav>
+  </header>
+  <div class="with-side">
+  <aside class="local-side" aria-label="지도 메뉴">
+    <p class="local-side-title">지도</p>
+    <nav aria-label="지도 종류"><ul>
+      <li><a href="semiconductor-map.html"><i class="ph ph-globe-hemisphere-east" aria-hidden="true"></i>세계 지도</a></li>
+      <li><a href="semiconductor-map.html?country=KR"><i class="ph ph-map-trifold" aria-hidden="true"></i>한국 지도</a></li>
+      <li><a href="workforce.html" aria-current="page"><i class="ph ph-path" aria-hidden="true"></i>인력 이동 흐름</a></li>
+      <li><a href="dashboard.html#industry"><i class="ph ph-buildings" aria-hidden="true"></i>지역별 기업 본사</a></li>
+    </ul></nav>
+    <p class="local-side-title">이 화면</p>
+    <nav aria-label="인력 이동 흐름 구역"><ul>
+      <li><a href="#wf-title"><i class="ph ph-path" aria-hidden="true"></i>지도와 흐름</a></li>
+      <li><a href="#wf-trend"><i class="ph ph-chart-bar" aria-hidden="true"></i>연도별 합계</a></li>
+      <li><a href="#wf-prov-title"><i class="ph ph-table" aria-hidden="true"></i>시·도별 증감</a></li>
+    </ul></nav>
+    <p class="local-side-note">DART 사업보고서·반기보고서 '직원 현황' 합계로 계산합니다. 흐름선은 추정입니다.</p>
+  </aside>
+  <main id="content" class="wf-page">
+    <h1>인력 이동 흐름</h1>
+    <p class="wf-intro">수집한 반도체 소부장 회사의 임직원 수가 시·도별로 얼마나 늘고 줄었는지 봅니다. 최근 5년을 해마다 넘겨 보거나 5년 누적으로 볼 수 있습니다.</p>
+    <section class="atlas-card wf" id="wf" aria-labelledby="wf-title">
+      <div class="wf-head-row">
+        <h2 id="wf-title">시·도별 인력 이동 <span id="wf-title-span">1년 증감</span></h2>
+        <p class="wf-lead">고른 기간의 처음과 끝 임직원 수를 비교합니다. 움직이는 점은 인원이 줄어든 시·도에서 늘어난 시·도로 순증감을 비례 배분한 <b>추정 흐름</b>이며, 실제 이직 경로는 아닙니다. 점은 각 시·도 안에서 실제로 인원이 줄어든 회사 본사에서 떠서 늘어난 회사 본사에 내립니다.</p>
+      </div>
+      <dl class="wf-stats">
+        <div><dt>비교 시점</dt><dd id="wf-period">–</dd></div>
+        <div><dt>비교 가능 회사</dt><dd id="wf-n">–</dd></div>
+        <div><dt>회사 수</dt><dd id="wf-updown">–</dd></div>
+        <div><dt>전체 순증감</dt><dd id="wf-net">–</dd></div>
+      </dl>
+      <p id="wf-status" role="status">임직원 수 자료를 불러오는 중…</p>
+      <div class="wf-modes" role="group" aria-label="비교 기간"><button type="button" data-wf-mode="1y" aria-pressed="true">1년 증감</button><button type="button" data-wf-mode="long" aria-pressed="false">최근 5년 누적</button></div>
+      <section class="wf-trend" id="wf-trend" aria-labelledby="wf-trend-title" hidden><h3 id="wf-trend-title">연도별 임직원 합계</h3><svg role="img" aria-label="연도별 임직원 합계 막대그래프"></svg><p class="wf-trend-note"></p></section>
+      <div class="wf-player" id="wf-player" hidden>
+        <button type="button" id="wf-play" aria-pressed="false">▶ 재생</button>
+        <label class="wf-slider"><span class="sr-only">비교 시점</span><input type="range" id="wf-slider" min="0" max="0" step="1" value="0"></label>
+        <b id="wf-tick"></b>
+      </div>
+      <div class="wf-layout">
+        <div class="wf-map-area">
+          <div id="wf-map" class="wf-map"></div>
+          <div class="wf-legend" aria-label="범례">
+            <span class="wf-scale"><i class="wf-cm3"></i><i class="wf-cm2"></i><i class="wf-cm1"></i><i class="wf-c0"></i><i class="wf-c1"></i><i class="wf-c2"></i><i class="wf-c3"></i></span>
+            <span>감소 ← 순증감률 → 증가 (±1·4·10%)</span>
+            <span class="wf-sw-line"></span><span id="wf-unit"></span>
+          </div>
+          <p class="wf-hint">시·도를 누르면 확대하고 그 시·도의 흐름과 회사만 봅니다. <button type="button" id="wf-reset" hidden>전국 보기</button></p>
+        </div>
+        <div class="wf-side">
+          <h3>시·도 순위</h3>
+          <ol id="wf-rank" class="wf-rank"></ol>
+          <h3>시·도 간 추정 흐름</h3>
+          <ol id="wf-flows" class="wf-flows"></ol>
+        </div>
+      </div>
+      <div class="wf-tops">
+        <section aria-labelledby="wf-up-title"><h3 id="wf-up-title">많이 늘어난 회사 <small id="wf-scope"></small></h3><ol id="wf-top-up" class="wf-top"></ol></section>
+        <section aria-labelledby="wf-down-title"><h3 id="wf-down-title">많이 줄어든 회사</h3><ol id="wf-top-down" class="wf-top"></ol></section>
+      </div>
+      <h3 id="wf-prov-title">시·도별 증감</h3>
+      <div class="wf-table" tabindex="0" role="region" aria-label="시·도별 증감 표">
+        <table><thead><tr><th scope="col">시·도</th><th scope="col">회사</th><th scope="col">늘어남 / 줄어듦</th><th scope="col">처음 → 끝</th><th scope="col">순증감</th></tr></thead><tbody id="wf-prov"></tbody></table>
+      </div>
+      <details class="wf-all">
+        <summary>회사별 전체 증감 보기</summary>
+        <label class="wf-sort">정렬 <select id="wf-sort"><option value="delta">증감 인원순</option><option value="rate">증감률순</option><option value="name">이름순</option></select></label>
+        <div class="wf-table" tabindex="0" role="region" aria-label="회사별 증감 표">
+          <table><thead><tr><th scope="col">회사</th><th scope="col">본사</th><th scope="col">비교 시점</th><th scope="col">처음 → 끝</th><th scope="col">증감</th><th scope="col">증감률</th></tr></thead><tbody id="wf-all"></tbody></table>
+        </div>
+      </details>
+      <p class="wf-note">자료: DART 사업보고서·반기보고서 '직원 현황' 합계. 1년 증감은 해마다 사업보고서끼리, 가장 최근은 반기보고서끼리 비교합니다. 5년 누적은 5년 전 사업보고서 값이 있는 회사만 셉니다. 본사 주소 기준으로 시·도를 나눠 사업장별 인원은 반영하지 않습니다.</p>
+    </section>
+  </main>
+  </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
+  <script src="data/financials.js"></script>
+  <script src="dashboard-map-utils.js"></script>
+  <script src="workforce-flow-utils.js"></script>
+  <script src="workforce-flow.js?v=2"></script>
+  <script src="site-menu.js?v=20261130b"></script>
+</body>
+</html>
