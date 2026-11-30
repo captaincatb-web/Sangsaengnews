@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="theme.page.css">
   <script src="theme.page.js?v=20261129"></script>
   <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
-  <link rel="stylesheet" href="workforce.css?v=1">
+  <link rel="stylesheet" href="workforce.css?v=2">
 </head>
 <body>
   <a class="skip" href="#content">본문 바로가기</a>
@@ -124,7 +124,7 @@
   </aside>
   <main id="content" class="wf-page">
     <h1>인력 이동 흐름</h1>
-    <p class="wf-intro">수집한 반도체 소부장 회사의 임직원 수가 시·도별로 얼마나 늘고 줄었는지 봅니다. 최근 5년을 해마다 넘겨 보거나 5년 누적으로 볼 수 있습니다.</p>
+    <p class="wf-intro">임직원 수가 시·도별로 얼마나 늘고 줄었는지 봅니다. 대상은 <b>협력사(뉴스 수집 대상)</b>와 <b>반도체 회사(국내 반도체 상장사)</b> 중에서 고르고, 최근 5년을 해마다 넘겨 보거나 5년 누적으로 볼 수 있습니다.</p>
     <section class="atlas-card wf" id="wf" aria-labelledby="wf-title">
       <div class="wf-head-row">
         <h2 id="wf-title">시·도별 인력 이동 <span id="wf-title-span">1년 증감</span></h2>
@@ -137,7 +137,8 @@
         <div><dt>전체 순증감</dt><dd id="wf-net">–</dd></div>
       </dl>
       <p id="wf-status" role="status">임직원 수 자료를 불러오는 중…</p>
-      <div class="wf-modes" role="group" aria-label="비교 기간"><button type="button" data-wf-mode="1y" aria-pressed="true">1년 증감</button><button type="button" data-wf-mode="long" aria-pressed="false">최근 5년 누적</button></div>
+      <div class="wf-modes wf-pops" id="wf-pops" role="group" aria-label="대상 회사" hidden></div>
+      <div class="wf-modes" role="group" aria-label="비교 기간"><span class="wf-grp-l">기간</span><button type="button" data-wf-mode="1y" aria-pressed="true">1년 증감</button><button type="button" data-wf-mode="long" aria-pressed="false">최근 5년 누적</button></div>
       <section class="wf-trend" id="wf-trend" aria-labelledby="wf-trend-title" hidden><h3 id="wf-trend-title">연도별 임직원 합계</h3><svg role="img" aria-label="연도별 임직원 합계 막대그래프"></svg><p class="wf-trend-note"></p></section>
       <div class="wf-player" id="wf-player" hidden>
         <button type="button" id="wf-play" aria-pressed="false">▶ 재생</button>
@@ -187,9 +188,10 @@
     </div>
   </footer>
   <script src="data/financials.js"></script>
+  <script src="data/workforce.js"></script>
   <script src="dashboard-map-utils.js"></script>
   <script src="workforce-flow-utils.js"></script>
-  <script src="workforce-flow.js?v=2"></script>
+  <script src="workforce-flow.js?v=3"></script>
   <script src="site-menu.js?v=20261130b"></script>
 </body>
 </html>

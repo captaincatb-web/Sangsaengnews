@@ -16,17 +16,28 @@
   const cls = (n) => (n > 0 ? "wf-up" : n < 0 ? "wf-down" : "");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
-  const rows = window.COMPANY_FINANCIALS || [];
-  // 재생 단계: 최근 5개년의 해마다 1년 증감(사업보고서) + 그보다 새로운 반기 비교('26.2Q 등)
+  // 대상: 협력사(수집 대상) / 반도체 회사. data/workforce.js(배포 때 DART에서 6개년 수집)가 없으면 재무 분석 명단으로 대체
+  const WF = window.WORKFORCE && Array.isArray(window.WORKFORCE.rows) && window.WORKFORCE.rows.length ? window.WORKFORCE : null;
+  const POPS = WF ? Object.entries(WF.populations || {}).map(([key, p]) => ({ key, label: p.label, codes: new Set(p.codes || []) }))
+    : [{ key: "fin", label: "재무 분석 명단", codes: null }];
+  const allRows = WF ? WF.rows : (window.COMPANY_FINANCIALS || []);
   const prevQ = (l) => "'" + String(Number(l.slice(1, 3)) - 1).padStart(2, "0") + l.slice(3);
-  const years = W.annualYears(rows, 1).slice(-5);
-  const lastYear = years[years.length - 1] || 0;
-  const halves = W.periods(rows).filter((l) => 2000 + Number(l.slice(1, 3)) > lastYear);
-  const periods = years.map((y) => ({ end: y, span: 1, label: (y - 1) + " → " + y, tick: y + "년" }))
-    .concat(halves.map((l) => ({ end: l, span: 1, label: prevQ(l) + " → " + l, tick: l + " 반기" })));
-  if (!periods.length) periods.push({ end: undefined, span: 1, label: "", tick: "" });
-  // 5년 누적: 5년 전 값이 있는 회사가 충분한 가장 최근 해 (없으면 4·3년)
-  const LONG = [5, 4, 3].map((n) => ({ n, y: W.annualYears(rows, n).slice(-1)[0] })).find((x) => x.y);
+  let pop, rows, years, periods, LONG;
+  // 재생 단계: 최근 5개년의 해마다 1년 증감(사업보고서) + 그보다 새로운 반기 비교('26.2Q 등)
+  function loadPopulation(key) {
+    pop = POPS.find((p) => p.key === key) || POPS[0];
+    rows = pop.codes ? allRows.filter((r) => pop.codes.has(r.c)) : allRows;
+    years = W.annualYears(rows, 1).slice(-5);
+    const lastYear = years[years.length - 1] || 0;
+    const halves = W.periods(rows).filter((l) => 2000 + Number(l.slice(1, 3)) > lastYear);
+    periods = years.map((y) => ({ end: y, span: 1, label: (y - 1) + " → " + y, tick: y + "년" }))
+      .concat(halves.map((l) => ({ end: l, span: 1, label: prevQ(l) + " → " + l, tick: l + " 반기" })));
+    if (!periods.length) periods.push({ end: undefined, span: 1, label: "", tick: "" });
+    // 5년 누적: 5년 전 값이 있는 회사가 충분한 가장 최근 해 (없으면 4·3년)
+    LONG = [5, 4, 3].map((n) => ({ n, y: W.annualYears(rows, n).slice(-1)[0] })).find((x) => x.y);
+  }
+  const initialPop = new URLSearchParams(location.search).get("pop");
+  loadPopulation(POPS.some((p) => p.key === initialPop) ? initialPop : POPS[0].key);
   const state = { step: periods[periods.length - 1], mode: "1y", selected: "", list: [], provs: [], flows: [] };
   let svg, canvas, ctx, vb = { x: 0, y: 0, w: 800, h: 759 }, full, anchors = {}, project = null, locations = {};
   let dots = [], unit = 10, raf = 0, playTimer = 0, built = false, cycleAt = 0;
@@ -386,29 +397,64 @@
     }
   }
 
+  // 기간 조작부를 지금 대상에 맞춘다 (대상을 바꿀 때마다 다시 부른다)
+  function setupControls() {
+    $("player").hidden = state.mode === "long" || periods.length < 2;
+    $("slider").max = String(Math.max(0, periods.length - 1));
+    $("slider").value = String(Math.max(0, periods.length - 1));
+    state.step = periods[periods.length - 1];
+    $("tick").textContent = state.step.tick;
+    for (const b of document.querySelectorAll("[data-wf-mode]")) {
+      if (b.dataset.wfMode !== "long") continue;
+      b.hidden = !LONG;
+      if (LONG) b.textContent = "최근 " + LONG.n + "년 누적";
+    }
+    if (state.mode === "long" && !LONG) state.mode = "1y";
+    for (const b of document.querySelectorAll("[data-wf-mode]")) b.setAttribute("aria-pressed", String(b.dataset.wfMode === state.mode));
+    $("title-span").textContent = state.mode === "long" && LONG ? "최근 " + LONG.n + "년 누적" : "1년 증감";
+    for (const b of document.querySelectorAll("[data-wf-pop]")) b.setAttribute("aria-pressed", String(b.dataset.wfPop === pop.key));
+    trend();
+  }
+  function setPopulation(key) {
+    togglePlay(false);
+    loadPopulation(key);
+    try { const u = new URL(location.href); u.searchParams.set("pop", pop.key); history.replaceState(null, "", u); } catch (e) { /* 주소 갱신 실패는 무시 */ }
+    setupControls();
+    compute();
+    $("status").textContent = state.list.length ? "" : "이 대상의 임직원 수 자료가 아직 없습니다.";
+    render();
+  }
   function build() {
     if (built) return;
     built = true;
+    const host = $("pops");
+    if (host) {
+      host.hidden = POPS.length < 2;
+      const lab = document.createElement("span");
+      lab.className = "wf-grp-l";
+      lab.textContent = "대상";
+      host.replaceChildren(lab, ...POPS.map((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.wfPop = p.key;
+        const n = p.codes ? allRows.filter((r) => p.codes.has(r.c)).length : allRows.length;
+        b.textContent = p.label + " " + fmt(n) + "곳";
+        b.addEventListener("click", () => setPopulation(p.key));
+        return b;
+      }));
+    }
+    for (const b of document.querySelectorAll("[data-wf-mode]")) b.addEventListener("click", () => setMode(b.dataset.wfMode));
+    $("slider").addEventListener("input", (e) => { togglePlay(false); setPeriod(Number(e.target.value)); });
+    $("play").addEventListener("click", () => togglePlay());
+    $("reset").addEventListener("click", () => select(""));
+    $("sort").addEventListener("change", tables);
+    setupControls();
     compute();
     if (!state.list.length) {
       $("status").textContent = "임직원 수 자료가 아직 없습니다. 자료는 배포 때 DART 사업보고서·반기보고서에서 받아 옵니다.";
       return;
     }
     $("status").textContent = "";
-    $("player").hidden = periods.length < 2;
-    $("slider").max = String(Math.max(0, periods.length - 1));
-    $("slider").value = String(Math.max(0, periods.length - 1));
-    $("tick").textContent = state.step.tick;
-    for (const b of document.querySelectorAll("[data-wf-mode]")) {
-      if (b.dataset.wfMode === "long" && !LONG) { b.hidden = true; continue; }
-      if (b.dataset.wfMode === "long") b.textContent = "최근 " + LONG.n + "년 누적";
-      b.addEventListener("click", () => setMode(b.dataset.wfMode));
-    }
-    trend();
-    $("slider").addEventListener("input", (e) => { togglePlay(false); setPeriod(Number(e.target.value)); });
-    $("play").addEventListener("click", () => togglePlay());
-    $("reset").addEventListener("click", () => select(""));
-    $("sort").addEventListener("change", tables);
     render();
     mountMap();
   }

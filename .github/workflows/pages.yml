@@ -11,6 +11,7 @@ on:
       - "scripts/fill_listed_profiles.py"
       - "scripts/data/listed-profile-overviews.json"
       - "scripts/build_financials.py"
+      - "scripts/build_workforce.py"
       - "scripts/dart_documents.py"
       - "scripts/build_peers.py"
       - "scripts/peers_sec.py"
@@ -146,6 +147,29 @@ jobs:
         # 351곳 연간·분기·임직원(최근 6개년) 조회로 50분 안팎 걸린다. 여유를 둔다
         timeout-minutes: 95
         run: python scripts/build_financials.py
+
+      # 인력 이동 흐름: 협력사·반도체 회사의 최근 6개년 임직원 수. 저장본이 있으면 쓰고, 새로 수집할 때만 다시 받는다
+      - name: Restore workforce data
+        id: wf_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: site/data/workforce.js
+          key: workforce-v1-${{ github.run_id }}
+          restore-keys: workforce-v1-
+
+      - name: Collect workforce history
+        id: workforce
+        if: ${{ env.DART_API_KEY != '' && (steps.need.outputs.collect == 'true' || steps.wf_restore.outputs.cache-matched-key == '') }}
+        continue-on-error: true
+        timeout-minutes: 45
+        run: python scripts/build_workforce.py
+
+      - name: Save workforce data
+        if: ${{ steps.workforce.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: site/data/workforce.js
+          key: workforce-v1-${{ github.run_id }}
 
       # 새로 수집하다 한쪽이 실패하면, 실패한 쪽은 지난번 저장 값으로 되돌린다(기본 틀 파일이 배포되지 않게)
       - name: Keep fresh results before fallback
