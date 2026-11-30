@@ -103,3 +103,5 @@
 .sr-market-meta { margin-block: 10px 14px; color: var(--text-2); font-size: 14px; }
 .sr-market-meta[hidden] { display: none; }
 .sr-market-meta p { margin: 0 0 4px; }
+.sr-news-a{color:inherit;text-decoration:none}.sr-news-a:hover b{text-decoration:underline}
+.sr-concl-src{margin:0 0 4px;font-size:13px;color:var(--text-2)}
