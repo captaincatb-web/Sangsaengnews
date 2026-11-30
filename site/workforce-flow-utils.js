@@ -16,17 +16,24 @@
   };
   const QRE = /^'(\d\d)\.(\d)Q$/;
 
-  /** 회사 1곳의 최근 1년 임직원 증감. 같은 분기끼리(반기·사업보고서) 비교하고, 없으면 연간 사업보고서 두 해를 비교한다. */
-  function yearChange(row) {
-    const qe = row && row.qe;
-    if (qe && typeof qe === "object") {
-      const labels = Object.keys(qe).filter((k) => QRE.test(k) && Number(qe[k]) > 0)
-        .sort((a, b) => a.replace(QRE, "$1$2").localeCompare(b.replace(QRE, "$1$2")));
-      for (let i = labels.length - 1; i >= 0; i--) {
-        const m = labels[i].match(QRE);
-        const prev = "'" + String(Number(m[1]) - 1).padStart(2, "0") + "." + m[2] + "Q";
-        if (qe[prev] > 0) return { from: qe[prev], to: qe[labels[i]], period: prev + "→" + labels[i] };
-      }
+  const qkey = (label) => label.replace(QRE, "$1$2");
+  const prevLabel = (label) => {
+    const m = label.match(QRE);
+    return "'" + String(Number(m[1]) - 1).padStart(2, "0") + "." + m[2] + "Q";
+  };
+
+  /** 회사 1곳의 1년 임직원 증감. end(예: "'26.2Q")를 주면 그 시점과 1년 전을 비교한다.
+   *  주지 않으면 가장 최근 같은 분기끼리(반기·사업보고서) 비교하고, 없으면 연간 사업보고서 두 해를 비교한다. */
+  function yearChange(row, end) {
+    const qe = (row && row.qe) || {};
+    if (end) {
+      const prev = prevLabel(end);
+      return qe[end] > 0 && qe[prev] > 0 ? { from: qe[prev], to: qe[end], period: prev + "→" + end } : null;
+    }
+    const labels = Object.keys(qe).filter((k) => QRE.test(k) && Number(qe[k]) > 0).sort((a, b) => qkey(a).localeCompare(qkey(b)));
+    for (let i = labels.length - 1; i >= 0; i--) {
+      const prev = prevLabel(labels[i]);
+      if (qe[prev] > 0) return { from: qe[prev], to: qe[labels[i]], period: prev + "→" + labels[i] };
     }
     const years = (row && row.y) || [], emp = (row && row.e) || [];
     const pairs = years.map((y, i) => [y, emp[i]]).filter((p) => Number(p[1]) > 0);
@@ -37,11 +44,22 @@
     return null;
   }
 
+  /** 재생용 비교 시점: 1년 전 값이 함께 있는 회사가 가장 많은 시점의 minShare 이상인 분기 라벨 (오래된 순) */
+  function periods(rows, minShare) {
+    const count = {};
+    for (const row of rows || []) {
+      const qe = (row && row.qe) || {};
+      for (const k of Object.keys(qe)) if (QRE.test(k) && qe[k] > 0 && qe[prevLabel(k)] > 0) count[k] = (count[k] || 0) + 1;
+    }
+    const top = Math.max(0, ...Object.values(count));
+    return Object.keys(count).filter((k) => count[k] >= top * (minShare == null ? 0.3 : minShare)).sort((a, b) => qkey(a).localeCompare(qkey(b)));
+  }
+
   /** rows: COMPANY_FINANCIALS, provinceOf: 주소 → 시·도 */
-  function companies(rows, provinceOf) {
+  function companies(rows, provinceOf, end) {
     const out = [];
     for (const row of rows || []) {
-      const ch = yearChange(row);
+      const ch = yearChange(row, end);
       if (!ch) continue;
       const delta = ch.to - ch.from;
       out.push({ code: row.c, name: row.n, province: provinceOf(row.ad) || null, from: ch.from, to: ch.to,
@@ -77,6 +95,12 @@
     return out.sort((a, b) => b.value - a.value).slice(0, limit || 12);
   }
 
+  /** 발산 색 계급: 증가(빨강) ↔ 변화 없음(회색) ↔ 감소(파랑). 반환: -3..3 */
+  function classOf(rate) {
+    const a = Math.abs(rate), k = a >= 0.1 ? 3 : a >= 0.04 ? 2 : a >= 0.01 ? 1 : 0;
+    return rate < 0 ? -k : k;
+  }
+
   /** 두 점 사이 휘어진 선(이차 베지어)의 점 목록 */
   function arc(a, b, steps) {
     const n = steps || 24;
@@ -97,5 +121,5 @@
     return Object.keys(count).sort((a, b) => count[b] - count[a])[0] || "";
   }
 
-  return { CENTERS, yearChange, companies, provinces, flows, arc, mainPeriod };
+  return { CENTERS, yearChange, periods, companies, provinces, flows, classOf, arc, mainPeriod };
 });

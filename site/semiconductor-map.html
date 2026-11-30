@@ -132,7 +132,7 @@
     <section class="atlas-card wf" id="wf" aria-labelledby="wf-title" hidden>
       <div class="wf-head-row">
         <h2 id="wf-title">인력 이동 흐름 <span>최근 1년</span></h2>
-        <p class="wf-lead">수집한 회사의 임직원 수를 1년 전 같은 시점과 비교했습니다. 선은 인원이 줄어든 시·도에서 늘어난 시·도로 순증감을 비례 배분한 <b>추정 흐름</b>이며, 실제 이직 경로는 아닙니다.</p>
+        <p class="wf-lead">수집한 회사의 임직원 수를 1년 전 같은 시점과 비교했습니다. 움직이는 점은 인원이 줄어든 시·도에서 늘어난 시·도로 순증감을 비례 배분한 <b>추정 흐름</b>이며, 실제 이직 경로는 아닙니다. 점은 각 시·도 안에서 실제로 인원이 줄어든 회사 본사에서 떠서 늘어난 회사 본사에 내립니다.</p>
       </div>
       <dl class="wf-stats">
         <div><dt>비교 시점</dt><dd id="wf-period">–</dd></div>
@@ -141,18 +141,30 @@
         <div><dt>전체 순증감</dt><dd id="wf-net">–</dd></div>
       </dl>
       <p id="wf-status" role="status">임직원 수 자료를 불러오는 중…</p>
+      <div class="wf-player" id="wf-player" hidden>
+        <button type="button" id="wf-play" aria-pressed="false">▶ 재생</button>
+        <label class="wf-slider"><span class="sr-only">비교 시점</span><input type="range" id="wf-slider" min="0" max="0" step="1" value="0"></label>
+        <b id="wf-tick"></b>
+      </div>
       <div class="wf-layout">
         <div class="wf-map-area">
-          <div id="wf-map" role="img" aria-label="시·도별 임직원 순증감과 추정 흐름 지도"></div>
-          <p class="wf-key"><span class="wf-sw wf-up"></span>늘어난 시·도 <span class="wf-sw wf-down"></span>줄어든 시·도 · 원 크기 = 순증감 규모 · 선 굵기 = 추정 이동 인원</p>
+          <div id="wf-map" class="wf-map"></div>
+          <div class="wf-legend" aria-label="범례">
+            <span class="wf-scale"><i class="wf-cm3"></i><i class="wf-cm2"></i><i class="wf-cm1"></i><i class="wf-c0"></i><i class="wf-c1"></i><i class="wf-c2"></i><i class="wf-c3"></i></span>
+            <span>감소 ← 1년 순증감률 → 증가 (±1·4·10%)</span>
+            <span class="wf-sw-line"></span><span id="wf-unit"></span>
+          </div>
+          <p class="wf-hint">시·도를 누르면 확대하고 그 시·도의 흐름과 회사만 봅니다. <button type="button" id="wf-reset" hidden>전국 보기</button></p>
         </div>
         <div class="wf-side">
+          <h3>시·도 순위</h3>
+          <ol id="wf-rank" class="wf-rank"></ol>
           <h3>시·도 간 추정 흐름</h3>
           <ol id="wf-flows" class="wf-flows"></ol>
         </div>
       </div>
       <div class="wf-tops">
-        <section aria-labelledby="wf-up-title"><h3 id="wf-up-title">많이 늘어난 회사</h3><ol id="wf-top-up" class="wf-top"></ol></section>
+        <section aria-labelledby="wf-up-title"><h3 id="wf-up-title">많이 늘어난 회사 <small id="wf-scope"></small></h3><ol id="wf-top-up" class="wf-top"></ol></section>
         <section aria-labelledby="wf-down-title"><h3 id="wf-down-title">많이 줄어든 회사</h3><ol id="wf-top-down" class="wf-top"></ol></section>
       </div>
       <h3>시·도별 증감</h3>
