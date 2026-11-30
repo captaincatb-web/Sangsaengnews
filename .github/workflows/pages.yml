@@ -45,7 +45,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # 전체 수집(약 1시간)이 다음 병합에 취소되지 않게 기다렸다가 이어서 배포한다
+  cancel-in-progress: false
 
 jobs:
   build:
