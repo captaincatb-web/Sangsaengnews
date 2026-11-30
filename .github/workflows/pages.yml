@@ -397,7 +397,9 @@ jobs:
           node --check site/dashboard-map-utils.js
           node --check site/dashboard-map.js
           node --check site/dashboard.js
-          node --test tests/regional-map.test.cjs
+          node --check site/workforce-flow-utils.js
+          node --check site/workforce-flow.js
+          node --test tests/regional-map.test.cjs tests/workforce-flow.test.cjs
 
       - name: Validate site structure and navigation
         run: python scripts/test_site_ui.py
