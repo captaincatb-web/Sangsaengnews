@@ -7,6 +7,8 @@ on:
       - "site/dashboard.js"
       - "site/data/geo/**"
       - "tests/regional-map.test.cjs"
+      - "site/workforce-flow*"
+      - "tests/workforce-flow.test.cjs"
       - ".github/workflows/regional-map-tests.yml"
   workflow_dispatch:
 
@@ -26,5 +28,7 @@ jobs:
           node --check site/dashboard-map-utils.js
           node --check site/dashboard-map.js
           node --check site/dashboard.js
+          node --check site/workforce-flow-utils.js
+          node --check site/workforce-flow.js
       - name: Test map normalization, aggregation, safety and integration
-        run: node --test tests/regional-map.test.cjs
+        run: node --test tests/regional-map.test.cjs tests/workforce-flow.test.cjs
