@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="theme.page.css?v=202611011400">
   <link rel="stylesheet" href="sidebar.shared.css?v=202611081200">
   <script src="theme.page.js?v=20261129"></script>
-  <link rel="stylesheet" href="navigation.shared.css?v=20261130b">
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130c">
   <link rel="stylesheet" href="data-status.css?v=202611081000">
 </head>
 <body>
@@ -33,13 +33,32 @@
 
   <header class="krds-header">
     <div class="head-inner">
-      <a class="brand" href="./" aria-label="소부장 분석 홈"><span class="brand-mark" aria-hidden="true"><i class="ph ph-cpu"></i></span><span class="brand-name">소부장 분석</span><span class="site-home-label">홈</span></a>
+      <a class="brand" href="./" aria-label="소부장 정보 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg></span><span class="brand-name">소부장 정보</span></a>
       <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
     </div>
     <nav class="gnb site-grouped" aria-label="주 메뉴">
       <ul class="site-primary">
-        <li><a href="companies.html" aria-current="page">프로필</a></li>
-        <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">책장</a></li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>프로필 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="companies.html" aria-current="page">기업 프로필 목록</a></li>
+              <li><a href="companies.html#guide">프로필 보는 법</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>책장 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">실리콘 서재</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#profiles">기업 서가</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서 책장</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#explore">통합 탐색</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#updates">주간 자료</a></li>
+            </ul>
+          </details>
+        </li>
         <li class="site-menu-section">
           <details>
             <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
@@ -75,7 +94,16 @@
             </ul>
           </details>
         </li>
-        <li><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></li>
+        <li class="site-menu-section">
+          <details>
+            <summary>뉴스레터 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/">전체 주차</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/dashboard.html">올해 대시보드</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/quality.html">수집 품질</a></li>
+            </ul>
+          </details>
+        </li>
         <li><a href="guide.html">이용안내</a></li>
       </ul>
     </nav>
@@ -173,6 +201,6 @@
   <script src="app.js"></script>
   <script src="data/status.js?v=202611011230"></script>
   <script src="data-status.js?v=202611021500"></script>
-  <script src="site-menu.js?v=20261129"></script>
+  <script src="site-menu.js?v=20261130"></script>
 </body>
 </html>

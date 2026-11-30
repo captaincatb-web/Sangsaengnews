@@ -62,3 +62,35 @@
     else if (head.classList.contains("open")) { event.preventDefault(); setMenu(false); button.focus(); }
   });
 })();
+/* 왼쪽 메뉴 접기·펼치기 (넓은 화면). 상태는 같은 주소(github.io)의 뉴스레터·실리콘 서재와 함께 기억한다. */
+(() => {
+  "use strict";
+  const KEY = "sobujang:side-collapsed";
+  const sides = [...document.querySelectorAll("aside.site-side, aside.local-side")];
+  if (!sides.length) return;
+  const root = document.documentElement;
+  const read = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  function apply(collapsed) {
+    root.classList.toggle("side-collapsed", collapsed);
+    for (const b of document.querySelectorAll(".side-toggle")) {
+      b.setAttribute("aria-expanded", String(!collapsed));
+      b.setAttribute("aria-label", collapsed ? "왼쪽 메뉴 펼치기" : "왼쪽 메뉴 접기");
+      b.title = collapsed ? "왼쪽 메뉴 펼치기" : "왼쪽 메뉴 접기";
+      b.textContent = collapsed ? "»" : "«";
+    }
+  }
+  for (const side of sides) {
+    if (!side.id) side.id = "site-side-" + sides.indexOf(side);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "side-toggle";
+    b.setAttribute("aria-controls", side.id);
+    b.addEventListener("click", () => {
+      const next = !root.classList.contains("side-collapsed");
+      apply(next);
+      try { localStorage.setItem(KEY, next ? "1" : "0"); } catch (e) { /* 저장 못 해도 이 화면에서는 동작 */ }
+    });
+    side.prepend(b);
+  }
+  apply(read());
+})();
