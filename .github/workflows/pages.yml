@@ -155,8 +155,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: site/data/workforce.js
-          key: workforce-v1-${{ github.run_id }}
-          restore-keys: workforce-v1-
+          key: workforce-v2-${{ github.run_id }}
+          restore-keys: workforce-v2-
 
       - name: Collect workforce history
         id: workforce
@@ -170,7 +170,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: site/data/workforce.js
-          key: workforce-v1-${{ github.run_id }}
+          key: workforce-v2-${{ github.run_id }}
 
       # 새로 수집하다 한쪽이 실패하면, 실패한 쪽은 지난번 저장 값으로 되돌린다(기본 틀 파일이 배포되지 않게)
       - name: Keep fresh results before fallback

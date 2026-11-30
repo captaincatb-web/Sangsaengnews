@@ -61,7 +61,12 @@ def industry_semis(api_key: str) -> dict:
         for c, code in pool.map(ind, listed):
             if SEMI_INDUSTRY.match(code):
                 out[c["corp_code"]] = c["name"]
+                INDUSTRY[c["corp_code"]] = (code, c["stock_code"])
+    print(f"업종코드 261·29271 상장사 {len(out)}곳")
     return out
+
+
+INDUSTRY: dict = {}  # 고유번호 → (업종코드, 종목코드)
 
 
 def employees(api_key: str, corp: str, year: int, reprt: str) -> int | None:
@@ -122,6 +127,12 @@ def main() -> int:
         print("임직원 자료를 하나도 받지 못해 파일을 바꾸지 않습니다.")
         return 1
     got = {r["c"] for r in rows}
+    # 프로필(companies.js 1~6그룹)에 없는 반도체 회사 → 7그룹 후보. 배포 기록에서 찾기 쉽게 한 줄씩 남긴다
+    extra = sorted((c for c in pops["semi"] if c not in pops["partners"]), key=lambda c: names[c])
+    print(f"프로필에 없는 반도체 회사 {len(extra)}곳")
+    for c in extra:
+        code, stock = INDUSTRY.get(c, ("", ""))
+        print(f"PROFILE_MISSING\t{c}\t{names[c]}\t{stock}\t{code}")
     out = {
         "generatedAt": datetime.now().isoformat(timespec="seconds"),
         "populations": {
@@ -129,6 +140,7 @@ def main() -> int:
             "semi": {"label": "반도체 회사", "codes": sorted(c for c in pops["semi"] if c in got)},
         },
         "rows": rows,
+        "missingProfiles": [{"c": c, "n": names[c], "stock": INDUSTRY.get(c, ("", ""))[1], "ind": INDUSTRY.get(c, ("", ""))[0]} for c in extra],
     }
     OUT.write_text("// scripts/build_workforce.py 가 배포할 때 새로 만듭니다(인력 이동 흐름: 대상별 최근 6개년 임직원 수).\n"
                    "window.WORKFORCE = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
