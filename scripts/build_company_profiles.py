@@ -806,7 +806,7 @@ def build_profile(api_key: str, corp_code: str, names: list = ()) -> dict | None
 def load_companies() -> dict:
     """companies.js 의 ["회사명", "고유번호", "종목코드", "비고"] 줄을 {고유번호: [뉴스 검색에 쓸 이름들]} 로 읽는다."""
     out = {}
-    pattern = r'\[\s*"([^"]+)",\s*"(\d{8})",\s*"\d*"(?:,\s*"([^"]*)")?\s*\]'
+    pattern = r'\[\s*"([^"]+)",\s*"(\d{8})",\s*"[0-9A-Z]*"(?:,\s*"([^"]*)")?\s*\]'
     for name, corp_code, note in re.findall(pattern, COMPANIES_PATH.read_text(encoding="utf-8")):
         alias = re.match(r"DART 법인명\s+(.+)", note or "")  # 예: 글로벌스탠다드테크놀로지 → GST
         out[corp_code] = [name] + ([alias.group(1).strip()] if alias else [])
