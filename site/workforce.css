@@ -3,6 +3,8 @@
 .wf-page h1{margin:0;font-size:clamp(32px,4.4vw,56px);letter-spacing:-.05em;line-height:1.1}
 .wf-page .wf-intro{margin:9px 0 18px;color:var(--text-2)}
 .atlas-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--card-shadow)}
+.wf-pops{margin-bottom:6px}
+.wf-grp-l{display:inline-flex;align-items:center;min-width:2.6em;font-size:13px;font-weight:700;color:var(--text-2)}.wf-pops[hidden]{display:none}
 .wf-modes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .wf-modes button{min-height:40px;padding:0 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .wf-modes button[aria-pressed="true"]{background:var(--brand,#185a52);border-color:var(--brand,#185a52);color:#fff}
