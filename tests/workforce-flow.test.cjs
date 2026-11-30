@@ -30,3 +30,17 @@ test("province totals and proportional flows", () => {
   assert.ok(flows.every((f) => f.to === "경기도"));
   assert.equal(W.arc([0, 0], [1, 1]).length, 25);
 });
+
+test("playback periods and fixed-end comparison", () => {
+  const rows = [
+    { qe: { "'24.2Q": 10, "'25.2Q": 12, "'25.4Q": 13, "'26.2Q": 11 } },
+    { qe: { "'25.2Q": 5, "'26.2Q": 6 } },
+  ];
+  assert.deepEqual(W.periods(rows), ["'25.2Q", "'26.2Q"]);
+  assert.deepEqual(W.yearChange(rows[0], "'25.2Q"), { from: 10, to: 12, period: "'24.2Q→'25.2Q" });
+  assert.equal(W.yearChange(rows[1], "'25.2Q"), null);
+});
+
+test("diverging classes", () => {
+  assert.deepEqual([0.2, 0.05, 0.02, 0.001, -0.02, -0.05, -0.2].map(W.classOf), [3, 2, 1, 0, -1, -2, -3]);
+});
