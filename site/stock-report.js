@@ -17,6 +17,7 @@
   add("000660", "SK하이닉스", "00164779", { group: "반도체 제조" });
   for (const g of window.COMPANY_GROUPS || []) for (const [n, corp, code] of g.companies || []) add(code, n, corp, { group: g.label });
   for (const r of (window.SEMI_CAPS || {}).rows || []) add(r.c, r.n, "", { cap: r.cap, price: r.p, market: r.m, kind: r.k });
+  for (const r of ((window.SEMI_MASTER || {}).rows) || []) if (map.has(r.c) && r.corp && !map.get(r.c).corp) map.get(r.c).corp = r.corp;
   const all = [...map.values()].sort((a, b) => (b.cap || 0) - (a.cap || 0) || a.name.localeCompare(b.name, "ko"));
   const fin = new Map((window.COMPANY_FINANCIALS || []).map((r) => [r.c, r]));
   const capAsOf = (window.SEMI_CAPS || {}).asOf || "";
@@ -292,6 +293,58 @@ ${ROLES.map(([id, g, r], i) => `- ${String(i + 1).padStart(2, " ")}. ${g} · ${r
     drawCandles(candles);
     $("sr-chart-note").textContent = `일봉 ${candles.length}개 · ${candles[0].d} ~ ${end}`;
     $("sr-flow").tBodies[0].innerHTML = flowRows(rows).join("");
+    marketAnalysis(candles, rows);
+  }
+
+  // 수집한 일봉으로 계산하는 값(사이트 수집 데이터 기준). 산식과 기간을 함께 보여 준다.
+  function marketAnalysis(candles, rows) {
+    const win = candles.slice(-21, -1).length >= 5 ? candles.slice(-21, -1) : candles.slice(0, -1); // 기준일 전 20거래일
+    const closes = candles.map(c => c.c), last = candles.at(-1);
+    if (win.length) {
+      const low = win.reduce((a, b) => (b.l < a.l ? b : a)), high = win.reduce((a, b) => (b.h > a.h ? b : a));
+      hline({ date: low.d, price: low.l }, "sr-sup", "지지");
+      hline({ date: high.d, price: high.h }, "sr-res", "저항");
+      const lows = win.map((c, i) => ({ c, i })).filter(({ i }) => i > 0 && i < win.length - 1 && win[i - 1].l >= win[i].l && win[i + 1].l >= win[i].l);
+      const two = (lows.length >= 2 ? lows.sort((a, b) => a.c.l - b.c.l).slice(0, 2) : []).sort((a, b) => a.i - b.i);
+      if (two.length === 2) tline({ p1: { date: two[0].c.d, price: two[0].c.l }, p2: { date: two[1].c.d, price: two[1].c.l } });
+      marketAnalysis.levels = { low, high, two };
+    }
+    let rsi = null;
+    if (closes.length >= 15) {
+      let g = 0, l = 0;
+      for (let i = closes.length - 14; i < closes.length; i++) { const d = closes[i] - closes[i - 1]; if (d > 0) g += d; else l -= d; }
+      rsi = g + l ? (g / (g + l)) * 100 : 50;
+      $("sr-ana").insertAdjacentHTML("beforeend", `<div class="sr-gauge"><span>RSI(14)</span><b>${num(rsi, 1)}</b><i style="--p:${Math.min(100, Math.max(0, rsi))}%"></i><small>${rsi >= 70 ? "과열 구간" : rsi <= 30 ? "침체 구간" : "중립 구간"} · 최근 14거래일 종가</small></div>`);
+    } else $("sr-ana").insertAdjacentHTML("beforeend", `<p class="sr-miss">RSI(14): 미확인 · 일봉이 15개 미만</p>`);
+    let pos = null;
+    if (closes.length >= 20) {
+      const ma = closes.slice(-20).reduce((a, b) => a + b, 0) / 20; pos = (last.c / ma - 1) * 100;
+      $("sr-ana").insertAdjacentHTML("beforeend", `<p class="sr-ana-row"><span>종가 / 20일 단순이동평균</span><b>${num(last.c)} / ${num(ma)}원</b><em class="${pos >= 0 ? "up" : "down"}">${pos >= 0 ? "+" : ""}${pos.toFixed(1)}%</em></p>`);
+    } else $("sr-ana").insertAdjacentHTML("beforeend", `<p class="sr-miss">20일선: 미확인 · 일봉이 20개 미만</p>`);
+    const ok = rows.filter(r => [r.indiv, r.foreign, r.inst].every(Number.isFinite));
+    if (ok.length) {
+      const f = ok.reduce((a, r) => a + r.foreign, 0), n = ok.reduce((a, r) => a + r.inst, 0), p = ok.reduce((a, r) => a + r.indiv, 0);
+      $("sr-ana").insertAdjacentHTML("beforeend", `<p class="sr-ana-row"><span>${ok.length}거래일 누적 순매수(주)</span><b>외국인 ${num(f)} · 기관 ${num(n)} · 개인 ${num(p)}</b></p>`);
+      marketAnalysis.flowSum = { f, n, p, days: ok.length };
+    }
+    filingsNews();
+    const L = marketAnalysis.levels;
+    const s1 = rsi != null && pos != null ? `종가 ${num(last.c)}원은 20일선 대비 ${pos >= 0 ? "+" : ""}${pos.toFixed(1)}% 위치이고, RSI(14)는 ${rsi.toFixed(1)}로 ${rsi >= 70 ? "과열" : rsi <= 30 ? "침체" : "중립"} 구간입니다.` : `종가는 ${num(last.c)}원입니다.`;
+    const fs = marketAnalysis.flowSum;
+    const s2 = L ? `기준일 전 20거래일 범위는 저가 ${num(L.low.l)}원(${L.low.d})~고가 ${num(L.high.h)}원(${L.high.d})이며${fs ? `, 최근 ${fs.days}거래일 외국인은 ${fs.f >= 0 ? "순매수" : "순매도"}, 기관은 ${fs.n >= 0 ? "순매수" : "순매도"}였습니다.` : "."}` : "";
+    $("sr-concl").innerHTML = `<p class="sr-concl-src">사이트가 수집한 일봉·수급(네이버 증권, 거래 기준일 ${esc(last.d)})으로 계산한 요약입니다. 투자 권유가 아닙니다.</p><ol><li>${esc(s1)}</li>${s2 ? `<li>${esc(s2)}</li>` : ""}</ol>`;
+  }
+
+  // 공시 칸: 소부장 분석 프로필에 수집된 최근 DART 공시(기업 발표는 사이트가 수집하지 않음)
+  function filingsNews() {
+    const prof = (window.COMPANY_PROFILES || {})[cur.corp], list = $("sr-news");
+    const fl = ((prof && prof.filings) || []).filter(f => f.title && /^\d{14}$/.test(f.rcept_no || "")).slice(0, 4);
+    if (!fl.length) list.insertAdjacentHTML("beforeend", `<li class="sr-miss">공시: 미확인 · ${cur.corp ? "수집된 최근 공시 없음" : "DART 고유번호 미연결"}</li>`);
+    fl.forEach(f => {
+      const d = String(f.date || f.rcept_no.slice(0, 8)).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+      list.insertAdjacentHTML("beforeend", `<li><span class="sr-news-d">${esc(d)} · DART 공시</span><a class="sr-news-a" href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${esc(f.rcept_no)}" target="_blank" rel="noopener"><b>${esc(f.title)}</b></a></li>`);
+    });
+    list.insertAdjacentHTML("beforeend", `<li class="sr-miss">기업 발표: 사이트 미수집 · Claude Code 지시문 실행 시 확인</li>`);
   }
 
   $("sr-real").addEventListener("click", showMarket);
