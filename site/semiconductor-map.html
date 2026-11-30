@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.page.css">
   <script src="theme.page.js?v=20261129"></script>
-  <link rel="stylesheet" href="navigation.shared.css?v=20261130c">
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="anonymous">
   <link rel="stylesheet" href="semiconductor-map.css?v=2">
@@ -76,6 +76,7 @@
             <ul class="site-subnav">
               <li><a href="semiconductor-map.html" aria-current="page">반도체 산업지도</a></li>
               <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR#wf">인력 이동 흐름</a></li>
               <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
             </ul>
           </details>
@@ -112,6 +113,7 @@
     <nav aria-label="지도 종류"><ul>
       <li><a href="semiconductor-map.html"><i class="ph ph-globe-hemisphere-east" aria-hidden="true"></i>세계 지도</a></li>
       <li><a href="semiconductor-map.html?country=KR"><i class="ph ph-map-trifold" aria-hidden="true"></i>한국 지도</a></li>
+      <li><a href="semiconductor-map.html?country=KR#wf"><i class="ph ph-path" aria-hidden="true"></i>인력 이동 흐름</a></li>
       <li><a href="dashboard.html#industry"><i class="ph ph-buildings" aria-hidden="true"></i>지역별 기업 본사</a></li>
     </ul></nav>
     <p class="local-side-title">이 화면</p>
@@ -122,7 +124,7 @@
     </ul></nav>
     <p class="local-side-note">핀 묶음의 숫자를 누르면 확대됩니다. 목록에서 회사를 고르면 지도가 그 위치로 이동합니다.</p>
   </aside>
-  <script>(function(){var kr=/[?&]country=KR\b/.test(location.search);var a=document.querySelectorAll('.local-side nav:first-of-type a');(a[kr?1:0]).setAttribute("aria-current","page")})()</script>
+  <script>(function(){var a=document.querySelectorAll('.local-side nav:first-of-type a');function m(){var kr=/[?&]country=KR\b/.test(location.search),i=kr?(location.hash==="#wf"?2:1):0;a.forEach(function(x,k){if(k===i)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")})}m();addEventListener("hashchange",m)})()</script>
   <main id="content" class="atlas">
     <h1>반도체 산업지도</h1>
     <p class="atlas-lead">세계와 한국의 반도체 기업, 본사, 제조시설을 찾아보세요.</p>
@@ -244,6 +246,6 @@
   <script src="semiconductor-map.js?v=2"></script>
   <script src="workforce-flow-utils.js"></script>
   <script src="workforce-flow.js"></script>
-  <script src="site-menu.js?v=20261130"></script>
+  <script src="site-menu.js?v=20261130b"></script>
 </body>
 </html>

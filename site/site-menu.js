@@ -92,5 +92,15 @@
     });
     side.prepend(b);
   }
+  // 손잡이를 메뉴 오른쪽 가장자리에 붙인다 (메뉴 폭이 화면마다 달라 위치를 재서 맞춘다)
+  function place() {
+    for (const b of document.querySelectorAll(".side-toggle")) {
+      const r = b.parentElement.getBoundingClientRect();
+      b.style.left = Math.round(r.left + r.width - 1) + "px";
+    }
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest(".side-toggle")) requestAnimationFrame(place); });
+  addEventListener("resize", place);
   apply(read());
+  place();
 })();

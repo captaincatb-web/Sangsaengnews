@@ -230,15 +230,14 @@ main small{font-size:max(11px,.85em)}
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
   header.krds-header.open nav.site-grouped { animation: site-menu-enter 180ms ease-out; }
 }
-/* 왼쪽 메뉴 접기 (넓은 화면만) */
+/* 왼쪽 메뉴 접기 (넓은 화면만): 메뉴 오른쪽 가장자리, 화면 세로 가운데의 큰 손잡이 */
 .side-toggle{display:none}
 @media (min-width:861px){
-  .side-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 0 6px auto;float:right;position:relative;z-index:1;
-    border:1px solid var(--line,#d8dde3);border-radius:8px;background:var(--surface,#fff);color:var(--text-2,#464c53);font:700 16px/1 system-ui,sans-serif;cursor:pointer}
-  .side-toggle:hover{background:var(--brand-soft,#e1eeea);color:var(--brand,#185a52)}
+  .side-toggle{position:fixed;top:50%;left:239px;transform:translateY(-50%);z-index:40;display:flex;align-items:center;justify-content:center;width:30px;height:72px;padding:0;
+    border:1px solid var(--line,#d8dde3);border-left:0;border-radius:0 14px 14px 0;background:var(--surface,#fff);color:var(--brand,#185a52);font:700 22px/1 system-ui,sans-serif;cursor:pointer;box-shadow:3px 0 10px #1018101a}
+  .side-toggle:hover{background:var(--brand-soft,#e1eeea)}
   .side-toggle:focus-visible{outline:2px solid var(--brand,#185a52);outline-offset:2px}
   html.side-collapsed :is(aside.site-side,aside.local-side)>*:not(.side-toggle){display:none!important}
-  html.side-collapsed :is(aside.site-side,aside.local-side){width:52px;min-width:0;padding:12px 8px!important;overflow:hidden}
-  html.side-collapsed .side-toggle{float:none;margin:0 auto}
-  html.side-collapsed :is(.with-side,body.db,main.pg-page,.an2-layout){grid-template-columns:52px minmax(0,1fr)!important}
+  html.side-collapsed :is(aside.site-side,aside.local-side){width:20px;min-width:0;padding:0!important;overflow:visible}
+  html.side-collapsed :is(.with-side,body.db,main.pg-page,.an2-layout){grid-template-columns:20px minmax(0,1fr)!important}
 }
