@@ -368,8 +368,14 @@
   function sync(event) {
     const kr = event && event.target ? event.target.value === "KR" : new URLSearchParams(location.search).get("country") === "KR";
     card.hidden = !kr;
-    if (kr) { build(); resize(); } else togglePlay(false);
+    if (kr) { build(); resize(); jump(); } else togglePlay(false);
   }
+  // 메뉴의 '인력 이동 흐름'(#wf)으로 들어오면 카드로 이동한다 (카드가 늦게 보이므로 브라우저 기본 이동을 다시 맞춘다)
+  function jump() {
+    if (location.hash !== "#wf" || card.hidden) return;
+    requestAnimationFrame(() => card.scrollIntoView({ block: "start", behavior: reduce.matches ? "auto" : "smooth" }));
+  }
+  window.addEventListener("hashchange", jump);
   const country = document.getElementById("atlas-country");
   if (country) country.addEventListener("change", sync);
   sync();
