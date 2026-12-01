@@ -3,9 +3,9 @@ name: UI and data checks
 # 화면(Playwright)·모집단 검증을 PR과 푸시마다 실행한다. 배포 워크플로(pages.yml)와 별개라 배포 속도에 영향을 주지 않는다.
 on:
   pull_request:
-    paths: ["site/**", "scripts/**", "semi-atlas/scripts/**", "tests/**", ".github/workflows/ui-test.yml"]
+    paths: ["site/**", "scripts/**", "semi-atlas/scripts/**", "assistant-worker/**", "tests/**", ".github/workflows/ui-test.yml"]
   push:
-    paths: ["site/**", "scripts/**", "semi-atlas/scripts/**", "tests/**", ".github/workflows/ui-test.yml"]
+    paths: ["site/**", "scripts/**", "semi-atlas/scripts/**", "assistant-worker/**", "tests/**", ".github/workflows/ui-test.yml"]
   workflow_dispatch:
 
 permissions:
@@ -40,10 +40,12 @@ jobs:
           "$RUNNER_TEMP/listing-review-venv/bin/python" -m pip install requests
           "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_listing_review.py
       - name: Node unit tests
-        run: node --test tests/regional-map.test.cjs tests/pair-insight.test.cjs
+        run: |
+          node --test tests/regional-map.test.cjs tests/pair-insight.test.cjs
+          node assistant-worker/test.mjs
       - name: Install Playwright
         run: |
           npm i --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
       - name: Browser checks (360/390/768/1440px, dark mode)
-        run: node --test tests/mobile-ui.test.cjs
+        run: node --test tests/mobile-ui.test.cjs tests/assistant.test.cjs

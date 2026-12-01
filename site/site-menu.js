@@ -104,3 +104,16 @@
   apply(read());
   place();
 })();
+
+/* 모든 화면 공통: 오른쪽 '질문하기' 사이드바를 불러온다(중계 서버 주소가 없으면 '준비 중'으로만 표시) */
+(() => {
+  if (document.getElementById("ask-loader")) return;
+  const v = "20261202";
+  const css = document.createElement("link");
+  css.rel = "stylesheet"; css.href = "assistant.css?v=" + v; css.id = "ask-loader";
+  document.head.append(css);
+  const cfg = document.createElement("script");
+  cfg.src = "data/assistant-config.js?v=" + v;
+  cfg.onload = cfg.onerror = () => { const s = document.createElement("script"); s.src = "assistant.js?v=" + v; document.body.append(s); };
+  document.body.append(cfg);
+})();

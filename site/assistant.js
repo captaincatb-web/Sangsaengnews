@@ -1,0 +1,105 @@
+/* 오른쪽 '질문하기' 사이드바 — 무료 LLM(중계 서버 경유)에 지금 페이지 내용을 근거로 묻는다.
+   키는 사이트에 두지 않는다. 중계 서버 주소(data/assistant-config.js)가 비어 있으면 '준비 중'으로만 보인다. */
+(() => {
+  "use strict";
+  if (document.getElementById("ask-panel")) return;
+  // 사내 데이터는 외부 AI에 보내지 않는다: 내부 정보 도구 화면에는 띄우지 않고, 내부 정보가 열려 있으면 전송을 막는다
+  if (/internal-tool\.html$/.test(location.pathname) || document.body.dataset.noAssistant != null) return;
+  const internalOpen = () => { try { return !!(window.InternalData && window.InternalData.get()); } catch { return false; } };
+  const ENDPOINT = (window.ASSISTANT_ENDPOINT || "").replace(/\/$/, "");
+  const STORE = "ask-history:" + location.pathname;
+  const load = () => { try { return JSON.parse(sessionStorage.getItem(STORE) || "[]"); } catch { return []; } };
+  const save = (h) => { try { sessionStorage.setItem(STORE, JSON.stringify(h.slice(-12))); } catch { /* 저장 불가 환경 */ } };
+  let history = load();
+
+  const fab = document.createElement("button");
+  fab.type = "button"; fab.className = "ask-fab"; fab.id = "ask-fab";
+  fab.setAttribute("aria-controls", "ask-panel"); fab.setAttribute("aria-expanded", "false");
+  fab.innerHTML = '<i class="ph ph-chat-circle-dots" aria-hidden="true"></i>질문하기';
+
+  const panel = document.createElement("aside");
+  panel.className = "ask-panel"; panel.id = "ask-panel";
+  panel.setAttribute("aria-labelledby", "ask-title");
+  panel.innerHTML = `
+    <div class="ask-head"><h2 id="ask-title">AI에게 묻기<span>베타</span></h2>
+      <button type="button" class="ask-close" aria-label="질문 창 닫기">×</button></div>
+    <p class="ask-note">무료 AI가 <b>지금 보고 있는 페이지 내용</b>을 근거로 답합니다. 틀릴 수 있으니 원자료(DART 등)를 꼭 확인하세요. 투자 권유가 아닙니다. 질문과 페이지 내용이 AI 서버로 전송됩니다.</p>
+    <div class="ask-log" id="ask-log" aria-live="polite"></div>
+    <form class="ask-form" id="ask-form">
+      <label class="sr-only" for="ask-q">질문</label>
+      <textarea id="ask-q" maxlength="500" rows="2" placeholder="이 페이지에 대해 궁금한 점을 물어보세요"></textarea>
+      <button type="submit" id="ask-send">보내기</button>
+    </form>`;
+  document.body.append(fab, panel);
+  const log = panel.querySelector("#ask-log"), form = panel.querySelector("#ask-form"), q = panel.querySelector("#ask-q"), send = panel.querySelector("#ask-send");
+
+  function bubble(cls, text, meta) {
+    const d = document.createElement("div");
+    d.className = "ask-msg " + cls;
+    d.textContent = text;  // 답변은 글자로만 넣는다(HTML 주입 방지)
+    if (meta) { const s = document.createElement("small"); s.textContent = meta; d.append(s); }
+    log.append(d); log.scrollTop = log.scrollHeight;
+    return d;
+  }
+  function pageContext() {
+    const main = document.querySelector("main") || document.body;
+    const clone = main.cloneNode(true);
+    clone.querySelectorAll("script,style,nav,svg,canvas,#ask-panel,.ask-fab").forEach((n) => n.remove());
+    const text = (clone.innerText || clone.textContent || "").replace(/\s+\n/g, "\n").replace(/[ \t]+/g, " ").trim().slice(0, 6000);
+    return { title: document.title, url: location.pathname + location.search, text };
+  }
+  function examples() {
+    const h1 = document.querySelector("main h1")?.textContent?.trim() || document.title;
+    const chips = document.createElement("div");
+    chips.className = "ask-chips";
+    for (const t of [`이 화면(${h1.slice(0, 20)})은 무엇을 보여 주나요?`, "핵심 숫자 3가지를 요약해 줘", "용어를 쉽게 설명해 줘"]) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+      b.addEventListener("click", () => { q.value = t; form.requestSubmit(); });
+      chips.append(b);
+    }
+    log.append(chips);
+  }
+  function render() {
+    log.textContent = "";
+    if (!ENDPOINT) {
+      bubble("err", "준비 중입니다. AI 중계 서버를 연결하면 이 창에서 바로 질문할 수 있습니다.");
+      q.disabled = true; send.disabled = true;
+      return;
+    }
+    if (!history.length) examples();
+    for (const m of history) bubble(m.role === "user" ? "user" : "bot", m.content, m.meta);
+  }
+  function setOpen(open) {
+    panel.classList.toggle("open", open);
+    fab.setAttribute("aria-expanded", String(open));
+    if (open) { render(); (q.disabled ? panel.querySelector(".ask-close") : q).focus(); } else fab.focus();
+  }
+  fab.addEventListener("click", () => setOpen(true));
+  panel.querySelector(".ask-close").addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open")) setOpen(false); });
+  q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = q.value.trim();
+    if (!text || !ENDPOINT || send.disabled) return;
+    if (internalOpen()) { bubble("err", "이 화면에 내부 정보(비밀번호로 연 자료)가 열려 있어 AI로 보내지 않았습니다. 내부 정보를 잠근 뒤 다시 질문해 주세요."); return; }
+    log.querySelector(".ask-chips")?.remove();
+    bubble("user", text);
+    q.value = ""; send.disabled = true;
+    const wait = bubble("bot", "생각하는 중…");
+    try {
+      const r = await fetch(ENDPOINT + "/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q: text, page: pageContext(), history: history.slice(-4).map(({ role, content }) => ({ role, content })) }) });
+      const d = await r.json().catch(() => ({}));
+      wait.remove();
+      if (!r.ok || !d.answer) { bubble("err", d.error || "답을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요."); return; }
+      const meta = `AI 참고 답변 · ${d.provider === "nim" ? "NVIDIA NIM" : "OpenRouter"} 무료 모델 · 틀릴 수 있음`;
+      bubble("bot", d.answer, meta);
+      history.push({ role: "user", content: text }, { role: "assistant", content: d.answer, meta });
+      save(history);
+    } catch {
+      wait.remove();
+      bubble("err", "AI 서버에 연결하지 못했습니다. 네트워크를 확인하거나 잠시 뒤 다시 시도해 주세요.");
+    } finally { send.disabled = false; q.focus(); }
+  });
+})();
