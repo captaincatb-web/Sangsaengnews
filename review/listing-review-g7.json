@@ -1,0 +1,1251 @@
+{
+ "group": "g7",
+ "checked_at": "2026-12-01T20:47:34+09:00",
+ "dart": {
+  "status": "OK",
+  "calls": 117,
+  "ok": 117,
+  "failed": 0,
+  "retried": 0,
+  "success_rate": 1.0
+ },
+ "kind": {
+  "listed_status": "OK",
+  "listed_codes": 2773,
+  "delisted_status": "OK",
+  "delisted_codes": 1695
+ },
+ "summary": {
+  "total": 86,
+  "LISTED": 55,
+  "DELISTED_CONFIRMED": 31
+ },
+ "items": [
+  {
+   "name": "DB하이텍",
+   "corp": "00160843",
+   "stock": "000990",
+   "dart_name": "주식회사 DB하이텍",
+   "corp_cls": "Y",
+   "dart_stock": "000990",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "HD현대에너지솔루션",
+   "corp": "01199550",
+   "stock": "322000",
+   "dart_name": "에이치디현대에너지솔루션(주)",
+   "corp_cls": "Y",
+   "dart_stock": "322000",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "LB세미콘",
+   "corp": "00412348",
+   "stock": "061970",
+   "dart_name": "엘비세미콘(주)",
+   "corp_cls": "K",
+   "dart_stock": "061970",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "가온칩스",
+   "corp": "01364747",
+   "stock": "399720",
+   "dart_name": "(주)가온칩스",
+   "corp_cls": "K",
+   "dart_stock": "399720",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "광전자",
+   "corp": "00152729",
+   "stock": "017900",
+   "dart_name": "광전자(주)",
+   "corp_cls": "Y",
+   "dart_stock": "017900",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "글로벌테크놀로지",
+   "corp": "01564514",
+   "stock": "486510",
+   "dart_name": "(주)글로벌테크놀로지",
+   "corp_cls": "K",
+   "dart_stock": "486510",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "글로스텍",
+   "corp": "00102645",
+   "stock": "012410",
+   "dart_name": "글로스텍(주)",
+   "corp_cls": "E",
+   "dart_stock": "012410",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "글로스텍",
+    "date": "2013-06-04",
+    "reason": "감사의견 의견거절"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "나리지*온",
+   "corp": "00208693",
+   "stock": "036850",
+   "dart_name": "(주)나리지*온",
+   "corp_cls": "E",
+   "dart_stock": "036850",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "나리지*온",
+    "date": "2010-07-14",
+    "reason": "피흡수합병"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "나이스메탈",
+   "corp": "00408585",
+   "stock": "072530",
+   "dart_name": "나이스메탈(주)",
+   "corp_cls": "E",
+   "dart_stock": "072530",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "나이스메탈",
+    "date": "2011-05-07",
+    "reason": "감사의견거절(감사범위 제한 및 계속기업으로서의 존속능력에 대한 불확실성)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "네오세미테크",
+   "corp": "00535588",
+   "stock": "089240",
+   "dart_name": "네오세미테크(주)",
+   "corp_cls": "E",
+   "dart_stock": "089240",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "네오세미테크",
+    "date": "2010-09-03",
+    "reason": "감사의견거절(감사범위 제한)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "네이쳐글로벌",
+   "corp": "00540304",
+   "stock": "088020",
+   "dart_name": "(주)네이쳐글로벌",
+   "corp_cls": "E",
+   "dart_stock": "088020",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "네이쳐글로벌",
+    "date": "2011-01-08",
+    "reason": "기업의 계속성, 경영의 투명성 또는 기타 코스닥시장의 건전성 등을 종합적으로 고려하여 상장폐지 기준에 해당한다고 결정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "넥솔론",
+   "corp": "00636045",
+   "stock": "110570",
+   "dart_name": "(주)넥솔론",
+   "corp_cls": "E",
+   "dart_stock": "110570",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "넥솔론",
+    "date": "2017-04-17",
+    "reason": "자본전액잠식"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "넥스트칩",
+   "corp": "01515864",
+   "stock": "396270",
+   "dart_name": "(주)넥스트칩",
+   "corp_cls": "K",
+   "dart_stock": "396270",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "동부일렉트로닉스",
+   "corp": "00138491",
+   "stock": "001830",
+   "dart_name": "동부일렉트로닉스(주)",
+   "corp_cls": "E",
+   "dart_stock": "001830",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "동부일렉트로닉스",
+    "date": "2007-05-21",
+    "reason": "해산 사유 발생"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "동운아나텍",
+   "corp": "00695969",
+   "stock": "094170",
+   "dart_name": "(주)동운아나텍",
+   "corp_cls": "K",
+   "dart_stock": "094170",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "동원파츠",
+   "corp": "00784184",
+   "stock": "0162D0",
+   "dart_name": "(주)동원파츠",
+   "corp_cls": "K",
+   "dart_stock": "0162D0",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "디에이테크놀로지",
+   "corp": "00660121",
+   "stock": "196490",
+   "dart_name": "(주)디에이테크놀로지",
+   "corp_cls": "E",
+   "dart_stock": "196490",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "디에이테크놀로지",
+    "date": "2026-10-07",
+    "reason": "기업의 계속성 및 경영의 투명성 등을 종합적으로 고려하여 상장폐지기준에 해당한다고 결정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 38,
+   "keep_in_supply_chain": "유지(최근 공시 있음)"
+  },
+  {
+   "name": "라닉스",
+   "corp": "01327092",
+   "stock": "317120",
+   "dart_name": "주식회사 라닉스",
+   "corp_cls": "K",
+   "dart_stock": "317120",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "럭스피아",
+   "corp": "00578325",
+   "stock": "092590",
+   "dart_name": "럭스피아(주)",
+   "corp_cls": "N",
+   "dart_stock": "092590",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "루멘스바이오스",
+   "corp": "00406329",
+   "stock": "038060",
+   "dart_name": "(주)루멘스바이오스",
+   "corp_cls": "K",
+   "dart_stock": "038060",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "사피엔반도체",
+   "corp": "01676642",
+   "stock": "452430",
+   "dart_name": "(주)사피엔반도체",
+   "corp_cls": "K",
+   "dart_stock": "452430",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "서울바이오시스",
+   "corp": "00488402",
+   "stock": "092190",
+   "dart_name": "서울바이오시스(주)",
+   "corp_cls": "K",
+   "dart_stock": "092190",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "서울반도체",
+   "corp": "00130763",
+   "stock": "046890",
+   "dart_name": "서울반도체(주)",
+   "corp_cls": "K",
+   "dart_stock": "046890",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "세미텍",
+   "corp": "00481676",
+   "stock": "081220",
+   "dart_name": "세미텍(주)",
+   "corp_cls": "E",
+   "dart_stock": "081220",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "세미텍",
+    "date": "2014-03-03",
+    "reason": "피흡수합병"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "시지트로닉스",
+   "corp": "01284751",
+   "stock": "429270",
+   "dart_name": "주식회사 시지트로닉스",
+   "corp_cls": "K",
+   "dart_stock": "429270",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "신비앤텍",
+   "corp": "00446479",
+   "stock": "070480",
+   "dart_name": "신비앤텍(주)",
+   "corp_cls": "E",
+   "dart_stock": "070480",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "에버테크노",
+    "date": "2014-07-17",
+    "reason": "감사의견 거절(감사범위 제한 및 계속기업 존속능력에 대한 불확실성"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 6,
+   "keep_in_supply_chain": "유지(최근 공시 있음)"
+  },
+  {
+   "name": "실리콘화일",
+   "corp": "00525527",
+   "stock": "082930",
+   "dart_name": "(주)실리콘화일",
+   "corp_cls": "E",
+   "dart_stock": "082930",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "실리콘화일",
+    "date": "2014-05-23",
+    "reason": "상장폐지신청('14.04.22)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "싸이닉솔루션",
+   "corp": "00874168",
+   "stock": "234030",
+   "dart_name": "(주)싸이닉솔루션",
+   "corp_cls": "K",
+   "dart_stock": "234030",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "쏘닉스",
+   "corp": "00561723",
+   "stock": "088280",
+   "dart_name": "(주)쏘닉스",
+   "corp_cls": "K",
+   "dart_stock": "088280",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "쓰리에이로직스",
+   "corp": "00870065",
+   "stock": "177900",
+   "dart_name": "쓰리에이로직스(주)",
+   "corp_cls": "K",
+   "dart_stock": "177900",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "아나패스",
+   "corp": "00761952",
+   "stock": "123860",
+   "dart_name": "(주)아나패스",
+   "corp_cls": "K",
+   "dart_stock": "123860",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "아이씨디",
+   "corp": "00298377",
+   "stock": "040910",
+   "dart_name": "(주)아이씨디",
+   "corp_cls": "K",
+   "dart_stock": "040910",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "아이씨티케이",
+   "corp": "01373709",
+   "stock": "456010",
+   "dart_name": "아이씨티케이 주식회사",
+   "corp_cls": "K",
+   "dart_stock": "456010",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "아이알디",
+   "corp": "00507257",
+   "stock": "084810",
+   "dart_name": "(주)아이알디",
+   "corp_cls": "E",
+   "dart_stock": "084810",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "아이알디",
+    "date": "2010-04-01",
+    "reason": "당해 코스닥시장상장법인의 계속성 및 경영의 투명성 등을 종합적으로 고려한 결과 상장폐지기준에 해당한다고 결정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "아이앤씨",
+   "corp": "00365758",
+   "stock": "052860",
+   "dart_name": "(주)아이앤씨테크놀로지",
+   "corp_cls": "K",
+   "dart_stock": "052860",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "아이언디바이스",
+   "corp": "01706794",
+   "stock": "464500",
+   "dart_name": "(주)아이언디바이스",
+   "corp_cls": "K",
+   "dart_stock": "464500",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "아이케이세미콘",
+   "corp": "00861100",
+   "stock": "149010",
+   "dart_name": "아이케이세미콘(주)",
+   "corp_cls": "N",
+   "dart_stock": "149010",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "아이팩토리",
+   "corp": "00351047",
+   "stock": "053810",
+   "dart_name": "(주)아이팩토리",
+   "corp_cls": "E",
+   "dart_stock": "053810",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "아이팩토리",
+    "date": "2016-09-19",
+    "reason": "감사의견 거절(감사범위 제한 및 기업회계기준 위배)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "아이피에스",
+   "corp": "00247887",
+   "stock": "051820",
+   "dart_name": "(주)아이피에스",
+   "corp_cls": "E",
+   "dart_stock": "051820",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "아이피에스",
+    "date": "2011-01-14",
+    "reason": "피흡수합병"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "아진엑스텍",
+   "corp": "00404288",
+   "stock": "059120",
+   "dart_name": "(주)아진엑스텍",
+   "corp_cls": "K",
+   "dart_stock": "059120",
+   "kind_listed": true,
+   "kind_delisted": {
+    "name": "아진엑스텍",
+    "date": "2014-07-24",
+    "reason": "코스닥시장 상장"
+   },
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "알에프세미",
+   "corp": "00516246",
+   "stock": "096610",
+   "dart_name": "주식회사알에프세미",
+   "corp_cls": "E",
+   "dart_stock": "096610",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "알에프세미",
+    "date": "2026-09-03",
+    "reason": "감사의견 거절(감사범위 제한 및 계속기업가정 불확실성)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 38,
+   "keep_in_supply_chain": "유지(최근 공시 있음)"
+  },
+  {
+   "name": "알파칩스",
+   "corp": "00605124",
+   "stock": "117670",
+   "dart_name": "(주)알파칩스",
+   "corp_cls": "K",
+   "dart_stock": "117670",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "앤씨앤",
+   "corp": "00537337",
+   "stock": "092600",
+   "dart_name": "(주)앤씨앤",
+   "corp_cls": "K",
+   "dart_stock": "092600",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "어보브반도체",
+   "corp": "00591441",
+   "stock": "102120",
+   "dart_name": "어보브반도체(주)",
+   "corp_cls": "K",
+   "dart_stock": "102120",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "에스에이티",
+   "corp": "00563147",
+   "stock": "158300",
+   "dart_name": "(주)에스에이티",
+   "corp_cls": "E",
+   "dart_stock": "158300",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "에스에이티이엔지",
+    "date": "2021-12-09",
+    "reason": "피흡수합병"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "에스티앤아이",
+   "corp": "00267997",
+   "stock": "031800",
+   "dart_name": "(주)에스티앤아이",
+   "corp_cls": "E",
+   "dart_stock": "031800",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "ST&I",
+    "date": "2009-07-01",
+    "reason": "기업의 계속성, 경영의 투명성 또는 기타 코스닥시장의 건전성 등을 종합적으로 고려하여 상장폐지가 필요하다고 인정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "에이디테크놀로지",
+   "corp": "00657002",
+   "stock": "200710",
+   "dart_name": "(주)에이디테크놀로지",
+   "corp_cls": "K",
+   "dart_stock": "200710",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "에이엘티",
+   "corp": "00493325",
+   "stock": "172670",
+   "dart_name": "(주)에이엘티",
+   "corp_cls": "K",
+   "dart_stock": "172670",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "에이직랜드",
+   "corp": "01540453",
+   "stock": "445090",
+   "dart_name": "(주)에이직랜드",
+   "corp_cls": "K",
+   "dart_stock": "445090",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "엔스퍼트",
+   "corp": "00595243",
+   "stock": "098400",
+   "dart_name": "(주)엔스퍼트",
+   "corp_cls": "E",
+   "dart_stock": "098400",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "엔스퍼트",
+    "date": "2012-07-24",
+    "reason": "기업의계속성, 경영의 투명성 또는 기타 코스닥시장의 건전성 등을 종합적으로 고려하여 상장폐지 기준에 해당한다고 결정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "엔시트론",
+   "corp": "00641393",
+   "stock": "101400",
+   "dart_name": "엔시트론(주)",
+   "corp_cls": "K",
+   "dart_stock": "101400",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "엔하이테크",
+   "corp": "00334767",
+   "stock": "046720",
+   "dart_name": "엔하이테크(주)",
+   "corp_cls": "E",
+   "dart_stock": "046720",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "엔하이테크",
+    "date": "2012-02-01",
+    "reason": "기업의 계속성 및 경영의 투명성 등을 종합적으로 고려하여 상장폐지 기준에 해당한다고 결정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "엘디티",
+   "corp": "00540571",
+   "stock": "096870",
+   "dart_name": "(주)엘디티",
+   "corp_cls": "K",
+   "dart_stock": "096870",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "엘비루셈",
+   "corp": "00527011",
+   "stock": "376190",
+   "dart_name": "주식회사 엘비루셈",
+   "corp_cls": "E",
+   "dart_stock": "376190",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "LB루셈",
+    "date": "2025-02-21",
+    "reason": "피흡수합병"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "영찬테크",
+   "corp": "00480905",
+   "stock": "085990",
+   "dart_name": "(주)영찬테크",
+   "corp_cls": "E",
+   "dart_stock": "085990",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "단성일렉트론",
+    "date": "2010-05-08",
+    "reason": "감사의견거절(감사범위제한)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "오디텍",
+   "corp": "00529815",
+   "stock": "080520",
+   "dart_name": "(주)오디텍",
+   "corp_cls": "K",
+   "dart_stock": "080520",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "와이투솔루션",
+   "corp": "00144720",
+   "stock": "011690",
+   "dart_name": "(주)와이투솔루션",
+   "corp_cls": "Y",
+   "dart_stock": "011690",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "우리이앤엘하루틴",
+   "corp": "00815095",
+   "stock": "153490",
+   "dart_name": "우리이앤엘하루틴(주)",
+   "corp_cls": "K",
+   "dart_stock": "153490",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "웅진에너지",
+   "corp": "00609485",
+   "stock": "103130",
+   "dart_name": "웅진에너지(주)",
+   "corp_cls": "E",
+   "dart_stock": "103130",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "웅진에너지",
+    "date": "2020-06-01",
+    "reason": "감사의견 의견거절 2년 계속"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "원익테라세미콘",
+   "corp": "00569992",
+   "stock": "123100",
+   "dart_name": "(주)원익테라세미콘",
+   "corp_cls": "E",
+   "dart_stock": "123100",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "원익테라세미콘",
+    "date": "2019-02-20",
+    "reason": "피흡수합병"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "웨이비스",
+   "corp": "01270749",
+   "stock": "289930",
+   "dart_name": "(주)웨이비스",
+   "corp_cls": "K",
+   "dart_stock": "289930",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "유일엔시스",
+   "corp": "00264802",
+   "stock": "038720",
+   "dart_name": "(주)유일엔시스",
+   "corp_cls": "E",
+   "dart_stock": "038720",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "유일엔시스",
+    "date": "2013-05-01",
+    "reason": "감사의견 부적정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "이미지스",
+   "corp": "00694942",
+   "stock": "115610",
+   "dart_name": "(주)이미지스테크놀로지",
+   "corp_cls": "K",
+   "dart_stock": "115610",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "인터피온반도체",
+   "corp": "00111591",
+   "stock": "014010",
+   "dart_name": "인터피온반도체",
+   "corp_cls": "E",
+   "dart_stock": "014010",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "인터피온반도체",
+    "date": "2005-12-28",
+    "reason": "감사의견 의견거절"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "일진디스플",
+   "corp": "00198697",
+   "stock": "020760",
+   "dart_name": "일진디스플레이(주)",
+   "corp_cls": "Y",
+   "dart_stock": "020760",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "자람테크놀로지",
+   "corp": "01365038",
+   "stock": "389020",
+   "dart_name": "(주)자람테크놀로지",
+   "corp_cls": "K",
+   "dart_stock": "389020",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "제주반도체",
+   "corp": "00447487",
+   "stock": "080220",
+   "dart_name": "(주)제주반도체",
+   "corp_cls": "K",
+   "dart_stock": "080220",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "지니틱스",
+   "corp": "01318933",
+   "stock": "303030",
+   "dart_name": "(주)지니틱스",
+   "corp_cls": "K",
+   "dart_stock": "303030",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "참엔지니어링",
+   "corp": "00153621",
+   "stock": "009310",
+   "dart_name": "참엔지니어링(주)",
+   "corp_cls": "Y",
+   "dart_stock": "009310",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "칩스앤미디어",
+   "corp": "00579971",
+   "stock": "094360",
+   "dart_name": "(주)칩스앤미디어",
+   "corp_cls": "K",
+   "dart_stock": "094360",
+   "kind_listed": true,
+   "kind_delisted": {
+    "name": "칩스앤미디어",
+    "date": "2015-08-05",
+    "reason": "코스닥시장 이전상장"
+   },
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "케이알엠",
+   "corp": "00536888",
+   "stock": "093640",
+   "dart_name": "(주)케이알엠",
+   "corp_cls": "K",
+   "dart_stock": "093640",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "케이이엔지",
+   "corp": "00451268",
+   "stock": "077960",
+   "dart_name": "케이이엔지(주)",
+   "corp_cls": "E",
+   "dart_stock": "077960",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "케이이엔지",
+    "date": "2009-04-29",
+    "reason": "감사의견거절(감사범위제한)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "케이지에이",
+   "corp": "01638387",
+   "stock": "455180",
+   "dart_name": "케이지에이(주)",
+   "corp_cls": "K",
+   "dart_stock": "455180",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "퀄리타스반도체",
+   "corp": "01584183",
+   "stock": "432720",
+   "dart_name": "(주)퀄리타스반도체",
+   "corp_cls": "K",
+   "dart_stock": "432720",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "큐에스아이",
+   "corp": "00411446",
+   "stock": "066310",
+   "dart_name": "(주)큐에스아이",
+   "corp_cls": "K",
+   "dart_stock": "066310",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "테스텍",
+   "corp": "00331760",
+   "stock": "048510",
+   "dart_name": "테스텍(주)",
+   "corp_cls": "E",
+   "dart_stock": "048510",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "테스텍",
+    "date": "2010-11-10",
+    "reason": "최근 사업연도말 기준으로 자본잠식률 100분의 50 이상 및 자기자본 10억원 미만의 사유로 관리종목으로 지정된 후 최근 반기말 외부감사인의 감사보고서상 계속기업 존속능력에 대한 불확실성으로 인한 의견거절 발생"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "테크엘",
+   "corp": "00370255",
+   "stock": "064520",
+   "dart_name": "(주)테크엘",
+   "corp_cls": "K",
+   "dart_stock": "064520",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "텔레칩스",
+   "corp": "00423177",
+   "stock": "054450",
+   "dart_name": "(주)텔레칩스",
+   "corp_cls": "K",
+   "dart_stock": "054450",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "티로보틱스",
+   "corp": "00867098",
+   "stock": "117730",
+   "dart_name": "(주)티로보틱스",
+   "corp_cls": "K",
+   "dart_stock": "117730",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "티엘아이",
+   "corp": "00261887",
+   "stock": "062860",
+   "dart_name": "(주)티엘아이",
+   "corp_cls": "E",
+   "dart_stock": "062860",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "티엘아이",
+    "date": "2024-11-14",
+    "reason": "기업의 계속성 및 경영의 투명성 등을 종합적으로 고려하여 상장폐지기준에 해당한다고 결정"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 12,
+   "keep_in_supply_chain": "유지(최근 공시 있음)"
+  },
+  {
+   "name": "파두",
+   "corp": "01292291",
+   "stock": "440110",
+   "dart_name": "(주)파두",
+   "corp_cls": "K",
+   "dart_stock": "440110",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "파인넥스",
+   "corp": "00671437",
+   "stock": "123260",
+   "dart_name": "(주)파인넥스",
+   "corp_cls": "E",
+   "dart_stock": "123260",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "파인넥스",
+    "date": "2020-04-10",
+    "reason": "제28조제1항제9호에 따라 관리종목 지정 후 공시규정 제19조제1항에 따른 사업보고서 법정제출기한 내 미제출, 최근 2년간 3회 이상 공시규정 제19조제1항의 규정에 의한 사업보고서, 반기보고서 또는 분기보고서 법정제출기한 내 미제출"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "평안물산",
+   "corp": "00260693",
+   "stock": "037240",
+   "dart_name": "평안물산(주)",
+   "corp_cls": "E",
+   "dart_stock": "037240",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "평안물산",
+    "date": "2012-06-01",
+    "reason": "감사의견거절(감사범위제한)"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "하이딥",
+   "corp": "01505186",
+   "stock": "365590",
+   "dart_name": "(주)하이딥",
+   "corp_cls": "K",
+   "dart_stock": "365590",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  },
+  {
+   "name": "한국고덴시",
+   "corp": "00156734",
+   "stock": "027840",
+   "dart_name": "한국고덴시(주)",
+   "corp_cls": "E",
+   "dart_stock": "027840",
+   "kind_listed": false,
+   "kind_delisted": {
+    "name": "한국고덴시",
+    "date": "2010-07-14",
+    "reason": "해산 사유 발생"
+   },
+   "kind_name_only": null,
+   "status": "DELISTED_CONFIRMED",
+   "filings_365d": 0,
+   "keep_in_supply_chain": "검토(최근 공시 없음)"
+  },
+  {
+   "name": "해치텍",
+   "corp": "01947443",
+   "stock": "0155E0",
+   "dart_name": "(주)해치텍",
+   "corp_cls": "K",
+   "dart_stock": "0155E0",
+   "kind_listed": true,
+   "kind_delisted": null,
+   "kind_name_only": null,
+   "status": "LISTED"
+  }
+ ]
+}
