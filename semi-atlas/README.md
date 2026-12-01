@@ -13,6 +13,7 @@ npm run data       # data/sources + data/raw → public/data/db.json
 npm run validate   # 무결성 검사(오류 시 중단)
 npm run dev        # http://localhost:5173
 npm run build && npm run preview
+npm run build:public  # 공개용(비상업 CSET·내부 분류 제외) → dist-public
 npm test           # 데이터·서비스 단위 테스트
 npm run test:ui    # 화면 점검(Playwright, build 후)
 ```
@@ -31,41 +32,46 @@ npm run test:ui    # 화면 점검(Playwright, build 후)
 | 09 Data Sources | 확보 vs 검증 수, 출처·라이선스, 수집 성공·실패 기록 |
 | 공통 | 통합 검색(한글·영문·약어 별칭: ESC=Electrostatic Chuck=정전척), 상태 배지, 출처 링크, 반응형 |
 
-## 실제 데이터 현황 (2026-12-01 빌드)
-| 항목 | 확보 | 근거 수준 |
-|---|---|---|
-| 공정 분류 | 86 (5단계) | 분류 체계 |
-| 설비 분류 / 모델 | 82 / **0** | 모델은 공식 자료 확인 전 미등록 |
-| 구성 모듈 / 부품 분류 | 13 / 120 (하위 105) | 분류 체계 |
-| 소재 분류 / 원자재 | 81 / 45 | 분류 체계 |
-| 기업 | 691 | 식별 VERIFIED 327(DART) · REPORTED 341(CSET) · CANDIDATE 23 |
-| 기업–품목 관계 | 605 | REPORTED 510(CSET, 점유율 포함) · CANDIDATE 95 |
-| 일반 관계(GENERAL) | 4,024 | 공정–설비·설비–모듈–부품·공정–소재·원재료–소재·기술 |
-| 시설 | 4,724 (원자료 6,529 중 좌표 보유) | REPORTED · 기업 연결 416 |
-| 점유율 통계 | 1,224 | CSET(TechInsights 기반) |
-| 기업 간 거래 | **0** | 공식 근거 확보 시에만 등록 |
+## 실제 데이터 현황 (2026-12-01 빌드, 0.2.0)
+| 항목 | 0.1.1 | 0.2.0 | 근거 수준 |
+|---|---|---|---|
+| 설비 모델 | 0 | **50** (ASML 19 · Lam Research 31) | 제조사 공식 제품 페이지 |
+| 모델별 적용 부품 | 0 | **18** | 제조사 공식 페이지 명시분만(VERIFIED) |
+| 검증(VERIFIED) 관계 | 0 | **58** | 공식 홈페이지·제품 페이지, 근거 URL·검증일 |
+| ㄴ 부품 생산 | 0 | 29 (15개사) | 원익QnC·미코세라믹스·TCK·하나머티리얼즈·뉴파워프라즈마 등 |
+| ㄴ 부품 재생·수리 | 0 | 7 | 코미코·원익QnC·엘오티베큠 |
+| ㄴ 원재료 공급 | 0 | 3 | 미코(세라믹 분말) |
+| ㄴ 소재 생산 | 0 | 1 | Soitec(SOI 웨이퍼) |
+| 기업 간 거래 | 0 | 3 (REPORTED) | 공급사 공식 홈페이지 자기 기재(원익QnC → Lam Research·삼성전자·SK하이닉스) |
+| 기업 | 691 | 699 | 식별 VERIFIED 337 · REPORTED 341 · CANDIDATE 21 |
+| 기업–품목 관계(CSET·후보) | 605 | 605 | REPORTED 510 · CANDIDATE 95 |
+| 일반 관계(GENERAL) | 4,024 | 4,024 | 일반 공정 지식 |
+| 시설 기업 연결 | 416 | 499 | 완전 일치 398 · 법인 표기 차이 80 · **지역 법인 추정 21(CANDIDATE)** |
+| 점유율 통계 | 1,224 | 1,224 | CSET 2026년 9월 릴리스(비상업) |
 
-검증(VERIFIED) 관계는 아직 0건입니다. VERIFIED 327은 기업 **식별**(법인 확인)이며 제품·거래 검증이 아닙니다.
+- 공개용 빌드(`npm run build:public`): 기업 341 · 관계 4,424 — CSET·내부 분류·조사 후보 제외.
 
 ## 데이터 출처
 CSET Semiconductor Supply Chain Dataset(CC BY-NC 4.0) · OpenDART · 소부장 정보 사업장 위치 자료(AIRD 공장등록·EPA FRS·European Semiconductor Atlas·Wikipedia·기업 공식 사업장) · 소부장 정보 기업 분류 · 명세 조사 후보 목록. 상세: [docs/SOURCES.md](docs/SOURCES.md)
 
 ## 테스트 결과
-- `npm run validate`: 오류 0 · 경고 0
-- `npm test`: 26/26 통과 (별칭 검색, 분류, 데이터 원칙, HHI 조건, 역방향, CSV)
-- `npm run test:ui`: 32/32 통과 (9개 메뉴·검색·모바일 5화면·교차 필터·드릴다운·노드 탭·빈 상태·출처 링크·CSV/Excel, axe AA 위반 0, 네트워크 렌더 약 0.9초)
-- 22개 완료 기준별 결과: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) — 21 통과 · 1 부분(부품 제조기업 데이터가 후보뿐)
+- `npm run validate`: 전체·공개용 빌드 모두 오류 0
+- `npm test`: 34/34 통과 (별칭 검색, 분류, 데이터 원칙, HHI 조건, 모델·근거 URL, 시설 매칭 규칙, 공개 빌드 제외)
+- `npm run test:ui`: 36/36 통과 (설비 모델·근거 링크·검증 부품 화면 포함, axe AA 위반 0, 네트워크 렌더 약 0.7초)
+- 완료 기준 22개: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
 
 ## 미구현
-- 설비 모델 단위 정보·모델별 적용 부품(EQUIPMENT_MODEL_USES_PART)
-- 기업 간 공급 관계, 부품 수리·재생 기업 관계
+- ASML·Lam Research 외 장비사(AMAT·TEL·KLA·국내 장비사) 설비 모델
+- 고객사 쪽에서 확인된 기업 간 공급 관계(현재는 공급사 자기 기재 3건뿐)
+- DART 사업보고서 '주요 제품' 기반 검증(키가 Actions에만 있어 워크플로 필요)
 - 무역통계(관세청·UN Comtrade), 원재료 생산국(USGS), 대체 공급사 분석, 종합 위험 점수
 - 기업 본사 주소·홈페이지·재무 등 상세 속성
 
 ## 수집 제한
 - 공정거래위원회·korea.kr: 해외 IP 접속 차단, data.go.kr: 네트워크 허용 목록 밖 → 수집 못함(기록: `data/sources/collection_log.csv`)
 - 유료 데이터(TechInsights 원본 등)는 수집하지 않음. CSET 공개 분석값만 사용
-- 시설–기업 연결은 이름 일치만(법인 접미어·지역 법인명 차이 허용, 오연결 방지)
+- 시설–기업 연결은 이름 일치만. 법인 형태 표기 차이는 연결, 지역 법인 명의는 CANDIDATE, Holdings·Group·Technology 등을 지워야 맞는 이름과 동명 기업은 연결하지 않음
+- 검토 목록: `data/review/facility-match-review-v011.csv`(0.1.1 신규 73건 재검토), `data/review/facility-match-review.csv`(현재 추정 연결)
 
 ## 향후 계획
 1. 부품 기업 검증: 국내 후보 기업 제품 카탈로그·사업보고서로 CANDIDATE → VERIFIED

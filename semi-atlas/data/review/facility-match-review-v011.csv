@@ -1,0 +1,23 @@
+﻿operator_name,facilities,old_type,old_company,new_type,new_company,new_status,risky_words,decision,reason
+Micron Technology,36,normalized,Micron,exact,Micron,REPORTED,technology,유지,공식 법인명 별칭으로 완전 일치
+ADVANCED MICRO DEVICES INC,6,alias_added,AMD,legal_suffix,AMD,REPORTED,,유지,법인 형태 표기만 다름
+MICROCHIP TECHNOLOGY,4,normalized,Microchip,exact,Microchip,REPORTED,technology,유지,공식 법인명 별칭으로 완전 일치
+에스케이실트론,4,normalized,SK실트론,legal_suffix,SK실트론,REPORTED,,유지,법인 형태 표기만 다름
+ADVANTEST AMERICA INC,3,subsidiary,어드밴테스트,subsidiary_inferred,어드밴테스트,CANDIDATE,,유지(추정 → 후보 표시),지역 법인 추정 → CANDIDATE(모회사 확인 필요)
+MICROCHIP TECHNOLOGY INC,3,normalized,Microchip,exact,Microchip,REPORTED,technology,유지,공식 법인명 별칭으로 완전 일치
+GOOGLE LLC,2,normalized,Google,legal_suffix,Google,REPORTED,,유지,법인 형태 표기만 다름
+ADVANCED MICRO DEVICES,1,alias_added,AMD,exact,AMD,REPORTED,,유지,공식 법인명 별칭으로 완전 일치
+"ADVANCED MICRO DEVICES, INC",1,alias_added,AMD,legal_suffix,AMD,REPORTED,,유지,법인 형태 표기만 다름
+"ADVANCED MICRO DEVICES, INC.",1,alias_added,AMD,legal_suffix,AMD,REPORTED,,유지,법인 형태 표기만 다름
+"ADVANTEST AMERICA, INC.",1,subsidiary,어드밴테스트,subsidiary_inferred,어드밴테스트,CANDIDATE,,유지(추정 → 후보 표시),지역 법인 추정 → CANDIDATE(모회사 확인 필요)
+ASML US  INC,1,subsidiary,ASML,subsidiary_inferred,ASML,CANDIDATE,,유지(추정 → 후보 표시),지역 법인 추정 → CANDIDATE(모회사 확인 필요)
+Amkor Technology,1,normalized,Amkor,,,,technology,연결 해제,위험 단어(Holdings·Technology 등)를 지워야만 일치 → 자동 연결 중단
+CANON USA  INC,1,subsidiary,Canon,subsidiary_inferred,Canon,CANDIDATE,,유지(추정 → 후보 표시),지역 법인 추정 → CANDIDATE(모회사 확인 필요)
+GLOBALWAFERS AMERICA,1,subsidiary,GlobalWafers,subsidiary_inferred,GlobalWafers,CANDIDATE,,유지(추정 → 후보 표시),지역 법인 추정 → CANDIDATE(모회사 확인 필요)
+KYOCERA INTERNATIONAL INC,1,normalized,Kyocera,,,,international,연결 해제,위험 단어(Holdings·Technology 등)를 지워야만 일치 → 자동 연결 중단
+MICROCHIP TECHNOLOGY INC.,1,normalized,Microchip,exact,Microchip,REPORTED,technology,유지,공식 법인명 별칭으로 완전 일치
+MICRON TECHNOLOGY INC,1,normalized,Micron,exact,Micron,REPORTED,technology,유지,공식 법인명 별칭으로 완전 일치
+"MICRON TECHNOLOGY, INC.",1,normalized,Micron,exact,Micron,REPORTED,technology,유지,공식 법인명 별칭으로 완전 일치
+TOKYO ELECTRON US HOLDINGS,1,subsidiary,도쿄일렉트론,,,,holdings,연결 해제,위험 단어(Holdings·Technology 등)를 지워야만 일치 → 자동 연결 중단
+"ULVAC TECHNOLOGIES, INC.",1,normalized,ULVAC,,,,technologies,연결 해제,위험 단어(Holdings·Technology 등)를 지워야만 일치 → 자동 연결 중단
+에스케이하이닉스,1,normalized,SK하이닉스,legal_suffix,SK하이닉스,REPORTED,,유지,법인 형태 표기만 다름

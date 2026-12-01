@@ -1,20 +1,27 @@
 {
   "processes": 86,
   "equipment_categories": 82,
-  "equipment_models": 0,
+  "equipment_models": 50,
   "modules": 13,
   "part_categories": 120,
   "material_categories": 81,
   "raw_materials": 45,
   "technologies": 12,
-  "companies": 691,
-  "companies_verified": 327,
+  "companies": 699,
+  "companies_verified": 337,
   "companies_reported": 341,
-  "companies_candidate": 23,
+  "companies_candidate": 21,
   "facilities": 4724,
-  "facilities_linked": 416,
+  "facilities_linked": 499,
+  "facility_link_types": {
+    "none": 4225,
+    "exact": 398,
+    "legal_suffix": 80,
+    "subsidiary_inferred": 21
+  },
   "sites_total": 6529,
-  "relations": 5045,
+  "relations": 5189,
+  "relations_verified": 58,
   "market_statistics": 1224,
   "relations_by_type": {
     "COMPANY_MANUFACTURES_EQUIPMENT": {
@@ -23,16 +30,34 @@
     },
     "COMPANY_MANUFACTURES_MATERIAL": {
       "REPORTED": 127,
-      "CANDIDATE": 26
+      "CANDIDATE": 26,
+      "VERIFIED": 1
     },
     "COMPANY_MANUFACTURES_PART": {
-      "CANDIDATE": 28
+      "CANDIDATE": 28,
+      "VERIFIED": 29
     },
     "COMPANY_OPERATES_FACILITY": {
-      "REPORTED": 416
+      "REPORTED": 478,
+      "CANDIDATE": 21
+    },
+    "COMPANY_REFURBISHES_PART": {
+      "VERIFIED": 6
+    },
+    "COMPANY_REPAIRS_PART": {
+      "VERIFIED": 1
+    },
+    "COMPANY_SUPPLIES_RAW_MATERIAL": {
+      "VERIFIED": 3
+    },
+    "COMPANY_SUPPLIES_TO_COMPANY": {
+      "REPORTED": 3
     },
     "EQUIPMENT_CONTAINS_MODULE": {
       "GENERAL": 485
+    },
+    "EQUIPMENT_MODEL_USES_PART": {
+      "VERIFIED": 18
     },
     "EQUIPMENT_USES_PART_CATEGORY": {
       "GENERAL": 3043
@@ -52,5 +77,6 @@
     "TECHNOLOGY_USES": {
       "GENERAL": 72
     }
-  }
+  },
+  "link_errors": []
 }

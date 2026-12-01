@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import re
@@ -362,93 +363,248 @@ SITE_SOURCES = {
 }
 
 
-SUFFIX = re.compile(r"\b(incorporated|inc|corporation|corp|company|co|llc|ltd|limited|plc|ag|gmbh|sa|nv|bv|kk|holdings?|group|technologies|technology|tech|international)\b")
-REGION = re.compile(r"\b(america|americas|usa|us|north america|korea|japan|europe|asia|taiwan|china|germany|singapore|malaysia)\b")
-KO_PREFIX = [("에스케이", "sk"), ("엘지", "lg"), ("케이씨", "kc")]
+# 시설 운영 법인 → 기업 연결. 위험 단어(Holdings·Group·Technology 등)는 지우지 않는다.
+LEGAL = re.compile(r"\b(incorporated|inc|corporation|corp|company|co|llc|l\.?l\.?c|ltd|limited|plc|ag|gmbh|s\.?a|n\.?v|b\.?v|kk|k\.?k)\b")
+REGION = re.compile(r"\b(america|americas|usa|us|u s|north america|korea|japan|europe|asia|taiwan|china|germany|singapore|malaysia)\b")
+RISKY = re.compile(r"\b(holdings?|group|technolog(y|ies)|tech|international|semiconductors?|solutions?|systems?|electronics?)\b", re.I)
+KO_PREFIX = [("에스케이", "sk"), ("엘지", "lg")]
 
 
-def loose(name: str, region: bool = False) -> str:
+def strict(name: str) -> str:
+    """대소문자·공백·문장부호만 무시한 완전 일치용 키"""
+    return re.sub(r"[\s,\.\-&'()㈜]", "", (name or "").lower()).replace("주식회사", "")
+
+
+def legal_key(name: str, region: bool = False) -> str:
     s = (name or "").lower()
     for a, b in KO_PREFIX:
         s = s.replace(a, b)
+    s = re.sub(r"\(주\)|㈜|주식회사", " ", s)
+    s = re.sub(r"[,&'()]", " ", s).replace(".", "")
+    s = LEGAL.sub(" ", s.replace("-", " "))
+    if region:
+        s = REGION.sub(" ", s)
+    return re.sub(r"\s+", "", s)
+
+
+def old_loose(name: str, region: bool = False) -> str:
+    """이전 버전(0.1.1) 규칙 — 검토 목록 비교용"""
+    s = (name or "").lower()
+    for a, b in KO_PREFIX + [("케이씨", "kc")]:
+        s = s.replace(a, b)
     s = re.sub(r"\(주\)|㈜|주식회사|[,\.\-&']", " ", s)
-    s = SUFFIX.sub(" ", s)
+    s = re.sub(r"\b(incorporated|inc|corporation|corp|company|co|llc|ltd|limited|plc|ag|gmbh|sa|nv|bv|kk|holdings?|group|technologies|technology|tech|international)\b", " ", s)
     if region:
         s = REGION.sub(" ", s)
     return re.sub(r"\s+", "", s)
 
 
 def facility_matcher(cos: Companies):
-    idx = {}
+    names = lambda c: [c["name_ko"], c["name_en"], *c["aliases"]]
+    idx_strict, idx_legal = defaultdict(set), defaultdict(set)
     for c in cos.items.values():
-        for n in [c["name_ko"], c["name_en"], *c["aliases"]]:
-            k = loose(n or "")
+        for n in names(c):
+            if n and len(strict(n)) >= 2:
+                idx_strict[strict(n)].add(c["id"])
+            k = legal_key(n or "")
             if len(k) >= 3:
-                idx.setdefault(k, c["id"])
+                idx_legal[k].add(c["id"])
+    curated = {strict(r["operator_name"]): r for r in rows(SRC / "companies" / "facility_operators.csv")}
 
     def match(owner: str):
-        c = cos.find(owner)
-        if c:
-            return c["id"], "exact"
-        k = loose(owner)
-        if k in idx:
-            return idx[k], "normalized"
-        k = loose(owner, region=True)
-        if len(k) >= 4 and k in idx:
-            return idx[k], "subsidiary"
-        return None, None
+        """(company_id, link_type, 후보 목록). link_type: curated·exact·legal_suffix·subsidiary_inferred·ambiguous·None"""
+        k = strict(owner)
+        if k in curated:
+            c = cos.find(curated[k]["company"])
+            if c:
+                return c["id"], "curated", [c["id"]]
+        for key, idx, kind in ((k, idx_strict, "exact"), (legal_key(owner), idx_legal, "legal_suffix"),
+                               (legal_key(owner, True), idx_legal, "subsidiary_inferred")):
+            if kind == "subsidiary_inferred" and len(key) < 4:
+                continue
+            ids = idx.get(key, set())
+            if len(ids) == 1:
+                return next(iter(ids)), kind, list(ids)
+            if len(ids) > 1:
+                return None, "ambiguous", sorted(ids)
+        return None, None, []
     return match
+
+
+LINK_STATUS = {"curated": "REPORTED", "exact": "REPORTED", "legal_suffix": "REPORTED", "subsidiary_inferred": "CANDIDATE"}
+LINK_NOTE = {"curated": "운영 법인 확인 목록", "exact": "이름 완전 일치", "legal_suffix": "법인 형태 표기(Inc·Corp·㈜ 등)만 다름",
+             "subsidiary_inferred": "지역 법인 명의 추정(모회사 확인 필요)"}
 
 
 def build_facilities(rel: Rel, cos: Companies):
     data = json.loads((RAW / "sangsaengnews" / "semiconductor-sites.json").read_text(encoding="utf-8"))
-    out = []
+    out, review = [], {}
     match = facility_matcher(cos)
+    old_idx = {}
+    for c in cos.items.values():
+        for n in [c["name_ko"], c["name_en"], *c["aliases"]]:
+            k = old_loose(n or "")
+            if len(k) >= 3:
+                old_idx.setdefault(k, c["id"])
     for s in data["sites"]:
         if s.get("lat") is None or s.get("lng") is None:
             continue
-        cid, how = match(s.get("company") or "")
+        owner = s.get("company") or ""
+        cid, how, cands = match(owner)
         c = cos.items[cid] if cid else None
         src = s.get("source") or ""
         label = next((v for k, v in SITE_SOURCES.items() if k in src), None)
-        fa = {"id": f"FA-{len(out) + 1:05d}", "company_id": c["id"] if c else None, "owner_name": s.get("company") or None,
-              "name": s.get("name") or None, "type": s.get("type") or "other", "country": s.get("country") or None,
-              "address": s.get("address") or None, "lat": round(float(s["lat"]), 5), "lng": round(float(s["lng"]), 5),
+        fa = {"id": f"FA-{len(out) + 1:05d}", "company_id": c["id"] if c else None, "operator_name": owner or None,
+              "owner_name": owner or None, "name": s.get("name") or None, "type": s.get("type") or "other",
+              "country": s.get("country") or None, "address": s.get("address") or None,
+              "lat": round(float(s["lat"]), 5), "lng": round(float(s["lng"]), 5),
               "status": "REPORTED", "source_id": "SRC-SITES", "source_url": src or None, "source_label": label,
-              "match": how}
+              "link_type": how if c else ("ambiguous" if how == "ambiguous" else None),
+              "link_status": LINK_STATUS.get(how) if c else None,
+              "link_candidates": cands if how == "ambiguous" else None}
         out.append(fa)
         if c:
-            note = {"normalized": "법인 접미어 제외 이름 일치", "subsidiary": "지역 법인(자회사) 명의 — 이름 일치"}.get(how)
-            rel.add("COMPANY_OPERATES_FACILITY", c["id"], fa["id"], "REPORTED", "SRC-SITES", note)
-    return out, len(data["sites"])
+            rel.add("COMPANY_OPERATES_FACILITY", c["id"], fa["id"], LINK_STATUS[how], "SRC-SITES", LINK_NOTE[how], link_type=how)
+        # 검토 목록: 이전 규칙과 비교
+        old = None
+        if not cos.find(owner):
+            k = old_loose(owner)
+            old = ("normalized", old_idx[k]) if k in old_idx else (("subsidiary", old_idx[old_loose(owner, True)]) if len(old_loose(owner, True)) >= 4 and old_loose(owner, True) in old_idx else None)
+        else:
+            old = ("exact", cos.find(owner)["id"])
+        if (old and old[0] != "exact") or how in ("legal_suffix", "subsidiary_inferred", "ambiguous", "curated"):
+            r = review.setdefault(owner, {"operator_name": owner, "facilities": 0, "old_type": old[0] if old else "",
+                                          "old_company": old[1] if old else "", "new_type": how or "", "new_company": cid or "",
+                                          "candidates": ";".join(cands) if how == "ambiguous" else "",
+                                          "risky_words": ";".join(sorted({m.group(0).lower() for m in RISKY.finditer(owner)}))})
+            r["facilities"] += 1
+    return out, len(data["sites"]), review
+
+
+# ---------------------------------------------------------------- 공식 근거(홈페이지·제품 페이지)
+def official_companies(cos: Companies):
+    for r in rows(SRC / "companies" / "official_companies.csv"):
+        c = cos.items.get(cos.by_cset.get(r["cset_provider_id"], "")) if r["cset_provider_id"] else None
+        c = c or cos.find(r["name_en"], r["legal_name"], *split(r["aliases"]))
+        kw = dict(name_en=r["name_en"] or None, aliases=[x for x in [r["legal_name"], *split(r["aliases"])] if x],
+                  country=r["country"] or None, source_ids=["SRC-OFFICIAL-WEB"])
+        if c:
+            cos.merge(c, **kw)
+        else:
+            c = cos.new(**kw)
+            c["identity_status"] = "VERIFIED"  # 공식 홈페이지로 존재·사업 확인
+        c["website"] = c.get("website") or r["website"] or None
+        c["hq"] = c.get("hq") or r["hq"] or None
+        c.setdefault("evidence", []).append({"url": r["source_url"], "checked": r["checked"], "what": "기업 공식 소개"})
+
+
+def official_relations(rel: Rel, cos: Companies, models: list[dict]) -> list[str]:
+    errors, model_ids = [], {m["id"] for m in models}
+    for r in rows(SRC / "relations" / "verified_relations.csv"):
+        t = r["type"]
+        if t == "EQUIPMENT_MODEL_USES_PART":
+            a = r["subject"] if r["subject"] in model_ids else None
+        else:
+            c = cos.find(r["subject"])
+            a = c["id"] if c else None
+        if t == "COMPANY_SUPPLIES_TO_COMPANY":
+            o = cos.find(r["object"])
+            b = o["id"] if o else None
+        else:
+            b = r["object"]
+        if not a or not b:
+            errors.append(f"근거 관계 연결 실패: {r['subject']} → {r['object']} ({t})")
+            continue
+        rel.add(t, a, b, r["status"], "SRC-OFFICIAL-WEB", r["note"], evidence_url=r["evidence_url"],
+                evidence_text=r["evidence_text"], evidence_kind=r["evidence_kind"], verified_at=r["checked"])
+        if t.startswith("COMPANY_") and t != "COMPANY_SUPPLIES_TO_COMPANY":
+            cos.add_unique(cos.items[a]["tracks"], track_of(b))
+        if a.startswith("CO-"):  # 공식 근거가 있는 기업은 그 근거도 출처로 남긴다
+            cos.add_unique(cos.items[a]["source_ids"], "SRC-OFFICIAL-WEB")
+            ev = cos.items[a].setdefault("evidence", [])
+            if not any(e["url"] == r["evidence_url"] for e in ev):
+                ev.append({"url": r["evidence_url"], "checked": r["checked"], "what": "제품·사업 근거"})
+            if cos.items[a]["identity_status"] == "CANDIDATE":  # 공식 홈페이지로 회사·사업 존재 확인
+                cos.items[a]["identity_status"] = "VERIFIED"
+    return errors
+
+
+def load_models(cos: Companies) -> list[dict]:
+    out = []
+    for r in rows(SRC / "equipment_models.csv"):
+        c = cos.find(r["company"])
+        if c:
+            cos.add_unique(c["source_ids"], "SRC-OFFICIAL-WEB")
+            if not any(e["url"] == r["source_url"] for e in c.setdefault("evidence", [])):
+                c["evidence"].append({"url": r["source_url"], "checked": r["checked"], "what": "설비 제품 페이지"})
+        out.append({"id": r["id"], "equipment_category_id": r["equipment_category_id"], "company_id": c["id"] if c else None,
+                    "company_name": r["company"], "model_name": r["model_name"], "family": r["family"] or None,
+                    "status": r["status"], "source_id": r["source_id"], "source_url": r["source_url"], "checked": r["checked"],
+                    "note": r["note"] or None})
+    return out
 
 
 # ---------------------------------------------------------------- main
+def apply_profile(db: dict, profile: str) -> dict:
+    """public: 공개 허용(public_ok=Y) 출처만 남긴다. 비상업(CSET)·내부 분류는 제외"""
+    if profile != "public":
+        return db
+    ok = {s["id"] for s in db["sources"] if s.get("public_ok") == "Y"}
+    companies = []
+    for c in db["companies"]:
+        keep = [s for s in c["source_ids"] if s in ok]
+        if keep:
+            companies.append({**c, "source_ids": keep, "cset_id": None, "segment": None, "segment_detail": None,
+                              "identity_status": c["identity_status"] if c["identity_status"] != "REPORTED" or "SRC-CSET" not in c["source_ids"] else "VERIFIED" if "SRC-DART" in keep else "UNKNOWN"})
+    cid = {c["id"] for c in companies}
+    rels = [r for r in db["relations"] if r["source_id"] in ok and (not r["from"].startswith("CO-") or r["from"] in cid)
+            and (not r["to"].startswith("CO-") or r["to"] in cid)]
+    facilities = [{**f, "company_id": f["company_id"] if f["company_id"] in cid else None} for f in db["facilities"]]
+    models = [{**m, "company_id": m["company_id"] if m["company_id"] in cid else None} for m in db["equipment_models"]]
+    db = {**db, "companies": companies, "relations": rels, "facilities": facilities, "equipment_models": models, "market_statistics": [], "cset_items": [],
+          "sources": [s for s in db["sources"] if s["id"] in ok],
+          "meta": {**db["meta"], "profile": "public", "excluded_sources": sorted({s["id"] for s in db["sources"]} - ok)}}
+    return db
+
+
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profile", choices=["full", "public"], default="full", help="public: 비상업·내부 자료 제외")
+    ap.add_argument("--out", type=Path, default=OUT)
+    args = ap.parse_args()
     proc, eq, md, pt, mt, rm, tc = load_taxonomy()
     rel = Rel()
     general_relations(rel, proc, eq, md, pt, mt, rm, tc)
     cos = Companies()
     build_companies(cos)
+    official_companies(cos)
     market, cset_items = cset_relations(rel, cos)
     segment_relations(rel, cos)
-    facilities, sites_total = build_facilities(rel, cos)
+    models = load_models(cos)
+    link_errors = official_relations(rel, cos, models)
+    facilities, sites_total, review = build_facilities(rel, cos)
 
     companies = sorted(cos.items.values(), key=lambda c: c["id"])
     for c in companies:
         c["source_ids"] = sorted(set(c["source_ids"]))
+        c.setdefault("website", None); c.setdefault("hq", None); c.setdefault("evidence", [])
     countries = sorted({c["country"] for c in companies if c["country"]} | {f["country"] for f in facilities if f["country"]}
                        | {m["holder_id"] for m in market if m["holder_type"] == "country" and len(m["holder_id"]) == 2})
     countries = [{"id": c, "name_ko": COUNTRY_KO.get(c)} for c in countries]
     sources = rows(SRC / "sources.csv")
-    for s in sources:
-        s["records"] = None
+    srcmap = {s["id"]: s for s in sources}
+    for r in rel.items:  # 관계마다 라이선스·공개 가능 여부
+        s = srcmap.get(r["source_id"], {})
+        r["license_class"] = s.get("license_class")
+        r["public_ok"] = s.get("public_ok") == "Y"
     log = rows(SRC / "collection_log.csv")
-    models = rows(SRC / "equipment_models.csv") if (SRC / "equipment_models.csv").exists() else []
 
     by_type = defaultdict(lambda: defaultdict(int))
     for r in rel.items:
         by_type[r["type"]][r["status"]] += 1
+    link = defaultdict(int)
+    for f in facilities:
+        link[f["link_type"] or "none"] += 1
     counts = {
         "processes": len(proc), "equipment_categories": len(eq), "equipment_models": len(models), "modules": len(md),
         "part_categories": len(pt), "material_categories": len(mt), "raw_materials": len(rm), "technologies": len(tc),
@@ -456,17 +612,21 @@ def main() -> int:
         "companies_reported": sum(c["identity_status"] == "REPORTED" for c in companies),
         "companies_candidate": sum(c["identity_status"] == "CANDIDATE" for c in companies),
         "facilities": len(facilities), "facilities_linked": sum(1 for f in facilities if f["company_id"]),
-        "sites_total": sites_total, "relations": len(rel.items), "market_statistics": len(market),
-        "relations_by_type": {k: dict(v) for k, v in sorted(by_type.items())},
+        "facility_link_types": dict(link), "sites_total": sites_total, "relations": len(rel.items),
+        "relations_verified": sum(r["status"] == "VERIFIED" for r in rel.items),
+        "market_statistics": len(market), "relations_by_type": {k: dict(v) for k, v in sorted(by_type.items())},
+        "link_errors": link_errors,
     }
-    src_records = {"SRC-CSET": len(market), "SRC-TAXONOMY": sum(1 for r in rel.items if r["source_id"] == "SRC-TAXONOMY"),
-                   "SRC-SITES": len(facilities), "SRC-DART": sum("SRC-DART" in c["source_ids"] for c in companies),
-                   "SRC-SEGMENTS": sum(1 for r in rel.items if r["source_id"] == "SRC-SEGMENTS"),
-                   "SRC-SPEC": sum("SRC-SPEC" in c["source_ids"] for c in companies)}
+    src_records = defaultdict(int)
+    for r in rel.items:
+        src_records[r["source_id"]] += 1
+    src_records["SRC-CSET"] += len(market)
+    src_records["SRC-SITES"] = len(facilities)
+    src_records["SRC-OFFICIAL-WEB"] += len(models)
     for s in sources:
-        s["records"] = src_records.get(s["id"])
+        s["records"] = src_records.get(s["id"]) or (sum(s["id"] in c["source_ids"] for c in companies) or None)
     db = {
-        "meta": {"name": "SEMI ATLAS", "built": TODAY, "version": 1, "counts": counts,
+        "meta": {"name": "SEMI ATLAS", "built": TODAY, "version": 2, "profile": "full", "counts": counts,
                  "statuses": ["VERIFIED", "REPORTED", "GENERAL", "CANDIDATE", "UNKNOWN"]},
         "sources": sources, "collection_log": log,
         "processes": proc, "equipment_categories": eq, "equipment_models": models, "modules": md,
@@ -474,11 +634,25 @@ def main() -> int:
         "countries": countries, "companies": companies, "facilities": facilities, "relations": rel.items,
         "market_statistics": market, "cset_items": cset_items,
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (ROOT / "data" / "processed" / "counts.json").write_text(json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(counts, ensure_ascii=False, indent=1))
-    print(f"저장: {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024:.0f} KB)")
+    db = apply_profile(db, args.profile)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if args.profile == "full":
+        (ROOT / "data" / "processed" / "counts.json").write_text(json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8")
+        rv = ROOT / "data" / "review"
+        rv.mkdir(exist_ok=True)
+        cols = ["operator_name", "facilities", "old_type", "old_company", "new_type", "new_company", "candidates", "risky_words", "decision"]
+        name = {c["id"]: (c["name_ko"] or c["name_en"]) for c in companies}
+        with (rv / "facility-match-review.csv").open("w", newline="", encoding="utf-8-sig") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols + ["old_company_name", "new_company_name"])
+            w.writeheader()
+            for r in sorted(review.values(), key=lambda x: (-x["facilities"], x["operator_name"])):
+                d = ("유지" if r["old_company"] == r["new_company"] and r["new_company"] else
+                     "연결 해제(근거 부족)" if r["old_company"] and not r["new_company"] else
+                     "변경" if r["old_company"] and r["new_company"] else "신규")
+                w.writerow({**r, "decision": d, "old_company_name": name.get(r["old_company"], ""), "new_company_name": name.get(r["new_company"], "")})
+    print(json.dumps({k: v for k, v in counts.items() if k != "relations_by_type"}, ensure_ascii=False, indent=1))
+    print(f"저장: {args.out} ({args.out.stat().st_size / 1024:.0f} KB) · profile={args.profile}")
     return 0
 
 

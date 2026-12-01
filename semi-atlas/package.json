@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "data": "python3 scripts/import/build_db.py && node scripts/import/build_geo.mjs",
-    "validate": "python3 scripts/validate/validate_db.py",
+    "validate": "python3 scripts/validate/validate_db.py && npm run data:public",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
-    "test:ui": "node tests/ui/smoke.mjs"
+    "test:ui": "node tests/ui/smoke.mjs",
+    "data:public": "python3 scripts/import/build_db.py --profile public --out public-build/data/db.json && python3 scripts/validate/validate_db.py public-build/data/db.json",
+    "build:public": "npm run data:public && tsc -b && vite build --outDir dist-public && cp public-build/data/db.json dist-public/data/db.json"
   },
   "dependencies": {
     "cytoscape": "^3.30.4",
