@@ -84,7 +84,7 @@ def _get(url: str, params: dict, timeout=(5, 20)) -> requests.Response | None:
         resp = requests.get(url, params=params, timeout=timeout)
         resp.raise_for_status()
     except requests.RequestException as e:
-        print(f"[dart] {url.rsplit('/', 1)[-1]} 접속 실패: {e}")
+        print(f"[dart] {url.rsplit('/', 1)[-1]} 접속 실패: {re.sub(r'(crtfc_key=)[^&\s]+', r'\1***', str(e))}")  # 오류 메시지의 주소에서 키를 가린다
         _record(False, e)
         return None
     finally:

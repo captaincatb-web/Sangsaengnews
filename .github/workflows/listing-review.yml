@@ -1,0 +1,64 @@
+name: Listing review (DART · KIND)
+
+# 기업 프로필 그룹의 상장 상태 검토 목록을 만든다. 사이트 배포와 분리한 수동·주간 실행.
+# 기업 목록(companies.js)은 바꾸지 않는다. 결과는 review/ 폴더(JSON·CSV)와 실행 요약에 남긴다.
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: "점검할 그룹 id"
+        default: "g7"
+  schedule:
+    - cron: "17 1 * * 1"  # 매주 월 10:17 KST
+
+permissions:
+  contents: write
+
+concurrency:
+  group: listing-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Rule tests (no network)
+        run: python scripts/test_listing_review.py
+      - name: Review listing status
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python scripts/listing_review.py "${{ github.event.inputs.group || 'g7' }}"
+      - name: Summary
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, glob
+          for f in glob.glob("review/listing-review-*.json"):
+              d = json.load(open(f, encoding="utf-8"))
+              print(f"### {d['group']} 상장 상태 검토 ({d['checked_at']})")
+              print(f"- 요약: {d['summary']}")
+              print(f"- DART: {d['dart']}")
+              print(f"- KIND: {d['kind']}")
+              print("| 상태 | 기업 | 종목코드 | 법인구분 | 공급망 DB |")
+              print("|---|---|---|---|---|")
+              for it in d["items"]:
+                  if it["status"] != "LISTED":
+                      print(f"| {it['status']} | {it['name']} | {it['stock']} | {it.get('corp_cls', '')} | {it.get('keep_in_supply_chain', '')} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: listing-review
+          path: review/
+      - name: Save review files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add review/
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "상장 상태 검토 목록 갱신 (${{ github.event.inputs.group || 'g7' }})"
+          git push origin "HEAD:${{ github.ref_name }}"
