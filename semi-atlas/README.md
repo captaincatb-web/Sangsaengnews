@@ -40,7 +40,7 @@ npm run test:ui    # 화면 점검(Playwright, build 후)
 | 소재 분류 / 원자재 | 81 / 45 | 분류 체계 |
 | 기업 | 691 | 식별 VERIFIED 327(DART) · REPORTED 341(CSET) · CANDIDATE 23 |
 | 기업–품목 관계 | 605 | REPORTED 510(CSET, 점유율 포함) · CANDIDATE 95 |
-| 일반 관계(GENERAL) | 4,517 | 공정–설비·설비–모듈–부품·공정–소재·원재료–소재·기술 |
+| 일반 관계(GENERAL) | 4,024 | 공정–설비·설비–모듈–부품·공정–소재·원재료–소재·기술 |
 | 시설 | 4,724 (원자료 6,529 중 좌표 보유) | REPORTED · 기업 연결 343 |
 | 점유율 통계 | 1,224 | CSET(TechInsights 기반) |
 | 기업 간 거래 | **0** | 공식 근거 확보 시에만 등록 |

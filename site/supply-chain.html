@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="theme.page.css">
   <script src="theme.page.js?v=20261129"></script>
   <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
-  <link rel="stylesheet" href="supply-chain.css?v=1">
+  <link rel="stylesheet" href="supply-chain.css?v=2">
 </head>
 <body>
   <a class="skip" href="#content">본문 바로가기</a>
@@ -121,6 +121,8 @@
       <li><a href="#sc-structure"><i class="ph ph-stack" aria-hidden="true"></i>공급망 구조</a></li>
       <li><a href="#sc-process"><i class="ph ph-factory" aria-hidden="true"></i>공정별 공급기업</a></li>
       <li><a href="#sc-parts"><i class="ph ph-gear-six" aria-hidden="true"></i>장비 핵심 부품</a></li>
+      <li><a href="#sc-anatomy"><i class="ph ph-cube-transparent" aria-hidden="true"></i>장비 구성 해부도</a></li>
+      <li><a href="#sc-raw"><i class="ph ph-flask" aria-hidden="true"></i>원재료 → 소재</a></li>
       <li><a href="#sc-hbm"><i class="ph ph-cpu" aria-hidden="true"></i>HBM·첨단 패키징</a></li>
       <li><a href="#sc-global"><i class="ph ph-globe" aria-hidden="true"></i>글로벌 점유율</a></li>
       <li><a href="#sc-impact"><i class="ph ph-warning" aria-hidden="true"></i>공급 중단 영향</a></li>
@@ -151,6 +153,21 @@
       <h2 id="sc-parts-title">장비 핵심 부품 공급망</h2>
       <p class="sc-sub">완성 장비가 아니라 장비 안의 부품 단위입니다. 공급 안정성은 여기서 갈립니다. 개별 기업과 세부 모델 매칭은 제품 카탈로그로 추가 확인이 필요합니다.</p>
       <div class="sc-table" tabindex="0" role="region" aria-label="장비 핵심 부품 표"><table><thead><tr><th scope="col">대분류</th><th scope="col">세부 품목</th><th scope="col">국내</th><th scope="col">해외</th></tr></thead><tbody id="sc-parts-body"></tbody></table></div>
+    </section>
+
+    <section class="sc-card" id="sc-anatomy" aria-labelledby="sc-anatomy-title" hidden>
+      <div class="sc-head"><h2 id="sc-anatomy-title">장비 구성 해부도</h2>
+        <label class="sc-search"><span class="sr-only">부품 찾기</span><input id="sc-pq" type="search" placeholder="부품 찾기 (예: ESC, 정전척, MFC)" autocomplete="off"></label></div>
+      <p class="sc-sub">장비 유형 → 구성 모듈 → 부품을 일반 구성 기준(근거 등급 C·일반 지식)으로 보여 줍니다. 특정 장비 모델에 실제로 들어간다는 뜻은 아닙니다. 부품을 찾으면 그 부품이 쓰이는 장비 유형이 표시됩니다.</p>
+      <div class="sc-tabs sc-eqtabs" role="tablist" aria-label="장비 유형" id="sc-eqtabs"></div>
+      <div id="sc-anatomy-out" aria-live="polite"></div>
+    </section>
+
+    <section class="sc-card" id="sc-raw" aria-labelledby="sc-raw-title" hidden>
+      <div class="sc-head"><h2 id="sc-raw-title">원재료 → 소재</h2>
+        <label class="sc-search"><span class="sr-only">원재료·소재 찾기</span><input id="sc-rq" type="search" placeholder="원재료·소재 찾기 (예: 형석, NF3, 텅스텐)" autocomplete="off"></label></div>
+      <p class="sc-sub">원재료가 정제·합성·가공을 거쳐 어떤 반도체 소재가 되는지 연결합니다(일반 지식). 원산지·수입 의존도는 무역통계 연결 후 추가합니다.</p>
+      <div class="sc-table" tabindex="0" role="region" aria-label="원재료와 소재 연결 표"><table><thead><tr><th scope="col">원재료</th><th scope="col">구분</th><th scope="col">단계</th><th scope="col">만들어지는 소재</th></tr></thead><tbody id="sc-raw-body"></tbody></table></div>
     </section>
 
     <section class="sc-card" id="sc-hbm" aria-labelledby="sc-hbm-title">
@@ -207,8 +224,8 @@
       <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
     </div>
   </footer>
-  <script src="data/supply-chain.js"></script>
-  <script src="supply-chain.js?v=1"></script>
+  <script src="data/supply-chain.js?v=2"></script>
+  <script src="supply-chain.js?v=2"></script>
   <script src="site-menu.js?v=20261130b"></script>
 </body>
 </html>

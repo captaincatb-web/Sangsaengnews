@@ -14,7 +14,7 @@
   "facilities": 4724,
   "facilities_linked": 343,
   "sites_total": 6529,
-  "relations": 5465,
+  "relations": 4972,
   "market_statistics": 1224,
   "relations_by_type": {
     "COMPANY_MANUFACTURES_EQUIPMENT": {
@@ -32,13 +32,13 @@
       "REPORTED": 343
     },
     "EQUIPMENT_CONTAINS_MODULE": {
-      "GENERAL": 490
+      "GENERAL": 485
     },
     "EQUIPMENT_USES_PART_CATEGORY": {
-      "GENERAL": 3526
+      "GENERAL": 3043
     },
     "MODULE_CONTAINS_PART": {
-      "GENERAL": 115
+      "GENERAL": 110
     },
     "PROCESS_USES_EQUIPMENT": {
       "GENERAL": 104

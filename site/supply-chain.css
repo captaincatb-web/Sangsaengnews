@@ -96,3 +96,17 @@ a.sc-chip.kr{cursor:pointer}a.sc-chip.kr:hover{background:color-mix(in srgb,var(
 @media(max-width:860px){.sc-explorer{grid-template-columns:1fr}.sc-inputs{max-height:300px}.sc-stats{grid-template-columns:1fr 1fr}
   .sc-layer>a,.sc-layer>div{grid-template-columns:1fr;gap:2px}.sc-layer:not(:last-child)>*::after{left:50%}}
 @media(max-width:560px){.sc-flow{grid-template-columns:1fr 1fr}.sc-flow li::after{display:none}.sc-card{padding:14px 12px}}
+
+/* 장비 구성 해부도 · 원재료 → 소재 */
+.sc-eqtabs{margin:4px 0 12px}
+.sc-eqtabs button.sc-uses{border-color:var(--kr);box-shadow:inset 0 -3px 0 var(--kr)}
+.sc-hit{margin:0 0 10px;font-size:13.5px}
+.sc-hit .sc-chip{cursor:pointer}
+.sc-anat{border:1px solid var(--line);border-radius:13px;padding:14px;background:var(--surface)}
+.sc-anat-head h3{margin:0 0 4px;font-size:17px}.sc-anat-head h3 span{font-size:13px;font-weight:500;color:var(--text-2)}
+.sc-anat-head p{margin:0 0 4px;font-size:13.5px}.sc-anat-k b{margin-right:6px;color:var(--text-2);font-size:12.5px}
+.sc-anat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.sc-anat-g{border:1px solid var(--line);border-radius:11px;padding:10px 11px}
+.sc-anat-g h4{margin:0 0 7px;font-size:14px}.sc-anat-g h4 span{font-size:12px;font-weight:600;color:var(--text-2)}
+.sc-chip.sc-on{background:var(--primary);border-color:var(--primary);color:var(--surface);font-weight:700}
+#sc-raw-body small{color:var(--text-2);font-size:12px}
