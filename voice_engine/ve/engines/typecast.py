@@ -61,7 +61,17 @@ class TypecastEngine(Engine):
             return fn(*args)
         except TypecastError as e:
             msg = ERRORS.get(e.status_code or 0, "API 오류")
-            raise EngineUnavailable(f"Typecast {e.status_code} {msg}: {str(e.message)[:200]}") from e
+            raw = str(e.message)
+            body = raw[raw.find("{"):] if "{" in raw else ""
+            try:
+                j = json.loads(body)
+                code = j.get("error_code")
+                if code == "UNUSUAL_ACTIVITY_DETECTED":
+                    msg = "무료 계정 이상 사용 감지로 차단됨(재시도 중지, Typecast 지원팀 문의 또는 다른 네트워크에서 실행)"
+                raw = f"{code}: {j.get('message', '')}" if code else raw
+            except ValueError:
+                pass
+            raise EngineUnavailable(f"Typecast {e.status_code} {msg}: {raw[:300]}") from e
         except requests.RequestException as e:
             raise EngineUnavailable(f"Typecast 접속 실패({type(e).__name__}): 네트워크에서 api.typecast.ai 허용 필요") from e
 
