@@ -56,9 +56,12 @@ def mask(text: str, *secrets: str) -> str:
 
 def group_rows(gid: str) -> list[dict]:
     text = (DATA / "companies.js").read_text(encoding="utf-8")
-    start = text.index(f'id: "{gid}"')
-    end = text.find('id: "g', start + 5)
-    block = text[start: end if end > 0 else len(text)]
+    headers = re.compile(r'(?m)^ *id: "(g[\w-]+)",')
+    start = next((header for header in headers.finditer(text) if header[1] == gid), None)
+    if start is None:
+        raise ValueError("기업 프로필 그룹 id를 확인해 주세요.")
+    end = headers.search(text, start.end())
+    block = text[start.end():end.start() if end else len(text)]
     return [{"name": n, "corp": c, "stock": s} for n, c, s in re.findall(r'\[\s*"([^"]+)",\s*"(\d{8})",\s*"([0-9A-Z]*)"', block)]
 
 
@@ -124,26 +127,36 @@ def kind_listed_codes() -> tuple[str, set[str]]:
         return "FAILED", set()
 
 
+def parse_kind_delisted(html: str) -> dict[str, dict]:
+    """KIND 상장폐지 현황 Excel의 종목코드 열로 폐지 기록을 확인한다."""
+    rows = kind_table(html)
+    if not rows or rows[0][:5] != ["번호", "회사명", "종목코드", "폐지일자", "폐지사유"]:
+        return {}
+    records = {}
+    for row in rows[1:]:
+        if len(row) < 5:
+            continue
+        _, name, code, when, reason = row[:5]
+        if not re.fullmatch(r"[0-9A-Z]{6}", code) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", when):
+            continue
+        record = {"name": name, "date": when, "reason": reason}
+        # 엑셀은 폐지일 내림차순이다. 같은 종목이 여럿이면 최신 기록을 남긴다.
+        records.setdefault(code, record)
+        records.setdefault("name:" + re.sub(r"\s", "", name), record)
+    return records
+
+
 def kind_delisted(since: str = "2000-01-01") -> tuple[str, dict[str, dict]]:
     """KIND 상장폐지 현황 → {종목코드 또는 회사명: {date, reason, name}}"""
     try:
         r = requests.post(KIND_DELISTED, data={
-            "method": "searchDelCompanySub", "currentPageSize": "5000", "pageIndex": "1", "orderMode": "2", "orderStat": "D",
+            "method": "searchDelCompanySub", "forward": "delcompany_down", "currentPageSize": "3000",
+            "pageIndex": "1", "tabType": "1", "orderMode": "2", "orderStat": "D",
             "searchMode": "", "searchCodeType": "", "searchCorpName": "", "marketType": "", "repIsuSrtCd": "",
-            "startDate": since, "endDate": date.today().isoformat()}, headers=UA, timeout=60)
+            "fromDate": since, "toDate": datetime.now(KST).date().isoformat()}, headers=UA, timeout=60)
         r.raise_for_status()
-        out = {}
-        for row in kind_table(r.text):
-            code = next((c for c in row if re.fullmatch(r"[0-9A-Z]{6}", c)), None)
-            when = next((c for c in row if re.fullmatch(r"\d{4}-\d{2}-\d{2}", c)), "")
-            if not when:
-                continue
-            name = row[1] if len(row) > 1 else row[0]
-            rec = {"name": name, "date": when, "reason": row[-1] if len(row) > 3 else ""}
-            if code:
-                out[code] = rec
-            out["name:" + re.sub(r"\s", "", name)] = rec
-        return ("OK" if out else "FAILED"), out
+        records = parse_kind_delisted(r.content.decode("euc-kr"))
+        return ("OK" if records else "FAILED"), records
     except Exception as e:
         print(f"[kind] 상장폐지 현황 실패: {e}")
         return "FAILED", {}
@@ -180,10 +193,14 @@ def review(gid: str = "g7") -> dict:
         code = dstock or r["stock"]
         kdel = delisted.get(code) if code else None  # 확정은 종목코드 일치만
         kname = None if kdel else delisted.get("name:" + re.sub(r"\s", "", d.get("stock_name") or d.get("corp_name") or ""))
+        kind_listed = code in listed_codes if k_listed_st == "OK" else None
+        kind_conflict = cls == "E" and kind_listed and kdel is not None
         item = {**r, "dart_name": d.get("corp_name", ""), "corp_cls": cls, "dart_stock": dstock,
-                "kind_listed": None if k_listed_st != "OK" else (code in listed_codes),
-                "kind_delisted": kdel, "kind_name_only": kname, "status": judge(cls, dstock, r["stock"], kdel)}
-        if cls in ("Y", "K", "N") and k_listed_st == "OK" and code and code not in listed_codes:
+                "kind_listed": kind_listed, "kind_delisted": kdel, "kind_name_only": kname,
+                "status": judge(cls, dstock, r["stock"], None if kind_conflict else kdel)}
+        if kind_conflict:
+            item["note"] = "KIND 현재 목록과 상장폐지 이력에 모두 있음 — 확인 필요"
+        elif cls in ("Y", "K", "N") and kind_listed is False and code:
             item["note"] = "DART 상장 · KIND 현재 목록에 없음 — 확인 필요"
         if item["status"] != "LISTED":  # 상장폐지여도 사업을 계속하면 공급망 DB 에는 남긴다 — 최근 공시로 참고
             fst, fl = dart.get("list", corp_code=r["corp"], bgn_de=since, page_count="100")
@@ -201,7 +218,8 @@ def review(gid: str = "g7") -> dict:
         "dart": {"status": "OK" if dart.failed == 0 else ("PARTIAL" if dart.ok else "FAILED"), "calls": dart.calls, "ok": dart.ok,
                  "failed": dart.failed, "retried": dart.retried,
                  "success_rate": round(dart.ok / max(1, dart.ok + dart.failed), 4)},
-        "kind": {"listed_status": k_listed_st, "listed_codes": len(listed_codes), "delisted_status": k_del_st, "delisted_rows": len(delisted)},
+        "kind": {"listed_status": k_listed_st, "listed_codes": len(listed_codes), "delisted_status": k_del_st,
+                 "delisted_codes": sum(not k.startswith("name:") for k in delisted)},
         "summary": summary, "items": items,
     }
 
@@ -213,7 +231,7 @@ def save(result: dict) -> Path:
     key = os.environ.get("DART_API_KEY", "")
     assert not key or key not in text, "결과에 키가 섞였습니다"
     base.with_suffix(".json").write_text(text + "\n", encoding="utf-8")
-    cols = ["status", "name", "corp", "stock", "corp_cls", "dart_stock", "kind_listed", "kind_delisted", "filings_365d", "keep_in_supply_chain", "dart_error"]
+    cols = ["status", "name", "corp", "stock", "corp_cls", "dart_stock", "kind_listed", "kind_delisted", "filings_365d", "keep_in_supply_chain", "note", "dart_error"]
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(cols)

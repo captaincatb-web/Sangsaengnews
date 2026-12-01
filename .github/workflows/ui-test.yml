@@ -31,6 +31,11 @@ jobs:
         run: |
           python scripts/test_universe_160.py
           python scripts/test_site_ui.py
+      - name: Listing review rule tests (no network)
+        run: |
+          python -m venv "$RUNNER_TEMP/listing-review-venv"
+          "$RUNNER_TEMP/listing-review-venv/bin/python" -m pip install requests
+          "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_listing_review.py
       - name: Node unit tests
         run: node --test tests/regional-map.test.cjs tests/pair-insight.test.cjs
       - name: Install Playwright

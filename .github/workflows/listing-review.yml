@@ -22,6 +22,8 @@ jobs:
   review:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      LISTING_REVIEW_GROUP: ${{ inputs.group || 'g7' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +35,7 @@ jobs:
       - name: Review listing status
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: python scripts/listing_review.py "${{ github.event.inputs.group || 'g7' }}"
+        run: python scripts/listing_review.py "$LISTING_REVIEW_GROUP"
       - name: Summary
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
@@ -60,5 +62,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add review/
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
-          git commit -m "상장 상태 검토 목록 갱신 (${{ github.event.inputs.group || 'g7' }})"
-          git push origin "HEAD:${{ github.ref_name }}"
+          git commit -m "상장 상태 검토 목록 갱신 ($LISTING_REVIEW_GROUP)"
+          git push origin "HEAD:$GITHUB_REF_NAME"
