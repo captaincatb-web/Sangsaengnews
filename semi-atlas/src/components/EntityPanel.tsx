@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAtlas } from "../hooks/useAtlas";
-import { REL_LABEL, ancestors, inRel, kindOf, makersOf, outRel, companyName } from "../services/db";
+import { REL_LABEL, LINK_LABEL, ancestors, descendants, inRel, kindOf, makersOf, outRel, companyName } from "../services/db";
 import { EntityLink, KindTag, SourceRef, StatusBadge, fmt, hrefOf, Planned } from "./ui";
 import type { Relation } from "../types/db";
 
@@ -19,7 +19,10 @@ function RelGroup({ title, rels, side, limit = 40 }: { title: string; rels: Rela
             <StatusBadge s={r.status} />
             {r.share != null && <span className="text-xs tabular-nums text-slate-700">점유율 {fmt(r.share, 1)}%{r.year ? ` (${r.year})` : ""}</span>}
             {r.stage && <span className="text-xs muted">{r.stage}</span>}
+            {r.link_type && <span className={`rounded px-1 text-[11px] ${r.link_type === "subsidiary_inferred" ? "bg-amber-50 text-amber-900" : "bg-slate-100 text-slate-700"}`}>{LINK_LABEL[r.link_type]}</span>}
             <SourceRef id={r.source_id} />
+            {r.evidence_url && <a className="text-xs" href={r.evidence_url} target="_blank" rel="noreferrer" title={r.evidence_text}>근거{r.verified_at ? ` (${r.verified_at})` : ""}</a>}
+            {r.license_class === "noncommercial" && <span className="rounded bg-fuchsia-50 px-1 text-[11px] text-fuchsia-800" title="CC BY-NC 4.0 — 공개(상업)용 빌드에서 제외">비상업</span>}
           </li>
         ))}
       </ul>
@@ -81,11 +84,29 @@ export function EntityPanel({ id, compact = false }: { id: string; compact?: boo
           return <RelGroup key={k} title={title} rels={rels} side={other} limit={compact ? 12 : 40} />;
         })}
         {makersDesc.length > 0 && <RelGroup title="하위 분류의 생산 기업" rels={makersDesc} side="from" limit={compact ? 12 : 40} />}
-        {e.kind === "equipment" && (
-          <Planned>설비 모델 단위 정보: 공식 자료로 확인된 모델 {a.db.equipment_models.filter((m) => m.equipment_category_id === id).length}건. 모델명은 공식 출처 확인 후에만 등록합니다.</Planned>
+        {e.kind === "equipment" && !id.startsWith("EM-") && <ModelList id={id} />}
+        {id.startsWith("EM-") && (
+          <div className="mb-3 rounded bg-slate-50 px-2 py-1.5 text-xs">
+            설비 분류 <EntityLink id={r.equipment_category_id} /> · 제조사 {r.company_id ? <EntityLink id={r.company_id} /> : r.company_name} · <StatusBadge s={r.status} /> · <a href={r.source_url} target="_blank" rel="noreferrer">제조사 공식 제품 페이지</a> ({r.checked})
+          </div>
         )}
         {!groups.size && !makersDesc.length && <div className="text-sm muted">연결된 관계가 없습니다(데이터 미확보).</div>}
       </div>
+    </div>
+  );
+}
+
+function ModelList({ id }: { id: string }) {
+  const a = useAtlas();
+  const ids = new Set(descendants(a, id));
+  const models = a.db.equipment_models.filter((m) => ids.has(m.equipment_category_id));
+  if (!models.length) return <Planned>이 설비 분류에는 공식 제품 페이지로 확인된 모델이 아직 없습니다. 모델명은 제조사 공식 자료 확인 후에만 등록합니다.</Planned>;
+  return (
+    <div className="mb-3">
+      <div className="mb-1 text-xs font-semibold text-slate-600">실제 설비 모델 ({models.length}) <span className="font-normal muted">제조사 공식 제품 페이지 기준</span></div>
+      <ul className="flex flex-wrap gap-1.5 text-sm">
+        {models.map((m) => <li key={m.id}><Link className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5" to={`/item/${m.id}`}>{m.model_name}</Link></li>)}
+      </ul>
     </div>
   );
 }

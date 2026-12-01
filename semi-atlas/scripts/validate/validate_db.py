@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DB = ROOT / "public" / "data" / "db.json"
+DB = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "public" / "data" / "db.json"
 STATUSES = {"VERIFIED", "REPORTED", "GENERAL", "CANDIDATE", "UNKNOWN"}
 PREFIX = {"processes": "P-", "equipment_categories": "EQ-", "modules": "MD-", "part_categories": "PT-",
           "material_categories": "MT-", "raw_materials": "RM-", "technologies": "TC-", "companies": "CO-",
@@ -107,6 +107,25 @@ def main() -> int:
     for m in db["equipment_models"]:
         if not m.get("source_url"):
             errors.append(f"{m['id']}: 모델은 공식 출처 URL 필수")
+        if ids.get(m["equipment_category_id"]) != "equipment_categories":
+            errors.append(f"{m['id']}: 설비 분류 {m['equipment_category_id']} 없음")
+        if not m.get("company_id") or ids.get(m["company_id"]) != "companies":
+            errors.append(f"{m['id']}: 제조사 연결 실패({m.get('company_name')})")
+    for r in db["relations"]:
+        if r["status"] == "VERIFIED" and r["source_id"] == "SRC-OFFICIAL-WEB" and not (r.get("evidence_url") and r.get("verified_at")):
+            errors.append(f"{r['id']}: VERIFIED 공식 근거 관계는 근거 URL·검증일 필수")
+        if r["type"] == "COMPANY_OPERATES_FACILITY" and r.get("link_type") == "subsidiary_inferred" and r["status"] != "CANDIDATE":
+            errors.append(f"{r['id']}: 지역 법인 추정 연결은 CANDIDATE 여야 함")
+        if r["type"] == "COMPANY_SUPPLIES_TO_COMPANY" and not r.get("evidence_url"):
+            errors.append(f"{r['id']}: 기업 간 거래는 근거 URL 필수")
+    for f in db["facilities"]:
+        if f.get("link_type") == "ambiguous" and f.get("company_id"):
+            errors.append(f"{f['id']}: 동명 기업이 여럿인데 자동 연결됨")
+    if db["meta"].get("profile") == "public":
+        bad = {s["id"] for s in db["sources"] if s.get("public_ok") != "Y"}
+        used = {r["source_id"] for r in db["relations"]} | {s for c in db["companies"] for s in c["source_ids"]}
+        if bad or (used & {"SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"}) or db["market_statistics"]:
+            errors.append("공개용 빌드에 비상업·내부 자료가 남아 있음")
     text = DB.read_text(encoding="utf-8")
     if '"SAMPLE"' in text:
         errors.append("SAMPLE 데이터가 실제 DB에 섞임")
@@ -117,7 +136,7 @@ def main() -> int:
         print("경고:", w)
     for e in errors[:50]:
         print("오류:", e)
-    print(f"검사 완료: 오류 {len(errors)} · 경고 {len(warns)} · 관계 {len(db['relations'])} · 기업 {len(db['companies'])}")
+    print(f"검사 완료[{db['meta'].get('profile', 'full')}]: 오류 {len(errors)} · 경고 {len(warns)} · 관계 {len(db['relations'])} · 기업 {len(db['companies'])}")
     return 1 if errors else 0
 
 

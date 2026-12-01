@@ -5,13 +5,15 @@ import { Card, EntityLink, PageHead, SourceRef, StatusBadge, fmt, Planned } from
 import { CompanyHeader } from "../components/EntityPanel";
 import { Graph } from "../components/Graph";
 import { Legend } from "./EquipmentParts";
-import { REL_LABEL, companyName, countryName } from "../services/db";
+import { REL_LABEL, LINK_LABEL, companyName, countryName } from "../services/db";
 
 export default function CompanyDetail() {
   const { id = "" } = useParams();
   const a = useAtlas();
   const c = a.db.companies.find((x) => x.id === id);
   const rels = useMemo(() => (a.out.get(id) ?? []).filter((r) => r.type !== "COMPANY_OPERATES_FACILITY"), [a, id]);
+  const customers = useMemo(() => (a.inc.get(id) ?? []).filter((r) => r.type === "COMPANY_SUPPLIES_TO_COMPANY"), [a, id]);
+  const models = useMemo(() => a.db.equipment_models.filter((m) => m.company_id === id), [a, id]);
   const facs = useMemo(() => a.db.facilities.filter((f) => f.company_id === id), [a, id]);
   const market = useMemo(() => a.db.market_statistics.filter((m) => m.holder_id === id), [a, id]);
   const g = useMemo(() => {
@@ -42,10 +44,13 @@ export default function CompanyDetail() {
             {field("국가", cn)}
             {field("상장", c.listed == null ? null : c.listed ? `${c.market ?? ""} ${c.ticker ?? ""}` : "비상장")}
             {field("DART 고유번호", c.dart_corp ? <a href={`https://dart.fss.or.kr/dsab007/main.do?autoSearch=Y&textCrpNm=${encodeURIComponent(c.name_ko ?? "")}`} target="_blank" rel="noreferrer">{c.dart_corp}</a> : null)}
+            {field("홈페이지", c.website ? <a href={c.website} target="_blank" rel="noreferrer">{c.website}</a> : null)}
+            {field("본사", c.hq ?? null)}
             {field("사업 분류", c.segment ? `${c.segment}${c.segment_detail ? ` · ${c.segment_detail}` : ""}` : null)}
             {field("출처", <span className="flex flex-wrap gap-2">{c.source_ids.map((s) => <SourceRef key={s} id={s} />)}</span>)}
           </dl>
-          <Planned>본사 주소·홈페이지·임직원·매출·주요 고객은 공식 자료(DART 공시·IR) 연결 후 표시합니다. 주요 고객은 공시로 확인된 경우에만 등록합니다.</Planned>
+          {!!c.evidence?.length && <div className="mt-2 text-xs">공식 근거: {c.evidence.map((e, i) => <a key={i} className="mr-2" href={e.url} target="_blank" rel="noreferrer">{e.what} ({e.checked})</a>)}</div>}
+          <Planned>임직원·매출·주요 고객은 공식 자료(DART 공시·IR) 연결 후 표시합니다. 주요 고객은 공시로 확인된 경우에만 등록합니다.</Planned>
         </Card>
         <div className="min-w-0 space-y-4">
           <Card title={`생산·서비스 품목 (${rels.length})`}>
@@ -59,7 +64,7 @@ export default function CompanyDetail() {
                       <td className="td"><EntityLink id={r.to} showKind /></td>
                       <td className="td tabular-nums">{r.share != null ? `${fmt(r.share, 1)}% (${r.year})` : "—"}</td>
                       <td className="td"><StatusBadge s={r.status} /></td>
-                      <td className="td"><SourceRef id={r.source_id} /> {r.note && <span className="text-xs muted">{r.note}</span>}</td>
+                      <td className="td"><SourceRef id={r.source_id} /> {r.evidence_url && <a className="text-xs" href={r.evidence_url} target="_blank" rel="noreferrer" title={r.evidence_text}>근거</a>} {r.note && <span className="text-xs muted">{r.note}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -74,12 +79,23 @@ export default function CompanyDetail() {
           )}
           <Card title={`시설 (${facs.length})`}>
             {facs.length ? (
-              <ul className="space-y-1 text-sm">{facs.slice(0, 50).map((f) => <li key={f.id}><b>{f.name}</b> <span className="text-xs muted">{f.type} · {f.country} · {f.address}</span> {f.source_url && <a className="text-xs" href={f.source_url} target="_blank" rel="noreferrer">{f.source_label ?? "출처"}</a>}</li>)}</ul>
-            ) : <div className="text-sm muted">연결된 시설 없음(이름 일치 기준).</div>}
+              <ul className="space-y-1 text-sm">{facs.slice(0, 50).map((f) => <li key={f.id}><b>{f.name}</b> <span className="text-xs muted">{f.type} · {f.country} · {f.address}</span> {f.link_type && <span className={`rounded px-1 text-[11px] ${f.link_type === "subsidiary_inferred" ? "bg-amber-50 text-amber-900" : f.link_type === "exact" || f.link_type === "curated" ? "bg-teal-50 text-teal-800" : "bg-slate-100 text-slate-700"}`} title={`운영 법인 표기: ${f.operator_name ?? ""}`}>{LINK_LABEL[f.link_type]}</span>} {f.source_url && <a className="text-xs" href={f.source_url} target="_blank" rel="noreferrer">{f.source_label ?? "출처"}</a>}</li>)}</ul>
+            ) : <div className="text-sm muted">연결된 시설 없음(이름 일치 기준). 법인 표기 차이는 연결하고, 지역 법인 명의는 '추정'으로 표시합니다.</div>}
             <Link className="btn mt-2" to={`/map?company=${id}`}>지도에서 보기</Link>
           </Card>
+          {models.length > 0 && (
+            <Card title={`설비 모델 (${models.length}) · 공식 제품 페이지`}>
+              <div className="flex flex-wrap gap-1.5 text-sm">{models.map((m) => <Link key={m.id} className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5" to={`/item/${m.id}`}>{m.model_name}</Link>)}</div>
+            </Card>
+          )}
           <Card title="기업 간 공급 관계">
-            <div className="text-sm muted">확인된 고객·공급사 관계 없음. 공시·공식 발표로 확인된 거래만 등록합니다(제품 생산 사실로 납품 관계를 추정하지 않음).</div>
+            {[...rels.filter((r) => r.type === "COMPANY_SUPPLIES_TO_COMPANY"), ...customers].length ? (
+              <ul className="space-y-1 text-sm">
+                {rels.filter((r) => r.type === "COMPANY_SUPPLIES_TO_COMPANY").map((r) => <li key={r.id}>→ 공급: <EntityLink id={r.to} /> <StatusBadge s={r.status} /> {r.evidence_url && <a className="text-xs" href={r.evidence_url} target="_blank" rel="noreferrer" title={r.evidence_text}>근거</a>} <span className="text-xs muted">{r.note}</span></li>)}
+                {customers.map((r) => <li key={r.id}>← 공급받음: <EntityLink id={r.from} /> <StatusBadge s={r.status} /> {r.evidence_url && <a className="text-xs" href={r.evidence_url} target="_blank" rel="noreferrer" title={r.evidence_text}>근거</a>} <span className="text-xs muted">{r.note}</span></li>)}
+              </ul>
+            ) : <div className="text-sm muted">확인된 고객·공급사 관계 없음.</div>}
+            <p className="mt-2 text-xs muted">공시·공식 발표로 확인된 거래만 등록합니다. 제품 생산 사실로 납품 관계를 추정하지 않습니다. 공급사가 자기 홈페이지에 적은 거래는 REPORTED(공급사 자기 기재)로 표시합니다.</p>
           </Card>
         </div>
       </div>

@@ -4,7 +4,7 @@ import * as echarts from "echarts";
 import { useAtlas } from "../hooks/useAtlas";
 import { Card, PageHead, Seg, fmt } from "../components/ui";
 import { Chart } from "../components/Chart";
-import { companyName, countryName } from "../services/db";
+import { LINK_LABEL, companyName, countryName } from "../services/db";
 
 const TYPE_LABEL: Record<string, string> = { fab: "팹", equipment: "장비", packaging: "패키징", materials: "소재", research: "연구", hq: "본사", other: "기타" };
 const TYPE_COLOR: Record<string, string> = { fab: "#2563eb", equipment: "#0f766e", packaging: "#7c3aed", materials: "#15803d", research: "#b45309", hq: "#0b1f3a", other: "#6b7280" };
@@ -27,12 +27,12 @@ export default function GlobalMap() {
     return Object.entries(m).sort((x, y) => y[1] - x[1]);
   }, [sites]);
   const option = useMemo(() => ({
-    tooltip: { trigger: "item", formatter: (p: any) => p.data?.f ? `<b>${p.data.f.name ?? ""}</b><br/>${p.data.f.owner ?? ""}<br/>${TYPE_LABEL[p.data.f.type]} · ${p.data.f.country ?? ""}<br/><span style="color:#64748b">${p.data.f.src ?? ""}</span>` : p.name },
+    tooltip: { trigger: "item", formatter: (p: any) => p.data?.f ? `<b>${p.data.f.name ?? ""}</b><br/>${p.data.f.owner ?? ""}<br/>${TYPE_LABEL[p.data.f.type]} · ${p.data.f.country ?? ""}<br/><span style="color:#64748b">${p.data.f.src ?? ""}${p.data.f.link ? " · 기업 연결: " + p.data.f.link : ""}</span>` : p.name },
     geo: { map: "world", roam: true, zoom: 1.15, itemStyle: { areaColor: "#e2e8f0", borderColor: "#fff" }, emphasis: { disabled: true }, label: { show: false } },
     legend: { bottom: 0, data: Object.keys(TYPE_LABEL).filter((t) => types.includes(t)).map((t) => TYPE_LABEL[t]) },
     series: Object.keys(TYPE_LABEL).filter((t) => types.includes(t)).map((t) => ({
       name: TYPE_LABEL[t], type: "scatter", coordinateSystem: "geo", symbolSize: 5, itemStyle: { color: TYPE_COLOR[t], opacity: 0.75 },
-      data: sites.filter((f) => f.type === t).map((f) => ({ value: [f.lng, f.lat], f: { name: f.name, owner: f.company_id ? companyName(a.db.companies.find((c) => c.id === f.company_id)!) : f.owner_name, type: f.type, country: f.country, src: f.source_label } })),
+      data: sites.filter((f) => f.type === t).map((f) => ({ value: [f.lng, f.lat], f: { name: f.name, owner: f.company_id ? companyName(a.db.companies.find((c) => c.id === f.company_id)!) : f.owner_name, type: f.type, country: f.country, src: f.source_label, link: f.link_type ? LINK_LABEL[f.link_type] : "" } })),
     })),
   }) as any, [a, sites, types]);
   // 국가별 점유율(CSET) — 선택한 품목의 국가 점유율을 지도 색으로

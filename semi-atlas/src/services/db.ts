@@ -6,6 +6,10 @@ export const KIND_BY_PREFIX: Record<string, Kind> = {
 };
 export const kindOf = (id: string): Kind => KIND_BY_PREFIX[id.split("-")[0]] ?? "country";
 
+export const LINK_LABEL: Record<string, string> = {
+  curated: "운영 법인 확인", exact: "이름 완전 일치", legal_suffix: "법인 표기 차이", subsidiary_inferred: "추정: 지역 법인", ambiguous: "동명 기업 — 미연결",
+};
+
 export const REL_LABEL: Record<string, string> = {
   PROCESS_USES_EQUIPMENT: "공정 적용 설비",
   EQUIPMENT_CONTAINS_MODULE: "설비 구성 모듈",
@@ -21,7 +25,7 @@ export const REL_LABEL: Record<string, string> = {
   RAW_MATERIAL_FOR_MATERIAL: "원재료 → 소재",
   COMPANY_SUPPLIES_RAW_MATERIAL: "원재료 공급",
   TECHNOLOGY_USES: "기술 연관",
-  COMPANY_SUPPLIES_TO_COMPANY: "기업 간 공급(확인)",
+  COMPANY_SUPPLIES_TO_COMPANY: "기업 간 공급(근거 있음)",
   COMPANY_OPERATES_FACILITY: "시설 운영",
 };
 
@@ -63,6 +67,7 @@ export function buildAtlas(db: DB): Atlas {
   const entities: Entity[] = [];
   db.processes.forEach((p) => entities.push(entity("process", p, p.name_ko, p.name_en, p.aliases)));
   db.equipment_categories.forEach((e) => entities.push(entity("equipment", e, e.name_ko, e.name_en, e.aliases)));
+  db.equipment_models.forEach((m) => entities.push(entity("equipment", m, m.model_name, `${m.company_name} · 설비 모델`, m.family ? [m.family] : [])));
   db.modules.forEach((m) => entities.push(entity("module", m, m.name_ko, m.name_en, m.aliases)));
   db.part_categories.forEach((p) => entities.push(entity("part", p, p.name_ko, p.name_en, p.aliases)));
   db.material_categories.forEach((m) => entities.push(entity("material", m, m.name_ko, m.name_en, m.aliases)));

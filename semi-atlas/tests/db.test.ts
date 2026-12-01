@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildAtlas, concentration, descendants, ancestors, makersOf, search } from "../src/services/db";
 import { toCsv } from "../src/utils/export";
@@ -59,5 +59,57 @@ describe("내려받기", () => {
   it("CSV 이스케이프", () => {
     const csv = toCsv([{ a: 'x,"y"', b: 1 }], [{ key: "a", label: "A", get: (r) => r.a }, { key: "b", label: "B", get: (r) => r.b }]);
     expect(csv).toBe('﻿A,B\n"x,""y""",1');
+  });
+});
+
+describe("2단계: 공식 근거·설비 모델", () => {
+  it("설비 모델은 제조사 공식 URL·제조사·설비 분류가 있음", () => {
+    expect(db.equipment_models.length).toBeGreaterThan(0);
+    for (const m of db.equipment_models) {
+      expect(m.source_url).toMatch(/^https:\/\//);
+      expect(a.byId.get(m.company_id ?? "")?.kind).toBe("company");
+      expect(a.byId.has(m.equipment_category_id)).toBe(true);
+    }
+  });
+  it("모델별 적용 부품은 근거 URL이 있는 VERIFIED (일반 구성과 분리)", () => {
+    const r = db.relations.filter((x) => x.type === "EQUIPMENT_MODEL_USES_PART");
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((x) => x.status === "VERIFIED" && x.evidence_url && x.from.startsWith("EM-"))).toBe(true);
+    expect(db.relations.some((x) => x.type === "EQUIPMENT_USES_PART_CATEGORY" && x.status !== "GENERAL")).toBe(false);
+  });
+  it("공식 근거 VERIFIED 관계는 근거 URL·검증일 보유", () => {
+    const v = db.relations.filter((x) => x.status === "VERIFIED");
+    expect(v.length).toBeGreaterThan(0);
+    expect(v.every((x) => x.evidence_url && x.verified_at)).toBe(true);
+  });
+  it("기업 간 거래는 REPORTED(공급사 자기 기재) 이상 + 근거 URL", () => {
+    const r = db.relations.filter((x) => x.type === "COMPANY_SUPPLIES_TO_COMPANY");
+    expect(r.every((x) => ["VERIFIED", "REPORTED"].includes(x.status) && x.evidence_url)).toBe(true);
+  });
+});
+
+describe("시설–기업 매칭", () => {
+  it("지역 법인 추정 연결은 CANDIDATE", () => {
+    const r = db.relations.filter((x) => x.type === "COMPANY_OPERATES_FACILITY" && x.link_type === "subsidiary_inferred");
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((x) => x.status === "CANDIDATE")).toBe(true);
+  });
+  it("동명 기업이 여럿이면 자동 연결하지 않음", () =>
+    expect(db.facilities.filter((f) => f.link_type === "ambiguous" && f.company_id)).toHaveLength(0));
+  it("위험 단어를 지워야만 맞는 이름은 연결하지 않음(Amkor Technology·Tokyo Electron US Holdings)", () => {
+    for (const owner of ["Amkor Technology", "TOKYO ELECTRON US HOLDINGS", "ULVAC TECHNOLOGIES, INC."]) {
+      expect(db.facilities.filter((f) => f.owner_name === owner && f.company_id)).toHaveLength(0);
+    }
+  });
+});
+
+describe("공개용 빌드", () => {
+  const p = new URL("../public-build/data/db.json", import.meta.url);
+  it.skipIf(!existsSync(p))("비상업(CSET)·내부 자료 제외", () => {
+    const pub: DB = JSON.parse(readFileSync(p, "utf-8"));
+    expect(pub.meta.profile).toBe("public");
+    expect(pub.market_statistics).toHaveLength(0);
+    expect(pub.relations.some((r) => ["SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"].includes(r.source_id))).toBe(false);
+    expect(pub.companies.some((c) => c.source_ids.some((s) => ["SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"].includes(s)))).toBe(false);
   });
 });

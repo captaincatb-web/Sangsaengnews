@@ -1,15 +1,10 @@
 // 화면 점검: 9개 메뉴 + 상세·검색을 실제 브라우저로 열어 오류·핵심 요소·접근성(axe)을 확인한다.
 // 사용: npm run build && npm run test:ui   (vite preview 를 자동으로 띄움)
 import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "playwright";
 
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
-let AxeBuilder = null;
-for (const p of ["@axe-core/playwright", "/home/user/vibe-coding-lecture/node_modules/@axe-core/playwright"]) {
-  try { AxeBuilder = require(p).default; break; } catch { /* 선택 */ }
-}
 const PORT = 4179;
 const BASE = `http://localhost:${PORT}/`;
 const SHOT = process.env.SHOT_DIR;
@@ -25,12 +20,16 @@ const CASES = [
   ["overview", "#/", ["반도체 공급망 한눈에 보기", "관계 유형 × 상태", "TRACK 01"]],
   ["equipment-tree", "#/equipment?id=EQ-ETCH", ["설비·부품 공급망", "식각 장비", "설비 구성 모듈"]],
   ["equipment-graph", "#/equipment?view=graph&id=EQ-ETCH-DIEL", ["공정·모듈·부품·기업"]],
+  ["equipment-models", "#/equipment?id=EQ-LITHO-EUV", ["실제 설비 모델", "TWINSCAN NXE:3800E"]],
+  ["model-detail", "#/item/EM-LAM-KIYO-G", ["Kiyo G Series", "제조사 공식 제품 페이지", "모델 적용 확인 부품"]],
+  ["part-verified", "#/equipment?axis=part&id=PT-CE-ESC", ["세라믹 정전척", "근거"]],
   ["equipment-part", "#/equipment?axis=part&id=PT-CH-ESC", ["정전척", "이 부품이 쓰이는 공정"]],
   ["equipment-matrix", "#/equipment?view=matrix", ["Equipment–Part Matrix"]],
   ["equipment-table", "#/equipment?view=table", ["기업–품목 관계", "CSV", "Excel"]],
   ["materials", "#/materials?id=MT-GS-NF3", ["소재·원자재 공급망", "삼불화질소"]],
   ["materials-raw", "#/materials?view=graph&id=RM-FLUOR", ["형석"]],
   ["companies", "#/companies", ["기업 탐색", "식별 상태"]],
+  ["company-verified", "#/search?q=원익QnC", ["원익QnC"]],
   ["company-detail", "#/companies/CO-0001", ["기업 정보", "생산·서비스 품목"]],
   ["network", "#/network?id=PT-CH-ESC", ["공급망 네트워크", "중심: 정전척"]],
   ["map", "#/map", ["글로벌 공급망 지도", "국가별 시설 수"]],
@@ -59,7 +58,7 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
     const missing = texts.filter((t) => !body.includes(t));
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     let axe = [];
-    if (AxeBuilder && vp.name === "desktop") {
+    if (vp.name === "desktop") {
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).disableRules(["region"]).analyze();
       axe = r.violations.filter((v) => ["serious", "critical"].includes(v.impact)).map((v) => `${v.id}(${v.nodes.length})`);
     }

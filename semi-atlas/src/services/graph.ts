@@ -18,6 +18,12 @@ export function neighborhood(a: Atlas, root: string, opts: GraphOpts = {}) {
     return true;
   };
   add(root, true);
+  const model = a.db.equipment_models.find((m) => m.id === root);
+  if (model) {  // 모델 → 설비 분류·제조사(관계 표가 아니라 모델 속성)
+    for (const [id, label] of [[model.equipment_category_id, "설비 분류"], [model.company_id, "제조사"]] as const) {
+      if (id && add(id)) edges.set(`${root}>${id}`, { id: `${root}>${id}`, source: id, target: root, label, status: model.status });
+    }
+  }
   let frontier = [root];
   for (let d = 0; d < depth; d++) {
     const next: string[] = [];

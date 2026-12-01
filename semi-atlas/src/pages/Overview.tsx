@@ -111,10 +111,10 @@ export default function Overview() {
         </Card>
         <Card title="데이터 한계">
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>설비 <b>모델</b> 단위 정보 0건: 공식 자료 확인 전에는 모델명을 만들지 않습니다.</li>
-            <li>부품 기업 연결은 사이트 분류 기반 <b>후보(CANDIDATE)</b>만 있습니다. 제품 카탈로그 검증이 필요합니다.</li>
-            <li>점유율은 CSET 공개 데이터 범위(주로 2025년, 일부 2019~2022년)입니다.</li>
-            <li>기업 간 실제 거래 관계는 아직 등록되지 않았습니다.</li>
+            <li>설비 <b>모델</b> {fmt(c.equipment_models)}종: 제조사 공식 제품 페이지로 확인된 것만 등록(현재 ASML·Lam Research). 다른 장비사는 확인 전입니다.</li>
+            <li>부품 기업 관계: 공식 홈페이지로 검증 {fmt(relTypes.COMPANY_MANUFACTURES_PART?.VERIFIED ?? 0)}건, 후보(CANDIDATE) {fmt(relTypes.COMPANY_MANUFACTURES_PART?.CANDIDATE ?? 0)}건. 후보는 제품 카탈로그·사업보고서 확인이 필요합니다.</li>
+            <li>점유율은 CSET 공개 데이터(2026년 9월 릴리스, 주로 2025년 기준)이며 비상업 라이선스입니다. 공개용 빌드에서는 빠집니다.</li>
+            <li>기업 간 거래는 공급사 공식 홈페이지 자기 기재 {fmt(Object.values(relTypes.COMPANY_SUPPLIES_TO_COMPANY ?? {}).reduce((s, v) => s + v, 0))}건(REPORTED)뿐입니다. 고객사 쪽 확인은 없습니다.</li>
           </ul>
           <Link className="btn mt-3" to="/sources">출처·수집 기록 보기 →</Link>
         </Card>

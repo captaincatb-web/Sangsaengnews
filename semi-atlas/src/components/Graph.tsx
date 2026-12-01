@@ -31,6 +31,7 @@ export function Graph({ nodes, edges, height = 520, onSelect, layout = "breadthf
           ? ({ name: "concentric", concentric: (n: any) => (n.data("root") ? 10 : 1), levelWidth: () => 1, minNodeSpacing: 18 } as any)
           : ({ name: "cose", animate: false, nodeRepulsion: 6000 } as any),
       wheelSensitivity: 0.25,
+      maxZoom: 1.6,
     });
     if (onSelect) cy.on("tap", "node", (ev) => onSelect(ev.target.id()));
     return () => cy.destroy();
