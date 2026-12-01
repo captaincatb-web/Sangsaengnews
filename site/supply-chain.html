@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>반도체 공급망 지도 | 소부장 분석</title>
+  <!-- site-meta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/supply-chain.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="소부장 분석">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="반도체 공급망 지도 | 소부장 분석">
+  <meta property="og:description" content="공정 → 장비·부품·소재 → 원재료 → 공급기업 → 국가까지 연결한 반도체 소부장 공급망 지도. 공정별 국내외 공급기업, 장비 핵심 부품, HBM 공급망, 글로벌 점유율과 공급 중단 영향을 봅니다.">
+  <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/supply-chain.html">
+  <meta name="twitter:card" content="summary">
+  <!-- /site-meta -->
+  <meta name="description" content="공정 → 장비·부품·소재 → 원재료 → 공급기업 → 국가까지 연결한 반도체 소부장 공급망 지도. 공정별 국내외 공급기업, 장비 핵심 부품, HBM 공급망, 글로벌 점유율과 공급 중단 영향을 봅니다.">
+  <link rel="stylesheet" href="vendor/phosphor/style.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.page.css">
+  <script src="theme.page.js?v=20261129"></script>
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
+  <link rel="stylesheet" href="supply-chain.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#content">본문 바로가기</a>
+  <header class="krds-header">
+    <div class="head-inner">
+      <a class="brand" href="./" aria-label="소부장 정보 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg></span><span class="brand-name">소부장 정보</span></a>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
+    </div>
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
+      <ul class="site-primary">
+        <li class="site-menu-section">
+          <details>
+            <summary>프로필 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="companies.html">기업 프로필 목록</a></li>
+              <li><a href="companies.html#guide">프로필 보는 법</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>책장 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">실리콘 서재</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#profiles">기업 서가</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서 책장</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#explore">통합 탐색</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#updates">주간 자료</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="dashboard.html">소부장 경영 정보</a></li>
+              <li><a href="growth-comparison.html">성장 분석</a></li>
+              <li><a href="domestic.html">국내 소부장</a></li>
+              <li><a href="compare.html">해외 비교</a></li>
+              <li><a href="pair-compare.html">업체 비교</a></li>
+              <li><a href="stock-report.html">종목 리포트</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>지도 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="semiconductor-map.html">반도체 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="supply-chain.html" aria-current="page">반도체 공급망 지도</a></li>
+              <li><a href="workforce.html">인력 이동 흐름</a></li>
+              <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>반도체 자료 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map">반도체 공정 지도</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn">학습 경로·용어집</a></li>
+              <li><a href="https://dart.fss.or.kr/">OpenDART 기업 공시</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>뉴스레터 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/">전체 주차</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/dashboard.html">올해 대시보드</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/quality.html">수집 품질</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="guide.html">이용안내</a></li>
+      </ul>
+    </nav>
+  </header>
+  <div class="with-side">
+  <aside class="local-side" aria-label="지도 메뉴">
+    <p class="local-side-title">지도</p>
+    <nav aria-label="지도 종류"><ul>
+      <li><a href="semiconductor-map.html"><i class="ph ph-globe-hemisphere-east" aria-hidden="true"></i>세계 지도</a></li>
+      <li><a href="semiconductor-map.html?country=KR"><i class="ph ph-map-trifold" aria-hidden="true"></i>한국 지도</a></li>
+      <li><a href="supply-chain.html" aria-current="page"><i class="ph ph-tree-structure" aria-hidden="true"></i>반도체 공급망 지도</a></li>
+      <li><a href="workforce.html"><i class="ph ph-path" aria-hidden="true"></i>인력 이동 흐름</a></li>
+      <li><a href="dashboard.html#industry"><i class="ph ph-buildings" aria-hidden="true"></i>지역별 기업 본사</a></li>
+    </ul></nav>
+    <p class="local-side-title">이 화면</p>
+    <nav aria-label="공급망 지도 구역"><ul>
+      <li><a href="#sc-structure"><i class="ph ph-stack" aria-hidden="true"></i>공급망 구조</a></li>
+      <li><a href="#sc-process"><i class="ph ph-factory" aria-hidden="true"></i>공정별 공급기업</a></li>
+      <li><a href="#sc-parts"><i class="ph ph-gear-six" aria-hidden="true"></i>장비 핵심 부품</a></li>
+      <li><a href="#sc-hbm"><i class="ph ph-cpu" aria-hidden="true"></i>HBM·첨단 패키징</a></li>
+      <li><a href="#sc-global"><i class="ph ph-globe" aria-hidden="true"></i>글로벌 점유율</a></li>
+      <li><a href="#sc-impact"><i class="ph ph-warning" aria-hidden="true"></i>공급 중단 영향</a></li>
+      <li><a href="#sc-country"><i class="ph ph-flag" aria-hidden="true"></i>국가별 경쟁력</a></li>
+      <li><a href="#sc-sources"><i class="ph ph-books" aria-hidden="true"></i>근거·출처</a></li>
+    </ul></nav>
+    <p class="local-side-note">기업이 어떤 품목을 만드는지(공급 가능 품목)와 누구에게 납품하는지(거래 관계)는 다른 정보입니다. 이 지도는 앞의 것만 보여 줍니다.</p>
+  </aside>
+  <main id="content" class="sc-page">
+    <h1>반도체 공급망 지도</h1>
+    <p class="sc-intro">공정 → 장비·부품·소재 → 원재료 → 공급기업 → 국가까지 이어 보고, 한 기업의 공급이 멈추면 어느 품목과 공정에 영향이 가는지 확인합니다.</p>
+    <dl class="sc-stats" id="sc-stats"></dl>
+
+    <section class="sc-card" id="sc-structure" aria-labelledby="sc-structure-title">
+      <h2 id="sc-structure-title">공급망 구조</h2>
+      <p class="sc-sub">위로 갈수록 수요, 아래로 갈수록 원재료입니다. 실제 공정은 반복되므로 한 품목이 여러 공정에 연결됩니다.</p>
+      <ol class="sc-layers" id="sc-layers"></ol>
+    </section>
+
+    <section class="sc-card" id="sc-process" aria-labelledby="sc-process-title">
+      <div class="sc-head"><h2 id="sc-process-title">공정별 공급기업</h2>
+        <label class="sc-search"><span class="sr-only">공정·기업 찾기</span><input id="sc-q" type="search" placeholder="공정·품목·기업 찾기 (예: 식각, 솔브레인)" autocomplete="off"></label></div>
+      <p class="sc-sub">초기 분류(근거 등급 C: OECD·EY한영·증권사 산업 분석). 특정 수요기업 납품 관계가 아닙니다. 국내 기업 이름을 누르면 기업 프로필로 갑니다.</p>
+      <div class="sc-grid" id="sc-procs"></div>
+    </section>
+
+    <section class="sc-card" id="sc-parts" aria-labelledby="sc-parts-title">
+      <h2 id="sc-parts-title">장비 핵심 부품 공급망</h2>
+      <p class="sc-sub">완성 장비가 아니라 장비 안의 부품 단위입니다. 공급 안정성은 여기서 갈립니다. 개별 기업과 세부 모델 매칭은 제품 카탈로그로 추가 확인이 필요합니다.</p>
+      <div class="sc-table" tabindex="0" role="region" aria-label="장비 핵심 부품 표"><table><thead><tr><th scope="col">대분류</th><th scope="col">세부 품목</th><th scope="col">국내</th><th scope="col">해외</th></tr></thead><tbody id="sc-parts-body"></tbody></table></div>
+    </section>
+
+    <section class="sc-card" id="sc-hbm" aria-labelledby="sc-hbm-title">
+      <h2 id="sc-hbm-title">HBM·첨단 패키징 공급망</h2>
+      <p class="sc-sub">일반 DRAM 공정에 TSV·적층·본딩·검사가 더해집니다. 실제 순서와 방식은 제조사·세대마다 다릅니다.</p>
+      <ol class="sc-flow" id="sc-hbm-flow"></ol>
+      <div class="sc-table" tabindex="0" role="region" aria-label="HBM 핵심 분야 표"><table><thead><tr><th scope="col">핵심 분야</th><th scope="col">국내</th><th scope="col">해외</th></tr></thead><tbody id="sc-hbm-body"></tbody></table></div>
+    </section>
+
+    <section class="sc-card" id="sc-global" aria-labelledby="sc-global-title">
+      <h2 id="sc-global-title">글로벌 점유율 탐색</h2>
+      <p class="sc-sub">CSET 반도체 공급망 데이터셋(대부분 2025년 기준). 국가는 생산공장이 아니라 모기업 본사 기준입니다.</p>
+      <div class="sc-explorer">
+        <div class="sc-list">
+          <div class="sc-tabs" role="tablist" aria-label="품목 종류" id="sc-tabs"></div>
+          <label class="sc-search"><span class="sr-only">품목 찾기</span><input id="sc-iq" type="search" placeholder="품목 찾기 (예: 식각, EUV)" autocomplete="off"></label>
+          <ul id="sc-inputs" class="sc-inputs"></ul>
+        </div>
+        <div class="sc-detail" id="sc-detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="sc-card" id="sc-impact" aria-labelledby="sc-impact-title">
+      <h2 id="sc-impact-title">공급 중단 영향</h2>
+      <p class="sc-sub">기업을 고르면 그 기업이 공급하는 품목, 연결된 공정, 같은 품목의 대체 공급기업을 보여 줍니다.</p>
+      <label class="sc-search sc-wide"><span class="sr-only">기업 선택</span><input id="sc-cq" list="sc-companies" placeholder="기업 이름 (예: 원익IPS, Lam Research, 피에스케이)" autocomplete="off"></label>
+      <datalist id="sc-companies"></datalist>
+      <div id="sc-impact-out" aria-live="polite"></div>
+    </section>
+
+    <section class="sc-card" id="sc-country" aria-labelledby="sc-country-title">
+      <h2 id="sc-country-title">국가별 경쟁력과 의존도</h2>
+      <div class="sc-countries" id="sc-countries"></div>
+      <p class="sc-sub">한국은행(2026.11): 주요 반도체 장비·소재는 품목별 수입액의 69~95%를 상위 3개 국가에서 조달합니다. 반도체 제조장비 수입 중 네덜란드 비중은 2022년 22.8% → 2025년 26.0%(+3.2%p).</p>
+    </section>
+
+    <section class="sc-card" id="sc-sources" aria-labelledby="sc-sources-title">
+      <h2 id="sc-sources-title">근거 등급과 출처</h2>
+      <ul class="sc-grades">
+        <li><b class="g-a">A</b> 공식 공시·계약·검증된 내부 자료 — 실선</li>
+        <li><b class="g-b">B</b> 기업 공식 홈페이지·제품 카탈로그 — 공급 가능 품목</li>
+        <li><b class="g-c">C</b> 언론·산업 보고서·연구기관 데이터셋 — 점선 <span>(이 화면의 현재 자료)</span></li>
+        <li><b class="g-d">D</b> AI 추론 또는 미검증 — 확인 필요</li>
+      </ul>
+      <h3>자료</h3><ul class="sc-links" id="sc-src"></ul>
+      <h3>함께 볼 공급망 지도</h3><ul class="sc-links" id="sc-refs"></ul>
+      <p class="sc-note">글로벌 점유율: CSET Semiconductor Supply Chain Dataset, Georgetown University CSET, CC BY-NC 4.0. 비상업적 정보 제공 목적으로 출처를 밝혀 사용합니다.</p>
+    </section>
+  </main>
+  </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
+  <script src="data/supply-chain.js"></script>
+  <script src="supply-chain.js?v=1"></script>
+  <script src="site-menu.js?v=20261130b"></script>
+</body>
+</html>

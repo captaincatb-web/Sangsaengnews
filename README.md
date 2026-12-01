@@ -12,6 +12,13 @@
 | 지도 | `semiconductor-map.html`, `workforce.html` | 세계·한국 반도체 사업장 지도, **인력 이동 흐름** |
 | 뉴스레터 | sobujang-news (별도 저장소) | 협력사 주간 뉴스 |
 
+## 반도체 공급망 지도 (`supply-chain.html`)
+공정 → 장비·부품·소재 → 원재료 → 공급기업 → 국가까지 연결합니다.
+- 공정별 국내·해외 공급기업(13개 공정), 장비 핵심 부품(16개), HBM·첨단 패키징 흐름, 국가별 경쟁력: OECD·EY한영·증권사 분석 기반 초기 분류(근거 등급 C, 납품 관계 아님)
+- 글로벌 점유율: CSET Semiconductor Supply Chain Dataset(CC BY-NC 4.0) 126개 품목·380개 기업 — 1위·상위 3사·HHI로 독점/과점/분산 표시
+- 공급 중단 영향: 기업을 고르면 공급 품목·점유율·대체 공급기업·투입 공정
+- 데이터: `python scripts/build_supply_chain.py --cset <eto-supply-chain/data>` → `site/data/supply-chain.js`
+
 ## 인력 이동 흐름 (`workforce.html`)
 임직원 수가 최근 5년 동안 시·도별로 얼마나 늘고 줄었는지 보여 줍니다. 대상은 **협력사(수집 대상, companies.js 1~6그룹)** 와 **반도체 회사(국내 상장사 중 업종코드 반도체 제조업 261·반도체 제조용 기계 29271 + 반도체 소부장 마스터)** 중에서 고릅니다(`scripts/build_workforce.py` → `data/workforce.js`, 배포 때 수집·캐시). 해마다 1년 증감을 ▶로 넘겨 보거나 5년 누적으로 봅니다.
 
