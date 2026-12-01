@@ -225,10 +225,12 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          REFRESH: ${{ github.event.inputs.refresh }}
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           run=true
           if [ "$SCHEDULE" = "30 22 * * 1-5" ]; then run=false; fi  # 아침 보조 실행은 시세만
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFRESH" = "false" ]; then run=false; fi
           if [ "$EVENT" = "workflow_run" ]; then run=false; fi
           if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' && git cat-file -e "$BEFORE" 2>/dev/null; then
             changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
