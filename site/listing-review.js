@@ -40,7 +40,7 @@
       note.push(`KIND 폐지일 ${company.delisted_on}`);
     }
     if (company.filings_365d > 0) {
-      note.push(`최근 1년 공시 ${company.filings_365d.toLocaleString("ko-KR")}건`);
+      note.push(`최근 1년 공시 ${company.filings_365d.toLocaleString("ko-KR")}건 · 공급망 유지`);
     }
     row.insertCell().textContent = note.join(" · ") || "—";
     return row;
