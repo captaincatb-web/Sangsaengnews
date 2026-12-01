@@ -1,0 +1,121 @@
+id,parent_id,group,name_ko,name_en,aliases,module_ids,consumable
+PT-G-CHAMBER,,Chamber Parts,챔버 부품,Chamber Parts,Chamber Parts,MD-CHAMBER,
+PT-CH-BODY,PT-G-CHAMBER,Chamber Parts,챔버 바디,Chamber Body,Chamber Body,MD-CHAMBER,N
+PT-CH-LID,PT-G-CHAMBER,Chamber Parts,챔버 리드,Chamber Lid,Lid,MD-CHAMBER,N
+PT-CH-LINER,PT-G-CHAMBER,Chamber Parts,챔버 라이너,Chamber Liner,Liner;라이너,MD-CHAMBER,Y
+PT-CH-SHIELD,PT-G-CHAMBER,Chamber Parts,실드,Shield,Shield;Deposition Shield,MD-CHAMBER,Y
+PT-CH-SHOWER,PT-G-CHAMBER,Chamber Parts,샤워헤드,Showerhead,Showerhead;Gas Distribution Plate;GDP,MD-CHAMBER;MD-GAS,Y
+PT-CH-FRING,PT-G-CHAMBER,Chamber Parts,포커스링,Focus Ring,Focus Ring;FR;포커스 링,MD-CHAMBER,Y
+PT-CH-ERING,PT-G-CHAMBER,Chamber Parts,에지링,Edge Ring,Edge Ring;에지 링,MD-CHAMBER,Y
+PT-CH-CRING,PT-G-CHAMBER,Chamber Parts,커버링,Cover Ring,Cover Ring,MD-CHAMBER,Y
+PT-CH-INSRING,PT-G-CHAMBER,Chamber Parts,절연링,Insulator Ring,Insulator Ring,MD-CHAMBER,Y
+PT-CH-ELEC,PT-G-CHAMBER,Chamber Parts,전극,Electrode,Electrode;Upper Electrode;상부 전극,MD-CHAMBER;MD-PLASMA,Y
+PT-CH-HEATER,PT-G-CHAMBER,Chamber Parts,히터,Heater,Heater;Ceramic Heater;세라믹 히터,MD-CHAMBER;MD-TEMP,N
+PT-CH-SUSC,PT-G-CHAMBER,Chamber Parts,서셉터,Susceptor,Susceptor;서셉터,MD-CHAMBER,Y
+PT-CH-ESC,PT-G-CHAMBER,Chamber Parts,정전척,Electrostatic Chuck,ESC;Electrostatic Chuck;정전척;E-Chuck,MD-CHAMBER;MD-WAFERHANDLE,N
+PT-G-QUARTZ,,Quartz Parts,쿼츠 부품,Quartz Parts,Quartz,MD-CHAMBER,
+PT-QZ-RING,PT-G-QUARTZ,Quartz Parts,쿼츠 링,Quartz Ring,Quartz Ring,MD-CHAMBER,Y
+PT-QZ-WIN,PT-G-QUARTZ,Quartz Parts,쿼츠 윈도,Quartz Window,Quartz Window,MD-CHAMBER;MD-OPTICS,Y
+PT-QZ-TUBE,PT-G-QUARTZ,Quartz Parts,쿼츠 튜브,Quartz Tube,Quartz Tube;Process Tube,MD-CHAMBER,Y
+PT-QZ-BOAT,PT-G-QUARTZ,Quartz Parts,쿼츠 보트,Quartz Boat,Boat;Wafer Boat;보트,MD-CHAMBER,Y
+PT-QZ-BELL,PT-G-QUARTZ,Quartz Parts,쿼츠 벨자,Quartz Bell Jar,Bell Jar;Dome,MD-CHAMBER,Y
+PT-QZ-INJ,PT-G-QUARTZ,Quartz Parts,쿼츠 인젝터,Quartz Injector,Injector;Nozzle,MD-CHAMBER;MD-GAS,Y
+PT-G-SIC,,Silicon / SiC Parts,실리콘·SiC 부품,Silicon / SiC Parts,Si Parts;SiC Parts,MD-CHAMBER,
+PT-SI-RING,PT-G-SIC,Silicon / SiC Parts,실리콘 링,Silicon Ring,Si Ring;실리콘 링,MD-CHAMBER,Y
+PT-SI-ELEC,PT-G-SIC,Silicon / SiC Parts,실리콘 전극,Silicon Electrode,Si Electrode;실리콘 캐소드,MD-CHAMBER;MD-PLASMA,Y
+PT-SIC-RING,PT-G-SIC,Silicon / SiC Parts,SiC 링,SiC Ring,SiC Ring;CVD SiC Ring,MD-CHAMBER,Y
+PT-SIC-PART,PT-G-SIC,Silicon / SiC Parts,SiC 코팅 부품,SiC Coated Part,SiC Coating;CVD-SiC,MD-CHAMBER,Y
+PT-SIC-BOAT,PT-G-SIC,Silicon / SiC Parts,SiC 보트,SiC Boat,SiC Boat,MD-CHAMBER,Y
+PT-G-CERAMIC,,Ceramic Parts,세라믹 부품,Ceramic Parts,Ceramic,MD-CHAMBER,
+PT-CE-AL2O3,PT-G-CERAMIC,Ceramic Parts,알루미나 부품,Alumina Part,Al2O3;Alumina;알루미나,MD-CHAMBER,Y
+PT-CE-ALN,PT-G-CERAMIC,Ceramic Parts,질화알루미늄 부품,AlN Part,AlN;질화알루미늄,MD-CHAMBER;MD-TEMP,N
+PT-CE-Y2O3,PT-G-CERAMIC,Ceramic Parts,이트리아 부품·코팅,Yttria Part / Coating,Y2O3;Yttria;이트리아;YOF,MD-CHAMBER,Y
+PT-CE-HEATER,PT-G-CERAMIC,Ceramic Parts,세라믹 히터,Ceramic Heater,Ceramic Heater;AlN Heater,MD-TEMP;MD-CHAMBER,N
+PT-CE-ESC,PT-G-CERAMIC,Ceramic Parts,세라믹 정전척,Ceramic ESC,Ceramic ESC,MD-CHAMBER;MD-WAFERHANDLE,N
+PT-G-RF,,RF / Power Parts,RF·전력 부품,RF / Power Parts,RF Parts,MD-RF,
+PT-RF-GEN,PT-G-RF,RF / Power Parts,RF 제너레이터,RF Generator,RF Generator;RF 발생기;RF Power,MD-RF,N
+PT-RF-MATCH,PT-G-RF,RF / Power Parts,매칭 네트워크,Matching Network,Matcher;Match Box;매처,MD-RF,N
+PT-RF-COIL,PT-G-RF,RF / Power Parts,RF 코일,RF Coil,Coil;ICP Coil,MD-RF;MD-PLASMA,N
+PT-RF-CABLE,PT-G-RF,RF / Power Parts,RF 케이블,RF Cable,RF Cable,MD-RF,N
+PT-RF-DC,PT-G-RF,RF / Power Parts,DC 전원장치,DC Power Supply,DC Power;Pulsed DC,MD-RF,N
+PT-RF-RPS,PT-G-RF,RF / Power Parts,원격 플라즈마 소스,Remote Plasma Source,RPS;Remote Plasma,MD-PLASMA,N
+PT-G-VAC,,Vacuum Parts,진공 부품,Vacuum Parts,Vacuum Parts,MD-VACUUM,
+PT-VA-DRY,PT-G-VAC,Vacuum Parts,드라이 펌프,Dry Pump,Dry Pump;드라이펌프,MD-VACUUM,N
+PT-VA-TMP,PT-G-VAC,Vacuum Parts,터보 분자 펌프,Turbo Molecular Pump,TMP;Turbo Pump,MD-VACUUM,N
+PT-VA-CRYO,PT-G-VAC,Vacuum Parts,크라이오 펌프,Cryo Pump,Cryo Pump,MD-VACUUM,N
+PT-VA-VALVE,PT-G-VAC,Vacuum Parts,진공 밸브,Vacuum Valve,Vacuum Valve;Isolation Valve,MD-VACUUM,N
+PT-VA-GATE,PT-G-VAC,Vacuum Parts,게이트 밸브,Gate Valve,Gate Valve;Slit Valve,MD-VACUUM;MD-WAFERHANDLE,N
+PT-VA-PEND,PT-G-VAC,Vacuum Parts,펜듈럼 밸브,Pendulum Valve,Pendulum Valve;Throttle Valve,MD-VACUUM,N
+PT-VA-GAUGE,PT-G-VAC,Vacuum Parts,진공 게이지,Vacuum Gauge,Gauge;Capacitance Manometer,MD-VACUUM;MD-SENSOR,N
+PT-VA-BELLOWS,PT-G-VAC,Vacuum Parts,벨로즈,Bellows,Bellows;벨로우즈,MD-VACUUM,N
+PT-VA-SEAL,PT-G-VAC,Vacuum Parts,씰·오링,Seal / O-ring,O-ring;Seal;오링;Perfluoroelastomer,MD-VACUUM;MD-CHAMBER,Y
+PT-G-GAS,,Gas Control Parts,가스 제어 부품,Gas Control Parts,Gas Parts,MD-GAS,
+PT-GA-MFC,PT-G-GAS,Gas Control Parts,질량유량제어기,Mass Flow Controller,MFC;Mass Flow Controller;질량유량계,MD-GAS,N
+PT-GA-REG,PT-G-GAS,Gas Control Parts,압력 조절기,Pressure Regulator,Regulator,MD-GAS,N
+PT-GA-VALVE,PT-G-GAS,Gas Control Parts,가스 밸브,Gas Valve,Diaphragm Valve;ALD Valve,MD-GAS,N
+PT-GA-FILTER,PT-G-GAS,Gas Control Parts,가스 필터,Gas Filter,Gas Filter;Purifier,MD-GAS,Y
+PT-GA-FITTING,PT-G-GAS,Gas Control Parts,피팅,Fitting,Fitting;VCR,MD-GAS,N
+PT-GA-LINE,PT-G-GAS,Gas Control Parts,가스 라인,Gas Line,Tube;EP Tube,MD-GAS,N
+PT-GA-BOX,PT-G-GAS,Gas Control Parts,가스 박스,Gas Box,Gas Box;Gas Panel;IGS,MD-GAS,N
+PT-GA-VAP,PT-G-GAS,Gas Control Parts,기화기,Vaporizer,Vaporizer;LDS;Liquid Delivery,MD-GAS,N
+PT-G-HANDLE,,Wafer Handling Parts,웨이퍼 이송 부품,Wafer Handling Parts,Handling Parts,MD-WAFERHANDLE,
+PT-WH-ROBOT,PT-G-HANDLE,Wafer Handling Parts,웨이퍼 이송 로봇,Wafer Transfer Robot,Robot;Vacuum Robot;ATM Robot,MD-WAFERHANDLE,N
+PT-WH-EFEM,PT-G-HANDLE,Wafer Handling Parts,EFEM,Equipment Front End Module,EFEM,MD-WAFERHANDLE,N
+PT-WH-LP,PT-G-HANDLE,Wafer Handling Parts,로드포트,Load Port,Load Port;로드 포트,MD-WAFERHANDLE,N
+PT-WH-ALIGN,PT-G-HANDLE,Wafer Handling Parts,얼라이너,Aligner,Aligner;Pre-aligner,MD-WAFERHANDLE,N
+PT-WH-END,PT-G-HANDLE,Wafer Handling Parts,엔드 이펙터,End Effector,End Effector;Blade,MD-WAFERHANDLE,Y
+PT-WH-LIFT,PT-G-HANDLE,Wafer Handling Parts,리프트 핀,Lift Pin,Lift Pin,MD-CHAMBER;MD-WAFERHANDLE,Y
+PT-WH-FOUP,PT-G-HANDLE,Wafer Handling Parts,FOUP,FOUP,FOUP;Front Opening Unified Pod,MD-WAFERHANDLE,N
+PT-G-TEMP,,Temperature Control Parts,온도 제어 부품,Temperature Control Parts,Thermal Parts,MD-TEMP,
+PT-TE-CHILLER,PT-G-TEMP,Temperature Control Parts,칠러 유닛,Chiller Unit,Chiller,MD-TEMP,N
+PT-TE-HEXCH,PT-G-TEMP,Temperature Control Parts,열교환기,Heat Exchanger,Heat Exchanger,MD-TEMP,N
+PT-TE-TC,PT-G-TEMP,Temperature Control Parts,열전대,Thermocouple,Thermocouple;TC,MD-TEMP;MD-SENSOR,Y
+PT-TE-LAMP,PT-G-TEMP,Temperature Control Parts,히팅 램프,Heating Lamp,Halogen Lamp;IR Lamp,MD-TEMP,Y
+PT-TE-JACKET,PT-G-TEMP,Temperature Control Parts,히팅 재킷,Heating Jacket,Heating Jacket,MD-TEMP,N
+PT-G-OPTIC,,Optical Parts,광학 부품,Optical Parts,Optics,MD-OPTICS,
+PT-OP-LASER,PT-G-OPTIC,Optical Parts,레이저 광원,Laser Source,Laser;Excimer Laser;엑시머 레이저,MD-OPTICS,N
+PT-OP-EUVSRC,PT-G-OPTIC,Optical Parts,EUV 광원,EUV Light Source,EUV Source;LPP,MD-OPTICS,N
+PT-OP-LENS,PT-G-OPTIC,Optical Parts,렌즈,Lens,Projection Lens;렌즈,MD-OPTICS,N
+PT-OP-MIRROR,PT-G-OPTIC,Optical Parts,미러,Mirror,EUV Mirror;미러,MD-OPTICS,N
+PT-OP-FILTER,PT-G-OPTIC,Optical Parts,광학 필터,Optical Filter,Filter,MD-OPTICS,N
+PT-OP-PELL,PT-G-OPTIC,Optical Parts,펠리클,Pellicle,Pellicle;펠리클,MD-OPTICS,Y
+PT-OP-BLANK,PT-G-OPTIC,Optical Parts,마스크 블랭크,Mask Blank,Blank Mask;블랭크마스크,MD-OPTICS,Y
+PT-OP-DET,PT-G-OPTIC,Optical Parts,광학 센서·검출기,Optical Detector,Detector;Camera;CCD,MD-OPTICS;MD-SENSOR,N
+PT-G-MECH,,Mechanical Parts,기계 부품,Mechanical Parts,Mechanical,MD-STAGE,
+PT-ME-STAGE,PT-G-MECH,Mechanical Parts,정밀 스테이지,Precision Stage,Stage;Wafer Stage,MD-STAGE,N
+PT-ME-BEAR,PT-G-MECH,Mechanical Parts,베어링,Bearing,Bearing;Air Bearing,MD-STAGE,N
+PT-ME-GUIDE,PT-G-MECH,Mechanical Parts,리니어 가이드,Linear Guide,LM Guide,MD-STAGE,N
+PT-ME-MOTOR,PT-G-MECH,Mechanical Parts,모터,Motor,Servo Motor;Linear Motor,MD-STAGE,N
+PT-ME-ACT,PT-G-MECH,Mechanical Parts,액추에이터,Actuator,Actuator;Piezo,MD-STAGE,N
+PT-ME-FRAME,PT-G-MECH,Mechanical Parts,프레임,Frame,Frame,MD-STAGE,N
+PT-G-CHEMCTL,,Chemical Control Parts,약액 제어 부품,Chemical Control Parts,Chemical Parts,MD-CHEM,
+PT-CC-PUMP,PT-G-CHEMCTL,Chemical Control Parts,약액 펌프,Chemical Pump,Pump;Bellows Pump,MD-CHEM,N
+PT-CC-FILTER,PT-G-CHEMCTL,Chemical Control Parts,약액 필터,Chemical Filter,Filter;PTFE Filter,MD-CHEM,Y
+PT-CC-NOZZLE,PT-G-CHEMCTL,Chemical Control Parts,노즐,Nozzle,Nozzle,MD-CHEM,Y
+PT-CC-VALVE,PT-G-CHEMCTL,Chemical Control Parts,약액 밸브,Chemical Valve,PFA Valve,MD-CHEM,N
+PT-CC-TANK,PT-G-CHEMCTL,Chemical Control Parts,약액 탱크,Chemical Tank,Tank,MD-CHEM,N
+PT-CC-FLOW,PT-G-CHEMCTL,Chemical Control Parts,유량계,Flow Meter,Flow Meter;LFC,MD-CHEM;MD-SENSOR,N
+PT-CC-PAD,PT-G-CHEMCTL,Chemical Control Parts,CMP 패드,CMP Pad,CMP Pad;Polishing Pad,MD-CHEM,Y
+PT-CC-COND,PT-G-CHEMCTL,Chemical Control Parts,패드 컨디셔너,Pad Conditioner,Conditioner;Diamond Disk,MD-CHEM,Y
+PT-CC-RRING,PT-G-CHEMCTL,Chemical Control Parts,리테이너 링,Retainer Ring,Retaining Ring;리테이너링,MD-CHEM,Y
+PT-CC-HEAD,PT-G-CHEMCTL,Chemical Control Parts,CMP 헤드·멤브레인,CMP Head / Membrane,Carrier Head;Membrane,MD-CHEM,Y
+PT-CC-BRUSH,PT-G-CHEMCTL,Chemical Control Parts,세정 브러시,Cleaning Brush,PVA Brush,MD-CHEM,Y
+PT-G-ENV,,Environmental Parts,환경 부품,Environmental Parts,Environmental,MD-EXHAUST,
+PT-EN-SCRUB,PT-G-ENV,Environmental Parts,스크러버 유닛,Scrubber Unit,Scrubber;Local Scrubber,MD-EXHAUST,N
+PT-EN-ABATE,PT-G-ENV,Environmental Parts,배기 처리 장치,Abatement Unit,Abatement;POU,MD-EXHAUST,N
+PT-EN-FFU,PT-G-ENV,Environmental Parts,팬 필터 유닛,Fan Filter Unit,FFU,MD-EXHAUST,N
+PT-EN-ULPA,PT-G-ENV,Environmental Parts,HEPA·ULPA 필터,HEPA / ULPA Filter,ULPA;HEPA,MD-EXHAUST,Y
+PT-EN-AMC,PT-G-ENV,Environmental Parts,AMC 필터,AMC Filter,Chemical Filter;AMC,MD-EXHAUST,Y
+PT-G-CTRL,,Control / Sensor Parts,제어·센서 부품,Control / Sensor Parts,Control Parts,MD-CONTROL;MD-SENSOR,
+PT-CT-OES,PT-G-CTRL,Control / Sensor Parts,OES 센서,Optical Emission Spectrometer,OES;EPD;종말점 검출,MD-SENSOR,N
+PT-CT-PLC,PT-G-CTRL,Control / Sensor Parts,제어기·PLC,Controller / PLC,PLC;Controller,MD-CONTROL,N
+PT-CT-PCB,PT-G-CTRL,Control / Sensor Parts,제어 보드,Control Board,PCB;Board,MD-CONTROL,N
+PT-CT-PROBE,PT-G-CTRL,Control / Sensor Parts,프로브 카드,Probe Card,Probe Card;프로브카드,MD-SENSOR,Y
+PT-CT-SOCKET,PT-G-CTRL,Control / Sensor Parts,테스트 소켓,Test Socket,Socket;Pogo Pin;테스트소켓,MD-SENSOR,Y
+PT-CT-BIB,PT-G-CTRL,Control / Sensor Parts,번인 보드,Burn-in Board,BIB,MD-SENSOR,Y
+PT-G-SERVICE,,Service,서비스,Service,Service,,
+PT-SV-COAT,PT-G-SERVICE,Service,부품 코팅,Part Coating,Coating;용사 코팅;Thermal Spray,MD-CHAMBER,
+PT-SV-CLEAN,PT-G-SERVICE,Service,부품 세정,Part Cleaning,Parts Cleaning;부품 세정,MD-CHAMBER,
+PT-SV-REFURB,PT-G-SERVICE,Service,리퍼비시,Refurbishment,Refurbish;재생,,
+PT-SV-REPAIR,PT-G-SERVICE,Service,수리,Repair,Repair;수리,,
+PT-SV-RECYCLE,PT-G-SERVICE,Service,재생 가공,Recycling,Recycle;재생,MD-CHAMBER,

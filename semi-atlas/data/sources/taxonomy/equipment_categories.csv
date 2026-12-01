@@ -1,0 +1,83 @@
+id,parent_id,group,name_ko,name_en,aliases,process_ids,cset_id,function
+EQ-WAF,,웨이퍼 장비,웨이퍼 제조 장비,Wafer Manufacturing Equipment,,P-WAFER,,실리콘 잉곳 성장부터 웨이퍼 가공까지
+EQ-WAF-GROW,EQ-WAF,웨이퍼 장비,단결정 성장로,Crystal Growing Furnace,Ingot Grower;CZ Furnace;잉곳 성장로,P-WAF-GROW,N8,실리콘 단결정 잉곳 성장
+EQ-WAF-MACH,EQ-WAF,웨이퍼 장비,잉곳 가공 장비,Crystal Machining Tool,Wire Saw;Slicer;와이어 쏘,P-WAF-MACH;P-WAF-POL,N9,잉곳 절단·연삭·연마
+EQ-LITHO,,포토,노광 장비,Lithography Tool,Scanner;Stepper;노광기,P-PHOTO-EXP,N19,마스크 패턴을 웨이퍼에 전사
+EQ-LITHO-EUV,EQ-LITHO,포토,EUV 노광기,EUV Lithography Tool,EUV Scanner;극자외선 노광기,P-PHOTO-EUV,N20,13.5nm 광원 노광
+EQ-LITHO-ARFI,EQ-LITHO,포토,ArF 액침 노광기,ArF Immersion Scanner,ArFi;DUV Immersion,P-PHOTO-EXP,N22,193nm 액침 노광
+EQ-LITHO-ARF,EQ-LITHO,포토,ArF 건식 노광기,ArF Dry Scanner,ArF Dry;DUV,P-PHOTO-EXP,N21,193nm 건식 노광
+EQ-LITHO-KRF,EQ-LITHO,포토,KrF 노광기,KrF Scanner,KrF;248nm,P-PHOTO-EXP,N105,248nm 노광
+EQ-LITHO-ILINE,EQ-LITHO,포토,i-line 노광기,i-line Stepper,i-line;365nm,P-PHOTO-EXP,N106,365nm 노광
+EQ-LITHO-NIL,EQ-LITHO,포토,나노임프린트 장비,Imprint Lithography,NIL;Nanoimprint,P-PHOTO-EXP,N107,임프린트 방식 패턴 전사
+EQ-LITHO-DW,EQ-LITHO,포토,직접 묘화 장비,Direct Write System,Maskless;마스크리스,P-PHOTO-EXP,N108,마스크 없이 직접 묘화
+EQ-TRACK,,포토,트랙(코터·디벨로퍼),Resist Processing Tool,Track;Coater Developer;C/D,P-PHOTO-PR,N32,감광액 도포·베이크·현상
+EQ-MASKW,,포토,마스크 노광 장비,Mask Writer,Mask Writer;E-beam Writer;마스크 라이터,P-PHOTO-MASK,N29,포토마스크 패턴 묘화
+EQ-MASKW-LASER,EQ-MASKW,포토,레이저 마스크 노광 장비,Laser Mask Writer,Laser Writer,P-PHOTO-MASK,N30,레이저 방식 마스크 묘화
+EQ-MASKINS,,계측·검사,마스크 검사·수리 장비,Photomask Inspection & Repair,Mask Inspection;Mask Repair,P-PHOTO-MASK;P-METRO,N62,마스크 결함 검사·수리
+EQ-ETCH,,식각,식각 장비,Etch Tool,Etcher;에처,P-ETCH,N55,패턴에 따라 막을 제거
+EQ-ETCH-COND,EQ-ETCH,식각,도체 식각 장비,Conductor Etch Tool,Poly Etcher;Metal Etcher,P-ETCH-COND,N50,폴리·금속막 건식 식각
+EQ-ETCH-DIEL,EQ-ETCH,식각,절연막 식각 장비,Dielectric Etch Tool,Oxide Etcher;Insulator Etcher,P-ETCH-DIEL,N51,산화막·질화막 건식 식각
+EQ-ETCH-STRIP,EQ-ETCH,식각,건식 스트립 장비,Dry Strip Tool,Asher;애셔;PR Strip,P-ETCH-STRIP,N53,감광액 제거
+EQ-ETCH-MILL,EQ-ETCH,식각,이온 밀링 장비,Ion Milling Tool,Ion Beam Etch;IBE,P-ETCH-DRY,N52,이온빔 물리 식각
+EQ-ETCH-MISC,EQ-ETCH,식각,기타 건식 식각 장비,Misc. Dry Etch Tool,,P-ETCH-DRY,N54,기타 건식 식각
+EQ-ETCH-WET,EQ-ETCH,식각,습식 식각·세정 장비,Wet Etch & Clean Tool,Wet Station;Wet Bench;습식 장비,P-ETCH-WET;P-CLEAN-WET,N49,약액 식각·세정
+EQ-CLEAN-DRY,,세정,건식 세정 장비,Dry Clean Tool,Plasma Clean,P-CLEAN-DRY,N102,플라즈마·기상 세정
+EQ-CLEAN-SCR,,세정,스크러버 세정 장비,Scrubber Clean Tool,Scrubber;Single Wafer Spin,P-CLEAN-SCR,,브러시·스프레이 세정
+EQ-DEPO,,증착,증착 장비,Deposition Tool,Depo,P-DEPO,N36,웨이퍼에 박막 형성
+EQ-DEPO-PECVD,EQ-DEPO,증착,플라즈마 CVD 장비,Plasma CVD Tool,PECVD,P-DEPO-CVD,N38,플라즈마 화학 기상 증착
+EQ-DEPO-LPCVD,EQ-DEPO,증착,저압 CVD 장비,Low-pressure CVD Tool,LPCVD,P-DEPO-CVD,N39,저압 화학 기상 증착
+EQ-DEPO-HTCVD,EQ-DEPO,증착,고온 CVD 장비,High-temperature CVD Tool,Epi Reactor;에피 장비,P-DEPO-CVD;P-DEPO-EPI;P-WAF-EPI,N40,고온 CVD·에피 성장
+EQ-DEPO-ALD,EQ-DEPO,증착,ALD 장비,Atomic Layer Deposition Tool,ALD,P-DEPO-ALD,N41,원자층 단위 증착
+EQ-DEPO-PVD,EQ-DEPO,증착,PVD 장비,PVD Tool,Sputter;스퍼터,P-DEPO-PVD;P-MET-BARRIER;P-MET-SEED,N42,스퍼터링 금속막 증착
+EQ-DEPO-ECP,EQ-DEPO,금속 배선,전해 도금 장비,Electrochemical Plating Tool,ECP;Plating;도금 장비,P-MET-ECP;P-MET-FILL,N45,구리 배선 도금
+EQ-DEPO-PLASMA,EQ-DEPO,증착,플라즈마 개질 장비,Plasma Modification Tool,Plasma Treatment,P-DEPO,N104,플라즈마 표면 처리
+EQ-THERM,,확산·열처리,열처리 장비,Thermal Processing Tool,Furnace;열처리,P-DIFF,,산화·확산·어닐링
+EQ-THERM-RTP,EQ-THERM,확산·열처리,급속 열처리 장비,Rapid Thermal Processing Tool,RTP;RTA;Laser Anneal,P-DIFF-ANN,N43,수 초 단위 급속 가열
+EQ-THERM-FURN,EQ-THERM,확산·열처리,확산로,Tube Diffusion & Deposition Furnace,Furnace;Vertical Furnace;Batch Furnace,P-DIFF-FURN;P-DIFF-OX,N44,배치형 확산·산화·LPCVD
+EQ-IMP,,이온 주입,이온 주입기,Ion Implanter,Implanter;임플란터,P-IMP,N17,불순물 이온 주입
+EQ-CMP,,CMP,CMP 장비,CMP Tool,Polisher;연마 장비,P-CMP,N86,웨이퍼 평탄화
+EQ-METRO,,계측·검사,공정 제어 장비,Process Control Tool,Metrology;Inspection;MI,P-METRO,N60,계측·검사 전반
+EQ-METRO-WINS,EQ-METRO,계측·검사,웨이퍼 검사 장비,Wafer Inspection Tool,Wafer Inspection,P-METRO-DEF;P-WAF-INS,N61,웨이퍼 결함 검사
+EQ-METRO-DEF,EQ-METRO,계측·검사,결함 검사 장비,Defect Inspection Tool,Defect Inspection,P-METRO-DEF,N67,패턴 결함 검사
+EQ-METRO-REV,EQ-METRO,계측·검사,결함 리뷰 장비,Defect Review Station,Review SEM,P-METRO-REV,N116,결함 이미지 리뷰
+EQ-METRO-FILM,EQ-METRO,계측·검사,박막·형상 계측 장비,Film & Shape Metrology Tool,Ellipsometer;OCD,P-METRO-FILM,N65,두께·형상 측정
+EQ-METRO-CD,EQ-METRO,계측·검사,CD 계측 장비,CD Metrology Tool,CD-SEM,P-METRO-CD,N66,선폭 측정
+EQ-METRO-OVL,EQ-METRO,계측·검사,오버레이 계측 장비,Overlay Metrology Tool,Overlay,P-METRO-OVL,N114,층간 정렬 측정
+EQ-METRO-EBEAM,EQ-METRO,계측·검사,전자빔 계측 장비,E-beam Metrology Tool,E-beam,P-METRO-CD;P-METRO-DEF,N115,전자빔 기반 계측
+EQ-METRO-MON,EQ-METRO,계측·검사,공정 모니터링 장비,Process Monitoring Tool,Monitoring,P-METRO,N64,공정 상태 모니터링
+EQ-HANDLER,,반송,웨이퍼·마스크 반송 장비,Wafer & Photomask Handler,Sorter;EFEM;반송,P-INF-AMHS,N59,웨이퍼·마스크 이송
+EQ-HANDLER-WAF,EQ-HANDLER,반송,웨이퍼 반송 장비,Wafer Handler,Wafer Sorter,P-INF-AMHS,N11,웨이퍼 이송·분류
+EQ-HANDLER-MASK,EQ-HANDLER,반송,포토마스크 반송 장비,Photomask Handler,Reticle Handler,P-PHOTO-MASK,N12,마스크 이송
+EQ-BOND-WAF,,첨단 패키징,웨이퍼 본딩·정렬 장비,Wafer Bonding & Aligning Tool,Wafer Bonder;Hybrid Bonder,P-AP-HB;P-AP-3D,N10,웨이퍼끼리 접합
+EQ-ASSY,,후공정,조립 장비,Assembly Tool,Assembly,P-BE,N119,후공정 조립 전반
+EQ-ASSY-GRIND,EQ-ASSY,후공정,백그라인더,Back Grinder,Grinder;Backgrinder,P-BE-GRIND,,웨이퍼 뒷면 연삭
+EQ-ASSY-DICE,EQ-ASSY,후공정,다이싱 장비,Dicing Tool,Dicing Saw;Laser Dicer;다이서,P-BE-DICE,N71,칩 단위 절단
+EQ-ASSY-BOND,EQ-ASSY,후공정,본딩 장비,Bonding Tool,Bonder,P-BE-ATTACH;P-BE-WIRE;P-BE-FLIP,N72,칩 접합·연결
+EQ-ASSY-DA,EQ-ASSY-BOND,후공정,다이 어태치 장비,Die Attach Tool,Die Bonder;다이 본더,P-BE-ATTACH,N73,칩을 기판에 부착
+EQ-ASSY-WB,EQ-ASSY-BOND,후공정,와이어 본더,Wire Bonder,Wire Bonder,P-BE-WIRE,N74,금속 와이어 연결
+EQ-ASSY-TCB,EQ-ASSY-BOND,첨단 패키징,TC 본더,TC Bonder,TCB;열압착 본더,P-AP-TCB;P-AP-HBM,N75,열압착 칩 적층
+EQ-ASSY-FC,EQ-ASSY-BOND,후공정,플립칩 본더,Flip-chip Bonder,Flip Chip Bonder,P-BE-FLIP,N75,플립칩 접합
+EQ-ASSY-MOLD,EQ-ASSY,후공정,몰딩 장비,Molding Tool,Molding Press;Compression Molding,P-BE-MOLD,N76,수지 봉지
+EQ-ASSY-MARK,EQ-ASSY,후공정,레이저 마킹 장비,Laser Marking Tool,Marker,P-BE-MARK,N76,패키지 표면 마킹
+EQ-ASSY-REFLOW,EQ-ASSY,후공정,리플로우 장비,Reflow Tool,Reflow Oven;리플로우,P-AP-BUMP;P-BE-FLIP,N75,솔더 용융·접합
+EQ-ASSY-INS,EQ-ASSY,후공정,조립 검사 장비,Assembly Inspection Tool,AOI;3D Inspection,P-BE,N70,패키지 외관·3D 검사
+EQ-ASSY-INT,EQ-ASSY,후공정,통합 조립 장비,Integrated Assembly Tool,,P-BE,N77,복합 조립 장비
+EQ-TEST,,테스트,테스트 장비,Test Tool,ATE;Tester,P-BE-TEST,N120,전기적 특성 검사
+EQ-TEST-MEM,EQ-TEST,테스트,메모리 테스터,Memory Tester,Memory ATE,P-BE-TEST,N79,메모리 칩 검사
+EQ-TEST-SOC,EQ-TEST,테스트,SoC 테스터,SoC Tester,SoC ATE;Logic Tester,P-BE-TEST,N80,로직 칩 검사
+EQ-TEST-BI,EQ-TEST,테스트,번인 테스터,Burn-in Tester,Burn-in,P-BE-TEST-BI,N81,고온·고전압 신뢰성 검사
+EQ-TEST-LIN,EQ-TEST,테스트,아날로그·개별소자 테스터,Linear & Discrete Tester,Analog Tester,P-BE-TEST,N82,아날로그·개별소자 검사
+EQ-TEST-HP,EQ-TEST,테스트,핸들러·프로버,Handler & Prober,Test Handler;Prober;프로버;핸들러,P-BE-TEST-PROBE;P-BE-TEST-FT,N83,테스트용 칩·웨이퍼 이송
+EQ-AP,,첨단 패키징,첨단 패키징 공정 장비,Advanced Packaging Fab Tool,Adv. Pkg Tool,P-AP,N109,패키징용 전공정형 장비
+EQ-AP-LITHO,EQ-AP,첨단 패키징,패키징 노광 장비,Lithography Tool (Adv. Pkg.),Mask Aligner;Pkg Stepper,P-AP-RDL;P-AP-BUMP,N127,재배선·범프 패턴
+EQ-AP-DEPO,EQ-AP,첨단 패키징,패키징 증착 장비,Deposition Tool (Adv. Pkg.),Pkg PVD;Pkg CVD,P-AP-RDL;P-AP-TSV,N128,재배선·TSV 증착
+EQ-AP-ECP,EQ-AP,첨단 패키징,패키징 도금 장비,ECP Tool (Adv. Pkg.),Bump Plating,P-AP-BUMP;P-AP-TSV,N113,범프·TSV 도금
+EQ-AP-ETCH,EQ-AP,첨단 패키징,패키징 식각·세정 장비,Etch & Clean Tool (Adv. Pkg.),TSV Etch,P-AP-TSV,N129,TSV 식각·세정
+EQ-AP-CMP,EQ-AP,첨단 패키징,패키징 CMP 장비,CMP Tool (Adv. Pkg.),,P-AP-HB;P-AP-TSV,N124,접합면 평탄화
+EQ-AP-INS,EQ-AP,첨단 패키징,패키징 검사 장비,Inspection Tool (Adv. Pkg.),Bump Inspection,P-AP,N63,범프·접합 검사
+EQ-INF-SCRUB,,공통 인프라,가스 스크러버,Gas Scrubber,Scrubber;Abatement;배기 처리,P-INF-EXH,,배기가스 처리
+EQ-INF-CHILL,,공통 인프라,칠러,Chiller,Chiller;온도 조절기,P-INF-VAC;P-ETCH,,공정 온도 유지용 냉각
+EQ-INF-GAS,,공통 인프라,가스 공급 장치,Gas Supply System,Gas Cabinet;VMB;가스 캐비닛,P-INF-GAS,,특수가스 공급
+EQ-INF-CCSS,,공통 인프라,약액 공급 장치,Chemical Supply System,CCSS;Chemical Delivery,P-INF-CHEM,,약액 공급
+EQ-INF-AMHS,,공통 인프라,반송 자동화 설비,AMHS,OHT;Stocker;AMHS,P-INF-AMHS,,팹 내 웨이퍼 반송
+EQ-INF-FFU,,공통 인프라,클린룸 설비,Cleanroom Equipment,FFU;EFU,P-INF-CLEAN,,청정도 유지

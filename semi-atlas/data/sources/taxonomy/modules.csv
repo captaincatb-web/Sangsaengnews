@@ -1,0 +1,14 @@
+id,name_ko,name_en,aliases,description
+MD-CHAMBER,공정 챔버,Process Chamber,Chamber;챔버,실제 공정이 일어나는 반응 공간
+MD-PLASMA,플라즈마 소스,Plasma Source,Plasma Source;ICP;CCP,플라즈마 생성부
+MD-RF,RF 전력 시스템,RF Power System,RF System;RF,RF 발생·정합·전달
+MD-VACUUM,진공 시스템,Vacuum System,Vacuum,펌프·밸브·게이지
+MD-GAS,가스 공급 시스템,Gas Delivery System,Gas Box;Gas Panel,가스 유량·순도 제어
+MD-WAFERHANDLE,웨이퍼 핸들링 시스템,Wafer Handling System,EFEM;Transfer,웨이퍼 반입·이송
+MD-TEMP,온도 제어 시스템,Temperature Control System,Thermal Control,가열·냉각
+MD-CHEM,약액 공급 시스템,Chemical Delivery System,Chemical Supply,약액 공급·순환
+MD-EXHAUST,배기 시스템,Exhaust System,Exhaust,공정 배기
+MD-OPTICS,광학 시스템,Optical System,Optics,광원·렌즈·미러
+MD-STAGE,스테이지·모션 시스템,Stage & Motion System,Stage;Motion,정밀 위치 제어
+MD-SENSOR,센서·계측 시스템,Sensor & Metrology System,Sensor,상태 감시·측정
+MD-CONTROL,제어 시스템,Control System,Controller;Software,장비 제어·통신

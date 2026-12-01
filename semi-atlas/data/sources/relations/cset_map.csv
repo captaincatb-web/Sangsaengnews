@@ -1,0 +1,108 @@
+cset_id,cset_name,cset_type,target_id,note
+N8,Crystal growing furnaces,tool_resource,EQ-WAF-GROW,
+N9,Crystal machining tools,tool_resource,EQ-WAF-MACH,
+N10,Wafer bonding and aligning tools,tool_resource,EQ-BOND-WAF,
+N11,Wafer handlers,tool_resource,EQ-HANDLER-WAF,
+N12,Photomask handlers,tool_resource,EQ-HANDLER-MASK,
+N17,Ion implanters,tool_resource,EQ-IMP,
+N19,Lithography tools,tool_resource,EQ-LITHO,
+N107,Imprint lithography,tool_resource,EQ-LITHO-NIL,
+N20,EUV lithography tools,tool_resource,EQ-LITHO-EUV,
+N21,ArF dry (DUV) lithography tools,tool_resource,EQ-LITHO-ARF,
+N22,ArF immersion (DUV) lithography tools,tool_resource,EQ-LITHO-ARFI,
+N105,KrF (DUV) lithography tools,tool_resource,EQ-LITHO-KRF,
+N106,i-line lithography tools,tool_resource,EQ-LITHO-ILINE,
+N26,Wafer,material_resource,MT-G-WAFER,수동 지정
+N28,Maskless lithography tools,tool_resource,EQ-LITHO-DW,하위 세부 품목 → 상위 분류
+N29,Mask exposure systems - e-beam,tool_resource,EQ-MASKW,
+N30,Mask exposure systems - laser beam,tool_resource,EQ-MASKW-LASER,
+N108,Direct write systems,tool_resource,EQ-LITHO-DW,
+N31,Photoresists,material_resource,MT-PH-PR,수동 지정
+N32,Resist processing tools,tool_resource,EQ-TRACK,
+N33,Photomasks,material_resource,MT-PH-MASK,
+N36,Deposition tools,tool_resource,EQ-DEPO,
+N138,Other deposition tools (non-IC),tool_resource,,비IC 증착(범위 밖)
+N38,Plasma CVD tools,tool_resource,EQ-DEPO-PECVD,
+N39,Low-pressure CVD tools,tool_resource,EQ-DEPO-LPCVD,
+N40,High-temperature CVD tools,tool_resource,EQ-DEPO-HTCVD,
+N41,Atomic layer deposition tools,tool_resource,EQ-DEPO-ALD,
+N42,Physical vapor deposition tools,tool_resource,EQ-DEPO-PVD,
+N43,Rapid thermal processing tools,tool_resource,EQ-THERM-RTP,
+N44,Tube-based diffusion and deposition tools,tool_resource,EQ-THERM-FURN,
+N45,Electrochemical plating tools,tool_resource,EQ-DEPO-ECP,
+N104,Plasma modification tools,tool_resource,EQ-DEPO-PLASMA,
+N55,Etch and clean tools,tool_resource,EQ-ETCH,수동 지정
+N47,Chemical vapor deposition tools,tool_resource,EQ-DEPO,하위 세부 품목 → 상위 분류
+N48,Dry etching and cleaning tools,tool_resource,EQ-ETCH,하위 세부 품목 → 상위 분류
+N49,Wet etching and cleaning tools,tool_resource,EQ-ETCH-WET,수동 지정
+N103,Dry etch tools,tool_resource,EQ-ETCH,하위 세부 품목 → 상위 분류
+N50,Conductor etching tools,tool_resource,EQ-ETCH-COND,
+N51,Insulator etching tools,tool_resource,EQ-ETCH-DIEL,
+N54,Misc. dry etch tools,tool_resource,EQ-ETCH-MISC,
+N52,Ion milling tools,tool_resource,EQ-ETCH-MILL,
+N53,Dry stripping tools,tool_resource,EQ-ETCH-STRIP,
+N102,Dry clean tools,tool_resource,EQ-CLEAN-DRY,
+N59,Wafer and photomask handlers,tool_resource,EQ-HANDLER,
+N60,Process control tools,tool_resource,EQ-METRO,
+N61,Wafer inspection tools,tool_resource,EQ-METRO-WINS,
+N62,Photomask inspection and repair tools,tool_resource,EQ-MASKINS,
+N63,Inspection tools (adv. pkg.),tool_resource,EQ-AP-INS,
+N64,Process monitoring tools,tool_resource,EQ-METRO-MON,
+N65,"Film, stack, and shape metrology tools",tool_resource,EQ-METRO-FILM,
+N66,Critical dimensions metrology tools,tool_resource,EQ-METRO-CD,
+N67,Defect inspection tools,tool_resource,EQ-METRO-DEF,
+N114,Overlay metrology tools,tool_resource,EQ-METRO-OVL,
+N115,E-beam metrology tools,tool_resource,EQ-METRO-EBEAM,
+N116,Defect review stations,tool_resource,EQ-METRO-REV,
+N70,Assembly inspection tools,tool_resource,EQ-ASSY-INS,
+N71,Dicing tools,tool_resource,EQ-ASSY-DICE,
+N72,Bonding tools,tool_resource,EQ-ASSY-BOND,
+N73,Die attaching tools,tool_resource,EQ-ASSY-DA,
+N131,Die attaching tools for IC,tool_resource,EQ-ASSY-DA,하위 세부 품목 → 상위 분류
+N132,Die attaching tools for non-IC,tool_resource,EQ-ASSY-DA,하위 세부 품목 → 상위 분류
+N74,Wire bonding tools,tool_resource,EQ-ASSY-WB,
+N133,Manual wire bonders,tool_resource,EQ-ASSY-WB,하위 세부 품목 → 상위 분류
+N134,Auto ball bonders for IC,tool_resource,EQ-ASSY-WB,하위 세부 품목 → 상위 분류
+N135,Auto ball bonders for non-IC,tool_resource,EQ-ASSY-WB,하위 세부 품목 → 상위 분류
+N136,Automatic wedge bonders,tool_resource,EQ-ASSY-WB,하위 세부 품목 → 상위 분류
+N137,Wafer level stud bonders,tool_resource,EQ-ASSY-WB,하위 세부 품목 → 상위 분류
+N75,Other interconnect tools,tool_resource,EQ-ASSY,수동 지정
+N76,Packaging tools,tool_resource,EQ-ASSY,수동 지정
+N77,Integrated assembly tools,tool_resource,EQ-ASSY-INT,
+N79,Memory test tools,tool_resource,EQ-TEST-MEM,
+N80,SoC test tools,tool_resource,EQ-TEST-SOC,
+N81,Burn-in test tools,tool_resource,EQ-TEST-BI,
+N82,Linear and discrete testing tools,tool_resource,EQ-TEST-LIN,
+N83,Handlers and probers,tool_resource,EQ-TEST-HP,
+N84,Electronic design automation software,tool_resource,,설계 영역(범위 밖)
+N85,Core intellectual property,material_resource,,설계 영역(범위 밖)
+N86,CMP tools,tool_resource,EQ-CMP,
+N88,Deposition materials,material_resource,MT-G-DEPO,수동 지정
+N90,CMP materials,material_resource,MT-G-CMP,수동 지정
+N91,Electronic gases,material_resource,MT-G-GAS,수동 지정
+N92,Wet chemicals,material_resource,MT-G-WET,수동 지정
+N93,Lead frames,material_resource,MT-PK-LF,
+N94,Bond wires,material_resource,MT-PK-WIRE,
+N95,Ceramic packages,material_resource,MT-PK-CERPKG,
+N96,Substrates,material_resource,MT-PK-SUB,
+N97,Encapsulation resins,material_resource,MT-PK-EMC,수동 지정
+N98,Die attach materials,material_resource,MT-PK-DAF,수동 지정
+N100,Packaging materials,material_resource,MT-G-PKG,수동 지정
+N109,Fabrication tools (for advanced packaging),tool_resource,EQ-AP,
+N101,Dry etching tools (adv. pkg.),tool_resource,EQ-AP-ETCH,하위 세부 품목 → 상위 분류
+N110,CVD tools (adv. pkg.),tool_resource,EQ-AP-DEPO,하위 세부 품목 → 상위 분류
+N111,PVD tools (adv. pkg.),tool_resource,EQ-AP-DEPO,하위 세부 품목 → 상위 분류
+N112,Spin-on deposition tools (adv. pkg.),tool_resource,EQ-AP-DEPO,하위 세부 품목 → 상위 분류
+N113,ECP tools (adv. pkg.),tool_resource,EQ-AP-ECP,
+N122,Resist processing tools (adv. pkg.),tool_resource,EQ-AP-LITHO,하위 세부 품목 → 상위 분류
+N119,Assembly tools,tool_resource,EQ-ASSY,
+N120,Test tools,tool_resource,EQ-TEST,
+N121,ATP materials,material_resource,MT-G-PKG,
+N123,Mask aligners,tool_resource,EQ-AP-LITHO,하위 세부 품목 → 상위 분류
+N124,CMP tools (adv. pkg.),tool_resource,EQ-AP-CMP,
+N125,Single wafer spin & spray systems (adv. pkg.),tool_resource,EQ-AP-ETCH,하위 세부 품목 → 상위 분류
+N126,Process-specific fabrication materials,material_resource,,대응 분류 없음
+N127,Lithography tools (adv. pkg.),tool_resource,EQ-AP-LITHO,
+N128,Deposition tools (adv. pkg.),tool_resource,EQ-AP-DEPO,
+N129,Etch and clean tools (adv. pkg.),tool_resource,EQ-AP-ETCH,
+N130,Direct write systems (adv. pkg.),tool_resource,EQ-AP-LITHO,하위 세부 품목 → 상위 분류

@@ -1,0 +1,9 @@
+date,source_id,action,result,records,note
+2026-12-01,SRC-CSET,GitHub 저장소 clone,성공,inputs 144·providers 403·provision 1300,data/raw/cset
+2026-12-01,SRC-DART,사이트 데이터 재사용,성공,companies.js 327줄·master.js 189행,data/raw/sangsaengnews
+2026-12-01,SRC-SITES,사이트 데이터 재사용,성공,사업장 6529(좌표 4724),data/raw/sangsaengnews/semiconductor-sites.json
+2026-12-01,SRC-SEGMENTS,사이트 데이터 재사용,성공,84개사 분류,CANDIDATE 처리
+2026-12-01,SRC-FTC,ftc.go.kr 접속,실패,0,해외 IP TLS 연결 차단
+2026-11-30,SRC-FTC,korea.kr 보도자료 접속,실패,0,해외 IP TLS 연결 차단
+2026-11-30,SRC-FTC,data.go.kr,실패,0,네트워크 허용 목록 밖
+2026-12-01,SRC-USGS,수집 시도 안 함,보류,0,Phase 3

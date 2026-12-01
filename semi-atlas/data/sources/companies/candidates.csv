@@ -1,0 +1,136 @@
+name_ko,name_en,aliases,country,tracks,cset_provider_id
+원익IPS,Wonik IPS,Wonik,KR,EQ,P263
+세메스,SEMES,,KR,EQ,P73
+유진테크,Eugene Technology,,KR,EQ,P320
+주성엔지니어링,Jusung Engineering,,KR,EQ,P332
+테스,TES,,KR,EQ,P377
+HPSP,HPSP,,KR,EQ,
+브이엠,VM,,KR,EQ,
+케이씨텍,KCTech,KC Tech,KR,EQ;MT,P130
+제우스,Zeus,,KR,EQ,
+AP시스템,AP Systems,,KR,EQ,P120
+예스티,YEST,,KR,EQ,P352
+오로스테크놀로지,Auros Technology,,KR,EQ,P395
+넥스틴,Nextin,,KR,EQ,P399
+파크시스템스,Park Systems,,KR,EQ,P400
+한미반도체,Hanmi Semiconductor,HANMI,KR,EQ,P170
+한화세미텍,Hanwha Semitech,Hanwha Precision Machinery,KR,EQ,P326
+프로텍,PROTEC,,KR,EQ,P161
+이오테크닉스,EO Technics,,KR,EQ,P319
+인텍플러스,Intekplus,,KR,EQ,P362
+고영테크놀러지,Koh Young Technology,고영;Koh Young Tech,KR,EQ,P147
+와이아이케이,YIKC,와이씨;YC,KR,EQ,P353
+엑시콘,Exicon,,KR,EQ,P322
+유니테스트,UniTest,,KR,EQ,P177
+글로벌스탠다드테크놀로지,Global Standard Technology,GST,KR,EQ,
+유니셈,Unisem,,KR,EQ,
+피에스케이,PSK,,KR,EQ,P341
+테크윙,TechWing,,KR,EQ,P349
+세믹스,Semics,,KR,EQ,P342
+디아이,DI,,KR,EQ,P178
+제이티,JT Corp.,,KR,EQ,P331
+참엔지니어링,Charm Engineering,,KR,EQ,P127
+기가레인,GigaLane,,KR,EQ,P126
+탑엔지니어링,Top Engineering,,KR,EQ,P144
+제너셈,Genesem,,KR,EQ,P383
+미래산업,Mirae,,KR,EQ,P387
+코세스,KOSES,,KR,EQ,P168
+,MIRTEC,,KR,EQ,P149
+원익QnC,Wonik QnC,,KR,PT,
+하나머티리얼즈,Hana Materials,,KR,PT,
+티씨케이,TCK,Tokai Carbon Korea,KR,PT,
+월덱스,Worldex,,KR,PT,
+미코세라믹스,Mico Ceramics,,KR,PT,
+코미코,KoMiCo,,KR,PT,
+한솔아이원스,Hansol IONES,아이원스,KR,PT,
+엘오티베큠,LOT Vacuum,,KR,PT,
+로체시스템즈,Rorze Systems,,KR,PT,
+에프에스티,FST,Fine Semitech,KR,PT;MT,
+에스앤에스텍,S&S Tech,,KR,PT;MT,
+리노공업,Leeno Industrial,,KR,PT,
+ISC,ISC,아이에스시,KR,PT,
+티에스이,TSE,,KR,PT,
+샘씨엔에스,SEMCNS,,KR,PT,
+금강쿼츠,Kumkang Quartz,,KR,PT,
+영신쿼츠,Youngshin Quartz,,KR,PT,
+SK실트론,SK Siltron,,KR,MT,P228
+솔브레인,Soulbrain,,KR,MT,
+동진쎄미켐,Dongjin Semichem,Dongjin,KR,MT,P211
+한솔케미칼,Hansol Chemical,,KR,MT,
+SK스페셜티,SK Specialty,SK Materials;SK머티리얼즈,KR,MT,P264
+디엔에프,DNF,,KR,MT,
+덕산테코피아,Duksan Techopia,,KR,MT,
+후성,Foosung,,KR,MT,
+와이씨켐,YC Chem,,KR,MT,
+램테크놀러지,Ram Technology,,KR,MT,
+이엔에프테크놀로지,ENF Technology,,KR,MT,
+원익머트리얼즈,Wonik Materials,,KR,MT,
+삼성전기,Samsung Electro-Mechanics,SEMCO,KR,MT,
+심텍,Simmtech,,KR,MT,
+대덕전자,Daeduck Electronics,,KR,MT,
+해성디에스,Haesung DS,,KR,MT,
+,Applied Materials,AMAT;어플라이드머티어리얼즈,US,EQ,
+,Lam Research,램리서치,US,EQ,
+,Tokyo Electron,TEL;도쿄일렉트론,JP,EQ,
+,ASML,에이에스엠엘,NL,EQ,
+,ASM International,ASMI;ASM,NL,EQ,
+,KLA,KLA-Tencor;케이엘에이,US,EQ,
+,SCREEN Holdings,SCREEN;스크린,JP,EQ,
+,Kokusai Electric,국제엘렉트릭;KOKUSAI,JP,EQ,
+,Ebara,에바라,JP,EQ;PT,
+,Axcelis,Axcelis Technologies,US,EQ,
+,Nikon,니콘,JP,EQ,
+,Canon,캐논,JP,EQ,
+,Hitachi High-Tech,Hitachi High-Technologies;히타치하이테크,JP,EQ,
+,Onto Innovation,온투이노베이션,US,EQ,
+,DISCO,디스코,JP,EQ,
+,BESI,BE Semiconductor Industries,NL,EQ,
+,ASMPT,ASM Pacific Technology;ASM Pacific;ASMPT Limited,SG,EQ,P145
+,TOWA,토와,JP,EQ,
+,Advantest,아드반테스트,JP,EQ,
+,Teradyne,테라다인,US,EQ,
+,ACM Research,,US,EQ,
+,SUSS MicroTec,SUSS,DE,EQ,
+,Advanced Energy,AE,US,PT,
+,MKS Instruments,MKS;엠케이에스,US,PT,
+,HORIBA,호리바,JP,PT,
+,Brooks Instrument,,US,PT,
+,VAT Group,VAT,CH,PT,
+,Edwards,에드워드;Edwards Vacuum,GB,PT,
+,Entegris,엔테그리스,US,PT;MT,
+,Pall,Pall Corporation,US,PT,
+,Kyocera,교세라,JP,PT,
+,NGK Insulators,NGK,JP,PT,
+,CoorsTek,,US,PT,
+,Ferrotec,페로텍,JP,PT,
+,Ultra Clean Holdings,UCT,US,PT,
+,Ichor Systems,Ichor,US,PT,
+,SMC,SMC Corporation,JP,PT,
+,RORZE,로체,JP,PT,
+,Brooks Automation,Azenta,US,PT,
+,ZEISS,Carl Zeiss SMT,DE,PT,
+,TRUMPF,트럼프,DE,PT,
+,Parker Hannifin,Parker,US,PT,
+,Shin-Etsu Chemical,Shin-Etsu;신에츠,JP,MT,
+,SUMCO,섬코,JP,MT,
+,GlobalWafers,,TW,MT,
+,Siltronic,실트로닉,DE,MT,
+,JSR,,JP,MT,
+,Tokyo Ohka Kogyo,TOK,JP,MT,
+,Merck,Merck KGaA;EMD Electronics,DE,MT,
+,Fujimi,Fujimi Incorporated,JP,MT,
+,Air Liquide,에어리퀴드,FR,MT,
+,Linde,린데,GB,MT,
+,Air Products,에어프로덕츠,US,MT,
+,Nippon Sanso Holdings,Taiyo Nippon Sanso,JP,MT,
+,Resonac,Showa Denko,JP,MT,
+,AGC,Asahi Glass,JP,MT,
+,HOYA,Hoya Corporation,JP,MT,P241
+,Mitsubishi Chemical,,JP,MT,
+,JX Advanced Metals,JX Nippon Mining;JX Nippon,JP,MT,P247
+,Materion,,US,MT,
+,Indium Corporation,,US,MT,
+,Ajinomoto,ABF,JP,MT,
+,Ibiden,,JP,MT,
+,Shinko Electric,Shinko,JP,MT,
+,Unimicron,,TW,MT,

@@ -1,0 +1,13 @@
+id,name,name_ko,aliases,description
+TC-HBM,HBM,고대역폭 메모리,High Bandwidth Memory;HBM3E;HBM4,DRAM을 TSV로 수직 적층한 메모리
+TC-EUV,EUV,극자외선 노광,Extreme Ultraviolet,13.5nm 광원 노광 기술
+TC-GAA,GAA,게이트올어라운드,Gate-All-Around;MBCFET;Nanosheet,채널을 게이트가 둘러싸는 트랜지스터
+TC-3DNAND,3D NAND,3D 낸드,V-NAND;3D NAND,수직 적층 낸드 플래시
+TC-ADVPKG,Advanced Packaging,첨단 패키징,Advanced Packaging,칩렛·2.5D·3D 패키징 전반
+TC-HB,Hybrid Bonding,하이브리드 본딩,Cu-Cu Bonding,범프 없는 구리 직접 접합
+TC-TSV,TSV,실리콘 관통 전극,Through Silicon Via,칩 관통 수직 배선
+TC-CHIPLET,Chiplet,칩렛,Chiplet,기능별 다이 분할·집적
+TC-GLASS,Glass Substrate,유리 기판,Glass Core,유리 코어 패키지 기판
+TC-BSPDN,Backside Power Delivery,후면 전력 공급,BSPDN;PowerVia,웨이퍼 뒷면 전력 배선
+TC-HIGHNA,High-NA EUV,하이 NA EUV,High-NA,NA 0.55 EUV 노광
+TC-POWER,Power Semiconductor,전력 반도체,SiC Power;GaN Power,SiC·GaN 전력 소자
