@@ -1,0 +1,28 @@
+.listing-review {
+  margin-block-start: 36px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-margin-top: 20px;
+}
+.listing-review h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: normal; }
+.listing-review > [role="status"] { margin: 12px 0 4px; font-size: 15px; font-weight: 700; }
+.listing-review details { margin-block-start: 12px; }
+.listing-review summary { width: fit-content; cursor: pointer; color: var(--primary); font-weight: 700; }
+.listing-review-scroll { max-height: 28rem; overflow: auto; margin-block-start: 8px; }
+.listing-review-table { width: 100%; border-collapse: collapse; font-size: 14px; overflow-wrap: anywhere; }
+.listing-review-table :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  text-align: start;
+}
+.listing-review-table thead { position: sticky; inset-block-start: 0; background: var(--surface); }
+.listing-review-table small { display: block; color: var(--text-3); font-weight: 400; }
+.listing-review-table td:last-child { color: var(--text-2); }
+
+@media (max-width: 600px) {
+  .listing-review { padding: 12px; }
+  .listing-review-table :is(th, td) { padding-inline: 4px; }
+}
