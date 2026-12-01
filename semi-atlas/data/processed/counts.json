@@ -1,0 +1,56 @@
+{
+  "processes": 86,
+  "equipment_categories": 82,
+  "equipment_models": 0,
+  "modules": 13,
+  "part_categories": 120,
+  "material_categories": 81,
+  "raw_materials": 45,
+  "technologies": 12,
+  "companies": 691,
+  "companies_verified": 327,
+  "companies_reported": 341,
+  "companies_candidate": 23,
+  "facilities": 4724,
+  "facilities_linked": 343,
+  "sites_total": 6529,
+  "relations": 4972,
+  "market_statistics": 1224,
+  "relations_by_type": {
+    "COMPANY_MANUFACTURES_EQUIPMENT": {
+      "REPORTED": 383,
+      "CANDIDATE": 41
+    },
+    "COMPANY_MANUFACTURES_MATERIAL": {
+      "REPORTED": 127,
+      "CANDIDATE": 26
+    },
+    "COMPANY_MANUFACTURES_PART": {
+      "CANDIDATE": 28
+    },
+    "COMPANY_OPERATES_FACILITY": {
+      "REPORTED": 343
+    },
+    "EQUIPMENT_CONTAINS_MODULE": {
+      "GENERAL": 485
+    },
+    "EQUIPMENT_USES_PART_CATEGORY": {
+      "GENERAL": 3043
+    },
+    "MODULE_CONTAINS_PART": {
+      "GENERAL": 110
+    },
+    "PROCESS_USES_EQUIPMENT": {
+      "GENERAL": 104
+    },
+    "PROCESS_USES_MATERIAL": {
+      "GENERAL": 136
+    },
+    "RAW_MATERIAL_FOR_MATERIAL": {
+      "GENERAL": 74
+    },
+    "TECHNOLOGY_USES": {
+      "GENERAL": 72
+    }
+  }
+}

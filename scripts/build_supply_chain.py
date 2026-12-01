@@ -182,6 +182,64 @@ def profiles() -> dict:
     return out
 
 
+ATLAS_DB = ROOT / "semi-atlas" / "public" / "data" / "db.json"
+
+
+def atlas() -> dict | None:
+    """SEMI ATLAS 분류(일반 구성·GENERAL): 장비 → 모듈 → 부품, 원재료 → 소재. semi-atlas 에서 npm run data 로 만든 db.json 을 읽는다"""
+    if not ATLAS_DB.exists():
+        return None
+    db = json.loads(ATLAS_DB.read_text(encoding="utf-8"))
+    name = {x["id"]: x.get("name_ko") or x.get("name") for t in ("processes", "equipment_categories", "modules", "part_categories",
+            "material_categories", "raw_materials") for x in db[t]}
+    parts = {p["id"]: p for p in db["part_categories"]}
+    out_rel = {}
+    for r in db["relations"]:
+        out_rel.setdefault(r["from"], []).append(r)
+    kids = {}
+    for e in db["equipment_categories"]:
+        if e["parent_id"]:
+            kids.setdefault(e["parent_id"], []).append(e)
+
+    def desc(eid):
+        res, stack = [], [eid]
+        while stack:
+            x = stack.pop(); res.append(x); stack += [k["id"] for k in kids.get(x, [])]
+        return res
+
+    eq = []
+    for e in db["equipment_categories"]:
+        if e["parent_id"]:
+            continue
+        ids = desc(e["id"])
+        mods, pts, procs = [], set(), []
+        for i in ids:
+            for r in out_rel.get(i, []):
+                if r["type"] == "EQUIPMENT_CONTAINS_MODULE" and name[r["to"]] not in mods:
+                    mods.append(name[r["to"]])
+                elif r["type"] == "EQUIPMENT_USES_PART_CATEGORY":
+                    pts.add(r["to"])
+        for i in ids:
+            for p in next(x for x in db["equipment_categories"] if x["id"] == i)["process_ids"]:
+                if name[p] not in procs:
+                    procs.append(name[p])
+        groups = {}
+        for p in sorted(pts):
+            g = parts[p]["parent_id"] or p
+            groups.setdefault(g, []).append({"n": name[p], "a": parts[p]["aliases"]})
+        eq.append({"id": e["id"], "ko": e["name_ko"], "en": e["name_en"], "group": e["group"], "fn": e["function"],
+                   "procs": procs[:8], "kids": [k["name_ko"] for k in kids.get(e["id"], [])], "mods": mods,
+                   "parts": [{"g": name[g], "items": v} for g, v in groups.items()]})
+    raw = []
+    for r in db["raw_materials"]:
+        rels = [x for x in out_rel.get(r["id"], []) if x["type"] == "RAW_MATERIAL_FOR_MATERIAL"]
+        if rels:
+            raw.append({"ko": r["name_ko"], "en": r["name_en"], "cat": r["category"], "stage": rels[0].get("stage") or "",
+                        "mats": [name[x["to"]] for x in rels], "note": rels[0].get("note") or ""})
+    c = db["meta"]["counts"]
+    return {"eq": eq, "raw": raw, "counts": {k: c[k] for k in ("processes", "equipment_categories", "modules", "part_categories", "material_categories", "raw_materials")}}
+
+
 def read_cset(folder: Path) -> dict:
     rd = lambda n: list(csv.DictReader(open(folder / f"{n}.csv", encoding="utf-8")))
     inputs = [{"id": r["input_id"], "en": r["input_name"], "ko": KO.get(r["input_name"], r["input_name"]), "type": r["type"],
@@ -217,6 +275,7 @@ def main() -> int:
         "countries": [{"name": a, "desc": b} for a, b in COUNTRIES],
         "sources": [{"name": a, "url": b, "use": c} for a, b, c in SOURCES],
         "refs": [{"name": a, "url": b} for a, b in REFS],
+        "atlas": atlas(),
         "cset": {**cset, "providers": [{**p, "corp": prof.get(re.sub(r"\s", "", p["ko"] or ""), "")} for p in cset["providers"]]},
     }
     OUT.write_text("// scripts/build_supply_chain.py 가 만듭니다. 글로벌 부분: CSET Semiconductor Supply Chain Dataset (CC BY-NC 4.0)\n"

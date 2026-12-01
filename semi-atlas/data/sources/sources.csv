@@ -1,0 +1,11 @@
+id,org,title,url,published,collected,base_year,license,collection,status,note
+SRC-CSET,Georgetown CSET (Emerging Technology Observatory),Semiconductor Supply Chain Dataset,https://github.com/georgetown-cset/eto-supply-chain,2026-10-30,2026-12-01,2025,CC BY-NC 4.0,GitHub 저장소 CSV(commit 98dcb78),OK,기업별 점유율은 TechInsights 자료를 CSET이 분석한 값. 비상업적 이용만 허용
+SRC-DART,금융감독원,OpenDART 기업개황·고유번호,https://opendart.fss.or.kr/,,2026-12-01,,공공데이터(이용약관),소부장 정보 사이트가 DART API로 수집한 기업 목록(companies.js·master.js),OK,기업 식별(법인명·고유번호·종목코드)만 사용
+SRC-SITES,소부장 정보(공개 자료 집계),반도체 사업장 위치 자료,https://captaincatb-web.github.io/Sangsaengnews/semiconductor-map.html,,2026-12-01,,원 출처별 상이(공공누리·CC BY·CC BY-SA·ODbL),semiconductor-sites.json 재사용,OK,원 출처: OpenDART·AIRD 공장등록·EPA FRS·European Semiconductor Atlas·Wikipedia·기업 공식 사업장 안내
+SRC-SEGMENTS,소부장 정보(직접 분류),기업 분석용 분류(segments.js),,,2026-12-01,,내부 분류,사이트 데이터 재사용,OK,공식 근거가 없어 품목 연결은 CANDIDATE
+SRC-SPEC,SEMI ATLAS 명세,국내외 기업 조사 후보 목록,,,2026-12-01,,,사용자 제공 명세 4.6·5.11,OK,조사 후보일 뿐 공급 관계 아님(CANDIDATE)
+SRC-TAXONOMY,SEMI ATLAS,공정·설비·부품·소재 일반 분류,,,2026-12-01,,,수작업 분류(data/sources/taxonomy),OK,일반 공정 지식(GENERAL). 특정 모델·거래 관계 아님
+SRC-KCS,관세청,수출입 무역통계,https://unipass.customs.go.kr/ets/,,,,,API 키 필요,PENDING,Phase 3 예정
+SRC-COMTRADE,UN Comtrade,국가별 무역통계,https://comtradeplus.un.org/,,,,,API 키 필요,PENDING,Phase 3 예정
+SRC-USGS,USGS,Mineral Commodity Summaries,https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries,,,,,수집 예정,PENDING,원자재 생산국 통계(Phase 3)
+SRC-FTC,공정거래위원회,보도자료·의결서,https://www.ftc.go.kr/,,,,,해외 접속 차단(TLS reset),BLOCKED,국내망 또는 공공데이터포털 API 필요

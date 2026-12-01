@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html, body, #root { height: 100%; }
+body { @apply bg-slate-50 text-slate-800 antialiased; font-size: 14px; }
+a { @apply text-blue-700; }
+a:hover { @apply underline; }
+main a:not(.btn) { text-decoration: underline; text-decoration-color: rgb(29 78 216 / 0.35); text-underline-offset: 2px; }
+main a:not(.btn):hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.card { @apply bg-white border border-slate-200 rounded-lg min-w-0; }
+.btn { @apply inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100; }
+.btn-on { @apply bg-navy-900 text-white border-navy-900 hover:bg-navy-800; }
+.input { @apply rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-500; }
+.th { @apply px-3 py-2 text-left text-xs font-semibold text-slate-600 bg-slate-100 border-b border-slate-200 whitespace-nowrap; }
+.td { @apply px-3 py-1.5 border-b border-slate-100 align-top; }
+.h1 { @apply text-xl font-bold text-slate-900; }
+.h2 { @apply text-sm font-semibold text-slate-900; }
+.muted { @apply text-slate-600; }

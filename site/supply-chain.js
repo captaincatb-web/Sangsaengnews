@@ -184,6 +184,53 @@
     select(b.dataset.goto);
     $("sc-global").scrollIntoView({ block: "start" });
   });
+  // ── 장비 구성 해부도 · 원재료 → 소재 (SEMI ATLAS 분류, 일반 구성) ─────────
+  const A = S.atlas;
+  if (A && A.eq && A.eq.length) {
+    $("sc-anatomy").hidden = false;
+    let eqSel = (A.eq.find((e) => e.id === "EQ-ETCH") || A.eq[0]).id;
+    $("sc-eqtabs").innerHTML = A.eq.map((e) => `<button type="button" role="tab" data-eq="${e.id}" aria-selected="${e.id === eqSel}">${esc(e.ko)}</button>`).join("");
+    const hit = (it, t) => t && norm([it.n, ...(it.a || [])].join(" ")).includes(t);
+    function renderEq() {
+      const t = norm($("sc-pq").value);
+      const users = t ? A.eq.filter((e) => e.parts.some((g) => g.items.some((it) => hit(it, t)))) : [];
+      for (const b of $("sc-eqtabs").children) {
+        b.setAttribute("aria-selected", String(b.dataset.eq === eqSel));
+        b.classList.toggle("sc-uses", users.some((u) => u.id === b.dataset.eq));
+      }
+      const e = A.eq.find((x) => x.id === eqSel);
+      const note = t ? `<p class="sc-hit">'${esc($("sc-pq").value)}' 부품이 쓰이는 장비 유형 ${users.length}종: ${users.map((u) => `<button type="button" class="sc-chip" data-eq="${u.id}">${esc(u.ko)}</button>`).join("") || "없음"}</p>` : "";
+      $("sc-anatomy-out").innerHTML = note + `<div class="sc-anat">
+        <div class="sc-anat-head"><h3>${esc(e.ko)} <span>${esc(e.en)}</span></h3><p>${esc(e.fn)}</p>
+          ${e.kids.length ? `<p class="sc-anat-k"><b>세부 장비</b> ${e.kids.map((k) => esc(k)).join(" · ")}</p>` : ""}
+          ${e.procs.length ? `<p class="sc-anat-k"><b>적용 공정</b> ${e.procs.map((k) => esc(k)).join(" · ")}</p>` : ""}</div>
+        <div class="sc-rel"><span>구성 모듈 ${e.mods.length}</span>${chips(e.mods, "")}</div>
+        <div class="sc-anat-grid">${e.parts.map((g) => `<div class="sc-anat-g"><h4>${esc(g.g)} <span>${g.items.length}</span></h4>${g.items.map((it) => `<span class="sc-chip${hit(it, t) ? " sc-on" : ""}" title="${esc((it.a || []).join(", "))}">${esc(it.n)}</span>`).join("")}</div>`).join("")}</div>
+      </div>`;
+    }
+    const pickEq = (ev) => { const b = ev.target.closest("[data-eq]"); if (b) { eqSel = b.dataset.eq; renderEq(); } };
+    $("sc-eqtabs").addEventListener("click", pickEq);
+    $("sc-anatomy-out").addEventListener("click", pickEq);
+    $("sc-pq").addEventListener("input", () => {
+      const t = norm($("sc-pq").value);
+      const first = t && A.eq.find((e) => e.parts.some((g) => g.items.some((it) => hit(it, t))));
+      if (first && !A.eq.find((e) => e.id === eqSel).parts.some((g) => g.items.some((it) => hit(it, t)))) eqSel = first.id;
+      renderEq();
+    });
+    renderEq();
+  }
+  if (A && A.raw && A.raw.length) {
+    $("sc-raw").hidden = false;
+    const renderRaw = () => {
+      const t = norm($("sc-rq").value);
+      const rows = A.raw.filter((r) => !t || norm([r.ko, r.en, r.cat, ...r.mats].join(" ")).includes(t));
+      $("sc-raw-body").innerHTML = rows.map((r) => `<tr><th scope="row">${esc(r.ko)}<br><small>${esc(r.en)}</small></th><td>${esc(r.cat)}</td><td>${esc(r.stage)}${r.note ? `<br><small>${esc(r.note)}</small>` : ""}</td><td>${chips(r.mats, "")}</td></tr>`).join("")
+        || '<tr><td colspan="4">찾는 원재료·소재가 없습니다.</td></tr>';
+    };
+    $("sc-rq").addEventListener("input", renderRaw);
+    renderRaw();
+  }
+
   const q = new URLSearchParams(location.search).get("company");
   if (q) { $("sc-cq").value = q; impact(q); }
 })();

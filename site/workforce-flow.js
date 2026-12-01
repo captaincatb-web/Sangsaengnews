@@ -281,10 +281,20 @@
   function viewFor(name) {
     const path = name && svg.querySelector('path[data-region="' + name + '"]');
     if (!path) return full;
-    const b = path.getBBox(), pad = Math.max(b.width, b.height) * 0.45;
-    let w = b.width + pad * 2, h = b.height + pad * 2;
+    // 고른 시·도 + 오가는 상대 시·도까지 한 화면에 담아야 흐름이 보인다(예: 제주 ↔ 수도권)
+    const pb = path.getBBox();
+    let x0 = pb.x, y0 = pb.y, x1 = pb.x + pb.width, y1 = pb.y + pb.height;
+    for (const f of visibleFlows()) {
+      const other = anchors[f.from === name ? f.to : f.from];
+      if (!other) continue;
+      x0 = Math.min(x0, other.pt[0]); y0 = Math.min(y0, other.pt[1]);
+      x1 = Math.max(x1, other.pt[0]); y1 = Math.max(y1, other.pt[1]);
+    }
+    const bw = x1 - x0, bh = y1 - y0, pad = Math.max(bw, bh) * 0.18 + Math.max(pb.width, pb.height) * 0.2;
+    let w = bw + pad * 2, h = bh + pad * 2;
     if (w / h > full.w / full.h) h = w * full.h / full.w; else w = h * full.w / full.h;
-    return { x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, w, h };
+    if (w >= full.w) return full;
+    return { x: x0 + bw / 2 - w / 2, y: y0 + bh / 2 - h / 2, w, h };
   }
 
   // ── 상호작용 ─────────────────────────────────────────
@@ -303,15 +313,16 @@
     $("slider").value = String(i);
     $("slider").setAttribute("aria-valuetext", state.step.label + " 1년 증감");
     $("tick").textContent = state.step.tick;
-    compute(); render();
+    compute(); refit(); render();
   }
+  function refit() { if (svg && state.selected) setView(viewFor(state.selected)); }
   function setMode(mode) {
     state.mode = mode;
     togglePlay(false);
     for (const b of document.querySelectorAll("[data-wf-mode]")) b.setAttribute("aria-pressed", String(b.dataset.wfMode === mode));
     $("player").hidden = mode === "long" || periods.length < 2;
     $("title-span").textContent = mode === "long" && LONG ? "최근 " + LONG.n + "년 누적" : "1년 증감";
-    compute(); render();
+    compute(); refit(); render();
   }
   // 연도별 합계 막대: 모든 해에 값이 있는 회사만 더해 같은 회사끼리 비교
   function trend() {

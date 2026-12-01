@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""public/data/db.json 무결성 검사. 오류가 있으면 종료 코드 1 (빌드 중단).
+사용: python3 scripts/validate/validate_db.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DB = ROOT / "public" / "data" / "db.json"
+STATUSES = {"VERIFIED", "REPORTED", "GENERAL", "CANDIDATE", "UNKNOWN"}
+PREFIX = {"processes": "P-", "equipment_categories": "EQ-", "modules": "MD-", "part_categories": "PT-",
+          "material_categories": "MT-", "raw_materials": "RM-", "technologies": "TC-", "companies": "CO-",
+          "facilities": "FA-", "sources": "SRC-", "relations": "R-", "equipment_models": "EM-"}
+ENDPOINTS = {
+    "PROCESS_USES_EQUIPMENT": ("P-", "EQ-"), "EQUIPMENT_CONTAINS_MODULE": ("EQ-", "MD-"),
+    "MODULE_CONTAINS_PART": ("MD-", "PT-"), "EQUIPMENT_USES_PART_CATEGORY": ("EQ-", "PT-"),
+    "EQUIPMENT_MODEL_USES_PART": ("EM-", "PT-"), "COMPANY_MANUFACTURES_EQUIPMENT": ("CO-", "EQ-"),
+    "COMPANY_MANUFACTURES_PART": ("CO-", "PT-"), "COMPANY_REPAIRS_PART": ("CO-", "PT-"),
+    "COMPANY_REFURBISHES_PART": ("CO-", "PT-"), "PROCESS_USES_MATERIAL": ("P-", "MT-"),
+    "COMPANY_MANUFACTURES_MATERIAL": ("CO-", "MT-"), "RAW_MATERIAL_FOR_MATERIAL": ("RM-", "MT-"),
+    "COMPANY_SUPPLIES_RAW_MATERIAL": ("CO-", "RM-"), "TECHNOLOGY_USES": ("TC-", None),
+    "COMPANY_SUPPLIES_TO_COMPANY": ("CO-", "CO-"), "COMPANY_OPERATES_FACILITY": ("CO-", "FA-"),
+}
+# 일반 지식(GENERAL)으로만 만들 수 있는 관계와, GENERAL 이면 안 되는 관계
+NEVER_GENERAL = {"COMPANY_SUPPLIES_TO_COMPANY", "EQUIPMENT_MODEL_USES_PART", "COMPANY_MANUFACTURES_EQUIPMENT",
+                 "COMPANY_MANUFACTURES_PART", "COMPANY_MANUFACTURES_MATERIAL"}
+
+
+def main() -> int:
+    db = json.loads(DB.read_text(encoding="utf-8"))
+    errors, warns = [], []
+    ids = {}
+    for table, prefix in PREFIX.items():
+        seen = Counter(r["id"] for r in db[table])
+        for i, n in seen.items():
+            if n > 1:
+                errors.append(f"{table}: 중복 ID {i}")
+            if not i.startswith(prefix):
+                errors.append(f"{table}: 접두 오류 {i}")
+            ids[i] = table
+    src = {s["id"] for s in db["sources"]}
+
+    for table in ("processes", "equipment_categories", "part_categories", "material_categories"):
+        own = {r["id"] for r in db[table]}
+        for r in db[table]:
+            if r.get("parent_id") and r["parent_id"] not in own:
+                errors.append(f"{table}: {r['id']} 상위 {r['parent_id']} 없음")
+    lvl = {p["id"]: p["level"] for p in db["processes"]}
+    for p in db["processes"]:
+        if p["parent_id"] and lvl[p["parent_id"]] != p["level"] - 1:
+            errors.append(f"processes: {p['id']} 단계 불일치")
+        if not 1 <= p["level"] <= 5:
+            errors.append(f"processes: {p['id']} 단계 범위 밖")
+    for e in db["equipment_categories"]:
+        for p in e["process_ids"]:
+            if ids.get(p) != "processes":
+                errors.append(f"equipment {e['id']}: 공정 {p} 없음")
+
+    for r in db["relations"]:
+        t = r["type"]
+        if t not in ENDPOINTS:
+            errors.append(f"{r['id']}: 알 수 없는 관계 {t}")
+            continue
+        if r["status"] not in STATUSES:
+            errors.append(f"{r['id']}: status {r['status']}")
+        if r["source_id"] not in src:
+            errors.append(f"{r['id']}: 출처 {r['source_id']} 없음")
+        if not r.get("checked"):
+            errors.append(f"{r['id']}: 확인일 없음")
+        a, b = ENDPOINTS[t]
+        if not r["from"].startswith(a) or (b and not r["to"].startswith(b)):
+            errors.append(f"{r['id']}: {t} 끝점 형식 {r['from']}→{r['to']}")
+        for end in (r["from"], r["to"]):
+            if end not in ids:
+                errors.append(f"{r['id']}: 없는 ID {end}")
+        if t in NEVER_GENERAL and r["status"] == "GENERAL":
+            errors.append(f"{r['id']}: {t} 는 GENERAL 로 만들 수 없음")
+        if t == "COMPANY_SUPPLIES_TO_COMPANY" and r["status"] not in ("VERIFIED", "REPORTED"):
+            errors.append(f"{r['id']}: 기업 간 거래는 VERIFIED/REPORTED 근거 필요")
+        if r.get("share") is not None and not 0 <= r["share"] <= 100:
+            errors.append(f"{r['id']}: 점유율 범위 밖")
+
+    for m in db["market_statistics"]:
+        if m["share"] is not None and not 0 <= m["share"] <= 100:
+            errors.append(f"{m['id']}: 점유율 범위 밖 {m['share']}")
+        if m["source_id"] not in src:
+            errors.append(f"{m['id']}: 출처 없음")
+    for c in db["companies"]:
+        if not (c["name_ko"] or c["name_en"]):
+            errors.append(f"{c['id']}: 기업명 없음")
+        if c["identity_status"] not in STATUSES:
+            errors.append(f"{c['id']}: identity_status")
+        if not c["source_ids"]:
+            errors.append(f"{c['id']}: 출처 없음")
+        for s in c["source_ids"]:
+            if s not in src:
+                errors.append(f"{c['id']}: 출처 {s} 없음")
+    for f in db["facilities"]:
+        if not (-90 <= f["lat"] <= 90 and -180 <= f["lng"] <= 180):
+            errors.append(f"{f['id']}: 좌표 범위 밖")
+        if f["company_id"] and ids.get(f["company_id"]) != "companies":
+            errors.append(f"{f['id']}: 기업 {f['company_id']} 없음")
+    for m in db["equipment_models"]:
+        if not m.get("source_url"):
+            errors.append(f"{m['id']}: 모델은 공식 출처 URL 필수")
+    text = DB.read_text(encoding="utf-8")
+    if '"SAMPLE"' in text:
+        errors.append("SAMPLE 데이터가 실제 DB에 섞임")
+    if not any("ESC" in p["aliases"] for p in db["part_categories"]):
+        warns.append("정전척 별칭(ESC) 없음")
+
+    for w in warns:
+        print("경고:", w)
+    for e in errors[:50]:
+        print("오류:", e)
+    print(f"검사 완료: 오류 {len(errors)} · 경고 {len(warns)} · 관계 {len(db['relations'])} · 기업 {len(db['companies'])}")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

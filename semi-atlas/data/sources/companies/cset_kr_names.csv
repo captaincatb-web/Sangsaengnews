@@ -1,0 +1,8 @@
+cset_provider_id,name_ko,note
+P35,삼성전자,CSET 'Samsung'
+P55,SK하이닉스,
+P288,LG,CSET 'LG' — 계열사 특정 불가
+P167,,CSET 'SSP' — 국문 법인 미확인
+P356,,CSET 'BLUE Engineering' — 국문 법인 미확인
+P365,,CSET 'STATEC' — 국문 법인 미확인
+P379,,CSET 'SAEJONG IND' — 국문 법인 미확인

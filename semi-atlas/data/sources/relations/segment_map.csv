@@ -1,0 +1,33 @@
+segment,detail,target_ids,note
+장비,증착·열처리,EQ-DEPO;EQ-THERM,
+장비,검사·테스트,EQ-METRO;EQ-TEST,
+장비,온도제어·가스처리,EQ-INF-CHILL;EQ-INF-SCRUB,
+장비,진공·펌프,PT-G-VAC,진공 펌프는 부품 분류로 연결
+장비,레이저·후공정,EQ-ASSY,
+장비,클린룸·유틸리티,EQ-INF-FFU,
+장비,케미칼 공급장치,EQ-INF-CCSS,
+장비,세정·CMP,EQ-CMP;EQ-CLEAN-SCR,
+장비,식각·세정,EQ-ETCH,
+장비,디스플레이 장비,,반도체 분류 대응 없음
+장비,설비,,세부 미상
+장비,중고장비 유통,,유통
+부품,쿼츠·세라믹,PT-G-QUARTZ;PT-G-CERAMIC,
+부품,프로브카드·소켓,PT-CT-PROBE;PT-CT-SOCKET,
+부품,테스트 소켓,PT-CT-SOCKET,
+부품,다이아몬드 공구,PT-CC-COND,다이아몬드 컨디셔너 등
+부품,세정·코팅,PT-SV-CLEAN;PT-SV-COAT,
+부품,정밀 가공,PT-G-CHAMBER,
+부품,플라즈마·전원,PT-G-RF,
+부품,실리콘·SiC 소모품,PT-G-SIC,
+부품,히터·ESC,PT-CH-HEATER;PT-CH-ESC,
+부품,반도체 유통,,유통
+부품,구매대행·유통,,유통
+소재,케미칼,MT-G-WET,
+소재,가스,MT-G-GAS,
+소재,패키지 기판·PCB,MT-PK-SUB,
+소재,펠리클·마스크,MT-PH-PELL;MT-PH-MASK,
+소재,전구체,MT-DP-PREC,
+소재,웨이퍼,MT-G-WAFER,
+소재,패키징 소재,MT-G-PKG,
+소재,CMP 슬러리,MT-CM-SLURRY,
+소재,클린룸 소모품,,
