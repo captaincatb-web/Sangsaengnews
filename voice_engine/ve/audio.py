@@ -14,7 +14,9 @@ SR = 44100
 def _ff(*args: str) -> subprocess.CompletedProcess:
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg가 없습니다(apt install ffmpeg)")
-    return subprocess.run(["ffmpeg", "-hide_banner", "-y", *args], capture_output=True, text=True, check=False)
+    # ffmpeg 출력은 UTF-8(윈도우 기본 cp949로 읽으면 한글 경로에서 깨짐)
+    return subprocess.run(["ffmpeg", "-hide_banner", "-y", *args], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", check=False)
 
 
 def to_pcm_wav(src: Path, dst: Path) -> Path:

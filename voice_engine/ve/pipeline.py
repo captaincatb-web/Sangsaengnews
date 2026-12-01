@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import shutil
 import tempfile
@@ -9,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import audio
-from .engines import EngineUnavailable, GenerationBlocked, get_engine
+from .engines import EngineUnavailable, GenerationBlocked, SynthResult, get_engine
 from .settings import SAMPLES, Line, Pauses, VoiceSettings, default_settings, load_config, pause_before
 
 
@@ -55,9 +56,20 @@ def render(job: Job, lines: list[Line], out_dir: Path = SAMPLES, pauses: Pauses 
             s = line_settings(job, line)
             ctx = {"previous_text": lines[i - 1].text if i else None,
                    "next_text": lines[i + 1].text if i + 1 < len(lines) else None}
-            r = eng.synth(line.text, job.voice, s, work / f"{i:02d}.wav", ctx)
-            if not r.path.exists() or audio.duration(r.path) <= 0.05:
-                raise EngineUnavailable(f"{i + 1}번 문장 오디오가 비어 있음")
+            # 문장 단위 캐시: 뒤 단계에서 실패해도 같은 문장을 다시 요청(과금)하지 않는다
+            key = hashlib.sha1(json.dumps([job.engine, job.voice, line.text, s.as_dict(),
+                                           ctx if s.emotion == "smart" else None],
+                                          ensure_ascii=False).encode()).hexdigest()[:16]
+            cached = out_dir / ".cache" / f"{key}.wav"
+            if cached.exists():
+                shutil.copy(cached, work / f"{i:02d}.wav")
+                r = SynthResult(work / f"{i:02d}.wav", {"cached": cached.name})
+            else:
+                r = eng.synth(line.text, job.voice, s, work / f"{i:02d}.wav", ctx)
+                if not r.path.exists() or audio.duration(r.path) <= 0.05:
+                    raise EngineUnavailable(f"{i + 1}번 문장 오디오가 비어 있음")
+                cached.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(r.path, cached)
             clips.append(r.path)
             gaps.append(pause_before(lines, i, pauses))
             rec["lines"].append({"text": line.text, "settings": s.as_dict(), "applied": r.applied,

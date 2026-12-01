@@ -134,3 +134,12 @@ def test_make_voice_cli(mock, monkeypatch):
     assert make_voice.main() == 0
     assert (tmp / "o" / "s.wav").exists() and (tmp / "o" / "s.mp3").exists()
     assert [b["prompt"]["emotion_preset"] for b in st.requests] == ["normal", "toneup"]
+
+
+def test_line_cache_avoids_second_charge(mock):
+    st, eng, cfg, tmp = mock
+    job = Job("T07", "x", "typecast", "필재", VoiceSettings())
+    assert render(job, LINES[:2], tmp / "out", engine=eng, cfg=cfg)["status"] == "ok"
+    n = len(st.requests)
+    rec = render(job, LINES[:2], tmp / "out", engine=eng, cfg=cfg)
+    assert rec["status"] == "ok" and len(st.requests) == n and rec["credits"] == 0
