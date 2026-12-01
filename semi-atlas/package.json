@@ -1,7 +1,7 @@
 {
   "name": "semi-atlas",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "data": "python3 scripts/import/build_db.py && node scripts/import/build_geo.mjs",
