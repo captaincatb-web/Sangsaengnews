@@ -31,6 +31,7 @@ REVIEW = ROOT / "data" / "review" / "dart-product-check.csv"
 API = "https://opendart.fss.or.kr/api/{}"
 KEY = os.environ.get("DART_API_KEY", "")
 TODAY = date.today().isoformat()
+CACHE = Path(os.environ.get("DART_CACHE", "/tmp/dart-business-sections"))  # 받은 '사업의 내용' 구간 캐시(재실행 시 이어서)
 # 너무 흔해서 오인할 수 있는 단어는 검색어에서 뺀다
 STOP = {"pump", "filter", "valve", "tank", "nozzle", "ring", "gas", "wafer", "chemical", "parts", "부품", "장비", "가스", "소재", "ti", "esc"}
 
@@ -66,6 +67,16 @@ def latest_annual(corp: str) -> dict | None:
 
 
 def business_section(rcept_no: str) -> str | None:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    cf = CACHE / f"{rcept_no}.txt"
+    if cf.exists():
+        return cf.read_text(encoding="utf-8") or None
+    sec = _business_section(rcept_no)
+    cf.write_text(sec or "", encoding="utf-8")
+    return sec
+
+
+def _business_section(rcept_no: str) -> str | None:
     r = get("document.xml", rcept_no=rcept_no)
     if r is None or not r.content.startswith(b"PK"):
         return None
@@ -117,6 +128,7 @@ def find(text: str, words: list[str]):
 
 
 def main() -> int:
+    sys.stdout.reconfigure(line_buffering=True)
     if not KEY:
         print("DART_API_KEY 없음 — SKIPPED")
         return 0
