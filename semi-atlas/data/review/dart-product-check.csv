@@ -1,0 +1,96 @@
+﻿company,dart_corp,type,item_id,result,keyword,rcept_no,report,snippet,review
+케이씨텍,01261893,COMPANY_MANUFACTURES_MATERIAL,MT-CM-SLURRY,확인,Slurry,20260313001174,사업보고서 (2025.12),"Wet Station, APP, CO2 Cleaner, Coater가 있습니다. 그리고 소재는 Ceria Slurry, Silica Slurry, Zirconia, Hollow Silica가 있습니다. 보고 부문에 대한 매출",채택
+프로텍,00325112,COMPANY_MANUFACTURES_EQUIPMENT,EQ-ASSY,확인,Wire Bonder,20260319000272,사업보고서 (2025.12),"것으로 보고 있습니다. 따라서 반도체 조립을 위한 Lead Frame, BGA 등 기초소자, 반도체 조립용 Wire Bonder 나 Die Bonder 그리고 Dispenser 등의 장비산업 분야는 사업의 특성상 이러한 반도체 Pack",제외: 업계 일반 설명(자사 제품 아님)
+코세스,00365934,COMPANY_MANUFACTURES_EQUIPMENT,EQ-ASSY,본문에 품목 이름 없음,,20260323001563,사업보고서 (2025.12),,
+디아이,00118275,COMPANY_MANUFACTURES_EQUIPMENT,EQ-METRO,확인,Monitoring,20260605000334,[기재정정]사업보고서 (2025.12),Level Burn-In Tester (WLBI) Multi Flexibility Tester (MFT) Monitoring Burn-In Tester (MBT) Test Burn-In Tester (TBT) Logic Burn-I,제외: Monitoring Burn-In Tester는 테스트 장비(계측 아님)
+디아이,00118275,COMPANY_MANUFACTURES_EQUIPMENT,EQ-TEST,확인,Burn-in Tester,20260605000334,[기재정정]사업보고서 (2025.12),"제42회 무역의 날 $2,000만불 수출탑 수상전자수출 $1,000억불 달성 기념행사 산자부장관 공로패 수상Burn-In Tester 산자부 세계일류상품 선정LDI 사업부문 영업양도 (2006.10.16 이사회 결의)장 일선 부사장 대표이사",채택
+동진쎄미켐,00118804,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,확인,Wet Chemical,20260319000264,사업보고서 (2025.12),"resist), 반사방지막(BARC), SOC(Spin-on-carbon), 연마제(CMP Slurry), Wet Chemical, Colored Resist, Organic Insulating Layer, Column Spacer 등으",채택
+원익IPS,01135941,COMPANY_MANUFACTURES_EQUIPMENT,EQ-DEPO,확인,ALD 장비,20260316001453,사업보고서 (2025.12),규 ALD Precursor 개발 완료(2024년 4분기) 26 차세대 상용 메모리 신규 물질 증착을 위한 ALD 장비 개발 완료(2024년 4분기) 27 차세대 상용 메모리용 신소재 증착용 ALD 개발 완료(2024년 4분기,채택
+원익IPS,01135941,COMPANY_MANUFACTURES_EQUIPMENT,EQ-THERM,확인,Furnace,20260316001453,사업보고서 (2025.12),"ion Thermal System 등 Display 제조용 장비 Dry Etcher, PECVD, LTPS Furnace, PI Curing 등 Solar Cell 제조용 장비 RIE Etcher 등 나. 매출 현황 (1) 연결",제외: 디스플레이용 LTPS Furnace
+이오테크닉스,00246417,COMPANY_MANUFACTURES_EQUIPMENT,EQ-ASSY,확인,3D Inspection,20260323001573,사업보고서 (2025.12),"Laser 응용 분야는 고집적 반도체 제작에 필요한 레이저Lithography, 레이저Repair, 레이저3D Inspection, 레이저Marking, 레이저Cutting, 레이저Trimming, 레이저Drilling, 레이저Clean",제외: 레이저 응용 분야 나열(조립 장비 특정 불가)
+유진테크,00531014,COMPANY_MANUFACTURES_EQUIPMENT,EQ-DEPO,확인,Plasma Treatment,20260319000837,사업보고서 (2025.12),"ure Chemical Vapor Deposition) System인BlueJay™가 있습니다. 이 외에도 Plasma Treatment System인 Albatross™을 개발하여 국내 소자업체에 공급하였으며, Batch type ALD(At",채택
+유진테크,00531014,COMPANY_MANUFACTURES_EQUIPMENT,EQ-THERM,확인,Batch Furnace,20260319000837,사업보고서 (2025.12),석사 -주성엔지니어링 - SEG (Selective Epitaxial Growth) 장비 개발 - Mini Batch Furnace 장비 개발 이사 이상돈 R&D -부경대학교 기계설계 학사 -주성엔지니어링 -ASM -Thermal ALD장,제외: 임원 경력 소개 문장
+제이티,00365457,COMPANY_MANUFACTURES_EQUIPMENT,EQ-METRO,확인,Inspection,20260319001329,사업보고서 (2025.12),Merge SSD Module Memory Module LED Probe LED Sorter Vision Inspection Auto Vision Inspection Pick & Place Handler Automation Gant,제외: 모듈·LED Vision Inspection(웨이퍼 계측 아님)
+제이티,00365457,COMPANY_MANUFACTURES_EQUIPMENT,EQ-TEST,확인,Test Handler,20260319001329,사업보고서 (2025.12),"1. 사업의 개요 당사는 반도체 검사 장비 전문 제조 기업입니다. 구분 사업의 내용 주요고객 반도체검사장비 Test Handler, Burn-In Sorter, LSI Test Handler,비메모리 Test Hander 등 삼성전자,",채택
+피에스케이,01365825,COMPANY_MANUFACTURES_EQUIPMENT,EQ-ETCH,본문에 품목 이름 없음,,20260323000017,사업보고서 (2025.12),,
+예스티,00530556,COMPANY_MANUFACTURES_EQUIPMENT,EQ-DEPO,본문에 품목 이름 없음,,20260317000873,사업보고서 (2025.12),,
+예스티,00530556,COMPANY_MANUFACTURES_EQUIPMENT,EQ-THERM,확인,열처리 장비,20260317000873,사업보고서 (2025.12),"시장을 넘어 대만, 일본, 중국 등 해외 시장으로의 수출을 확대하고 있으며, 글로벌 반도체 시장 내 가압, 열처리 장비 전문 기업으로서의 경쟁력 강화를 위해 지속적인 기술투자와 현지화 전략을 병행하고 있습니다. 1-2. 주력장",채택
+와이아이케이,01109539,COMPANY_MANUFACTURES_EQUIPMENT,EQ-METRO,확인,웨이퍼 검사 장비,20260318001246,사업보고서 (2025.12),"므로 꾸준한 연구개발을 통하여 품질을 향상시켜 고객으로부터 신뢰를얻을 수 있어야 합니다. 반도체 장비 중, 웨이퍼 검사 장비 부분에서는 당사 외에 미국의 Teradyne, 일본의 Advantest에 국한되어 치열한 경쟁을 하고 있으",제외: 웨이퍼 테스트 장비 문맥(계측 아님)
+와이아이케이,01109539,COMPANY_MANUFACTURES_EQUIPMENT,EQ-TEST,확인,Memory Tester,20260318001246,사업보고서 (2025.12),"출하를 통하여 고객사 양산에 기여하고 있습니다. 2024년 하반기부터는 신규 장비가 출하되었으며, 차세대 Memory Tester 신규 장비 개발에도 박차를 가하고 있습니다. (2) 사업의 내용 및 전망 (가) 삼성전자 Memory向 사",채택
+테스,00524421,COMPANY_MANUFACTURES_EQUIPMENT,EQ-DEPO,본문에 품목 이름 없음,,20260313000585,사업보고서 (2025.12),,
+테스,00524421,COMPANY_MANUFACTURES_EQUIPMENT,EQ-THERM,본문에 품목 이름 없음,,20260313000585,사업보고서 (2025.12),,
+글로벌스탠다드테크놀로지,00540863,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-CHILL,확인,Chiller,20260318001383,사업보고서 (2025.12),r와 반도체 및 디스플레이 제조 공정상 안정적인 온도유지를 제공함으로써 공정효율을 개선하는 온도조절 장비인 Chiller 제조를 주요사업으로 영위하고 있습니다. 당사는 11개의 종속회사와 4개의 관계기업을 포함하여 15개의 계열,채택
+글로벌스탠다드테크놀로지,00540863,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-SCRUB,확인,Scrubber,20260318001383,사업보고서 (2025.12),업의 개요 당사는 반도체 및 디스플레이 제조공정 등에서 사용후 배출되는 유해가스를 정화 하는 가스정화장비인 Scrubber와 반도체 및 디스플레이 제조 공정상 안정적인 온도유지를 제공함으로써 공정효율을 개선하는 온도조절 장비인 C,채택
+유니셈,00260569,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-CHILL,본문에 품목 이름 없음,,20260313001168,사업보고서 (2025.12),,
+유니셈,00260569,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-SCRUB,본문에 품목 이름 없음,,20260313001168,사업보고서 (2025.12),,
+원익QnC,00468374,COMPANY_MANUFACTURES_PART,PT-G-QUARTZ,확인,Quartz,20260323001246,사업보고서 (2025.12),"TER, SAGGER 램프 디스플레이 Excimer UV Lamp 세정및코팅 반도체세정 Diffusion: Quartz, SiCIon Implantation : Source head,Manipulator,Bushing,Phot",채택
+원익QnC,00468374,COMPANY_MANUFACTURES_PART,PT-G-CERAMIC,확인,AlN Heater,20260323001246,사업보고서 (2025.12),) 코팅 기술 공동 개발 및 특허 출원(고객사(S社)-원익큐엔씨) 2024 ECO-PLUS 세정기술 양산화(AlN Heater) 2025 ECO-PLUS 세정기술 양산화(ESC) 2025 ALD 코팅기술 양산화 램프 2008 디스플레,제외: 세정 기술 문맥(제조 근거 아님)
+하나머티리얼즈,00660750,COMPANY_MANUFACTURES_PART,PT-G-SIC,확인,Silicon Ring,20260313001351,사업보고서 (2025.12),a가 Wafer에 균일하게 퍼지도록 안내해주는 역할과 하부의 ESC(정전척)을 보호하는 반도체 부품입니다. Silicon Ring 및 Electrode는 소모성 부품으로 Etching 공정의 식각 비율에 영향을 미쳐 반도체 소자의 수율을,채택
+코미코,00997812,COMPANY_MANUFACTURES_PART,PT-SV-CLEAN,확인,부품 세정,20260323001516,사업보고서 (2025.12),"하고 있습니다.2) 연구개발 담당 조직 연구소명 위치 연구내용 기술연구소 경기도 안성시 반도체 공정용 장비 부품 세정, 코팅 개발 3) 연구개발인력 구성 구분 박사 석사 학사 기타 합계 인원수 3 30 51 7 91 4) 연",채택
+코미코,00997812,COMPANY_MANUFACTURES_PART,PT-SV-COAT,확인,Coating,20260323001516,사업보고서 (2025.12),"하였습니다. (3) 주요 원재료 매입처에 관한 사항 법인명 매입유형 주요 매입처 KoMiCo Anseong Coating Powder 외 (주)미코 외 기타 서전기업, 가스켐테크놀로지 외 KoMiCo Austin Coating",제외: 원재료 매입처 문장
+엘오티베큠,00484682,COMPANY_MANUFACTURES_PART,PT-G-VAC,확인,터보 분자 펌프,20260323001326,사업보고서 (2025.12),금 초고진공 펌프내열 블레이드 부품 제조기술 개발 내열/고강도 2xxx계열 알루미늄 고품질 대형 소재 기반 터보 분자 펌프용 블레이드 자체 개발을 통한 기술 경쟁력 확보 7. 기타 참고사항 가. 시장의 여건 및 영업의 개황 1),제외: 연구개발 문장(공식 홈페이지로 별도 검증됨)
+에프에스티,00223434,COMPANY_MANUFACTURES_MATERIAL,MT-PH-PELL,확인,Pellicle,20260318001663,사업보고서 (2025.12),실적 구분 연구기관 연구과제명 연구결과 및 기대효과 펠리클 당사 기술연구소 EUV 펠리클 개발 - CNT Pellicle 고객사 Qual 평가 및 글로벌 장비사 HVM Certification 진행 중 펠리클사업부 개발팀 차세대,채택
+에프에스티,00223434,COMPANY_MANUFACTURES_MATERIAL,MT-PH-MASK,확인,포토마스크,20260318001663,사업보고서 (2025.12),부문의 구분 - 펠리클사업부＊반도체 펠리클 - 반도체 제조시 노광(Photolithography) 공정에서 포토마스크 (Ph otomask)를 이물질로부터 보호하기 위해 사용되는 부품의 제조 및 판매를 주요 사업으로 영위하고,제외: 펠리클 설명 속 포토마스크 언급
+에스앤에스텍,00411048,COMPANY_MANUFACTURES_MATERIAL,MT-PH-PELL,본문에 품목 이름 없음,,20260316000487,사업보고서 (2025.12),,
+에스앤에스텍,00411048,COMPANY_MANUFACTURES_MATERIAL,MT-PH-MASK,본문에 품목 이름 없음,,20260316000487,사업보고서 (2025.12),,
+ISC,00572905,COMPANY_MANUFACTURES_PART,PT-CT-SOCKET,확인,Test Socket,20260318000018,사업보고서 (2025.12),"2) 주요 제품의 매출 비중 (단위: 백만원, %) 구분 매출유형 품목 주요상품 등 매출액 비율 제조 제품 Test Socket 등 iSC 등 165,932 75.4% 제조 상품 Test 부품류 등 iSC 등 51,598 23.4% 제",채택
+티에스이,00372226,COMPANY_MANUFACTURES_PART,PT-CT-PROBE,확인,Probe Card,20260318000738,사업보고서 (2025.12),"업부문별 주요 제품] (단위 : 천원, %) 부문명 주요 제품 및 서비스 유형 매출액 비중 반도체 검사장비 Probe Card, Interface Board, Test Socket, OLED Test 장비/장치 제조 302,356,8",채택
+티에스이,00372226,COMPANY_MANUFACTURES_PART,PT-CT-SOCKET,확인,Test Socket,20260318000738,사업보고서 (2025.12),"주요 제품 및 서비스 유형 매출액 비중 반도체 검사장비 Probe Card, Interface Board, Test Socket, OLED Test 장비/장치 제조 302,356,801 70.5 전자제품 검사장치 Contact Prob",채택
+금강쿼츠,00321578,COMPANY_MANUFACTURES_PART,PT-G-QUARTZ,사업보고서 없음(비상장·외감 등),,,,,
+금강쿼츠,00321578,COMPANY_MANUFACTURES_PART,PT-G-CERAMIC,사업보고서 없음(비상장·외감 등),,,,,
+영신쿼츠,00140894,COMPANY_MANUFACTURES_PART,PT-G-QUARTZ,사업보고서 없음(비상장·외감 등),,,,,
+영신쿼츠,00140894,COMPANY_MANUFACTURES_PART,PT-G-CERAMIC,사업보고서 없음(비상장·외감 등),,,,,
+솔브레인,01489648,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,확인,H3PO4,20260316001567,사업보고서 (2025.12),"주요 원재료 등의 현황 (단위 : 백만원/%) 사업부문 매입유형 품목 매입액 비율 비고 반도체 원재료/상품 H3PO4 외 291,801 76.4% 솔브레인라사 외 디스플레이 원재료/상품 유기재료 외 46,834 12.3% 엠",제외: 원재료 매입 내역
+한솔케미칼,00140955,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,확인,과산화수소,20260318001424,사업보고서 (2025.12),7년 12월 회사 신용등급 상향(A- → A0) 2018년 6월 전자소재 생산동 증축 2018년 7월 울산 과산화수소 농축공장 증설 2019년 2월 전주 과산화수소 공장 증설 2019년 10월 (주)솔머티리얼즈 설립 2020,채택
+디엔에프,00569691,COMPANY_MANUFACTURES_MATERIAL,MT-DP-PREC,확인,High-k,20260318001118,사업보고서 (2025.12),"rning Technology) 재료, Capacitor 유전막 및 Metal Gate 절연막으로 사용되는 High-k 재료, 저온 공정용 SiO/SiN 재료, 웨이퍼 패터닝 시 PR 보조역할을 하는 Hardmask용 ACL(",채택
+후성,00595191,COMPANY_MANUFACTURES_MATERIAL,MT-G-GAS,확인,육불화부타디엔,20260318001491,사업보고서 (2025.12),"글로벌 경쟁력을 갖춘 사업입니다. 現 2차전지 전해질(육불화인산리튬 : LiPF6) 및 반도체용 특수가스(육불화부타디엔 : C4F6)를 생산하는 국내 유일 제조업체로, 오랜 노하우와 높은 기술력을 통해 국내에서의 선도적 위치를",채택
+이엔에프테크놀로지,00530185,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,확인,Stripper,20260316000534,사업보고서 (2025.12),"원) 사업부문 품 목 매출유형 구분 2025년 2024년 2023년 반도체/디스플레이전자재료 Thinner,Stripper,Developer,Etchant 등 제품 내수 416,589,167 369,986,629 346,611,4",채택
+원익머트리얼즈,00623661,COMPANY_MANUFACTURES_MATERIAL,MT-G-GAS,확인,Silane,20260318000451,사업보고서 (2025.12),4.78% 5.58% 2.66% 라. 연구개발 실적 NO 연구과제 기대효과 연구기관 비고 1 Higher silane 합성 기술 개발 고농도의 Disilane을 비롯한 Trisilane 합성 기술 개발촉매에 의한 합성기술 원,제외: 연구개발 과제 문장
+심텍,01095722,COMPANY_MANUFACTURES_MATERIAL,MT-PK-SUB,확인,Package Substrate,20260317000641,사업보고서 (2025.12),"아울러, 메모리향 위주의 제품에서 FC-CSP, SiP모듈 등 고부가가치 System IC향 제품의 높은 Package Substrate분야로의 고객확보 및 매출확대를 추진하고 있습니다. 나. 주요 제품 및 매출현황- 당사의 주요 제품군으로는",채택
+대덕전자,01478712,COMPANY_MANUFACTURES_MATERIAL,MT-PK-SUB,본문에 품목 이름 없음,,20260318001514,사업보고서 (2025.12),,
+해성디에스,01032413,COMPANY_MANUFACTURES_MATERIAL,MT-PK-SUB,확인,Package Substrate,20260318001527,사업보고서 (2025.12),는 반도체 후공정사업 업체입니다. 이러한 반도체 Substrate는 사용되는 원재료 등에 따라 리드프레임과 Package Substrate로 구분할 수 있습니다. 반도체 재료산업의 최전방 산업인 전자제품 시장은 세계 경기 흐름에 따라 호황과 불황,채택
+국제엘렉트릭코리아,00218052,COMPANY_MANUFACTURES_EQUIPMENT,EQ-DEPO,사업보고서 없음(비상장·외감 등),,,,,
+국제엘렉트릭코리아,00218052,COMPANY_MANUFACTURES_EQUIPMENT,EQ-THERM,사업보고서 없음(비상장·외감 등),,,,,
+버슘머트리얼즈한양기공,00162285,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-CHILL,사업보고서 없음(비상장·외감 등),,,,,
+버슘머트리얼즈한양기공,00162285,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-SCRUB,사업보고서 없음(비상장·외감 등),,,,,
+신성이엔지,00136271,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-FFU,본문에 품목 이름 없음,,20260318000940,사업보고서 (2025.12),,
+에드워드코리아,00203874,COMPANY_MANUFACTURES_PART,PT-G-VAC,사업보고서 없음(비상장·외감 등),,,,,
+에스티아이,00298340,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-CCSS,본문에 품목 이름 없음,,20260312000432,[첨부추가]사업보고서 (2025.12),,
+에이에스엠케이,00361637,COMPANY_MANUFACTURES_EQUIPMENT,EQ-DEPO,사업보고서 없음(비상장·외감 등),,,,,
+에이에스엠케이,00361637,COMPANY_MANUFACTURES_EQUIPMENT,EQ-THERM,사업보고서 없음(비상장·외감 등),,,,,
+케이씨,00209780,COMPANY_MANUFACTURES_EQUIPMENT,EQ-CMP,확인,CMP 장비,20260316001307,사업보고서 (2025.12),"ing 개발 당사 기술력 확보, 수입대체효과 수입대체효과, 매출시현 26 High Throughput Cu CMP 장비개발 당사,삼성, Hynix 기술력확보, 생산비 절감, 수입대체효과, 국산화로 수입대체효과,매출실현 27 G",제외: 연구개발 과제(자회사 여부 불명)
+케이씨,00209780,COMPANY_MANUFACTURES_EQUIPMENT,EQ-CLEAN-SCR,확인,Scrubber,20260316001307,사업보고서 (2025.12),"반도체 및 디스플레이 분야의 배관시공을 전문으로 하고 있으며 (주)케이씨이노베이션은 반도체 장비인 Gas Scrubber, Purifier, IR Oven을 생산하고 있습니다. (주)케이씨 인더스트리얼은 반도체의 산업용 가스 /",제외: 자회사의 가스 스크러버(세정 장비 아님)
+테키스트,00625401,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-CHILL,사업보고서 없음(비상장·외감 등),,,,,
+테키스트,00625401,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-SCRUB,사업보고서 없음(비상장·외감 등),,,,,
+한국알박,00361646,COMPANY_MANUFACTURES_PART,PT-G-VAC,사업보고서 없음(비상장·외감 등),,,,,
+한양이엔지,00216762,COMPANY_MANUFACTURES_EQUIPMENT,EQ-INF-FFU,본문에 품목 이름 없음,,20260313000818,사업보고서 (2025.12),,
+뉴파워프라즈마,00521390,COMPANY_MANUFACTURES_PART,PT-G-RF,확인,Remote Plasma Source,20260323001403,사업보고서 (2025.12),"ar 산업 분야에서 핵심 공정장비로 사용 중인 PECVD, LPCVD, ALD, Dry Etch 공정장비의 Remote Plasma Source, RF Generator 및 Matcher 등을 공급하고 있습니다. 신규 사업은 계속적으로 기술개발을 하고",채택
+새솔다이아몬드공업,00486653,COMPANY_MANUFACTURES_PART,PT-CC-COND,사업보고서 없음(비상장·외감 등),,,,,
+신한다이아몬드공업,00137447,COMPANY_MANUFACTURES_PART,PT-CC-COND,사업보고서 없음(비상장·외감 등),,,,,
+싸이노스,00597454,COMPANY_MANUFACTURES_PART,PT-SV-CLEAN,사업보고서 없음(비상장·외감 등),,,,,
+싸이노스,00597454,COMPANY_MANUFACTURES_PART,PT-SV-COAT,사업보고서 없음(비상장·외감 등),,,,,
+아드반테스트코리아,00260426,COMPANY_MANUFACTURES_EQUIPMENT,EQ-METRO,사업보고서 없음(비상장·외감 등),,,,,
+아드반테스트코리아,00260426,COMPANY_MANUFACTURES_EQUIPMENT,EQ-TEST,사업보고서 없음(비상장·외감 등),,,,,
+엠이케이,00892304,COMPANY_MANUFACTURES_EQUIPMENT,EQ-METRO,사업보고서 없음(비상장·외감 등),,,,,
+엠이케이,00892304,COMPANY_MANUFACTURES_EQUIPMENT,EQ-TEST,사업보고서 없음(비상장·외감 등),,,,,
+코리아인스트루먼트,00410623,COMPANY_MANUFACTURES_PART,PT-CT-PROBE,사업보고서 없음(비상장·외감 등),,,,,
+코리아인스트루먼트,00410623,COMPANY_MANUFACTURES_PART,PT-CT-SOCKET,사업보고서 없음(비상장·외감 등),,,,,
+피엠티,00654175,COMPANY_MANUFACTURES_PART,PT-CT-PROBE,사업의 내용 구간 찾기 실패,,20260317000801,[첨부정정]사업보고서 (2025.12),,
+피엠티,00654175,COMPANY_MANUFACTURES_PART,PT-CT-SOCKET,사업의 내용 구간 찾기 실패,,20260317000801,[첨부정정]사업보고서 (2025.12),,
+동우화인켐,00178897,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,사업보고서 없음(비상장·외감 등),,,,,
+린데코리아,00144261,COMPANY_MANUFACTURES_MATERIAL,MT-G-GAS,사업보고서 없음(비상장·외감 등),,,,,
+머크퍼포먼스머티리얼즈,00453965,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,사업보고서 없음(비상장·외감 등),,,,,
+삼영순화,00180740,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,사업보고서 없음(비상장·외감 등),,,,,
+신성전자정밀,00210360,COMPANY_MANUFACTURES_PART,PT-G-CHAMBER,사업보고서 없음(비상장·외감 등),,,,,
+아데카코리아,00203111,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,사업보고서 없음(비상장·외감 등),,,,,
+에어프로덕츠코리아,01177381,COMPANY_MANUFACTURES_MATERIAL,MT-G-GAS,사업보고서 없음(비상장·외감 등),,,,,
+엔씨케이,00423210,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,사업보고서 없음(비상장·외감 등),,,,,
+엠이엠씨코리아,00155221,COMPANY_MANUFACTURES_MATERIAL,MT-G-WAFER,사업보고서 없음(비상장·외감 등),,,,,
+엠케이전자,00121686,COMPANY_MANUFACTURES_MATERIAL,MT-G-PKG,사업의 내용 구간 찾기 실패,,20260508000660,[첨부정정]사업보고서 (2025.12),,
+코스탯아이앤씨,00184773,COMPANY_MANUFACTURES_PART,PT-G-CHAMBER,사업보고서 없음(비상장·외감 등),,,,,
+티엘비,00920379,COMPANY_MANUFACTURES_MATERIAL,MT-PK-SUB,확인,패키지 기판,20260320000683,사업보고서 (2025.12),DDR5 수요 증가 DDR5 메모리는 고속 데이터 처리 및 고집적 패키지 구조 구현이 요구됨에 따라 반도체 패키지 기판 제조 과정에서 BVH(Blind Via Hole) 공법의 적용이 확대되고 있습니다. BVH 공법은 미세 회,채택
+티오케이첨단재료,00965187,COMPANY_MANUFACTURES_MATERIAL,MT-G-WET,사업보고서 없음(비상장·외감 등),,,,,
+보부하이테크,00611268,COMPANY_MANUFACTURES_PART,PT-CH-HEATER,사업보고서 없음(비상장·외감 등),,,,,
+보부하이테크,00611268,COMPANY_MANUFACTURES_PART,PT-CH-ESC,사업보고서 없음(비상장·외감 등),,,,,
+어플라이드머티어리얼즈코리아,00219291,COMPANY_MANUFACTURES_EQUIPMENT,EQ-DEPO,사업보고서 없음(비상장·외감 등),,,,,
+어플라이드머티어리얼즈코리아,00219291,COMPANY_MANUFACTURES_EQUIPMENT,EQ-THERM,사업보고서 없음(비상장·외감 등),,,,,

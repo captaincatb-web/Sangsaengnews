@@ -41,7 +41,8 @@ const CASES = [
   ["search-company", "#/search?q=Lam Research", ["Lam Research"]],
 ];
 
-const browser = await chromium.launch();
+// 프로젝트의 Playwright 버전에 맞는 브라우저가 없으면 PW_CHROMIUM(또는 시스템 기본 경로)을 쓴다
+const browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" }));
 let fail = 0;
 const results = [];
 for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {

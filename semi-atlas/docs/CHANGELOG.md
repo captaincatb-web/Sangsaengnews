@@ -3,7 +3,7 @@
 ## 0.2.1 — 2026-12-01
 - 설비 모델 49 추가(TEL 14: Tactras·Episode UL·Certas LEAGA·LITHIUS 계열·TELINDY 계열 / KLA 35: 39xx·29xx·C30x·Voyager·Puma·8 Series·Surfscan·eSL10·eDR·Archer) → 99
 - 기업 중복 2건 정리(원익QnC=원익큐엔씨, Merck Group≠EMD Electronics), 검증 스크립트에 이름·별칭 중복 검사 추가
-- DART 사업보고서 '사업의 내용'으로 후보 관계 확인(scripts/collect/dart_product_check.py)
+- DART 사업보고서 'II. 사업의 내용'으로 후보 95건 확인 → 품목명 등장 40건 중 발췌문 검토로 25건 채택(VERIFIED), 15건 제외(경력·R&D·원재료 매입·디스플레이 장비 문맥 등), 검토표 `data/review/dart-product-check.csv`
 
 ## 0.2.0 — 2026-12-01
 - 설비 모델 50(ASML 19, Lam Research 31) — 제조사 공식 제품 페이지 URL·확인일

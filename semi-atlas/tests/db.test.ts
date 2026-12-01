@@ -133,3 +133,15 @@ describe("공개용 빌드", () => {
     expect(pub.relations.filter((r) => r.from === wonik?.id && r.type === "COMPANY_SUPPLIES_TO_COMPANY")).toHaveLength(3);
   });
 });
+
+describe("DART 사업보고서 검증", () => {
+  const dart = db.relations.filter((r) => r.source_id === "SRC-DART" && r.status === "VERIFIED");
+  it("사업보고서 근거 관계는 접수번호 링크·발췌문 보유", () => {
+    expect(dart.length).toBeGreaterThan(0);
+    expect(dart.every((r) => /rcpNo=\d{14}/.test(r.evidence_url ?? "") && (r.evidence_text ?? "").length > 10)).toBe(true);
+  });
+  it("검증된 관계와 같은 후보 관계가 남아 있지 않음", () => {
+    const v = new Set(db.relations.filter((r) => r.status === "VERIFIED").map((r) => `${r.type}|${r.from}|${r.to}`));
+    expect(db.relations.filter((r) => r.status === "CANDIDATE" && v.has(`${r.type}|${r.from}|${r.to}`))).toHaveLength(0);
+  });
+});

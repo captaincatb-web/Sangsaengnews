@@ -21,21 +21,22 @@
   },
   "sites_total": 6529,
   "relations": 5189,
-  "relations_verified": 58,
+  "relations_verified": 83,
   "market_statistics": 1224,
   "relations_by_type": {
     "COMPANY_MANUFACTURES_EQUIPMENT": {
       "REPORTED": 383,
-      "CANDIDATE": 41
+      "CANDIDATE": 33,
+      "VERIFIED": 8
     },
     "COMPANY_MANUFACTURES_MATERIAL": {
       "REPORTED": 127,
-      "CANDIDATE": 26,
-      "VERIFIED": 1
+      "CANDIDATE": 16,
+      "VERIFIED": 11
     },
     "COMPANY_MANUFACTURES_PART": {
-      "CANDIDATE": 28,
-      "VERIFIED": 29
+      "CANDIDATE": 21,
+      "VERIFIED": 36
     },
     "COMPANY_OPERATES_FACILITY": {
       "REPORTED": 478,
