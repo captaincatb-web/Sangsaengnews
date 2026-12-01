@@ -24,6 +24,6 @@
 - CSET 세부 품목이 SEMI ATLAS 분류보다 세분/포괄적일 때는 `cset_map.csv`에서 **상위 분류**로 연결(예: Other interconnect tools → 조립 장비). 하위 설비로 확정하지 않음.
 
 ## 알려진 한계
-- 시설–기업 연결은 이름 완전 일치 기준(343곳). 별칭 보강 필요.
+- 시설–기업 연결은 이름 일치 기준(416곳: 완전 일치 343 · 접미어 제외 64 · 지역 법인 9). 기업 마스터에 없는 회사(Infineon·TI 등)의 시설은 연결하지 않음.
 - 국문 법인명을 확인하지 못한 CSET 국내 기업 4곳(SSP·BLUE Engineering·STATEC·SAEJONG IND)은 영문명만 표시.
 - CSET 'Samsung'·'LG'는 계열사 구분 없이 하나의 기업으로 연결.

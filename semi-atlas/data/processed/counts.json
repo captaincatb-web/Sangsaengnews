@@ -12,9 +12,9 @@
   "companies_reported": 341,
   "companies_candidate": 23,
   "facilities": 4724,
-  "facilities_linked": 343,
+  "facilities_linked": 416,
   "sites_total": 6529,
-  "relations": 4972,
+  "relations": 5045,
   "market_statistics": 1224,
   "relations_by_type": {
     "COMPANY_MANUFACTURES_EQUIPMENT": {
@@ -29,7 +29,7 @@
       "CANDIDATE": 28
     },
     "COMPANY_OPERATES_FACILITY": {
-      "REPORTED": 343
+      "REPORTED": 416
     },
     "EQUIPMENT_CONTAINS_MODULE": {
       "GENERAL": 485

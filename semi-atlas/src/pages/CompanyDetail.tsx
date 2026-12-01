@@ -74,8 +74,8 @@ export default function CompanyDetail() {
           )}
           <Card title={`시설 (${facs.length})`}>
             {facs.length ? (
-              <ul className="space-y-1 text-sm">{facs.slice(0, 50).map((f) => <li key={f.id}><b>{f.name}</b> <span className="text-xs muted">{f.type} · {f.country} · {f.address}</span> {f.source_url && <a className="text-xs" href={f.source_url} target="_blank" rel="noreferrer">{f.source_label ?? "출처"}</a>}</li>)}</ul>
-            ) : <div className="text-sm muted">연결된 시설 없음(이름 일치 기준).</div>}
+              <ul className="space-y-1 text-sm">{facs.slice(0, 50).map((f) => <li key={f.id}><b>{f.name}</b> <span className="text-xs muted">{f.type} · {f.country} · {f.address}{f.match === "subsidiary" ? " · 지역 법인 명의" : ""}</span> {f.source_url && <a className="text-xs" href={f.source_url} target="_blank" rel="noreferrer">{f.source_label ?? "출처"}</a>}</li>)}</ul>
+            ) : <div className="text-sm muted">연결된 시설 없음(이름 일치 기준: 법인 접미어·지역 법인명 차이는 허용).</div>}
             <Link className="btn mt-2" to={`/map?company=${id}`}>지도에서 보기</Link>
           </Card>
           <Card title="기업 간 공급 관계">

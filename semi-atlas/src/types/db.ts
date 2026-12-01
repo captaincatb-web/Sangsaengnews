@@ -15,7 +15,7 @@ export interface Company {
 }
 export interface Facility {
   id: string; company_id: string | null; owner_name: string | null; name: string | null; type: string; country: string | null;
-  address: string | null; lat: number; lng: number; status: Status; source_id: string; source_url: string | null; source_label: string | null;
+  address: string | null; lat: number; lng: number; status: Status; source_id: string; source_url: string | null; source_label: string | null; match?: "exact" | "normalized" | "subsidiary" | null;
 }
 export interface Relation {
   id: string; type: string; from: string; to: string; status: Status; source_id: string; checked: string; note: string | null;

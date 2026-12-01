@@ -362,22 +362,64 @@ SITE_SOURCES = {
 }
 
 
+SUFFIX = re.compile(r"\b(incorporated|inc|corporation|corp|company|co|llc|ltd|limited|plc|ag|gmbh|sa|nv|bv|kk|holdings?|group|technologies|technology|tech|international)\b")
+REGION = re.compile(r"\b(america|americas|usa|us|north america|korea|japan|europe|asia|taiwan|china|germany|singapore|malaysia)\b")
+KO_PREFIX = [("에스케이", "sk"), ("엘지", "lg"), ("케이씨", "kc")]
+
+
+def loose(name: str, region: bool = False) -> str:
+    s = (name or "").lower()
+    for a, b in KO_PREFIX:
+        s = s.replace(a, b)
+    s = re.sub(r"\(주\)|㈜|주식회사|[,\.\-&']", " ", s)
+    s = SUFFIX.sub(" ", s)
+    if region:
+        s = REGION.sub(" ", s)
+    return re.sub(r"\s+", "", s)
+
+
+def facility_matcher(cos: Companies):
+    idx = {}
+    for c in cos.items.values():
+        for n in [c["name_ko"], c["name_en"], *c["aliases"]]:
+            k = loose(n or "")
+            if len(k) >= 3:
+                idx.setdefault(k, c["id"])
+
+    def match(owner: str):
+        c = cos.find(owner)
+        if c:
+            return c["id"], "exact"
+        k = loose(owner)
+        if k in idx:
+            return idx[k], "normalized"
+        k = loose(owner, region=True)
+        if len(k) >= 4 and k in idx:
+            return idx[k], "subsidiary"
+        return None, None
+    return match
+
+
 def build_facilities(rel: Rel, cos: Companies):
     data = json.loads((RAW / "sangsaengnews" / "semiconductor-sites.json").read_text(encoding="utf-8"))
     out = []
+    match = facility_matcher(cos)
     for s in data["sites"]:
         if s.get("lat") is None or s.get("lng") is None:
             continue
-        c = cos.find(s.get("company"))
+        cid, how = match(s.get("company") or "")
+        c = cos.items[cid] if cid else None
         src = s.get("source") or ""
         label = next((v for k, v in SITE_SOURCES.items() if k in src), None)
         fa = {"id": f"FA-{len(out) + 1:05d}", "company_id": c["id"] if c else None, "owner_name": s.get("company") or None,
               "name": s.get("name") or None, "type": s.get("type") or "other", "country": s.get("country") or None,
               "address": s.get("address") or None, "lat": round(float(s["lat"]), 5), "lng": round(float(s["lng"]), 5),
-              "status": "REPORTED", "source_id": "SRC-SITES", "source_url": src or None, "source_label": label}
+              "status": "REPORTED", "source_id": "SRC-SITES", "source_url": src or None, "source_label": label,
+              "match": how}
         out.append(fa)
         if c:
-            rel.add("COMPANY_OPERATES_FACILITY", c["id"], fa["id"], "REPORTED", "SRC-SITES")
+            note = {"normalized": "법인 접미어 제외 이름 일치", "subsidiary": "지역 법인(자회사) 명의 — 이름 일치"}.get(how)
+            rel.add("COMPANY_OPERATES_FACILITY", c["id"], fa["id"], "REPORTED", "SRC-SITES", note)
     return out, len(data["sites"])
 
 

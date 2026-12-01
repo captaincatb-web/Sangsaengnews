@@ -41,7 +41,7 @@ npm run test:ui    # 화면 점검(Playwright, build 후)
 | 기업 | 691 | 식별 VERIFIED 327(DART) · REPORTED 341(CSET) · CANDIDATE 23 |
 | 기업–품목 관계 | 605 | REPORTED 510(CSET, 점유율 포함) · CANDIDATE 95 |
 | 일반 관계(GENERAL) | 4,024 | 공정–설비·설비–모듈–부품·공정–소재·원재료–소재·기술 |
-| 시설 | 4,724 (원자료 6,529 중 좌표 보유) | REPORTED · 기업 연결 343 |
+| 시설 | 4,724 (원자료 6,529 중 좌표 보유) | REPORTED · 기업 연결 416 |
 | 점유율 통계 | 1,224 | CSET(TechInsights 기반) |
 | 기업 간 거래 | **0** | 공식 근거 확보 시에만 등록 |
 
@@ -65,7 +65,7 @@ CSET Semiconductor Supply Chain Dataset(CC BY-NC 4.0) · OpenDART · 소부장 �
 ## 수집 제한
 - 공정거래위원회·korea.kr: 해외 IP 접속 차단, data.go.kr: 네트워크 허용 목록 밖 → 수집 못함(기록: `data/sources/collection_log.csv`)
 - 유료 데이터(TechInsights 원본 등)는 수집하지 않음. CSET 공개 분석값만 사용
-- 시설–기업 연결은 이름 완전 일치만(오연결 방지)
+- 시설–기업 연결은 이름 일치만(법인 접미어·지역 법인명 차이 허용, 오연결 방지)
 
 ## 향후 계획
 1. 부품 기업 검증: 국내 후보 기업 제품 카탈로그·사업보고서로 CANDIDATE → VERIFIED
