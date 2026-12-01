@@ -79,12 +79,17 @@ def _record(ok: bool, err: Exception | None = None):
             raise DartUnreachable(str(err))
 
 
+def _mask_key(err) -> str:
+    """오류 메시지의 주소에 섞인 DART 키를 가린다(로그 노출 방지)"""
+    return re.sub(r"(crtfc_key=)[^&\s]+", r"\1***", str(err))
+
+
 def _get(url: str, params: dict, timeout=(5, 20)) -> requests.Response | None:
     try:
         resp = requests.get(url, params=params, timeout=timeout)
         resp.raise_for_status()
     except requests.RequestException as e:
-        print(f"[dart] {url.rsplit('/', 1)[-1]} 접속 실패: {re.sub(r'(crtfc_key=)[^&\s]+', r'\1***', str(e))}")  # 오류 메시지의 주소에서 키를 가린다
+        print(f"[dart] {url.rsplit('/', 1)[-1]} 접속 실패: {_mask_key(e)}")
         _record(False, e)
         return None
     finally:
