@@ -91,13 +91,15 @@ class Rel:
     def __init__(self):
         self.items: list[dict] = []
         self.keys: set = set()
+        self.seq = 0
 
     def add(self, type_, a, b, status, source_id, note="", **extra):
         key = (type_, a, b, status, source_id)
         if key in self.keys:
             return
         self.keys.add(key)
-        r = {"id": f"R-{len(self.items) + 1:05d}", "type": type_, "from": a, "to": b, "status": status,
+        self.seq += 1
+        r = {"id": f"R-{self.seq:05d}", "type": type_, "from": a, "to": b, "status": status,
              "source_id": source_id, "checked": TODAY, "note": note or None}
         r.update({k: v for k, v in extra.items() if v is not None})
         self.items.append(r)
@@ -533,6 +535,27 @@ def official_relations(rel: Rel, cos: Companies, models: list[dict]) -> list[str
     return errors
 
 
+def dart_relations(rel: Rel, cos: Companies) -> list[str]:
+    """DART 사업보고서 'II. 사업의 내용'에서 확인(발췌문 수작업 검토)한 생산 관계 — 같은 후보 관계를 VERIFIED 로 바꾼다"""
+    path = SRC / "relations" / "dart_verified_relations.csv"
+    errors = []
+    if not path.exists():
+        return errors
+    for r in rows(path):
+        cid = cos.by_corp.get(r["dart_corp"])
+        if not cid:
+            errors.append(f"DART 근거 연결 실패: {r['dart_corp']} → {r['object']}")
+            continue
+        drop = [x for x in rel.items if x["type"] == r["type"] and x["from"] == cid and x["to"] == r["object"] and x["status"] == "CANDIDATE"]
+        for x in drop:
+            rel.items.remove(x)
+            rel.keys.discard((x["type"], x["from"], x["to"], x["status"], x["source_id"]))
+        rel.add(r["type"], cid, r["object"], r["status"], "SRC-DART", r["note"], evidence_url=r["evidence_url"],
+                evidence_text=r["evidence_text"], evidence_kind=r["evidence_kind"], verified_at=r["checked"])
+        cos.add_unique(cos.items[cid]["tracks"], track_of(r["object"]))
+    return errors
+
+
 def load_models(cos: Companies, public: bool) -> list[dict]:
     out = []
     for r in rows(SRC / "equipment_models.csv"):
@@ -574,6 +597,7 @@ def main() -> int:
         segment_relations(rel, cos)
     models = load_models(cos, public)
     link_errors = official_relations(rel, cos, models)
+    link_errors += dart_relations(rel, cos)
     facilities, sites_total, review = build_facilities(rel, cos)
 
     companies = sorted(cos.items.values(), key=lambda c: c["id"])
