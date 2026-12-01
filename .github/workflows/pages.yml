@@ -7,6 +7,7 @@ on:
       - claude/semiconductor-news-kakao-sender-1vfo23
     paths:
       - "site/**"
+      - "semi-atlas/**"
       - "scripts/build_company_profiles.py"
       - "scripts/fill_listed_profiles.py"
       - "scripts/data/listed-profile-overviews.json"
@@ -24,7 +25,11 @@ on:
       - "scripts/update_semi_caps.py"
       - "scripts/build_master.py"
       - "scripts/test_universe_160.py"
+      - "scripts/build_public_listing_review.py"
       - ".github/workflows/pages.yml"
+  workflow_run:
+    workflows: ["Listing review (DART · KIND)"]
+    types: [completed]
   schedule:
     # 월~금 23:00 KST = 14:00 UTC: 장 마감 후 그날 종가를 최대한 빨리 반영한다(주가는 평일에만 바뀜).
     - cron: "0 14 * * 1-5"
@@ -50,6 +55,11 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     env:
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
@@ -85,6 +95,7 @@ jobs:
             }; then collect=false; fi
           fi
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFRESH" = "false" ]; then collect=false; fi
+          if [ "$EVENT" = "workflow_run" ]; then collect=false; fi
           echo "collect=$collect" >> "$GITHUB_OUTPUT"
           echo "listed=$listed" >> "$GITHUB_OUTPUT"
           echo "새로 수집: $collect"
@@ -218,6 +229,7 @@ jobs:
         run: |
           run=true
           if [ "$SCHEDULE" = "30 22 * * 1-5" ]; then run=false; fi  # 아침 보조 실행은 시세만
+          if [ "$EVENT" = "workflow_run" ]; then run=false; fi
           if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' && git cat-file -e "$BEFORE" 2>/dev/null; then
             changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
             # Only peer/market collectors and their source lists require a refresh.
@@ -417,6 +429,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: semi-atlas/package-lock.json
+      - name: Build SEMI ATLAS for public hosting
+        working-directory: semi-atlas
+        env:
+          DART_API_KEY: ""
+          NAVER_CLIENT_ID: ""
+          NAVER_CLIENT_SECRET: ""
+        run: |
+          npm ci
+          npm run build:public
+          mkdir -p ../site/semi-atlas
+          cp -a dist-public/. ../site/semi-atlas/
+
+      - name: Export public listing review
+        run: python scripts/build_public_listing_review.py
+
       - name: Validate regional map before publishing
         run: |
           node --check site/dashboard-map-utils.js
@@ -468,6 +497,7 @@ jobs:
         run: |
           python scripts/check_deployed_data.py site_built
           python scripts/test_universe_160.py
+          python semi-atlas/scripts/validate/validate_db.py site_built/semi-atlas/data/db.json
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

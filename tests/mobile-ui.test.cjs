@@ -81,6 +81,26 @@ test("통합 검색: 첫 화면에서 종목코드 검색, 프로필 연결, 사
   }
 });
 
+test("공개 SEMI ATLAS: 첫 화면 링크로 설비 모델과 공개 데이터에 접근", {skip: !REAL}, async () => {
+  const { page, ctx, errs } = await open(390, "");
+  try {
+    await page.getByRole("main").getByRole("link", {name: "SEMI ATLAS", exact: true}).click();
+    await page.waitForURL("**/semi-atlas/");
+    await page.getByRole("heading", {name: "반도체 공급망 한눈에 보기"}).waitFor();
+    const response = await page.request.get(new URL("data/db.json", page.url()).href);
+    assert.ok(response.ok());
+    const db = await response.json();
+    assert.equal(db.meta.profile, "public");
+    assert.equal(db.market_statistics.length, 0);
+    assert.ok(db.equipment_models.some(model => model.model_name === "TWINSCAN NXE:3800E"));
+    assert.ok(db.relations.some(relation => relation.status === "VERIFIED"));
+    assert.equal(await overflowInfo(page), "");
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
+
 test("종목 리포트: 실제 일봉과 수급을 표시하고 기준일과 재생 전환을 반영한다", async () => {
   const { page, ctx, errs } = await open(390, "stock-report.html?code=005930");
   try {

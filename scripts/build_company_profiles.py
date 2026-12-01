@@ -72,11 +72,11 @@ _failures_lock = threading.Lock()
 MAX_NETWORK_FAILURES = 8  # 연속 접속 실패가 이만큼이면 DART 에 닿지 않는 것으로 보고 중단
 
 
-def _record(ok: bool, err: Exception | None = None):
+def _record(ok: bool, error: str = ""):
     with _failures_lock:
         _failures["count"] = 0 if ok else _failures["count"] + 1
         if _failures["count"] >= MAX_NETWORK_FAILURES:
-            raise DartUnreachable(str(err))
+            raise DartUnreachable(error) from None
 
 
 def _get(url: str, params: dict, timeout=(5, 20)) -> requests.Response | None:
@@ -84,8 +84,12 @@ def _get(url: str, params: dict, timeout=(5, 20)) -> requests.Response | None:
         resp = requests.get(url, params=params, timeout=timeout)
         resp.raise_for_status()
     except requests.RequestException as e:
-        print(f"[dart] {url.rsplit('/', 1)[-1]} 접속 실패: {re.sub(r'(crtfc_key=)[^&\s]+', r'\1***', str(e))}")  # 오류 메시지의 주소에서 키를 가린다
-        _record(False, e)
+        error = re.sub(r"(crtfc_key=)[^&\s]+", r"\1***", str(e))
+        key = params.get("crtfc_key")
+        if key:
+            error = error.replace(key, "***")
+        print(f"[dart] {url.rsplit('/', 1)[-1]} 접속 실패: {error}")
+        _record(False, error)
         return None
     finally:
         time.sleep(0.1)  # OpenDART 요청 한도 보호

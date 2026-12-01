@@ -33,6 +33,7 @@ jobs:
           python scripts/test_site_ui.py
       - name: Listing review rule tests (no network)
         run: |
+          python -m py_compile scripts/build_company_profiles.py
           python -m venv "$RUNNER_TEMP/listing-review-venv"
           "$RUNNER_TEMP/listing-review-venv/bin/python" -m pip install requests
           "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_listing_review.py
