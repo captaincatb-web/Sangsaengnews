@@ -27,6 +27,7 @@
   <script src="theme.page.js?v=20261129"></script>
   <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
   <link rel="stylesheet" href="data-status.css?v=202611081000">
+  <link rel="stylesheet" href="listing-review.css">
 </head>
 <body>
   <a class="skip" href="#content">본문 바로가기</a>
@@ -79,6 +80,7 @@
               <li><a href="semiconductor-map.html">반도체 산업지도</a></li>
               <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
               <li><a href="supply-chain.html">반도체 공급망 지도</a></li>
+              <li><a href="semi-atlas/">SEMI ATLAS</a></li>
               <li><a href="workforce.html">인력 이동 흐름</a></li>
               <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
             </ul>
@@ -100,6 +102,7 @@
           <details>
             <summary>뉴스레터 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
             <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/latest.html">이번 주 소식</a></li>
               <li><a href="https://captaincatb-web.github.io/sobujang-news/">전체 주차</a></li>
               <li><a href="https://captaincatb-web.github.io/sobujang-news/dashboard.html">올해 대시보드</a></li>
               <li><a href="https://captaincatb-web.github.io/sobujang-news/quality.html">수집 품질</a></li>
@@ -146,6 +149,7 @@
 
       <div class="tab-row">
         <button class="btn btn-secondary btn-sm" type="button" id="add-toggle" aria-expanded="false" aria-controls="add-form"><i class="ph ph-plus" aria-hidden="true"></i>추가 요청</button>
+        <a class="btn btn-tertiary btn-sm" href="#listing-review">상장 상태 검토</a>
       </div>
 
       <form class="add-panel" id="add-form" hidden>
@@ -176,6 +180,23 @@
       </div>
     </section>
 
+    <section class="listing-review" id="listing-review" aria-labelledby="listing-review-title">
+      <h2 id="listing-review-title">7그룹 상장 상태 검토</h2>
+      <p class="table-note">금융감독원 OpenDART와 한국거래소 KIND를 대조했습니다. 상장폐지 확인은 KIND 폐지 이력의 종목코드 일치 기준입니다. 후보는 추가 검토가 필요하며 기업 목록은 유지합니다.</p>
+      <p id="listing-review-status" role="status">최근 검토 결과를 불러오는 중입니다.</p>
+      <ul class="meta" id="listing-review-summary" aria-label="상장 상태 검토 요약"></ul>
+      <details id="listing-review-details" hidden>
+        <summary>기업별 결과 보기</summary>
+        <div class="listing-review-scroll" role="region" aria-label="기업별 상장 상태 검토 표" tabindex="0">
+          <table class="listing-review-table">
+            <caption class="sr-only">7그룹 기업의 상장 상태와 확인 사항</caption>
+            <thead><tr><th scope="col">기업</th><th scope="col">검토 결과</th><th scope="col">확인 사항</th></tr></thead>
+            <tbody id="listing-review-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
     <section class="guide" id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">이용 안내</h2>
       <dl class="guide-list">
@@ -201,6 +222,7 @@
   <script src="data/profiles.js"></script>
   <script src="copy.js"></script>
   <script src="app.js"></script>
+  <script src="listing-review.js" defer></script>
   <script src="data/status.js?v=202611011230"></script>
   <script src="data-status.js?v=202611021500"></script>
   <script src="site-menu.js?v=20261130b"></script>

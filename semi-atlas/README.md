@@ -3,7 +3,7 @@
 반도체 **설비·부품**(TRACK 01)과 **원자재·소재**(TRACK 02) 공급망을 하나의 지식 그래프로 연결한 탐색 도구입니다.
 공정 → 설비 → 모듈 → 부품 → 기업, 공정 → 소재 → 원재료 → 원산지를 클릭으로 따라갈 수 있고, 모든 관계에 **상태(status)와 출처**가 붙어 있습니다.
 
-> 내부 검토용. 외부 배포는 승인 후 진행합니다(CSET 자료는 비상업 라이선스).
+> 기본 빌드는 내부 검토용입니다. GitHub Pages에는 공개용 빌드를 배포합니다. [공개 SEMI ATLAS](https://captaincatb-web.github.io/Sangsaengnews/semi-atlas/)
 
 ## 실행
 ```bash
@@ -50,14 +50,14 @@ npm run test:ui    # 화면 점검(Playwright, build 후)
 | 시설 기업 연결 | 416 | 499 | 완전 일치 398 · 법인 표기 차이 80 · **지역 법인 추정 21(CANDIDATE)** |
 | 점유율 통계 | 1,224 | 1,224 | CSET 2026년 9월 릴리스(비상업) |
 
-- 공개용 빌드(`npm run build:public`): 기업 341 · 관계 4,424 — CSET·내부 분류·조사 후보 제외.
+- 공개용 빌드(`npm run build:public`): 기업 340 · 관계 4,424 · 시설 연결 339 — CSET·내부 분류·조사 후보 제외.
 
 ## 데이터 출처
 CSET Semiconductor Supply Chain Dataset(CC BY-NC 4.0) · OpenDART · 소부장 정보 사업장 위치 자료(AIRD 공장등록·EPA FRS·European Semiconductor Atlas·Wikipedia·기업 공식 사업장) · 소부장 정보 기업 분류 · 명세 조사 후보 목록. 상세: [docs/SOURCES.md](docs/SOURCES.md)
 
 ## 테스트 결과
 - `npm run validate`: 전체·공개용 빌드 모두 오류 0
-- `npm test`: 34/34 통과 (별칭 검색, 분류, 데이터 원칙, HHI 조건, 모델·근거 URL, 시설 매칭 규칙, 공개 빌드 제외)
+- `npm test`: 35/35 통과 (별칭 검색, 분류, 데이터 원칙, HHI 조건, 모델·근거 URL, 시설 매칭 규칙, 공개 빌드 제외)
 - `npm run test:ui`: 36/36 통과 (설비 모델·근거 링크·검증 부품 화면 포함, axe AA 위반 0, 네트워크 렌더 약 0.7초)
 - 완료 기준 22개: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
 

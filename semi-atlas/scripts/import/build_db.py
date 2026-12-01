@@ -232,7 +232,7 @@ AGGREGATE_PROVIDERS = {"P370"}
 STATUS_RANK = {"VERIFIED": 4, "REPORTED": 3, "GENERAL": 2, "CANDIDATE": 1, "UNKNOWN": 0}
 
 
-def build_companies(cos: Companies):
+def load_cset_and_candidate_companies(cos: Companies):
     cset = RAW / "cset"
     provider_rows = rows(cset / "providers.csv")
     orgs = {}
@@ -264,13 +264,17 @@ def build_companies(cos: Companies):
         else:
             cos.new(**kw)
 
+
+def build_companies(cos: Companies, public: bool):
+    if not public:
+        load_cset_and_candidate_companies(cos)
     # DART(소부장 정보 사이트 목록)
     sn = RAW / "sangsaengnews"
     text = (sn / "companies.js").read_text(encoding="utf-8")
     dart = re.findall(r'\[\s*"([^"]+)",\s*"(\d{8})",\s*"([0-9A-Z]*)"(?:,\s*"([^"]*)")?', text)
     master = js_object(sn / "master.js", "window.SEMI_MASTER")
     mrows = {r["corp"]: r for r in master["rows"] if r.get("corp")}
-    seg = dict((code, (a, b)) for code, a, b in re.findall(
+    seg = {} if public else dict((code, (a, b)) for code, a, b in re.findall(
         r'"(\d{8})":\s*\["([^"]*)",\s*"([^"]*)"', (sn / "segments.js").read_text(encoding="utf-8")))
     entries = {corp: (name, stock) for name, corp, stock, _ in dart}
     for corp, r in mrows.items():
@@ -279,7 +283,7 @@ def build_companies(cos: Companies):
         m = mrows.get(corp, {})
         c = cos.items.get(cos.by_corp.get(corp, "")) or cos.find(name)
         segment, detail = seg.get(corp, (None, None))
-        kind = m.get("k") if m.get("k") in ("장비", "소재", "부품") else None
+        kind = m.get("k") if not public and m.get("k") in ("장비", "소재", "부품") else None
         kw = dict(name_ko=name, country="KR", dart_corp=corp, ticker=stock or None, listed=bool(stock),
                   market=m.get("m") or None, segment=segment or kind, segment_detail=detail,
                   source_ids=["SRC-DART"] + (["SRC-SEGMENTS"] if segment else []))
@@ -292,7 +296,6 @@ def build_companies(cos: Companies):
         trk = {"장비": "equipment", "부품": "part", "소재": "material"}.get(c["segment"] or "")
         if trk:
             cos.add_unique(c["tracks"], trk)
-    return orgs
 
 
 def track_of(target: str) -> str | None:
@@ -485,8 +488,9 @@ def build_facilities(rel: Rel, cos: Companies):
 def official_companies(cos: Companies):
     for r in rows(SRC / "companies" / "official_companies.csv"):
         c = cos.items.get(cos.by_cset.get(r["cset_provider_id"], "")) if r["cset_provider_id"] else None
-        c = c or cos.find(r["name_en"], r["legal_name"], *split(r["aliases"]))
-        kw = dict(name_en=r["name_en"] or None, aliases=[x for x in [r["legal_name"], *split(r["aliases"])] if x],
+        c = c or cos.find(r["name_en"], r["name_ko"], r["legal_name"], *split(r["aliases"]))
+        kw = dict(name_ko=r["name_ko"] or None, name_en=r["name_en"] or None,
+                  aliases=[x for x in [r["legal_name"], *split(r["aliases"])] if x],
                   country=r["country"] or None, source_ids=["SRC-OFFICIAL-WEB"])
         if c:
             cos.merge(c, **kw)
@@ -529,10 +533,12 @@ def official_relations(rel: Rel, cos: Companies, models: list[dict]) -> list[str
     return errors
 
 
-def load_models(cos: Companies) -> list[dict]:
+def load_models(cos: Companies, public: bool) -> list[dict]:
     out = []
     for r in rows(SRC / "equipment_models.csv"):
         c = cos.find(r["company"])
+        if not c and public and r["company"] and r["source_id"] == "SRC-OFFICIAL-WEB" and r["source_url"]:
+            c = cos.new(name_en=r["company"], identity_status="VERIFIED", tracks=["equipment"])
         if c:
             cos.add_unique(c["source_ids"], "SRC-OFFICIAL-WEB")
             if not any(e["url"] == r["source_url"] for e in c.setdefault("evidence", [])):
@@ -545,42 +551,28 @@ def load_models(cos: Companies) -> list[dict]:
 
 
 # ---------------------------------------------------------------- main
-def apply_profile(db: dict, profile: str) -> dict:
-    """public: 공개 허용(public_ok=Y) 출처만 남긴다. 비상업(CSET)·내부 분류는 제외"""
-    if profile != "public":
-        return db
-    ok = {s["id"] for s in db["sources"] if s.get("public_ok") == "Y"}
-    companies = []
-    for c in db["companies"]:
-        keep = [s for s in c["source_ids"] if s in ok]
-        if keep:
-            companies.append({**c, "source_ids": keep, "cset_id": None, "segment": None, "segment_detail": None,
-                              "identity_status": c["identity_status"] if c["identity_status"] != "REPORTED" or "SRC-CSET" not in c["source_ids"] else "VERIFIED" if "SRC-DART" in keep else "UNKNOWN"})
-    cid = {c["id"] for c in companies}
-    rels = [r for r in db["relations"] if r["source_id"] in ok and (not r["from"].startswith("CO-") or r["from"] in cid)
-            and (not r["to"].startswith("CO-") or r["to"] in cid)]
-    facilities = [{**f, "company_id": f["company_id"] if f["company_id"] in cid else None} for f in db["facilities"]]
-    models = [{**m, "company_id": m["company_id"] if m["company_id"] in cid else None} for m in db["equipment_models"]]
-    db = {**db, "companies": companies, "relations": rels, "facilities": facilities, "equipment_models": models, "market_statistics": [], "cset_items": [],
-          "sources": [s for s in db["sources"] if s["id"] in ok],
-          "meta": {**db["meta"], "profile": "public", "excluded_sources": sorted({s["id"] for s in db["sources"]} - ok)}}
-    return db
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", choices=["full", "public"], default="full", help="public: 비상업·내부 자료 제외")
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
+    public = args.profile == "public"
     proc, eq, md, pt, mt, rm, tc = load_taxonomy()
+    if public:
+        for group in (proc, eq, md, pt, mt, rm, tc):
+            for item in group:
+                if "cset_id" in item:
+                    item["cset_id"] = ""
     rel = Rel()
     general_relations(rel, proc, eq, md, pt, mt, rm, tc)
     cos = Companies()
-    build_companies(cos)
+    build_companies(cos, public)
     official_companies(cos)
-    market, cset_items = cset_relations(rel, cos)
-    segment_relations(rel, cos)
-    models = load_models(cos)
+    market, cset_items = [], []
+    if not public:
+        market, cset_items = cset_relations(rel, cos)
+        segment_relations(rel, cos)
+    models = load_models(cos, public)
     link_errors = official_relations(rel, cos, models)
     facilities, sites_total, review = build_facilities(rel, cos)
 
@@ -592,12 +584,14 @@ def main() -> int:
                        | {m["holder_id"] for m in market if m["holder_type"] == "country" and len(m["holder_id"]) == 2})
     countries = [{"id": c, "name_ko": COUNTRY_KO.get(c)} for c in countries]
     sources = rows(SRC / "sources.csv")
+    excluded_sources = sorted(s["id"] for s in sources if public and s["public_ok"] != "Y")
+    sources = [s for s in sources if s["id"] not in excluded_sources]
     srcmap = {s["id"]: s for s in sources}
     for r in rel.items:  # 관계마다 라이선스·공개 가능 여부
         s = srcmap.get(r["source_id"], {})
         r["license_class"] = s.get("license_class")
         r["public_ok"] = s.get("public_ok") == "Y"
-    log = rows(SRC / "collection_log.csv")
+    log = [r for r in rows(SRC / "collection_log.csv") if r["source_id"] not in excluded_sources]
 
     by_type = defaultdict(lambda: defaultdict(int))
     for r in rel.items:
@@ -626,7 +620,7 @@ def main() -> int:
     for s in sources:
         s["records"] = src_records.get(s["id"]) or (sum(s["id"] in c["source_ids"] for c in companies) or None)
     db = {
-        "meta": {"name": "SEMI ATLAS", "built": TODAY, "version": 2, "profile": "full", "counts": counts,
+        "meta": {"name": "SEMI ATLAS", "built": TODAY, "version": 2, "profile": args.profile, "counts": counts,
                  "statuses": ["VERIFIED", "REPORTED", "GENERAL", "CANDIDATE", "UNKNOWN"]},
         "sources": sources, "collection_log": log,
         "processes": proc, "equipment_categories": eq, "equipment_models": models, "modules": md,
@@ -634,7 +628,8 @@ def main() -> int:
         "countries": countries, "companies": companies, "facilities": facilities, "relations": rel.items,
         "market_statistics": market, "cset_items": cset_items,
     }
-    db = apply_profile(db, args.profile)
+    if public:
+        db["meta"]["excluded_sources"] = excluded_sources
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if args.profile == "full":

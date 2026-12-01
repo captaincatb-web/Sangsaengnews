@@ -1,11 +1,14 @@
-name_en,legal_name,aliases,country,hq,website,source_url,checked,cset_provider_id,note
-Texas Instruments,Texas Instruments Incorporated,TI;TEXAS INSTRUMENTS INC,US,"Dallas, Texas",https://www.ti.com,https://www.ti.com/about-ti/company/overview.html,2026-12-01,,공식 소개: 아날로그·임베디드 반도체 설계·제조
-onsemi,Semiconductor Components Industries (onsemi),ON Semiconductor,US,"Scottsdale, AZ",https://www.onsemi.com,https://www.onsemi.com/company/about-onsemi,2026-12-01,,공식 소개: 제조 거점 19곳
-Qorvo,"Qorvo, Inc.",,US,"Greensboro, NC",https://www.qorvo.com,https://www.qorvo.com/about-us,2026-12-01,,공식 소개: GaAs·GaN·BAW 제조(Richardson TX 등)
-Analog Devices,"Analog Devices, Inc.",ADI,,,https://www.analog.com,https://www.analog.com/en/about-adi.html,2026-12-01,,공식 소개(본사 위치는 이 페이지에서 미확인)
-Skyworks Solutions,"Skyworks Solutions, Inc.",Skyworks,,,https://www.skyworksinc.com,https://www.skyworksinc.com/About-Us,2026-12-01,,공식 소개(본사 위치는 이 페이지에서 미확인)
-Infineon Technologies,Infineon Technologies AG,Infineon,,,https://www.infineon.com,https://www.infineon.com/about,2026-12-01,,공식 소개(본사 위치는 이 페이지에서 미확인)
-Wolfspeed,"Wolfspeed, Inc.",,,,https://www.wolfspeed.com,https://www.wolfspeed.com/company/,2026-12-01,,공식 소개: SiC 반도체
-Soitec,Soitec SA,,FR,,https://www.soitec.com,https://www.soitec.com/en/company,2026-12-01,,공식 소개: 프랑스 기반 SOI 웨이퍼 제조(프랑스 3개 공장·싱가포르)
-,,Micron Technology;Micron Technology Inc.,,"Boise, Idaho(창업지)",https://www.micron.com,https://www.micron.com/about,2026-12-01,P56,기존 CSET 기업에 공식 법인명 별칭 추가
-,,Microchip Technology;Microchip Technology Inc.,US,"Chandler, AZ",https://www.microchip.com,https://www.microchip.com/en-us/about,2026-12-01,P19,기존 CSET 기업에 공식 법인명 별칭 추가
+name_en,legal_name,aliases,country,hq,website,source_url,checked,cset_provider_id,note,name_ko
+Texas Instruments,Texas Instruments Incorporated,TI;TEXAS INSTRUMENTS INC,US,"Dallas, Texas",https://www.ti.com,https://www.ti.com/about-ti/company/overview.html,2026-12-01,,공식 소개: 아날로그·임베디드 반도체 설계·제조,
+onsemi,Semiconductor Components Industries (onsemi),ON Semiconductor,US,"Scottsdale, AZ",https://www.onsemi.com,https://www.onsemi.com/company/about-onsemi,2026-12-01,,공식 소개: 제조 거점 19곳,
+Qorvo,"Qorvo, Inc.",,US,"Greensboro, NC",https://www.qorvo.com,https://www.qorvo.com/about-us,2026-12-01,,공식 소개: GaAs·GaN·BAW 제조(Richardson TX 등),
+Analog Devices,"Analog Devices, Inc.",ADI,,,https://www.analog.com,https://www.analog.com/en/about-adi.html,2026-12-01,,공식 소개(본사 위치는 이 페이지에서 미확인),
+Skyworks Solutions,"Skyworks Solutions, Inc.",Skyworks,,,https://www.skyworksinc.com,https://www.skyworksinc.com/About-Us,2026-12-01,,공식 소개(본사 위치는 이 페이지에서 미확인),
+Infineon Technologies,Infineon Technologies AG,Infineon,,,https://www.infineon.com,https://www.infineon.com/about,2026-12-01,,공식 소개(본사 위치는 이 페이지에서 미확인),
+Wolfspeed,"Wolfspeed, Inc.",,,,https://www.wolfspeed.com,https://www.wolfspeed.com/company/,2026-12-01,,공식 소개: SiC 반도체,
+Soitec,Soitec SA,,FR,,https://www.soitec.com,https://www.soitec.com/en/company,2026-12-01,,공식 소개: 프랑스 기반 SOI 웨이퍼 제조(프랑스 3개 공장·싱가포르),
+Micron,Micron Technology Inc.,Micron Technology,,"Boise, Idaho(창업지)",https://www.micron.com,https://www.micron.com/about,2026-12-01,P56,공식 법인명 별칭 추가,
+Microchip,Microchip Technology Inc.,Microchip Technology,US,"Chandler, AZ",https://www.microchip.com,https://www.microchip.com/en-us/about,2026-12-01,P19,공식 법인명 별칭 추가,
+Wonik QnC,원익큐엔씨,원익QnC,KR,,https://www.wonikqnc.com/,https://www.wonikqnc.com/ko/business/quartz.php,2026-12-01,,공식 제품 페이지,원익QnC
+MiCo Ceramics,,미코세라믹스,KR,,https://micoceramics.com/,https://micoceramics.com/kr/business/lcd.php,2026-12-01,,공식 제품 페이지,미코세라믹스
+ISC,아이에스시,ISC,KR,,https://isc21.kr/,https://isc21.kr/company/isc-intro,2026-12-01,,공식 기업 소개,아이에스시

@@ -107,9 +107,29 @@ describe("공개용 빌드", () => {
   const p = new URL("../public-build/data/db.json", import.meta.url);
   it.skipIf(!existsSync(p))("비상업(CSET)·내부 자료 제외", () => {
     const pub: DB = JSON.parse(readFileSync(p, "utf-8"));
+    const sources = new Set(pub.sources.filter((s) => s.public_ok === "Y").map((s) => s.id));
     expect(pub.meta.profile).toBe("public");
     expect(pub.market_statistics).toHaveLength(0);
-    expect(pub.relations.some((r) => ["SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"].includes(r.source_id))).toBe(false);
-    expect(pub.companies.some((c) => c.source_ids.some((s) => ["SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"].includes(s)))).toBe(false);
+    expect(pub.cset_items).toHaveLength(0);
+    for (const excluded of ["SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"]) expect(sources.has(excluded)).toBe(false);
+    expect([...pub.relations, ...pub.facilities, ...pub.equipment_models, ...pub.collection_log]
+      .every((r) => sources.has(r.source_id))).toBe(true);
+    expect(pub.companies.every((c) => c.source_ids.every((s) => sources.has(s))
+      && !c.cset_id && !c.segment && !c.segment_detail && c.identity_status !== "CANDIDATE")).toBe(true);
+    expect(pub.meta.counts).toMatchObject({
+      market_statistics: 0,
+      companies: pub.companies.length,
+      relations: pub.relations.length,
+    });
+  });
+  it.skipIf(!existsSync(p))("공개 빌드의 공식 근거는 전체 빌드와 동일", () => {
+    const pub: DB = JSON.parse(readFileSync(p, "utf-8"));
+    const official = (data: DB) => data.relations.filter((r) => r.source_id === "SRC-OFFICIAL-WEB")
+      .map((r) => ({ type: r.type, status: r.status, citation: r.evidence_url, verifiedAt: r.verified_at }));
+    expect(official(pub)).toEqual(official(db));
+    expect(pub.equipment_models.map((m) => m.id)).toEqual(db.equipment_models.map((m) => m.id));
+    const wonik = pub.companies.find((c) => c.ticker === "074600");
+    expect(wonik?.aliases).toContain("원익QnC");
+    expect(pub.relations.filter((r) => r.from === wonik?.id && r.type === "COMPANY_SUPPLIES_TO_COMPANY")).toHaveLength(3);
   });
 });
