@@ -30,6 +30,30 @@ NEVER_GENERAL = {"COMPANY_SUPPLIES_TO_COMPANY", "EQUIPMENT_MODEL_USES_PART", "CO
                  "COMPANY_MANUFACTURES_PART", "COMPANY_MANUFACTURES_MATERIAL"}
 
 
+def validate_public(db: dict, sources: set[str]) -> list[str]:
+    errors = []
+    excluded = {"SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"}
+    nonpublic = {s["id"] for s in db["sources"] if s.get("public_ok") != "Y" or s.get("license_class") in ("noncommercial", "internal")}
+    entries = db["relations"] + db["facilities"] + db["equipment_models"] + db["collection_log"]
+    companies = db["companies"]
+    used = {r["source_id"] for r in entries} | {s for c in companies for s in c["source_ids"]}
+    if nonpublic or sources & excluded or used - sources:
+        errors.append("공개용 빌드에 비공개 출처나 출처를 확인할 수 없는 자료가 남아 있음")
+    linked_taxonomy = db["processes"] + db["equipment_categories"] + db["material_categories"]
+    if db["market_statistics"] or db["cset_items"] or any(r.get("cset_id") for r in entries + companies + linked_taxonomy):
+        errors.append("공개용 빌드에 CSET 데이터가 남아 있음")
+    if any(c.get("segment") or c.get("segment_detail") or c["identity_status"] == "CANDIDATE" for c in companies):
+        errors.append("공개용 빌드에 내부 분류나 미확인 기업이 남아 있음")
+    counts = db["meta"]["counts"]
+    actual = {key: len(db[key]) for key in ("companies", "facilities", "equipment_models", "relations", "market_statistics")}
+    actual["facilities_linked"] = sum(bool(f["company_id"]) for f in db["facilities"])
+    actual["relations_verified"] = sum(r["status"] == "VERIFIED" for r in db["relations"])
+    if any(counts.get(key) != value for key, value in actual.items()):
+        errors.append("공개용 빌드의 집계와 실제 데이터가 일치하지 않음")
+    errors.extend(counts.get("link_errors", []))
+    return errors
+
+
 def main() -> int:
     db = json.loads(DB.read_text(encoding="utf-8"))
     errors, warns = [], []
@@ -122,10 +146,7 @@ def main() -> int:
         if f.get("link_type") == "ambiguous" and f.get("company_id"):
             errors.append(f"{f['id']}: 동명 기업이 여럿인데 자동 연결됨")
     if db["meta"].get("profile") == "public":
-        bad = {s["id"] for s in db["sources"] if s.get("public_ok") != "Y"}
-        used = {r["source_id"] for r in db["relations"]} | {s for c in db["companies"] for s in c["source_ids"]}
-        if bad or (used & {"SRC-CSET", "SRC-SEGMENTS", "SRC-SPEC"}) or db["market_statistics"]:
-            errors.append("공개용 빌드에 비상업·내부 자료가 남아 있음")
+        errors.extend(validate_public(db, src))
     text = DB.read_text(encoding="utf-8")
     if '"SAMPLE"' in text:
         errors.append("SAMPLE 데이터가 실제 DB에 섞임")
