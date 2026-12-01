@@ -1,0 +1,37 @@
+name: SEMI ATLAS checks
+
+on:
+  pull_request:
+    paths: ["semi-atlas/**", ".github/workflows/semi-atlas-test.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semi-atlas-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: semi-atlas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: semi-atlas/package-lock.json
+      - run: npm ci
+      - run: npm run validate
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
+      - run: npm run build:public

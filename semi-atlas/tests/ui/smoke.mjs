@@ -1,15 +1,10 @@
 // 화면 점검: 9개 메뉴 + 상세·검색을 실제 브라우저로 열어 오류·핵심 요소·접근성(axe)을 확인한다.
 // 사용: npm run build && npm run test:ui   (vite preview 를 자동으로 띄움)
 import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "playwright";
 
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
-let AxeBuilder = null;
-for (const p of ["@axe-core/playwright", "/home/user/vibe-coding-lecture/node_modules/@axe-core/playwright"]) {
-  try { AxeBuilder = require(p).default; break; } catch { /* 선택 */ }
-}
 const PORT = 4179;
 const BASE = `http://localhost:${PORT}/`;
 const SHOT = process.env.SHOT_DIR;
@@ -63,7 +58,7 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
     const missing = texts.filter((t) => !body.includes(t));
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     let axe = [];
-    if (AxeBuilder && vp.name === "desktop") {
+    if (vp.name === "desktop") {
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).disableRules(["region"]).analyze();
       axe = r.violations.filter((v) => ["serious", "critical"].includes(v.impact)).map((v) => `${v.id}(${v.nodes.length})`);
     }

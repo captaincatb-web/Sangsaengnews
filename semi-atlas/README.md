@@ -15,6 +15,7 @@ npm run dev        # http://localhost:5173
 npm run build && npm run preview
 npm run build:public  # 공개용(비상업 CSET·내부 분류 제외) → dist-public
 npm test           # 데이터·서비스 단위 테스트
+npx playwright install chromium
 npm run test:ui    # 화면 점검(Playwright, build 후)
 ```
 
