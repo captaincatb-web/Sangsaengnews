@@ -71,7 +71,7 @@ test("통합 검색: 첫 화면에서 종목코드 검색, 프로필 연결, 사
     const mapLink = site.getByRole("link", {name: "지도에서 보기"});
     const expected = new URL(await mapLink.getAttribute("href"), base);
     await mapLink.click();
-    await page.waitForFunction(() => Number(document.getElementById("atlas-sites").textContent) > 0);
+    await page.waitForFunction(() => Number(document.getElementById("atlas-sites")?.textContent) > 0);
     assert.equal(await page.locator("#atlas-query").inputValue(), expected.searchParams.get("q"));
     assert.equal(await page.locator("#atlas-country").inputValue(), expected.searchParams.get("country"));
     assert.equal(await page.locator("#atlas-type").inputValue(), expected.searchParams.get("type"));
@@ -106,7 +106,7 @@ test("종목 리포트: 실제 일봉과 수급을 표시하고 기준일과 재
   try {
     const data = JSON.parse(fs.readFileSync(path.join(SITE, "data/stock-report-market.json"), "utf8")).stocks["005930"];
     const note = page.locator("#sr-market-note");
-    await page.waitForFunction(() => document.querySelector("#sr-market-note").textContent.includes("거래 기준일"));
+    await page.waitForFunction(() => document.querySelector("#sr-market-note")?.textContent.includes("거래 기준일"));
     const cutoff = await page.locator("#sr-asof").inputValue();
     const candles = data.candles.filter(row => row.d <= cutoff).slice(-30);
     const last = candles.at(-1);
