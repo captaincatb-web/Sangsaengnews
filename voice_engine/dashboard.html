@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반도체 쇼츠 음성 비교</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16212b;--mute:#5d6b78;--line:#dde3e8;--acc:#0f766e;--acc2:#14b8a6;--bad:#b42318;--warn:#b54708;--ok:#067647}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#16212b;--ink:#e6edf3;--mute:#93a3b1;--line:#263442;--acc:#2dd4bf;--acc2:#14b8a6;--bad:#f97066;--warn:#fdb022;--ok:#47cd89}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{padding:20px 24px 8px}h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;gap:16px;padding:16px 24px 40px;grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:16px;margin:0 0 12px}.mute{color:var(--mute);font-size:13px}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.engines{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.engines .card{padding:12px}
+.sample{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}.sample:first-child{border-top:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+audio{width:100%;max-width:420px;height:36px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:wait}
+select,input[type=text]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+label.f{display:grid;gap:2px;font-size:13px;color:var(--mute);margin-bottom:10px}label.f b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%}
+.err{color:var(--bad);font-size:13px;white-space:pre-wrap}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc2)}
+ol{padding-left:20px;margin:0}ol li{margin:2px 0}.gap{color:var(--mute);font-size:12px}
+.stars select{padding:2px}
+a{color:var(--acc)}
+</style></head><body>
+<header><h1>반도체 쇼츠 음성 비교</h1><p>같은 대본을 엔진별로 만들어 듣고 평가합니다. API 키는 로컬 서버에만 있습니다.</p></header>
+<main>
+<section style="display:grid;gap:16px;align-content:start">
+  <div class="card"><h2>엔진 상태</h2><div class="engines" id="engines"></div></div>
+  <div class="card"><h2>샘플</h2><div id="samples"></div></div>
+</section>
+<aside style="display:grid;gap:16px;align-content:start">
+  <div class="card"><h2>Typecast 크레딧 (이번 달)</h2><div id="credits"></div></div>
+  <div class="card"><h2>새로 생성</h2>
+    <label class="f">엔진<select id="g-engine"></select></label>
+    <label class="f">음성<select id="g-voice"></select></label>
+    <label class="f">속도 <b id="v-speed"></b><input type="range" id="g-speed" min="0.5" max="2" step="0.05"></label>
+    <label class="f">피치(반음) <b id="v-pitch"></b><input type="range" id="g-pitch" min="-12" max="12" step="1"></label>
+    <div id="emo-box">
+      <label class="f">감정 (Typecast만 적용)<select id="g-emotion"></select></label>
+      <label class="f">감정 강도 <b id="v-int"></b><input type="range" id="g-int" min="0" max="2" step="0.1"></label>
+      <label class="row mute"><input type="checkbox" id="g-perline"> 대본의 장면별 감정 사용</label>
+    </div>
+    <p class="mute" id="g-est"></p>
+    <button class="pri" id="g-go">음성 생성</button> <span id="g-msg" class="mute"></span>
+    <div class="err" id="g-err"></div>
+  </div>
+  <div class="card"><h2>대본</h2><ol id="script"></ol><p class="mute" id="pauses"></p></div>
+  <div class="card"><h2>저장된 프리셋</h2><div id="preset" class="mute">아직 없음</div></div>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);let S=null;
+const api=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});
+  const j=await r.json().catch(()=>({error:'응답 해석 실패'}));if(!r.ok)throw new Error(j.error||r.status);return j};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COMM={true:['상업 이용 가능','ok'],false:['상업 이용 불가','bad'],null:['상업 이용 미확인 · 테스트 전용','warn']};
+
+async function load(){S=await api('/api/state');render()}
+function render(){
+  const E=S.engines;
+  $('engines').innerHTML=Object.entries(E).map(([k,e])=>{const c=COMM[e.commercial_ok];
+    return `<div class="card"><b>${esc(e.label)}</b> <span class="badge ${c[1]}">${c[0]}</span>
+    <p class="mute">${esc(e.license)}</p><button data-check="${k}">연결 확인</button><div class="mute" id="chk-${k}"></div></div>`}).join('');
+  const c=S.credits,pct=Math.min(100,100*c.local_used/c.limit);
+  $('credits').innerHTML=`<div class="bar"><i style="width:${pct}%"></i></div>
+    <p class="mute">기록된 사용 ${c.local_used.toLocaleString()} / 한도 ${c.limit.toLocaleString()} 크레딧<br>
+    샘플 1개 ≈ ${c.per_sample} 크레딧(1글자=1크레딧). 실제 사용량은 'Typecast 연결 확인'으로 조회합니다.<br>
+    무료 플랜이 아니면 자동 과금을 막기 위해 생성이 차단됩니다.</p>`;
+  const ids=Object.keys(S.samples).sort();
+  $('samples').innerHTML=ids.length?ids.map(id=>sampleHTML(S.samples[id])).join(''):'<p class="mute">아직 샘플이 없습니다. generate_samples.py를 실행하거나 오른쪽에서 생성하세요.</p>';
+  $('script').innerHTML=S.script.map((l,i)=>`<li>${esc(l.text)} <span class="gap">장면 ${l.scene}${l.twist?' · 반전':''} · ${esc(l.emotion)}</span></li>`).join('');
+  const p=S.defaults.pauses;$('pauses').textContent=`무음: 문장 ${p.sentence_ms}ms · 장면 ${p.scene_ms}ms · 반전 직전 ${p.twist_ms}ms · 최종 ${S.defaults.target_lufs} LUFS`;
+  $('preset').innerHTML=S.selected_preset?`<b>${esc(S.selected_preset.from_sample)}</b> · ${esc(S.selected_preset.engine)} / ${esc(S.selected_preset.voice)}<br>
+    속도 ${S.selected_preset.settings.speed} · 피치 ${S.selected_preset.settings.pitch} · ${esc(S.selected_preset.settings.emotion)} ${S.selected_preset.settings.intensity}<br>
+    <span class="mute">${esc(S.selected_preset.saved)} · config/selected_preset.json</span>`:'아직 없음';
+  if(!$('g-engine').options.length)initForm();
+}
+function sampleHTML(s){
+  const ok=s.status==='ok',r=s.ratings||{},c=COMM[s.commercial_ok];
+  const sel=(k,t)=>`<label class="mute">${t} <select data-rate="${s.id}" data-k="${k}"><option value="">-</option>${[1,2,3,4,5].map(v=>`<option ${r[k]==v?'selected':''}>${v}</option>`).join('')}</select></label>`;
+  return `<div class="sample"><div class="row"><b>${esc(s.id)}</b> ${esc(s.label)}
+   <span class="badge ${ok?'ok':'bad'}">${ok?'생성됨':'실패'}</span><span class="badge ${c[1]}">${c[0]}</span></div>
+   ${ok?`<div class="row"><audio controls preload="none" src="/samples/${encodeURIComponent(s.wav)}?t=${encodeURIComponent(s.created)}"></audio>
+     <span class="mute">${s.seconds}초 · ${s.lufs} LUFS${s.credits?` · ${s.credits} 크레딧`:''}</span>
+     <a href="/samples/${encodeURIComponent(s.wav)}?dl=1">WAV</a> <a href="/samples/${encodeURIComponent(s.mp3)}?dl=1">MP3</a></div>
+     <div class="row stars">${sel('naturalness','자연스러움')}${sel('delivery','전달력')}${sel('pronunciation','발음')}
+     <input type="text" placeholder="메모" data-memo="${s.id}" value="${esc(r.memo||'')}"> <button data-preset="${s.id}">이 설정을 프리셋으로</button></div>`
+   :`<div class="err">${esc(s.error||'')}</div>`}
+   <div class="row mute">${esc(s.engine)} · ${esc(s.voice)} · 속도 ${s.settings.speed} · 피치 ${s.settings.pitch} · ${esc(s.settings.emotion)} ${s.settings.intensity}
+   ${/^[A-C]0\d$/.test(s.id)?`<button data-regen="${s.id}">다시 생성</button>`:''}</div></div>`}
+
+function initForm(){
+  $('g-engine').innerHTML=Object.entries(S.engines).map(([k,e])=>`<option value="${k}">${esc(e.label)}</option>`).join('');
+  $('g-emotion').innerHTML=S.typecast_emotions.map(e=>`<option>${e}</option>`).join('');
+  $('g-speed').value=S.defaults.speed;$('g-pitch').value=S.defaults.pitch;$('g-int').value=S.defaults.intensity;$('g-emotion').value=S.defaults.emotion;
+  ['g-engine','g-speed','g-pitch','g-int','g-emotion','g-perline'].forEach(id=>$(id).addEventListener('input',formChanged));formChanged();
+}
+function form(){return{engine:$('g-engine').value,voice:$('g-voice').value,speed:+$('g-speed').value,pitch:+$('g-pitch').value,
+  emotion:$('g-emotion').value,intensity:+$('g-int').value,per_line_emotion:$('g-perline').checked}}
+async function formChanged(e){
+  const eng=$('g-engine').value;
+  if(!e||e.target.id==='g-engine')$('g-voice').innerHTML=S.engines[eng].voices.map(v=>`<option>${esc(v)}</option>`).join('');
+  $('v-speed').textContent=(+$('g-speed').value).toFixed(2)+'배';$('v-pitch').textContent=(+$('g-pitch').value>0?'+':'')+$('g-pitch').value;
+  $('v-int').textContent=$('g-int').value;$('emo-box').style.display=eng==='typecast'?'':'none';
+  try{const r=await api('/api/estimate',form());$('g-est').textContent=eng==='typecast'?`예상 크레딧: ${r.credits}`:'크레딧 없음(로컬/무료 서비스)';}
+  catch(err){$('g-est').textContent=err.message}
+}
+async function generate(body,btn){
+  if(body.engine==='typecast'||String(body.id||'').startsWith('A')){
+    const n=S.credits.per_sample;if(!confirm(`Typecast로 생성하면 약 ${n} 크레딧을 씁니다. 계속할까요?`))return}
+  btn.disabled=true;$('g-msg').textContent='생성 중…';$('g-err').textContent='';
+  try{const r=await api('/api/generate',body);$('g-msg').textContent=r.status==='ok'?`완료: ${r.id}`:'';if(r.status!=='ok')$('g-err').textContent=`실패(${r.id}): ${r.error}`;await load()}
+  catch(e){$('g-err').textContent=e.message;$('g-msg').textContent=''}finally{btn.disabled=false}
+}
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='g-go')return generate(form(),t);
+  if(t.dataset.regen){const s=S.samples[t.dataset.regen];return generate({id:s.id,engine:s.engine},t)}
+  if(t.dataset.check){const k=t.dataset.check,box=$('chk-'+k);t.disabled=true;box.textContent='확인 중…';
+    try{const r=await api('/api/check',{engine:k});box.innerHTML=`<span class="${r.ok?'ok':'bad'}">${esc(r.reason)}</span>`;
+      const sub=r.detail&&r.detail.subscription;if(sub)box.innerHTML+=`<br>플랜 ${esc(sub.plan)} · ${sub.credits.used_credits}/${sub.credits.plan_credits}`;}
+    catch(err){box.innerHTML=`<span class="bad">${esc(err.message)}</span>`}finally{t.disabled=false}}
+  if(t.dataset.preset){try{await api('/api/preset',{id:t.dataset.preset});await load()}catch(err){alert(err.message)}}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.rate||t.dataset.memo){const id=t.dataset.rate||t.dataset.memo,b={id};
+    document.querySelectorAll(`[data-rate="${id}"]`).forEach(x=>{if(x.value)b[x.dataset.k]=+x.value});
+    const m=document.querySelector(`[data-memo="${id}"]`);if(m)b.memo=m.value;
+    try{await api('/api/rate',b)}catch(err){alert(err.message)}}});
+load().catch(e=>document.body.insertAdjacentHTML('afterbegin',`<p class="err">서버 연결 실패: ${esc(e.message)}</p>`));
+</script></body></html>

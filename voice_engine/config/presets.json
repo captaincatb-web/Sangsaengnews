@@ -1,0 +1,42 @@
+{
+  "default": {
+    "speed": 1.05,
+    "pitch": 0,
+    "emotion": "normal",
+    "intensity": 0.8,
+    "pause_sentence_ms": 200,
+    "pause_scene_ms": 350,
+    "pause_twist_ms": 500,
+    "target_lufs": -14,
+    "formats": [
+      "wav",
+      "mp3"
+    ]
+  },
+  "typecast": {
+    "voice_name": "필재",
+    "model_preference": [
+      "ssfm-v30",
+      "ssfm-v31",
+      "ssfm-v21"
+    ],
+    "language": "kor",
+    "monthly_credit_limit": 15000,
+    "attribution": {
+      "source": "api-page",
+      "generated_by": "claude-code"
+    }
+  },
+  "edge": {
+    "voices": [
+      "ko-KR-HyunsuMultilingualNeural",
+      "ko-KR-InJoonNeural"
+    ],
+    "pitch_base_hz": 120
+  },
+  "melo": {
+    "language": "KR",
+    "speaker": "KR",
+    "device": "cpu"
+  }
+}
