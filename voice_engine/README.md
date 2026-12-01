@@ -3,8 +3,18 @@
 반도체·공학 쇼츠 내레이션을 **Typecast(필재) · Edge TTS(현수, 인준) · MeloTTS(한국어)** 로 같은 대본으로 만들어 비교한다.
 요구사항과 공식 문서 검증 결과는 [REQUIREMENTS.md](REQUIREMENTS.md)에 있다.
 
+## 바로 쓰기: 필재 내레이션 만들기
+
+```bash
+python make_voice.py scripts/예시_노광공정.txt --estimate   # 크레딧만 계산
+python make_voice.py scripts/예시_노광공정.txt              # → output/예시_노광공정.wav, .mp3
+```
+대본은 UTF-8 텍스트로 쓴다. 한 줄 = 한 문장(200ms), 빈 줄 = 장면 전환(350ms), `[반전]` = 앞에 500ms,
+`[toneup]` `[tonedown]` `[whisper]` 등 = 그 줄만 감정 변경. 옵션: `--speed 1.1`, `--pitch -1`, `--emotion smart`, `--name 파일이름`.
+
 ```
 voice_engine/
+├ make_voice.py            필재 내레이션 만들기(대본 txt → WAV/MP3)
 ├ ve/engines/typecast.py   Engine A — 공식 SDK typecast-python
 ├ ve/engines/edge.py       Engine B — edge-tts (비교 테스트 전용)
 ├ ve/engines/melo.py       Engine C — MeloTTS 로컬

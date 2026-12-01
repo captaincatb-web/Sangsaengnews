@@ -109,3 +109,28 @@ def test_pitch_shift_keeps_length(tmp_path):
     src.write_bytes(sine_wav(1.0))
     out = audio.pitch_shift(src, tmp_path / "p.wav", 3)
     assert abs(audio.duration(out) - 1.0) < 0.05
+
+
+def test_make_voice_parse():
+    from make_voice import parse
+
+    ls = parse(Path(__file__).resolve().parent.parent.joinpath("scripts", "예시_노광공정.txt").read_text(encoding="utf-8"))
+    assert [l.scene for l in ls] == [1, 1, 2, 2, 3]
+    assert [l.emotion for l in ls] == [None, "toneup", "tonedown", None, "toneup"]
+    assert ls[4].twist and ls[4].text.startswith("이것이")
+    assert [pause_before(ls, i, Pauses()) for i in range(5)] == [0, 200, 350, 200, 500]
+
+
+def test_make_voice_cli(mock, monkeypatch):
+    import sys
+
+    import make_voice
+    st, eng, cfg, tmp = mock
+    monkeypatch.setenv("TYPECAST_API_HOST", eng.host)
+    monkeypatch.setattr(make_voice, "TypecastEngine", lambda c: eng)
+    script = tmp / "s.txt"
+    script.write_text("첫 문장입니다.\n\n[반전][toneup] 마지막입니다.\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["make_voice.py", str(script), "--out", str(tmp / "o")])
+    assert make_voice.main() == 0
+    assert (tmp / "o" / "s.wav").exists() and (tmp / "o" / "s.mp3").exists()
+    assert [b["prompt"]["emotion_preset"] for b in st.requests] == ["normal", "toneup"]
