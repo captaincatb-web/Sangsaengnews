@@ -2,7 +2,7 @@
 INTEL CORPORATION,10,exact,CO-0001,legal_suffix,CO-0001,,,유지,Intel,Intel
 NVIDIA CORPORATION,7,exact,CO-0003,legal_suffix,CO-0003,,,유지,Nvidia,Nvidia
 ADVANCED MICRO DEVICES INC,6,exact,CO-0002,legal_suffix,CO-0002,,,유지,AMD,AMD
-INFINEON TECHNOLOGIES AMERICAS CORP,5,subsidiary,CO-0697,subsidiary_inferred,CO-0697,,technologies,유지,Infineon Technologies,Infineon Technologies
+INFINEON TECHNOLOGIES AMERICAS CORP,5,subsidiary,CO-0696,subsidiary_inferred,CO-0696,,technologies,유지,Infineon Technologies,Infineon Technologies
 에스케이실트론,4,normalized,CO-0198,legal_suffix,CO-0198,,,유지,SK실트론,SK실트론
 ADVANTEST AMERICA INC,3,subsidiary,CO-0147,subsidiary_inferred,CO-0147,,,유지,어드밴테스트,어드밴테스트
 Carl Zeiss SMT GmbH,3,exact,CO-0080,legal_suffix,CO-0080,,,유지,Zeiss,Zeiss
@@ -15,9 +15,9 @@ FORMFACTOR INC,2,exact,CO-0284,legal_suffix,CO-0284,,,유지,FormFactor,FormFact
 "FORMFACTOR, INC.",2,exact,CO-0284,legal_suffix,CO-0284,,,유지,FormFactor,FormFactor
 GLOBALFOUNDRIES U S INC,2,subsidiary,CO-0026,subsidiary_inferred,CO-0026,,,유지,GlobalFoundries,GlobalFoundries
 GOOGLE LLC,2,normalized,CO-0014,legal_suffix,CO-0014,,,유지,Google,Google
-ON SEMICONDUCTOR INC,2,exact,CO-0693,legal_suffix,CO-0693,,semiconductor,유지,onsemi,onsemi
+ON SEMICONDUCTOR INC,2,exact,CO-0692,legal_suffix,CO-0692,,semiconductor,유지,onsemi,onsemi
 POWER TECH INC,2,exact,CO-0042,legal_suffix,CO-0042,,tech,유지,Powertech,Powertech
-QORVO US INC,2,subsidiary,CO-0694,subsidiary_inferred,CO-0694,,,유지,Qorvo,Qorvo
+QORVO US INC,2,subsidiary,CO-0693,subsidiary_inferred,CO-0693,,,유지,Qorvo,Qorvo
 TERADYNE INC,2,exact,CO-0148,legal_suffix,CO-0148,,,유지,Teradyne,Teradyne
 "ADVANCED MICRO DEVICES, INC",1,exact,CO-0002,legal_suffix,CO-0002,,,유지,AMD,AMD
 "ADVANCED MICRO DEVICES, INC.",1,exact,CO-0002,legal_suffix,CO-0002,,,유지,AMD,AMD
@@ -35,8 +35,8 @@ Evatec AG,1,exact,CO-0282,legal_suffix,CO-0282,,,유지,Evatec,Evatec
 FERROTEC (USA) CORPORATION,1,,,subsidiary_inferred,CO-0415,,,신규,,Ferrotec
 GLOBALWAFERS AMERICA,1,subsidiary,CO-0196,subsidiary_inferred,CO-0196,,,유지,GlobalWafers,GlobalWafers
 IMS Nanofabrication GmbH,1,exact,CO-0289,legal_suffix,CO-0289,,,유지,IMS Nanofabrication,IMS Nanofabrication
-INFINEON TECHNOLOGIES AMERICAS,1,subsidiary,CO-0697,subsidiary_inferred,CO-0697,,technologies,유지,Infineon Technologies,Infineon Technologies
-INFINEON TECHNOLOGIES AMERICAS CORP.,1,subsidiary,CO-0697,subsidiary_inferred,CO-0697,,technologies,유지,Infineon Technologies,Infineon Technologies
+INFINEON TECHNOLOGIES AMERICAS,1,subsidiary,CO-0696,subsidiary_inferred,CO-0696,,technologies,유지,Infineon Technologies,Infineon Technologies
+INFINEON TECHNOLOGIES AMERICAS CORP.,1,subsidiary,CO-0696,subsidiary_inferred,CO-0696,,technologies,유지,Infineon Technologies,Infineon Technologies
 INPRIA CORPORATION,1,exact,CO-0185,legal_suffix,CO-0185,,,유지,Inpria,Inpria
 INTEL CORP,1,exact,CO-0001,legal_suffix,CO-0001,,,유지,Intel,Intel
 INTEVAC  INC,1,exact,CO-0366,legal_suffix,CO-0366,,,유지,Intevac,Intevac
@@ -46,8 +46,8 @@ KLA TENCOR CORPORATION,1,exact,CO-0099,legal_suffix,CO-0099,,,유지,KLA,KLA
 KLA-TENCOR CORPORATION,1,exact,CO-0099,legal_suffix,CO-0099,,,유지,KLA,KLA
 KYOCERA INTERNATIONAL INC,1,normalized,CO-0251,,,,international,연결 해제(근거 부족),Kyocera,
 "MATTSON TECHNOLOGY, INC",1,exact,CO-0100,legal_suffix,CO-0100,,technology,유지,Mattson Tech,Mattson Tech
-"QORVO US, INC",1,subsidiary,CO-0694,subsidiary_inferred,CO-0694,,,유지,Qorvo,Qorvo
-"QORVO US, INC.",1,subsidiary,CO-0694,subsidiary_inferred,CO-0694,,,유지,Qorvo,Qorvo
+"QORVO US, INC",1,subsidiary,CO-0693,subsidiary_inferred,CO-0693,,,유지,Qorvo,Qorvo
+"QORVO US, INC.",1,subsidiary,CO-0693,subsidiary_inferred,CO-0693,,,유지,Qorvo,Qorvo
 Raith GmbH,1,exact,CO-0085,legal_suffix,CO-0085,,,유지,Raith,Raith
 SILTRONIC CORPORATION,1,exact,CO-0197,legal_suffix,CO-0197,,,유지,Siltronic,Siltronic
 TERADYNE INC.,1,exact,CO-0148,legal_suffix,CO-0148,,,유지,Teradyne,Teradyne

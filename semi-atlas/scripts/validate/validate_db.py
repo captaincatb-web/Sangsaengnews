@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -142,6 +143,12 @@ def main() -> int:
             errors.append(f"{r['id']}: 지역 법인 추정 연결은 CANDIDATE 여야 함")
         if r["type"] == "COMPANY_SUPPLIES_TO_COMPANY" and not r.get("evidence_url"):
             errors.append(f"{r['id']}: 기업 간 거래는 근거 URL 필수")
+    owners = {}
+    for c in db["companies"]:  # 같은 이름·별칭이 서로 다른 기업에 붙으면 중복 기업 의심
+        for n in {c["name_ko"], c["name_en"], *c["aliases"]} - {None, ""}:
+            k = re.sub(r"[\s\.\-·()㈜,]|주식회사", "", n.lower())
+            if len(k) >= 2 and owners.setdefault(k, c["id"]) != c["id"]:
+                errors.append(f"기업 중복 의심: '{n}' → {owners[k]} · {c['id']}")
     for f in db["facilities"]:
         if f.get("link_type") == "ambiguous" and f.get("company_id"):
             errors.append(f"{f['id']}: 동명 기업이 여럿인데 자동 연결됨")

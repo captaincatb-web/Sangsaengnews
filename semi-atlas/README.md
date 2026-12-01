@@ -36,7 +36,7 @@ npm run test:ui    # 화면 점검(Playwright, build 후)
 ## 실제 데이터 현황 (2026-12-01 빌드, 0.2.0)
 | 항목 | 0.1.1 | 0.2.0 | 근거 수준 |
 |---|---|---|---|
-| 설비 모델 | 0 | **50** (ASML 19 · Lam Research 31) | 제조사 공식 제품 페이지 |
+| 설비 모델 | 0 | **99** (ASML 19 · Lam Research 31 · TEL 14 · KLA 35) | 제조사 공식 제품 페이지 |
 | 모델별 적용 부품 | 0 | **18** | 제조사 공식 페이지 명시분만(VERIFIED) |
 | 검증(VERIFIED) 관계 | 0 | **58** | 공식 홈페이지·제품 페이지, 근거 URL·검증일 |
 | ㄴ 부품 생산 | 0 | 29 (15개사) | 원익QnC·미코세라믹스·TCK·하나머티리얼즈·뉴파워프라즈마 등 |
@@ -62,7 +62,7 @@ CSET Semiconductor Supply Chain Dataset(CC BY-NC 4.0) · OpenDART · 소부장 �
 - 완료 기준 22개: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
 
 ## 미구현
-- ASML·Lam Research 외 장비사(AMAT·TEL·KLA·국내 장비사) 설비 모델
+- ASML·Lam Research·TEL·KLA 외 장비사(AMAT·국내 장비사) 설비 모델
 - 고객사 쪽에서 확인된 기업 간 공급 관계(현재는 공급사 자기 기재 3건뿐)
 - DART 사업보고서 '주요 제품' 기반 검증(키가 Actions에만 있어 워크플로 필요)
 - 무역통계(관세청·UN Comtrade), 원재료 생산국(USGS), 대체 공급사 분석, 종합 위험 점수
