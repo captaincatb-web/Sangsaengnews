@@ -43,3 +43,12 @@
   .mf-card{padding:14px}
 }
 .mf-fix{display:inline-block;padding:0 6px;border-radius:6px;background:#c2410c;color:#fff;font-size:11.5px;font-weight:700;vertical-align:1px}
+
+/* 2026-01 원본 대비 변경 문구. 다크 테마와 인쇄에서도 읽을 수 있도록 별도 색상 적용. */
+.mf-changed{color:#0055c7;font-weight:600}
+.mf-kind{display:inline-block;margin-right:4px;color:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.mf-upd .mf-kind{color:#0055c7}
+@media(prefers-color-scheme:dark){.mf-changed,.mf-upd .mf-kind{color:#86b7ff}}
+html[data-theme="dark"] .mf-changed,html[data-theme="dark"] .mf-upd .mf-kind,[data-theme="dark"] .mf-changed,[data-theme="dark"] .mf-upd .mf-kind{color:#86b7ff}
+html[data-theme="light"] .mf-changed,html[data-theme="light"] .mf-upd .mf-kind{color:#0055c7}
+@media print{.mf-changed,.mf-upd .mf-kind{color:#0055c7!important;print-color-adjust:exact}}
