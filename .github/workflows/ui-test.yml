@@ -48,4 +48,4 @@ jobs:
           npm i --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
       - name: Browser checks (360/390/768/1440px, dark mode)
-        run: node --test tests/mobile-ui.test.cjs tests/assistant.test.cjs
+        run: node --test tests/mobile-ui.test.cjs tests/assistant.test.cjs tests/management.test.cjs

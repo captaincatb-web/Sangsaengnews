@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경영분석 | 소부장 분석</title>
+  <!-- site-meta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/management.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="소부장 분석">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="경영분석 | 소부장 분석">
+  <meta property="og:description" content="설비·부품·원자재 3단계 구분(구분1·2·3)으로 국내 111개사와 글로벌 25개사의 2023~2025년 매출·영업이익·성장률을 비교합니다.">
+  <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/management.html">
+  <meta name="twitter:card" content="summary">
+  <!-- /site-meta -->
+  <meta name="description" content="설비·부품·원자재 3단계 구분(구분1·2·3)으로 국내 111개사와 글로벌 25개사의 2023~2025년 매출·영업이익·성장률을 비교합니다.">
+  <link rel="preload" href="vendor/pretendard-gov/PretendardGOV-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/pretendard-gov/PretendardGOV-Bold.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/phosphor/style.css">
+  <script src="theme.page.js?v=20261129"></script>
+  <link rel="stylesheet" href="dashboard.css?v=202611031300">
+  <link rel="stylesheet" href="dashboard.theme.css?v=202611031300">
+  <link rel="stylesheet" href="sidebar.shared.css?v=202611081200">
+  <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
+  <link rel="stylesheet" href="data-status.css?v=202611081000">
+  <link rel="stylesheet" href="growth-comparison.css?v=9">
+  <link rel="stylesheet" href="pair-compare.css?v=12">
+</head>
+<body class="db" data-roster="data/biz-roster.json">
+  <a class="skip" href="#main">본문 바로가기</a>
+  <a class="db-skip" href="#main">본문 바로가기</a>
+  <header class="krds-header">
+    <div class="head-inner">
+      <a class="brand" href="./" aria-label="소부장 정보 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg></span><span class="brand-name">소부장 정보</span></a>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
+    </div>
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
+      <ul class="site-primary">
+        <li class="site-menu-section">
+          <details>
+            <summary>프로필 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="companies.html">기업 프로필 목록</a></li>
+              <li><a href="companies.html#guide">프로필 보는 법</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>책장 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">실리콘 서재</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#profiles">기업 서가</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서 책장</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#explore">통합 탐색</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#updates">주간 자료</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="management.html" aria-current="page">경영분석(구분별 비교)</a></li>
+              <li><a href="dashboard.html">소부장 경영 정보</a></li>
+              <li><a href="growth-comparison.html">성장 분석</a></li>
+              <li><a href="domestic.html">국내 소부장</a></li>
+              <li><a href="compare.html">해외 비교</a></li>
+              <li><a href="pair-compare.html">업체 비교</a></li>
+              <li><a href="stock-report.html">종목 리포트</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>지도 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="semiconductor-map.html">반도체 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="supply-chain.html">반도체 공급망 지도</a></li>
+              <li><a href="semi-atlas/">SEMI ATLAS</a></li>
+              <li><a href="workforce.html">인력 이동 흐름</a></li>
+              <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>반도체 자료 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map">반도체 공정 지도</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn">학습 경로·용어집</a></li>
+              <li><a href="https://dart.fss.or.kr/">OpenDART 기업 공시</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>뉴스레터 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/latest.html">이번 주 소식</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/">전체 주차</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/dashboard.html">올해 대시보드</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/quality.html">수집 품질</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="guide.html">이용안내</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <aside class="db-side site-side" aria-label="경영분석 메뉴">
+    <a class="db-brand" href="./"><span class="db-logo" aria-hidden="true"><i class="ph ph-chart-bar"></i></span><span>소부장<br>분석</span></a>
+    <nav>
+      <ul class="db-nav" id="views-nav">
+        <li><a href="#trend-card"><i class="ph ph-chart-bar" aria-hidden="true"></i><span class="l">연도별 실적 추이</span><span class="s" aria-hidden="true">추이</span></a></li>
+        <li><a href="#detail-card"><i class="ph ph-table" aria-hidden="true"></i><span class="l">국내·글로벌 통합 비교</span><span class="s" aria-hidden="true">비교</span></a></li>
+        <li><a href="#basis-card"><i class="ph ph-info" aria-hidden="true"></i><span class="l">선정 기준·유의</span><span class="s" aria-hidden="true">기준</span></a></li>
+      </ul>
+    </nav>
+    <p class="db-refresh"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>자료 생성<br><b id="updated">-</b></span></p>
+  </aside>
+
+  <main class="db-main" id="main">
+    <header class="db-top"><div><h1>경영분석: 구분별 국내업체 vs 글로벌업체 성과 비교 ('23~25년)</h1>
+      <p class="gc-note pc-fixed-basis">※ 재무 기준: 국내업체 개별(별도) / 글로벌업체 해외 본사 연결.</p>
+      </div></header>
+    <div class="db-view">
+      <section class="db-card" id="insight-card" aria-labelledby="it"><div class="db-card-head"><h2 id="it">3개년 성장 경쟁력 분석</h2><small class="pc-insight-cond" id="pc-insight-cond"></small>      <form class="db-filters gc-filters pc-insight-filters" id="filters" aria-label="비교 조건" onsubmit="return false">
+        <label class="db-sel"><i class="ph ph-stack" aria-hidden="true"></i><span>구분1</span><select id="f-grp"><option value="">전체</option></select></label>
+        <label class="db-sel"><i class="ph ph-list-bullets" aria-hidden="true"></i><span>구분2</span><select id="f-item"><option value="">전체</option></select></label>
+        <label class="db-sel"><i class="ph ph-tag" aria-hidden="true"></i><span>구분3</span><select id="f-sub"><option value="">전체</option></select></label>
+        <label class="db-sel pc-kr-sel"><i class="ph ph-buildings" aria-hidden="true"></i><span>글로벌 비교 기준</span><select id="f-kr"><option value="hq">해외 본사</option><option value="kr">한국 법인</option></select></label>
+        <div class="db-sel pc-exc-sel"><i class="ph ph-funnel-x" aria-hidden="true"></i><span>업체 제외</span><button type="button" id="f-exc-btn" class="pc-exc-btn" aria-expanded="false" aria-controls="f-exc-panel"><em id="f-exc-label">없음</em></button>
+          <div class="pc-exc-panel" id="f-exc-panel" role="dialog" aria-label="제외할 업체 선택" hidden>
+            <div class="pc-exc-quick"><button type="button" id="f-exc-clear" class="pc-exc-clear">모두 해제</button></div>
+            <input id="f-exc-q" type="search" placeholder="제외할 업체 검색" autocomplete="off" aria-label="제외할 업체 검색">
+            <ul class="pc-exc-list" id="f-exc-list"></ul></div></div>
+        <label class="db-sel pc-val-sel"><i class="ph ph-chart-bar" aria-hidden="true"></i><span>차트 값</span><select id="f-val"><option value="sum">매출액 합계</option><option value="idx">매출지수(2023=100)</option><option value="avg">기업당 평균</option></select></label>
+      </form></div>
+        <div class="pc-insight" id="pc-insight" aria-live="polite"></div>
+        </section>
+      <section class="db-card" id="trend-card" aria-labelledby="tt"><div class="db-card-head"><h2 id="tt">연도별 실적 추이</h2>
+        <ul class="db-legend" id="pc-legend"><li><i class="sq" style="background:var(--blue)"></i>매출</li><li><i class="sq" style="background:var(--green)"></i>영업이익</li></ul></div>
+        <div class="pc-trend" id="pc-trend"></div>
+        <p class="gc-note" id="pc-trend-note" hidden></p></section>
+      <section class="db-card" id="detail-card" aria-labelledby="dt"><div class="db-card-head pc-combined-head"><h2 id="dt">국내업체 · 글로벌업체 비교</h2>
+        <div class="pc-table-actions"><label class="pc-sq"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span class="sr-only">업체 검색(이 화면의 모든 그래프·표에 적용)</span><input id="f-q" type="search" placeholder="업체 검색" autocomplete="off"></label>
+        <button type="button" class="db-btn ghost gc-csv" id="pc-csv"><i class="ph ph-download-simple" aria-hidden="true"></i>CSV 내려받기</button></div></div>
+        <div class="db-tbl-wrap pc-unified-scroll"><table class="db-tbl gc-co-tbl pc-unified" id="pc-tbl"></table></div>
+        <p class="gc-empty" id="pc-empty" hidden>조건에 맞는 업체가 없습니다.</p>
+        <p class="gc-note">합계는 동일 기업·본사를 한 번만 계산합니다. 해외 법인별 공시가 없는 경우 현지 법인 수치와 모기업 실적을 혼합하지 않습니다.</p></section>
+      <section class="db-card" id="basis-card" aria-labelledby="bt"><div class="db-card-head"><h2 id="bt">선정 기준</h2></div>
+        <ol class="pc-basis" id="pc-basis"></ol>
+        <h3 class="pc-h3">수치를 볼 때 유의할 점</h3>
+        <ul class="gc-notes" id="pc-notes"></ul>
+        <h3 class="pc-h3" id="pc-miss-h"></h3><ul class="gc-notes" id="pc-miss"></ul></section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
+  <script src="data/status.js?v=202611011230"></script>
+  <script>window.SITE_DATA_STATUS_KEYS=["growth"];window.SITE_DATA_STATUS_EXTRA={growth:{label:"경영분석(성장 비교 자료)",updated:"",note:"자료 불러오는 중"}};</script>
+  <script src="data-status.js?v=202611041200"></script>
+  <script src="site-menu.js?v=20261202"></script>
+  <script src="pair-compare.js?v=20261202"></script>
+</body>
+</html>
