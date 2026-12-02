@@ -30,7 +30,9 @@
       <textarea id="ask-q" maxlength="500" rows="2" placeholder="이 페이지에 대해 궁금한 점을 물어보세요"></textarea>
       <button type="submit" id="ask-send">보내기</button>
     </form>`;
-  document.body.append(fab, panel);
+  const launcher = document.querySelector("[data-ask-launcher]") || document.body;
+  launcher.append(fab);
+  document.body.append(panel);
   const log = panel.querySelector("#ask-log"), form = panel.querySelector("#ask-form"), q = panel.querySelector("#ask-q"), send = panel.querySelector("#ask-send");
 
   function bubble(cls, text, meta) {

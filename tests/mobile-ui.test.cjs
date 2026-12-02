@@ -101,6 +101,52 @@ test("공개 SEMI ATLAS: 첫 화면 링크로 설비 모델과 공개 데이터�
   }
 });
 
+test("모아팹: 모바일 기관 목록과 질문 버튼이 본문 흐름 안에 표시된다", async () => {
+  for (const width of [320, 390, 860, 1280]) {
+    const { page, ctx, errs } = await open(width, "moafab.html", { dark: width === 320 });
+    const mobile = width <= 860;
+    const sidebar = page.locator(".mf-side");
+    const directory = page.locator(".mf-mobile-directory");
+    const ask = page.getByRole("button", { name: "질문하기", exact: true });
+    try {
+      await page.locator(".mf-card").last().waitFor({ state: "attached" });
+      await ask.waitFor();
+      assert.equal(await sidebar.isVisible(), !mobile);
+      assert.equal(await page.locator(".mf-desktop-directory").isVisible(), !mobile);
+      assert.equal(await directory.isVisible(), mobile);
+      assert.equal(await ask.evaluate(button => getComputedStyle(button).position), mobile ? "static" : "fixed");
+
+      if (mobile) {
+        const summary = directory.locator("summary");
+        await summary.click();
+        const institutions = directory.getByRole("link");
+        assert.equal(await institutions.count(), await page.locator(".mf-card").count());
+        assert.ok(await institutions.evaluateAll(links => links.every(link => {
+          const rect = link.getBoundingClientRect();
+          return rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth;
+        })));
+        await institutions.last().press("Enter");
+        const destination = page.locator(".mf-card").last();
+        assert.equal(new URL(page.url()).hash, "#" + await destination.getAttribute("id"));
+        assert.equal(await destination.evaluate(el => el === document.activeElement), true);
+        await page.waitForFunction(() => {
+          const target = document.getElementById(location.hash.slice(1));
+          const top = target?.getBoundingClientRect().top;
+          return top >= 0 && top < 56;
+        });
+        assert.equal(await directory.evaluate(el => el.open), false);
+        await ask.click();
+        await page.getByRole("button", { name: "질문 창 닫기" }).click();
+        assert.equal(await ask.evaluate(button => button === document.activeElement), true);
+      }
+      assert.equal(await overflowInfo(page), "");
+      assert.deepEqual(errs, []);
+    } finally {
+      await ctx.close();
+    }
+  }
+});
+
 test("종목 리포트: 실제 일봉과 수급을 표시하고 기준일과 재생 전환을 반영한다", async () => {
   const { page, ctx, errs } = await open(390, "stock-report.html?code=005930");
   try {
