@@ -1,0 +1,47 @@
+name: Domestic quarterly results (DART)
+
+# 연도·분기 실적(국내업체) 화면의 분기 자료(site/data/biz-quarters.json)를 새 분기 공시가 나오면 갱신한다.
+# 업체마다 다음 분기 공시만 확인하고, 새 공시가 있는 업체만 다시 받는다(증분). 바뀐 것이 있을 때만 커밋하며,
+# 같은 날 23:00 KST 정기 사이트 배포(pages.yml)가 기본 브랜치의 최신 파일로 반영한다.
+on:
+  schedule:
+    - cron: "7 13 * * 1-5"  # 평일 22:07 KST(정기 배포 14:00 UTC 전)
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "전체 다시 받기(정정 공시 반영 등)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: biz-quarters
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Update quarterly results
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          FULL: ${{ inputs.full }}
+        run: |
+          if [ "$FULL" = "true" ]; then python scripts/build_biz_quarters.py --full; else python scripts/build_biz_quarters.py; fi
+      - name: Save if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/biz-quarters.json
+          if git diff --cached --quiet; then echo "새 분기 공시 없음"; exit 0; fi
+          git commit -m "국내업체 분기 실적 자동 갱신"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

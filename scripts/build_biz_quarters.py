@@ -5,7 +5,9 @@
 - 기준: 개별(별도) 재무제표, 억원. START_YEAR 1분기부터 최근 공시 분기까지.
 - 못 찾거나 분기 공시가 없으면 값 없이 사유만 남긴다(값을 만들지 않는다).
 - API 키는 환경변수 DART_API_KEY 로만 받는다.
-사용: DART_API_KEY=... python scripts/build_biz_quarters.py
+사용: DART_API_KEY=... python scripts/build_biz_quarters.py          # 증분: 업체마다 다음 분기 공시만 확인, 새 공시가 있으면 그 업체만 다시 받음
+      DART_API_KEY=... python scripts/build_biz_quarters.py --full   # 전체 다시 받기(정정 공시 반영 등)
+- 자동 갱신: .github/workflows/biz-quarters.yml (평일, 새 분기가 나오면 커밋 → 그날 밤 사이트 배포에 반영)
 """
 import json
 import os
@@ -21,7 +23,7 @@ import build_financials as bf
 ROOT = Path(__file__).resolve().parent.parent
 ROSTER = ROOT / "site" / "data" / "biz-roster.json"
 OUT = ROOT / "site" / "data" / "biz-quarters.json"
-START_YEAR = 2023
+START_YEAR = 2024
 # 명단 이름과 DART 이름이 달라 자동으로 못 찾는 곳: 고유번호를 직접 지정(DART 회사 목록으로 확인)
 CORP = {"고영테크놀러지": "00579999",      # DART 이름 '고영'(098460)
         "마이크로컨텍솔루션": "00568188",  # DART 이름 '마이크로컨텍솔'(098120)
@@ -60,14 +62,28 @@ def load_corps(key: str) -> list:
     return corps
 
 
+def next_quarter(label: str) -> tuple:
+    """"'26.3Q" → (2026, 4), "'26.4Q" → (2027, 1)"""
+    y, q = 2000 + int(label[1:3]), int(label[4])
+    return (y, q + 1) if q < 4 else (y + 1, 1)
+
+
+def has_report(key: str, code: str, year: int, q: int) -> bool:
+    reprt = dict((n, c) for c, n in bf.QUARTER_CODES)[q]
+    return bool(bcp.statement_rows(key, code, year, reprt))
+
+
 def main() -> int:
     sys.stdout.reconfigure(line_buffering=True)
+    full = "--full" in sys.argv[1:]
     key = os.environ.get("DART_API_KEY")
     if not key:
         print("DART_API_KEY 없음 — 건너뜀")
         return 0
     roster = json.loads(ROSTER.read_text(encoding="utf-8"))
     names = sorted({e["n"] for g in roster["groups"] for it in g["items"] for e in it.get("dom", [])})
+    old = {} if full or not OUT.exists() else json.loads(OUT.read_text(encoding="utf-8"))
+    old_rows = old.get("rows", {})
     corps = load_corps(key)
     found, missing, ambiguous, _ = bf.resolve([[n, n] for n in names], corps)
     for n, code in CORP.items():
@@ -78,24 +94,35 @@ def main() -> int:
     stock = {c["corp_code"]: c["stock_code"] for c in corps}
     rows, why = {}, {n: "DART 회사 목록에서 못 찾음" for n in missing}
     why.update({n: "같은 이름 회사가 여럿" for n in ambiguous})
-    this_year = datetime.now().year
+    now = datetime.now()
+    this_year = now.year
+    changed = []
 
     def work(item):
         code, (name, _) = item
         if not stock.get(code):
             why[name] = "비상장(분기 공시 없음)"
             return
-        cf = CACHE / f"{code}-{datetime.now():%Y%m%d}.json"
+        prev = old_rows.get(name)
         try:
+            if prev and prev.get("c") == code and prev.get("labels") and prev["labels"][0] >= f"'{START_YEAR % 100}.1Q":
+                y, q = next_quarter(prev["labels"][-1])
+                if (y, q) > (this_year, (now.month - 1) // 3) or not has_report(key, code, y, q):
+                    rows[name] = prev  # 새 분기 공시 없음: 그대로
+                    return
+            cf = CACHE / f"{code}-{now:%Y%m%d}.json"
             if cf.exists():
                 q = json.loads(cf.read_text(encoding="utf-8")) or None
             else:
                 q = series(key, code, this_year)
                 CACHE.mkdir(parents=True, exist_ok=True)
                 cf.write_text(json.dumps(q, ensure_ascii=False), encoding="utf-8")
-        except Exception as e:  # 한 곳 실패가 전체를 막지 않게
-            why[name] = "조회 실패"
-            print(f"[biz-quarters] {name}: {bcp.mask(str(e)) if hasattr(bcp, 'mask') else type(e).__name__}")
+        except Exception as e:  # 한 곳 실패가 전체를 막지 않게(이전 값 유지)
+            if prev:
+                rows[name] = prev
+            else:
+                why[name] = "조회 실패"
+            print(f"[biz-quarters] {name}: 조회 실패 {type(e).__name__}")
             return
         if q:
             # 신설·합병 직후처럼 앞쪽 분기 매출이 0이면(사업이 아직 없던 법인) 비교에서 뺀다. 값을 만들지 않는다
@@ -106,7 +133,11 @@ def main() -> int:
             rows[name] = {"c": code, **q}
             if name in NOTES:
                 rows[name]["note"] = NOTES[name]
-            print(f"{name} 분기 {len(q['labels'])}개")
+            if rows[name] != prev:
+                changed.append(name)
+            print(f"{name} 분기 {len(q['labels'])}개 ({q['labels'][-1]})")
+        elif prev:
+            rows[name] = prev
         else:
             why[name] = "분기 실적 없음"
 
@@ -115,13 +146,16 @@ def main() -> int:
     if len(rows) < 0.5 * len(found):
         print(f"받은 곳이 너무 적어({len(rows)}/{len(found)}) 저장하지 않습니다.")
         return 1
-    out = {"version": 1, "updated": datetime.now().strftime("%Y-%m-%d"), "unit": "억 원",
+    if old and not changed and set(rows) == set(old_rows):
+        print(f"새 분기 공시 없음 — 파일을 바꾸지 않습니다({len(rows)}곳).")
+        return 0
+    out = {"version": 1, "updated": now.strftime("%Y-%m-%d"), "unit": "억 원",
            "basis": "DART 분기·반기·사업보고서, 개별(별도) 재무제표. 4분기 = 연간 − 3분기 누적. 상장사만.",
            "rows": {n: rows[n] for n in sorted(rows)}, "none": {n: why[n] for n in sorted(why)}}
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     assert key not in text
     OUT.write_text(text + "\n", encoding="utf-8")
-    print(f"저장: 분기 {len(rows)}곳 · 없음 {len(why)}곳 → {OUT}")
+    print(f"저장: 분기 {len(rows)}곳 · 없음 {len(why)}곳 · 갱신 {len(changed)}곳 {changed[:20]} → {OUT}")
     return 0
 
 

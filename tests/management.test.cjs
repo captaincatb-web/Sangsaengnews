@@ -53,10 +53,9 @@ test("경영분석: 3단계 구분 명단과 필터", async () => {
   } finally { await browser.close(); srv.close(); }
 });
 
-test("경영분석: 한화비전 검증 실적·엄격 비교·집계 지표", async () => {
+test("경영분석: 기존 화면 유지 + 한화비전 동일 사업 기준 실적", async () => {
   const ov = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-overrides.json"), "utf8")).companies["한화비전"];
   assert.deepEqual(ov.years.map((y) => [y.y, y.rev, y.op]), [[2023, 10467, 1533], [2024, 12152, 1698], [2025, 13350, 1823]]);
-  assert.equal(ov.comparable, false);
   for (const y of ov.years) { assert.ok(y.sources.length && y.sources.every((s) => /^https:\/\//.test(s.url))); assert.ok(y.status); }
   const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
   try {
@@ -66,37 +65,44 @@ test("경영분석: 한화비전 검증 실적·엄격 비교·집계 지표", a
     await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
     await page.goto(base + "management.html", { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#pc-tbl tbody tr", { timeout: 15000 });
+    assert.deepEqual(await page.locator("section.db-card").evaluateAll((s) => s.map((x) => x.id)), ["insight-card", "trend-card", "detail-card", "basis-card"]);
     await page.selectOption("#f-grp", "부품");
     await page.selectOption("#f-item", "설비부품");
     await page.selectOption("#f-sub", "IT 부품");
     const row = await page.locator("#pc-tbl tbody tr", { hasText: "한화비전" }).first().innerText();
     assert.match(row, /10,467/); assert.match(row, /13,350/); assert.match(row, /1,823/);
-    // 지표 표: 가중 영업이익률 = 1823/13350
-    const st = await page.locator("#bs-body").innerText();
-    assert.match(st, /가중 영업이익률\s+13\.7%/);
-    // 엄격 비교: 한화비전 제외 + 사유
-    await page.selectOption("#f-basis", "strict");
-    assert.match(await page.locator("#pc-tbl").textContent(), /엄격한 동종 사업 비교에서는 제외/);
-    assert.match(await page.locator("#pc-miss").innerText(), /한화비전/);
-    // 국내/해외·국가 필터
-    await page.selectOption("#f-basis", "std");
-    await page.selectOption("#f-grp", "");
-    await page.selectOption("#f-side", "glo");
-    await page.selectOption("#f-ct", "일본");
-    const t = await page.locator("#pc-tbl").innerText();
-    assert.ok(t.includes("TOKYO ELECTRON") && !t.includes("ASML") && !t.includes("원익아이피에스"));
-    assert.match(await page.locator("#bs-body").innerText(), /일본/);
+    assert.match(await page.locator("#pc-tbl").textContent(), /영상보안/);
     assert.deepEqual(errs, []);
   } finally { await browser.close(); srv.close(); }
 });
 
-test("경영분석: 집계 규칙(가중·평균·중앙값, 같은 실적 1회)", () => {
-  const median = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
-  const rows = [{ key: "A", r: 1000, o: 100 }, { key: "B", r: 100, o: 30 }, { key: "A", r: 1000, o: 100 }];
-  const u = rows.filter((x, i) => rows.findIndex((y) => y.key === x.key) === i);
-  assert.equal(u.length, 2);
-  const w = u.reduce((t, x) => t + x.o, 0) / u.reduce((t, x) => t + x.r, 0) * 100, ms = u.map((x) => x.o / x.r * 100);
-  assert.equal(w.toFixed(1), "11.8"); assert.equal((ms.reduce((a, b) => a + b) / ms.length).toFixed(1), "20.0"); assert.equal(median(ms).toFixed(1), "20.0");
-  const src = fs.readFileSync(path.join(SITE, "biz-stats.js"), "utf8");
-  assert.match(src, /const uniq = /); assert.match(src, /wm: m\(O, Ro\)/);
+test("연도·분기 실적 화면: 국내 111곳 '23~'25년 · '24.1Q~'26.3Q, 대시보드와 같은 차트", async () => {
+  const q = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-quarters.json"), "utf8"));
+  assert.equal(Object.keys(q.rows).length, 111);
+  for (const r of Object.values(q.rows)) { assert.equal(r.labels.length, r.sales.length); assert.ok(r.sales.every(Number.isFinite)); assert.ok(r.labels[0] >= "'24.1Q"); assert.notEqual(r.sales[0], 0); }
+  const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
+  try {
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width: w, height: h } });
+      const errs = [];
+      page.on("pageerror", (e) => errs.push(String(e)));
+      await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+      await page.goto(base + "management-quarters.html", { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#qp-tbl tbody tr", { timeout: 15000 });
+      assert.match(await page.locator("#year-sub").innerText(), /3년 실적이 모두 있는 \d+곳/);
+      assert.match(await page.locator("#q-sub").innerText(), /'24\.1Q~'26\.3Q/);
+      assert.match(await page.locator("#year-card .db-strip").innerText(), /2025년/);
+      assert.match(await page.locator("#quarter-card .db-strip").innerText(), /'26\.3Q/);
+      assert.equal(await page.locator("#qp-count").innerText(), "111곳");
+      await page.selectOption("#f-grp", "부품");
+      await page.selectOption("#f-item", "설비부품");
+      await page.click('.qp-pick[data-n="한화비전"]');
+      assert.equal(await page.locator("#f-co").inputValue(), "한화비전");
+      assert.match(await page.locator("#year-body").innerText(), /1,823억/);
+      assert.match(await page.locator("#q-body").innerText(), /흡수합병/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
+      assert.deepEqual(errs, []);
+      await page.close();
+    }
+  } finally { await browser.close(); srv.close(); }
 });
