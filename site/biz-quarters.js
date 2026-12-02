@@ -84,13 +84,13 @@
     if (sel.value) {
       const r = Q.rows[sel.value];
       labels = r.labels; S = r.sales; O = r.op;
-      note = `${esc(sel.value)} 단독 · 개별(별도) 기준.` + (r.note ? ` ${esc(r.note)}` : '');
+      note = `${esc(sel.value)} 단독 · ` + (r.note ? esc(r.note) : '개별(별도) 기준.');
     } else {
       const t = total(have);
       labels = t.labels; S = t.sales; O = t.op;
       note = `같은 분기가 모두 있는 상장사 ${t.n}곳 합계.` + (t.X.length ? ` 일부 분기가 없어 합계에서 뺀 곳: ${t.X.map(esc).join(', ')}.` : '');
     }
-    const n = labels.length, last = n - 1, ltm = S.slice(-4).reduce((a, b) => a + (b || 0), 0), prev = S.slice(-8, -4).reduce((a, b) => a + (b || 0), 0);
+    const n = labels.length, last = n - 1, ltm = S.slice(-4).reduce((a, b) => a + (b || 0), 0), prev = n >= 8 ? S.slice(-8, -4).reduce((a, b) => a + (b || 0), 0) : 0;
     const y = yoy(S, last);
     box.innerHTML = chart(labels, S, O) + table(labels, S, O)
       + `<p class="gc-note">최근 분기(${esc(labels[last])}) 매출 전년 동기 대비 <b>${pct(y)}</b> · 최근 4분기 합계 ${money(ltm)} 원${prev > 0 ? `, 직전 4분기 대비 <b>${pct((ltm / prev - 1) * 100)}</b>` : ''}. ${note}</p>`
