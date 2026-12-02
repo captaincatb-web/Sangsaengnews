@@ -28,6 +28,17 @@ NEW_GLOBAL = {
 }
 
 
+# 글로벌업체 본사 소재국(실적을 보여 주는 법인의 본사 기준). 한국 법인 명단은 실적을 참조하는 본사의 나라. 모르면 넣지 않는다
+COUNTRY = {
+    "Applied Materials": "미국", "ASML": "네덜란드", "KLA": "미국", "Lam Research": "미국", "TOKYO ELECTRON": "일본",
+    "히타치하이테크코리아": "일본", "Pfeiffer Vacuum Technology": "독일", "에드워드 코리아": "스웨덴", "TERADYNE": "미국",
+    "ADVANTEST": "일본", "DISCO": "일본", "듀폰퍼포먼스프로덕츠코리아": "미국", "SHIN-ETSU CHEMICAL": "일본",
+    "Siltronic AG": "독일", "SUMCO": "일본", "아데카코리아": "일본", "한국 인테그리스": "미국", "린데코리아 주식회사": "아일랜드",
+    "에어프로덕츠코리아주식회사": "미국", "머크퍼포먼스머티리얼즈": "독일", "Ibiden": "일본", "LINTEC": "일본",
+    "레조낙코리아": "일본", "한국무라타전자": "일본",
+}
+
+
 def key(s: str) -> str:
     return re.sub(r"[\s()㈜,.]|주식회사|유한회사", "", (s or "").lower())
 
@@ -68,6 +79,9 @@ def main() -> int:
                 m = gkey.get(key(n))
                 e = {"f": n, **({"m": m} if m else {})}
             e = {"n": n, "s": g3, **e}
+            ct = "한국" if side == "dom" else COUNTRY.get(n)
+            if ct:
+                e["ct"] = ct
             if "f" not in e:
                 e["f"] = n
             linked = (e.get("p") and (e["p"].get("m") or e["p"].get("x") or e["p"].get("n") in extra)) or e.get("m") in growth | extra \

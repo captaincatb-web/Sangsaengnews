@@ -84,7 +84,7 @@
     if (sel.value) {
       const r = Q.rows[sel.value];
       labels = r.labels; S = r.sales; O = r.op;
-      note = `${esc(sel.value)} 단독 · 개별(별도) 기준.`;
+      note = `${esc(sel.value)} 단독 · 개별(별도) 기준.` + (r.note ? ` ${esc(r.note)}` : '');
     } else {
       const t = total(have);
       labels = t.labels; S = t.sales; O = t.op;
@@ -94,7 +94,7 @@
     const y = yoy(S, last);
     box.innerHTML = chart(labels, S, O) + table(labels, S, O)
       + `<p class="gc-note">최근 분기(${esc(labels[last])}) 매출 전년 동기 대비 <b>${pct(y)}</b> · 최근 4분기 합계 ${money(ltm)} 원${prev > 0 ? `, 직전 4분기 대비 <b>${pct((ltm / prev - 1) * 100)}</b>` : ''}. ${note}</p>`
-      + (none.length ? `<p class="gc-note">분기 실적 없음 ${none.length}곳(비상장 등): ${none.map((x) => `${esc(x)}${Q.none[x] ? `(${esc(Q.none[x])})` : ''}`).join(', ')}</p>` : '');
+      + (none.length ? `<p class="gc-note">분기 실적 없음 ${none.length}곳: ${none.map((x) => `${esc(x)}${Q.none[x] ? `(${esc(Q.none[x])})` : ''}`).join(', ')}</p>` : '');
   }
 
   document.addEventListener('pc:render', (e) => { DOM = (e.detail && e.detail.dom) || []; draw(); });

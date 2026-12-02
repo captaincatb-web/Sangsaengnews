@@ -22,6 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 ROSTER = ROOT / "site" / "data" / "biz-roster.json"
 OUT = ROOT / "site" / "data" / "biz-quarters.json"
 START_YEAR = 2023
+# 법인 변경 등으로 분기 수치의 범위가 다른 곳(화면에 함께 표시)
+NOTES = {"한화비전": "상장 법인(489790) 개별(별도) 기준. 2024-09 신설·2025-01 舊한화비전 흡수합병 후 실적만 있음(합병 전 분기 없음). "
+                     "IR의 시큐리티 부문 관리손익(연결)과 기준이 달라 연간 비교값과 맞지 않습니다."}
 CACHE = Path(os.environ.get("BIZ_Q_CACHE", "/tmp/biz-quarters-cache"))  # 회사별 결과 캐시(재실행 시 이어서)
 
 
@@ -42,6 +45,17 @@ def series(api_key: str, corp_code: str, this_year: int) -> dict | None:
     return bf.quarters_from_cumulative(cum, None, START_YEAR)
 
 
+def load_corps(key: str) -> list:
+    """DART 회사 목록(하루 한 번 받아 캐시한다. 내려받기가 몇 분씩 걸릴 때가 있다)."""
+    cf = CACHE / f"corp-list-{datetime.now():%Y%m%d}.json"
+    if cf.exists():
+        return json.loads(cf.read_text(encoding="utf-8"))
+    corps = bf.load_corp_list(key)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    cf.write_text(json.dumps(corps, ensure_ascii=False), encoding="utf-8")
+    return corps
+
+
 def main() -> int:
     sys.stdout.reconfigure(line_buffering=True)
     key = os.environ.get("DART_API_KEY")
@@ -50,7 +64,7 @@ def main() -> int:
         return 0
     roster = json.loads(ROSTER.read_text(encoding="utf-8"))
     names = sorted({e["n"] for g in roster["groups"] for it in g["items"] for e in it.get("dom", [])})
-    corps = bf.load_corp_list(key)
+    corps = load_corps(key)
     found, missing, ambiguous, _ = bf.resolve([[n, n] for n in names], corps)
     stock = {c["corp_code"]: c["stock_code"] for c in corps}
     rows, why = {}, {n: "DART 회사 목록에서 못 찾음" for n in missing}
@@ -75,7 +89,14 @@ def main() -> int:
             print(f"[biz-quarters] {name}: {bcp.mask(str(e)) if hasattr(bcp, 'mask') else type(e).__name__}")
             return
         if q:
+            # 신설·합병 직후처럼 앞쪽 분기 매출이 0이면(사업이 아직 없던 법인) 비교에서 뺀다. 값을 만들지 않는다
+            while q["labels"] and q["sales"][0] == 0:
+                for k in ("labels", "sales", "op", "net"):
+                    q[k] = q[k][1:]
+        if q and q["labels"]:
             rows[name] = {"c": code, **q}
+            if name in NOTES:
+                rows[name]["note"] = NOTES[name]
             print(f"{name} 분기 {len(q['labels'])}개")
         else:
             why[name] = "분기 실적 없음"

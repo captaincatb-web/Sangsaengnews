@@ -11,7 +11,7 @@ const pp=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%p';
 const margin=(o,r)=>(r&&o!=null)?o/r*100:null,grow=(r,i)=>r[i-1]?(r[i]/r[i-1]-1)*100:null,cum=r=>r[0]?(r[2]/r[0]-1)*100:null;
 const KIND={hq:'해외 본사',par:'본사 실적'},SIDE={dom:'국내업체',glo:'글로벌업체'},INK={dom:'var(--gc-ink-1)',glo:'var(--gc-ink-2)'};
 const NO_DATA='3개년(2023~2025) 공시 실적이 확인된 업체만 수치를 보여 주며, 이 업체는 아직 확인되지 않았습니다.',NO_PAR='본사 실적이 3개년(2023~2025) 확인되지 않았습니다.';
-let ROSTER=null,ALL=[],GEN='',RAW_PARENT={};
+let ROSTER=null,ALL=[],GEN='',RAW_PARENT={},OV={};
 
 /* 명단 + 공개 회사별 수치 연결. 이름이 정확히 같은 행만 쓴다 */
 /* 후보 수치: 같은 이름의 공개 행(비교 기준 모드 blend·cons_listed)과 따로 수집한 값(pair-extra)을 재무 기준별로 모은다. c=연결, s=개별·별도 */
@@ -25,19 +25,23 @@ function build(R,modes,extra){const idx={};
   /* 글로벌 업체는 본사 실적(e.p)을 쓴다: 공개 회사별 상세(p.m)에 없으면 따로 수집한 본사 공시(pair-extra.json, p.n). 국내업체는 자기 실적(m, 없으면 pair-extra) */
   const P=e.p||null,nm=P?(P.m||P.n):(e.m||e.n),cands=idx[nm]||{c:null,s:null};
   const kn=e.km||e.kx||null,kc=kn?(idx[kn]||{}):null,kr=kc?(kc.s||kc.c||null):null;  /* 글로벌 업체의 한국 법인(별도 재무) 값: 합계에는 넣지 않고 함께 보여 준다 */
-  out.push({g:gr.g,i:it.i,s:e.s||'',side,e,cands,row:null,kr,kn,k:side==='glo'?e.k:null,ord:out.length,key:nm,bkey:nm})}))));return out}
+  out.push({g:gr.g,i:it.i,s:e.s||'',ct:e.ct||'',ov:OV[e.n]||null,side,e,cands,row:null,kr,kn,k:side==='glo'?e.k:null,ord:out.length,key:nm,bkey:nm})}))));return out}
 const fbasis=()=> 'auto'; // 비교 화면 고정: 국내 개별 / 글로벌 본사 연결
 /* 비교 화면 고정 기준. 국내 개별/별도, 글로벌 해외 본사 연결 외 값은 대체하지 않는다. */
 const fval=()=>{const v=$('f-val');return v?v.value:'sum'};
 /* 글로벌 비교 기준: 해외 본사 연결(기본) 또는 한국 법인 별도. 한국 법인 모드에서 한국 법인이 없는 업체는 자료 없음으로 둔다 */
-function applyBasis(){const kr=krMode();ALL.forEach(x=>{if(x.side==='glo'&&kr){x.row=x.kr||null;x.key=x.kr?'kr:'+x.kn:x.bkey}else{x.key=x.bkey;x.row=x.side==='glo'?(x.cands.c||((x.e.sf||(x.e.p&&x.e.p.f))?x.cands.s:null)):x.cands.s}})}  /* p.f: 본사 연결 실적이 없는 비상장 본사는 개별(참고) 실적으로 대신 표시 */
+/* 법인 변경 등으로 따로 검증한 동일 사업 기준 실적(data/biz-overrides.json). 엄격 동종 비교에서는 비교 가능 표시가 없는 값은 빼고 사유를 보여 준다 */
+const strict=()=>{const e=$('f-basis');return !!e&&e.value==='strict'};
+const ovRow=x=>{const Y=x.ov.years||[],v=k=>[2023,2024,2025].map(y=>{const r=Y.find(o=>o.y===y);return r&&Number.isFinite(r[k])?r[k]:null});const r=v('rev'),o=v('op');return r.every(Number.isFinite)?{n:x.e.n,s:x.ov.basis,src:'',r,o,ov:1}:null};
+function applyBasis(){const kr=krMode();ALL.forEach(x=>{if(x.ov&&!(x.side==='glo'&&kr)){x.key='ov:'+x.e.n;x.row=strict()&&!x.ov.comparable?null:ovRow(x);return}if(x.side==='glo'&&kr){x.row=x.kr||null;x.key=x.kr?'kr:'+x.kn:x.bkey}else{x.key=x.bkey;x.row=x.side==='glo'?(x.cands.c||((x.e.sf||(x.e.p&&x.e.p.f))?x.cands.s:null)):x.cands.s}})}  /* p.f: 본사 연결 실적이 없는 비상장 본사는 개별(참고) 실적으로 대신 표시 */
 
 const krMode=()=>{const e=$('f-kr');return !!e&&e.value==='kr'};
 /* 업체 제외: 사용자가 고른 업체는 모든 그래프·표·합계·분석에서 빠진다(예: 삼성SDI, 2023년 영업손실이 큰 MKS Instruments) */
 const EXC=new Set();
 const excNames=()=>[...EXC];
 const state=()=>({g:$('f-grp').value,i:$('f-item').value,s:$('f-sub')?$('f-sub').value:'',q:($('f-q').value||'').trim().toLowerCase()});
-function visible(){const s=state();return ALL.filter(x=>!EXC.has(x.e.n)&&(!s.g||x.g===s.g)&&(!s.i||x.i===s.i)&&(!s.s||x.s===s.s)&&(!s.q||x.e.n.toLowerCase().includes(s.q)||x.e.f.toLowerCase().includes(s.q)))}
+const fv=id=>{const e=$(id);return e?e.value:''};
+function visible(){const s=state(),sd=fv('f-side'),ct=fv('f-ct');return ALL.filter(x=>!EXC.has(x.e.n)&&(!sd||x.side===sd)&&(!ct||x.ct===ct)&&(!s.g||x.g===s.g)&&(!s.i||x.i===s.i)&&(!s.s||x.s===s.s)&&(!s.q||x.e.n.toLowerCase().includes(s.q)||x.e.f.toLowerCase().includes(s.q)))}
 /* 고정 기준 이외 자료가 있어도 비교 합계에는 포함하지 않는다. */
 const otherBasis=x=>{const wanted=x.side==='glo'?(krMode()?'한국 법인 별도':'해외 본사 연결'):'국내업체 개별(별도)';
  const other=x.side==='glo'?x.cands.s:x.cands.c;
@@ -53,6 +57,9 @@ function agg(list){const has=uniqSum(list),r2=has.reduce((t,x)=>t+x.row.r[2],0),
 const krTxt=x=>x.kr?'한국 법인'+(x.kn&&x.kn!==x.e.n?'('+x.kn+')':'')+': 2025 매출 '+fmt(x.kr.r[2])+'억 · 영업이익률 '+pct(margin(x.kr.o[2],x.kr.r[2]))+' ('+x.kr.s+(x.kr.src?' · '+x.kr.src:'')+')':'';
 /* 글로벌 원재료·부품 본사 공시 원문(개별/연결 구분). KRW 합계·성장률에는 미산입. */
 const rawParent=x=>x.side==='glo'&&['원재료','원자재','부품'].includes(x.g)&&x.e.p?RAW_PARENT[x.e.p.n]:null;
+function ovDetails(x){const o=x.ov,ok=u=>/^https:\/\/[a-z0-9.-]+(?:\/|$)/i.test(u||'');
+ const ys=(o.years||[]).map(r=>'<div class="pc-parent-year"><span><b>'+r.y+'</b> 매출 '+fmt(r.rev)+' / 영업 '+fmt(r.op)+'억</span><small>'+esc(r.status)+' · '+esc(r.entity)+' · '+esc(r.period)+' · '+esc(r.scope)+'</small><small>'+esc(r.status_note||'')+'</small><small>'+(r.sources||[]).filter(s=>ok(s.url)).map(s=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label)+'</a>').join(' · ')+'</small></div>').join('');
+ return '<details class="pc-parent-raw"><summary>동일 사업 기준 실적 · '+esc(o.basis)+(o.comparable?'':' · 엄격 비교 제외')+'</summary><div class="pc-parent-pop"><div class="pc-parent-status">'+esc(o.business||'')+'</div><div class="pc-parent-rows">'+ys+'</div><div class="pc-parent-why">'+esc([o.segment_check,o.excluded].filter(Boolean).join(' / '))+'</div><div class="pc-parent-why">'+esc((o.history||[]).join(' → '))+'</div></div></details>'}
 function rawDetails(raw,inSum){
  const num=v=>v==null?'–':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
  const years=[2023,2024,2025].map((y,i)=>'<div class="pc-parent-year"><span><b>'+y+'</b> 매출 '+num(raw.revenue[i])+' / 영업 '+num(raw.operating_profit[i])+'</span><small>'+esc(raw.verification?.[i]||'원문 대조 전')+' · '+esc(raw.periods[i])+'</small></div>').join('');
@@ -97,7 +104,7 @@ function render(){
  applyBasis();const fb=document.querySelector('.pc-fixed-basis');if(fb)fb.textContent=krMode()?'※ 재무 기준: 국내업체 개별(별도) / 글로벌업체 한국 법인 별도(한국 법인이 없거나 공시가 없는 업체는 자료 없음).':'※ 재무 기준: 국내업체 개별(별도) / 글로벌업체 해외 본사 연결.';
  const vis=visible(),dm=vis.filter(x=>x.side==='dom'),gl=vis.filter(x=>x.side==='glo');
  trend(dm,gl);insight(dm,gl);detail(vis);
- try{document.dispatchEvent(new CustomEvent('pc:render',{detail:{dom:dm.map(x=>({n:x.e.n,i:x.i,s:x.s}))}}))}catch(e){}
+ try{document.dispatchEvent(new CustomEvent('pc:render',{detail:{dom:dm.map(x=>({n:x.e.n,i:x.i,s:x.s})),rows:vis.map(x=>({n:x.e.n,side:x.side,ct:x.ct,g:x.g,i:x.i,s:x.s,key:x.key,row:x.row?{r:x.row.r,o:x.row.o,s:x.row.s,ov:!!x.row.ov}:null}))}}))}catch(e){}
  try{const s=state(),h=[];if(s.g)h.push('g='+encodeURIComponent(s.g));if(s.i)h.push('i='+encodeURIComponent(s.i));if(s.s)h.push('s='+encodeURIComponent(s.s));if(s.q)h.push('q='+encodeURIComponent(s.q));if(fval()!=='sum')h.push('v='+fval());if(EXC.size)h.push('ex='+encodeURIComponent(excNames().join('|')));if(krMode())h.push('kr=1');history.replaceState(null,'',h.length?'#'+h.join('&'):location.pathname+location.search)}catch(e){}
 }
 
@@ -191,8 +198,8 @@ function detail(vis){
   /* 항상 보이는 기본 기준 줄(국내 '별도…', 해외 본사 '해외 본사 · 연결…')과, 클릭하면 열리는 보조 정보를 나눈다 */
   const r=x.row,tg=tagOf(x),pri=tg&&(!x.e.p||krMode()),sub=
    (tg&&!pri?'<small>'+esc(tg)+'</small>':'')+(x.kr&&!krMode()?'<small class="pc-kr">'+esc(krTxt(x))+'</small>':'')+
-   (rawParent(x)?rawDetails(rawParent(x),!!r):'')+
-   (!r?'<small class="pc-why">'+esc(otherBasis(x)+' · '+(x.e.p&&x.e.p.w?x.e.p.w:x.e.w||NO_DATA))+'</small>':'')+
+   (rawParent(x)?rawDetails(rawParent(x),!!r):'')+(x.ov?ovDetails(x):'')+
+   (!r&&x.ov?'<small class="pc-why">'+esc(x.ov.strict_reason||'엄격 동종 비교에서 제외')+'</small>':'')+(!r&&!x.ov?'<small class="pc-why">'+esc(otherBasis(x)+' · '+(x.e.p&&x.e.p.w?x.e.p.w:x.e.w||NO_DATA))+'</small>':'')+
    (x.e.x?'<small class="pc-why">'+esc(x.e.x)+' · 합계에 포함</small>':'')+
    (r&&!r.o.every(Number.isFinite)?'<small class="pc-why">영업이익 미공시 · 합계에서 제외</small>':''),
    nm='<span class="pc-n" title="'+esc(x.e.f)+'">'+esc(x.e.n)+'</span>'+(pri?'<small>'+esc(tg)+'</small>':'')+(sub?'<span class="pc-sub">'+sub+'</span>':'');
@@ -320,8 +327,8 @@ function insight(dm,gl){
 }
 
 function csv(){const vis=visible(),Y=[2023,2024,2025],n1=v=>v==null?'':(+v).toFixed(1);
- const head=['구분','품목','국내/글로벌','업체명','분류','재무 기준',...Y.map(y=>y+' 매출(억 원)'),...Y.map(y=>y+' 영업이익(억 원)'),...Y.map(y=>y+' 영업이익률(%)'),'매출 성장 2024(%)','매출 성장 2025(%)','한국 법인','한국 법인 재무 기준',...Y.map(y=>'한국 법인 '+y+' 매출(억 원)'),...Y.map(y=>'한국 법인 '+y+' 영업이익(억 원)'),'비고'];
- const lines=vis.map(x=>{const r=x.row;return [x.g,x.s?x.i+' › '+x.s:x.i,SIDE[x.side],x.e.n,x.e.p?'본사 실적: '+x.e.p.n:(x.k?KIND[x.k]:'국내'),r?r.s:'',...(r?r.r.map(n1):['','','']),...(r?r.o.map(n1):['','','']),...(r?r.r.map((v,i)=>n1(margin(r.o[i],v))):['','','']),r?n1(grow(r.r,1)):'',r?n1(grow(r.r,2)):'',x.kr?(x.kn||x.e.n):'',x.kr?x.kr.s:'',...(x.kr?x.kr.r.map(n1):['','','']),...(x.kr?x.kr.o.map(n1):['','','']),r?'':(x.e.p&&x.e.p.w?x.e.p.w:x.e.w||'자료 없음(3개년 공시 실적 미확인)')]});
+ const head=['구분','품목','국내/글로벌','업체명','분류','재무 기준',...Y.map(y=>y+' 매출(억 원)'),...Y.map(y=>y+' 영업이익(억 원)'),...Y.map(y=>y+' 영업이익률(%)'),'매출 성장 2024(%)','매출 성장 2025(%)','한국 법인','한국 법인 재무 기준',...Y.map(y=>'한국 법인 '+y+' 매출(억 원)'),...Y.map(y=>'한국 법인 '+y+' 영업이익(억 원)'),'비고','국가','검증 상태','출처'];
+ const lines=vis.map(x=>{const r=x.row;return [x.g,x.s?x.i+' › '+x.s:x.i,SIDE[x.side],x.e.n,x.e.p?'본사 실적: '+x.e.p.n:(x.k?KIND[x.k]:'국내'),r?r.s:'',...(r?r.r.map(n1):['','','']),...(r?r.o.map(n1):['','','']),...(r?r.r.map((v,i)=>n1(margin(r.o[i],v))):['','','']),r?n1(grow(r.r,1)):'',r?n1(grow(r.r,2)):'',x.kr?(x.kn||x.e.n):'',x.kr?x.kr.s:'',...(x.kr?x.kr.r.map(n1):['','','']),...(x.kr?x.kr.o.map(n1):['','','']),r?(x.ov?x.ov.business||'':''):(x.ov?x.ov.strict_reason||'':(x.e.p&&x.e.p.w?x.e.p.w:x.e.w||'자료 없음(3개년 공시 실적 미확인)')),x.ct||'',x.ov?(x.ov.years||[]).map(o=>o.y+' '+o.status).join(' / '):(r?'공개 성장 비교 자료(DART 등 공시)':''),x.ov?(x.ov.years||[]).flatMap(o=>(o.sources||[]).map(s=>s.url)).join(' '):'']});
  const text='﻿'+[head,...lines].map(a=>a.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download='국내글로벌_업체비교_'+String(GEN).slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
@@ -340,19 +347,20 @@ function basis(){const M=['①','②','③','④'];
 
 /* 수치 미확인 업체 목록(명단 전체 기준) */
 function missing(){applyBasis();const m=ALL.filter(x=>!x.row);$('pc-miss-h').textContent='고정 재무기준의 원화 3개년 실적이 없는 업체 ('+m.length+'곳 / 명단 '+ALL.length+'곳)';
- $('pc-miss').innerHTML=m.map(x=>'<li><b>'+esc(x.e.n)+'</b> <small>'+SIDE[x.side]+' · '+esc(lvl(x))+'</small> — '+esc(rawParent(x)?'본사 공시 참고실적 있음(원본 통화·연도별 검증 상태는 업체명 아래 펼침 참고). 원화 합계에는 미포함.':(x.e.p&&x.e.p.w?x.e.p.w:x.e.w||(x.e.p?NO_PAR:NO_DATA)))+'</li>').join('')||'<li>모든 업체의 원화 3개년 실적이 확인되었습니다.</li>'}
+ $('pc-miss').innerHTML=m.map(x=>'<li><b>'+esc(x.e.n)+'</b> <small>'+SIDE[x.side]+' · '+esc(lvl(x))+'</small> — '+esc(x.ov?(x.ov.strict_reason||'엄격 비교 제외'):rawParent(x)?'본사 공시 참고실적 있음(원본 통화·연도별 검증 상태는 업체명 아래 펼침 참고). 원화 합계에는 미포함.':(x.e.p&&x.e.p.w?x.e.p.w:x.e.w||(x.e.p?NO_PAR:NO_DATA)))+'</li>').join('')||'<li>모든 업체의 원화 3개년 실적이 확인되었습니다.</li>'}
 
 /* 초기화 */
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
-Promise.all([get(document.body.dataset.roster||'data/pair-roster.json'),get('data/growth-companies.json'),get('data/pair-extra.json').catch(()=>({rows:[]})),get('data/pair-parent-consolidated.json').catch(()=>({companies:[]}))]).then(([R,G,X,P])=>{
+Promise.all([document.body.dataset.overrides?get(document.body.dataset.overrides).catch(()=>({companies:{}})):Promise.resolve({companies:{}}),get(document.body.dataset.roster||'data/pair-roster.json'),get('data/growth-companies.json'),get('data/pair-extra.json').catch(()=>({rows:[]})),get('data/pair-parent-consolidated.json').catch(()=>({companies:[]}))]).then(([OVR,R,G,X,P])=>{OV=(OVR&&OVR.companies)||{};
  RAW_PARENT=Object.fromEntries(((P&&P.companies)||[]).map(c=>[c.name,c]));
  ROSTER=R;GEN=G.generatedAt||'';const bl=(G.modes||[]).find(m=>m.id==='blend')||(G.modes||[])[0];ALL=build(R,G.modes||[],X&&X.rows);applyBasis();
  basis();missing();fillGroups();
   try{const p=new URLSearchParams(location.hash.slice(1));if(p.get('g')&&[...$('f-grp').options].some(o=>o.value===p.get('g'))){$('f-grp').value=p.get('g');fillItems()}if(p.get('i')&&[...$('f-item').options].some(o=>o.value===p.get('i')))$('f-item').value=p.get('i');fillSubs();if(p.get('s')&&$('f-sub')&&[...$('f-sub').options].some(o=>o.value===p.get('s')))$('f-sub').value=p.get('s');if(p.get('q'))$('f-q').value=p.get('q');if(['idx','avg'].includes(p.get('v')))$('f-val').value=p.get('v');if(p.get('sdi')==='ex')ALL.forEach(x=>{if(x.e.x&&x.side==='dom')EXC.add(x.e.n)});if(p.get('ex'))p.get('ex').split('|').forEach(n=>{if(ALL.some(x=>x.e.n===n))EXC.add(n)});if(p.get('kr')==='1')$('f-kr').value='kr'}catch(e){}
  $('updated').textContent=GEN.slice(0,10)||'-';
  const ds=document.querySelector('.site-data-status__item');if(ds&&GEN){const n=ds.querySelector('.site-data-status__date'),t=ds.querySelector('.site-data-status__state');if(n)n.textContent=GEN.slice(0,10)+' 기준 · 업체 '+ALL.length+'곳 중 수치 확인 '+ALL.filter(x=>x.row).length+'곳';if(t){t.textContent='최근 집계 완료';t.className='site-data-status__state is-fresh'}}
- $('f-grp').addEventListener('change',()=>{fillItems();$('f-item').value='';render()});$('f-item').addEventListener('change',()=>{const v=$('f-item').value;if(v){const gr=ROSTER.groups.find(g=>g.items.some(it=>it.i===v));if(gr&&$('f-grp').value!==gr.g){$('f-grp').value=gr.g;fillItems();$('f-item').value=v}}fillSubs();render()});$('f-q').addEventListener('input',render);if($('f-sub'))$('f-sub').addEventListener('change',render);$('f-val').addEventListener('change',render);excUi();$('f-kr').addEventListener('change',render);
- $('pc-csv').addEventListener('click',csv);
+ $('f-grp').addEventListener('change',()=>{fillItems();$('f-item').value='';fillSubs();if($('f-sub'))$('f-sub').value='';render()});$('f-item').addEventListener('change',()=>{const v=$('f-item').value;if(v){const gr=ROSTER.groups.find(g=>g.items.some(it=>it.i===v));if(gr&&$('f-grp').value!==gr.g){$('f-grp').value=gr.g;fillItems();$('f-item').value=v}}fillSubs();render()});$('f-q').addEventListener('input',render);if($('f-sub'))$('f-sub').addEventListener('change',render);$('f-val').addEventListener('change',render);excUi();$('f-kr').addEventListener('change',render);
+ $('pc-csv').addEventListener('click',csv);['f-side','f-ct','f-basis'].forEach(id=>{const e=$(id);if(e)e.addEventListener('change',()=>{if(id==='f-basis')missing();render()})});
+ const cts=$('f-ct');if(cts)[...new Set(ALL.map(x=>x.ct).filter(Boolean))].sort((a,b)=>a==='한국'?-1:b==='한국'?1:a.localeCompare(b,'ko')).forEach(c=>cts.add(new Option(c,c)));
  render();
 }).catch(()=>{const e=$('pc-empty');if(e){e.hidden=false;e.textContent='업체 비교 자료를 불러오지 못했습니다. 다시 열어 주세요.'}});
 })();

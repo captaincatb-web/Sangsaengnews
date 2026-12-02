@@ -29,9 +29,9 @@
   <link rel="stylesheet" href="data-status.css?v=202611081000">
   <link rel="stylesheet" href="growth-comparison.css?v=9">
   <link rel="stylesheet" href="pair-compare.css?v=12">
-  <style>.bq-sel{margin-left:auto}.bq-chart svg{width:100%;height:auto;display:block}.bq-tbl-wrap{overflow-x:auto}.bq-tbl th,.bq-tbl td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.bq-tbl th[scope=row],.bq-tbl thead th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}.bq-neg{color:var(--red,#d14343)}</style>
+  <style>.bq-sel{margin-left:auto}.bq-chart svg{width:100%;height:auto;display:block}.bq-tbl-wrap{overflow-x:auto}.bq-tbl th,.bq-tbl td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.bq-tbl th[scope=row],.bq-tbl thead th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}.bq-neg{color:var(--red,#d14343)}.bs-tbl th,.bs-tbl td{white-space:nowrap;font-variant-numeric:tabular-nums}.bs-tbl td{text-align:right}#bs-body .db-tbl-wrap{overflow-x:auto;margin-bottom:12px}</style>
 </head>
-<body class="db" data-roster="data/biz-roster.json">
+<body class="db" data-roster="data/biz-roster.json" data-overrides="data/biz-overrides.json">
   <a class="skip" href="#main">본문 바로가기</a>
   <a class="db-skip" href="#main">본문 바로가기</a>
   <header class="krds-header">
@@ -138,6 +138,9 @@
         <label class="db-sel"><i class="ph ph-stack" aria-hidden="true"></i><span>구분1</span><select id="f-grp"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-list-bullets" aria-hidden="true"></i><span>구분2</span><select id="f-item"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-tag" aria-hidden="true"></i><span>구분3</span><select id="f-sub"><option value="">전체</option></select></label>
+        <label class="db-sel"><i class="ph ph-globe-hemisphere-east" aria-hidden="true"></i><span>국내/해외</span><select id="f-side"><option value="">전체</option><option value="dom">국내업체</option><option value="glo">글로벌업체</option></select></label>
+        <label class="db-sel"><i class="ph ph-flag" aria-hidden="true"></i><span>국가</span><select id="f-ct"><option value="">전체</option></select></label>
+        <label class="db-sel"><i class="ph ph-scales" aria-hidden="true"></i><span>재무정보 기준</span><select id="f-basis"><option value="std">표준(법인 실적 + 검증된 사업부문 실적)</option><option value="strict">엄격 동종 비교(사업 범위 불일치 제외)</option></select></label>
         <label class="db-sel pc-kr-sel"><i class="ph ph-buildings" aria-hidden="true"></i><span>글로벌 비교 기준</span><select id="f-kr"><option value="hq">해외 본사</option><option value="kr">한국 법인</option></select></label>
         <div class="db-sel pc-exc-sel"><i class="ph ph-funnel-x" aria-hidden="true"></i><span>업체 제외</span><button type="button" id="f-exc-btn" class="pc-exc-btn" aria-expanded="false" aria-controls="f-exc-panel"><em id="f-exc-label">없음</em></button>
           <div class="pc-exc-panel" id="f-exc-panel" role="dialog" aria-label="제외할 업체 선택" hidden>
@@ -148,6 +151,10 @@
       </form></div>
         <div class="pc-insight" id="pc-insight" aria-live="polite"></div>
         </section>
+      <section class="db-card" id="stats-card" aria-labelledby="st"><div class="db-card-head"><h2 id="st">경쟁력 지표 · 국가별 · 기업 순위</h2>
+        <label class="db-sel bq-sel"><i class="ph ph-calendar" aria-hidden="true"></i><span>평가연도</span><select id="bs-year"><option value="2">2025년</option><option value="1">2024년</option><option value="0">2023년</option></select></label>
+        <label class="db-sel"><i class="ph ph-ranking" aria-hidden="true"></i><span>순위 기준</span><select id="bs-rank"><option value="m">영업이익률</option><option value="r">매출액</option><option value="c">매출 CAGR</option></select></label></div>
+        <div id="bs-body" aria-live="polite"><p class="gc-empty">불러오는 중입니다.</p></div></section>
       <section class="db-card" id="trend-card" aria-labelledby="tt"><div class="db-card-head"><h2 id="tt">연도별 실적 추이</h2>
         <ul class="db-legend" id="pc-legend"><li><i class="sq" style="background:var(--blue)"></i>매출</li><li><i class="sq" style="background:var(--green)"></i>영업이익</li></ul></div>
         <div class="pc-trend" id="pc-trend"></div>
@@ -181,6 +188,7 @@
   <script src="data-status.js?v=202611041200"></script>
   <script src="site-menu.js?v=20261202"></script>
   <script src="biz-quarters.js?v=20261202"></script>
-  <script src="pair-compare.js?v=20261202b"></script>
+  <script src="biz-stats.js?v=20261202"></script>
+  <script src="pair-compare.js?v=20261202c"></script>
 </body>
 </html>
