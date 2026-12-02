@@ -94,6 +94,10 @@ test("연도·분기 실적 화면: 국내 111곳 '23~'25년 · '24.1Q~'26.3Q, �
       assert.match(await page.locator("#year-card .db-strip").innerText(), /2025년/);
       assert.match(await page.locator("#quarter-card .db-strip").innerText(), /'26\.3Q/);
       assert.equal(await page.locator("#qp-count").innerText(), "111곳");
+      // 대시보드와 같은 배치: 넓은 화면은 연도·분기 카드 2열, 좁은 화면은 '필터' 버튼으로 조건을 펼침
+      const [yb, qb] = await Promise.all(["#year-card", "#quarter-card"].map((s) => page.locator(s).boundingBox()));
+      if (w > 900) assert.ok(Math.abs(yb.y - qb.y) < 2 && qb.x > yb.x + yb.width - 1); else assert.ok(qb.y > yb.y + yb.height - 1);
+      if (!(await page.locator("#f-grp").isVisible())) await page.click("#filter-toggle");
       await page.selectOption("#f-grp", "부품");
       await page.selectOption("#f-item", "설비부품");
       await page.click('.qp-pick[data-n="한화비전"]');

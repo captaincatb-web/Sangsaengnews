@@ -132,26 +132,30 @@
   </aside>
 
   <main class="db-main" id="main">
-    <header class="db-top"><div><h1>국내업체 연도별·분기 실적 ('23~'25년 · '24.1Q~'26.3Q)</h1>
-      <p class="gc-note">※ 경영분석 명단 국내업체 111곳. 재무 기준: DART 개별(별도). 분기는 상장사만 공시하며, 새 분기 공시가 나오면 자동으로 갱신됩니다.</p>
-      </div></header>
-    <div class="db-content">
-      <form class="db-filters gc-filters" id="filters" aria-label="조회 조건" onsubmit="return false">
+    <header class="db-top">
+      <div>
+        <h1>연도·분기 실적(국내업체)</h1>
+        <p id="sub">경영분석 명단 국내업체 111곳 · 연도별 '23~'25년 · 분기 '24.1Q~'26.3Q · DART 개별(별도) · 새 분기 공시 자동 갱신</p>
+      </div>
+      <button class="db-filter-toggle" type="button" id="filter-toggle" aria-expanded="false" aria-controls="filters"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i>필터</button>
+      <form class="db-filters" id="filters" aria-label="조회 조건" onsubmit="return false">
         <label class="db-sel"><i class="ph ph-stack" aria-hidden="true"></i><span>구분1</span><select id="f-grp"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-list-bullets" aria-hidden="true"></i><span>구분2</span><select id="f-item"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-tag" aria-hidden="true"></i><span>구분3</span><select id="f-sub"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-buildings" aria-hidden="true"></i><span>업체</span><select id="f-co"><option value="">조건 전체 합계</option></select></label>
       </form>
+    </header>
+    <div class="db-grid r1">
       <section class="db-card" id="year-card" aria-labelledby="yt"><div class="db-card-head"><h2 id="yt">연도별 실적 추이 <small id="year-sub"></small></h2>
         <ul class="db-legend"><li><i class="sq" style="background:var(--blue)"></i>매출(왼쪽 축)</li><li><i class="sq" style="background:var(--green)"></i>영업이익(오른쪽 축)</li><li><i style="background:var(--orange)"></i>영업이익률</li></ul></div>
         <div id="year-body" aria-live="polite"><p class="db-empty">불러오는 중입니다.</p></div></section>
       <section class="db-card" id="quarter-card" aria-labelledby="qt"><div class="db-card-head"><h2 id="qt">분기 실적 추이 <small id="q-sub"></small></h2>
         <ul class="db-legend"><li><i class="sq" style="background:var(--blue)"></i>매출(왼쪽 축)</li><li><i class="sq" style="background:var(--green)"></i>영업이익(오른쪽 축)</li><li><i style="background:var(--orange)"></i>영업이익률</li></ul></div>
         <div id="q-body" aria-live="polite"><p class="db-empty">불러오는 중입니다.</p></div></section>
-      <section class="db-card" id="list-card" aria-labelledby="lt"><div class="db-card-head"><h2 id="lt">업체별 실적 <small id="qp-count"></small></h2></div>
+    </div>
+    <section class="db-card" id="list-card" aria-labelledby="lt"><div class="db-card-head"><h2 id="lt">업체별 실적 <small id="qp-count"></small></h2></div>
         <p class="gc-note">업체명을 누르면 위 두 차트가 그 업체로 바뀝니다.</p>
         <div class="db-tbl-wrap qp-wrap"><table class="db-tbl qp-tbl" id="qp-tbl"></table></div></section>
-    </div>
   </main>
   <footer class="site-footer">
     <div class="site-footer-inner">
@@ -164,6 +168,6 @@
   <script src="data-status.js?v=202611041200"></script>
   <script src="site-menu.js?v=20261202"></script>
   <script src="combo-chart.js?v=20261202"></script>
-  <script src="quarter-page.js?v=20261202b"></script>
+  <script src="quarter-page.js?v=20261202c"></script>
 </body>
 </html>
