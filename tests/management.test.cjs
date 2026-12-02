@@ -138,6 +138,7 @@ test("8그룹 · 모아팹 기관: 1월 자료 14곳 그대로 + 이후 변경 �
       assert.equal(await page.locator("#mf-table tbody tr").count(), 14);
       assert.match(await page.locator("#mf-8").innerText(), /박노재 원장[\s\S]*변대석/);
       assert.match(await page.locator("#mf-8").innerText(), /모아팹 참여/);
+      assert.match(await page.locator("#mf-5").innerText(), /정정[\s\S]*58명/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
       assert.deepEqual(errs, []);
       await page.close();
