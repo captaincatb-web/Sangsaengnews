@@ -22,6 +22,10 @@ ROOT = Path(__file__).resolve().parent.parent
 ROSTER = ROOT / "site" / "data" / "biz-roster.json"
 OUT = ROOT / "site" / "data" / "biz-quarters.json"
 START_YEAR = 2023
+# 명단 이름과 DART 이름이 달라 자동으로 못 찾는 곳: 고유번호를 직접 지정(DART 회사 목록으로 확인)
+CORP = {"고영테크놀러지": "00579999",      # DART 이름 '고영'(098460)
+        "마이크로컨텍솔루션": "00568188",  # DART 이름 '마이크로컨텍솔'(098120)
+        "신성이엔지": "00136271"}         # 같은 이름 상장 2곳 중 현재 상장사(011930)
 # 법인 변경 등으로 분기 수치의 범위가 다른 곳(화면에 함께 표시)
 NOTES = {"한화비전": "상장 법인(489790) 개별(별도) 기준. 2024-09 신설·2025-01 舊한화비전 흡수합병 후 실적만 있음(합병 전 분기 없음). "
                      "IR의 시큐리티 부문 관리손익(연결)과 기준이 달라 연간 비교값과 맞지 않습니다."}
@@ -66,6 +70,11 @@ def main() -> int:
     names = sorted({e["n"] for g in roster["groups"] for it in g["items"] for e in it.get("dom", [])})
     corps = load_corps(key)
     found, missing, ambiguous, _ = bf.resolve([[n, n] for n in names], corps)
+    for n, code in CORP.items():
+        if n in names:
+            found[code] = (n, n)
+            missing = [m for m in missing if m != n]
+            ambiguous = [m for m in ambiguous if m != n]
     stock = {c["corp_code"]: c["stock_code"] for c in corps}
     rows, why = {}, {n: "DART 회사 목록에서 못 찾음" for n in missing}
     why.update({n: "같은 이름 회사가 여럿" for n in ambiguous})
