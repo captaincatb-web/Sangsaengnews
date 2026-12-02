@@ -121,8 +121,11 @@ test("8그룹 · 모아팹 기관: 1월 자료 14곳 그대로 + 이후 변경 �
   assert.equal(d.institutions.length, 14);
   assert.equal(d.basis, "26.1월");
   const kanc = d.institutions.find((x) => x.title === "한국나노기술원");
-  assert.deepEqual(kanc.items.find((i) => i.k === "기관장").v, ["박노재 원장"]);  // 1월 자료 문구는 그대로
-  assert.ok(kanc.updates.some((u) => /변대석/.test(u.text)));                     // 바뀐 점은 따로
+  const director = kanc.items.find((i) => i.k === "기관장");
+  assert.deepEqual(director.original_v, ["박노재 원장"]);
+  assert.match(director.v[0], /변대석/);
+  assert.ok(director.changed_lines.includes(0));
+  assert.ok(kanc.updates.some((u) => /변대석/.test(u.text)));
   for (const x of d.institutions) for (const u of x.updates) assert.match(u.src, /^https?:\/\//);
   for (const x of d.institutions) for (const p of x.images) assert.ok(fs.existsSync(path.join(SITE, p.src)), p.src);
   const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
@@ -136,7 +139,8 @@ test("8그룹 · 모아팹 기관: 1월 자료 14곳 그대로 + 이후 변경 �
       await page.waitForSelector(".mf-card", { timeout: 15000 });
       assert.equal(await page.locator(".mf-card").count(), 14);
       assert.equal(await page.locator("#mf-table tbody tr").count(), 14);
-      assert.match(await page.locator("#mf-8").innerText(), /박노재 원장[\s\S]*변대석/);
+      assert.ok((await page.locator("#mf-8 .mf-dl .mf-changed").allTextContents()).some((text) => /변대석/.test(text)));
+      assert.match(await page.locator("#mf-8 .mf-upd").innerText(), /변대석[\s\S]*박노재 원장/);
       assert.match(await page.locator("#mf-8").innerText(), /모아팹 참여/);
       assert.match(await page.locator("#mf-5").innerText(), /정정[\s\S]*58명/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
