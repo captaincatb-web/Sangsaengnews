@@ -50,7 +50,7 @@ def for_page(template: str, page: str) -> str:
 
 SITE_URL = "https://captaincatb-web.github.io/Sangsaengnews/"
 TITLES = {  # 탭 제목을 주 메뉴 이름과 맞춘다
-    "companies.html": "기업 프로필", "growth-comparison.html": "성장 분석", "pair-compare.html": "업체 비교", "management.html": "경영분석", "management-quarters.html": "분기 실적",
+    "companies.html": "기업 프로필", "growth-comparison.html": "성장 분석", "pair-compare.html": "업체 비교", "management.html": "경영분석", "management-quarters.html": "연도·분기 실적",
     "compare.html": "해외 비교", "guide.html": "이용안내",
 }
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E"

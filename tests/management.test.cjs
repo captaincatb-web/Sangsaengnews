@@ -76,11 +76,10 @@ test("경영분석: 기존 화면 유지 + 한화비전 동일 사업 기준 실
   } finally { await browser.close(); srv.close(); }
 });
 
-test("분기 실적 화면: 국내 111곳 '23.1Q~'26.3Q, 필터·업체 선택", async () => {
+test("연도·분기 실적 화면: 국내 111곳 '23~'25년 · '24.1Q~'26.3Q, 대시보드와 같은 차트", async () => {
   const q = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-quarters.json"), "utf8"));
   assert.equal(Object.keys(q.rows).length, 111);
-  for (const r of Object.values(q.rows)) { assert.equal(r.labels.length, r.sales.length); assert.ok(r.sales.every(Number.isFinite)); assert.ok(r.sales[0] !== 0); }
-  assert.equal(q.rows["삼성전기"] ? q.rows["삼성전기"].labels.at(-1) : Object.values(q.rows)[0].labels.at(-1), "'26.3Q");
+  for (const r of Object.values(q.rows)) { assert.equal(r.labels.length, r.sales.length); assert.ok(r.sales.every(Number.isFinite)); assert.ok(r.labels[0] >= "'24.1Q"); assert.notEqual(r.sales[0], 0); }
   const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
   try {
     for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -90,13 +89,17 @@ test("분기 실적 화면: 국내 111곳 '23.1Q~'26.3Q, 필터·업체 선택",
       await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
       await page.goto(base + "management-quarters.html", { waitUntil: "domcontentloaded" });
       await page.waitForSelector("#qp-tbl tbody tr", { timeout: 15000 });
-      assert.equal(await page.locator("#bq-range").innerText(), "'23.1Q~'26.3Q");
+      assert.match(await page.locator("#year-sub").innerText(), /3년 실적이 모두 있는 \d+곳/);
+      assert.match(await page.locator("#q-sub").innerText(), /'24\.1Q~'26\.3Q/);
+      assert.match(await page.locator("#year-card .db-strip").innerText(), /2025년/);
+      assert.match(await page.locator("#quarter-card .db-strip").innerText(), /'26\.3Q/);
       assert.equal(await page.locator("#qp-count").innerText(), "111곳");
       await page.selectOption("#f-grp", "부품");
       await page.selectOption("#f-item", "설비부품");
       await page.click('.qp-pick[data-n="한화비전"]');
-      assert.equal(await page.locator("#bq-co").inputValue(), "한화비전");
-      assert.match(await page.locator("#bq-body").innerText(), /흡수합병/);
+      assert.equal(await page.locator("#f-co").inputValue(), "한화비전");
+      assert.match(await page.locator("#year-body").innerText(), /1,823억/);
+      assert.match(await page.locator("#q-body").innerText(), /흡수합병/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
       assert.deepEqual(errs, []);
       await page.close();
