@@ -1,0 +1,54 @@
+// 경영분석(구분별 비교): 명단 수(국내 111·글로벌 25)·3단계 필터·기존 업체 비교 화면 유지·모바일 가로 넘침
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const SITE = path.resolve(__dirname, "..", process.env.SITE_DIR || "site");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const serve = () => new Promise((res) => { const s = http.createServer((q, r) => { const p = path.join(SITE, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream" }); r.end(b); }); }).listen(0, () => res(s)); });
+const launch = () => chromium.launch().catch(() => chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" }));
+
+test("경영분석: 3단계 구분 명단과 필터", async () => {
+  const roster = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-roster.json"), "utf8"));
+  const all = roster.groups.flatMap((g) => g.items.flatMap((it) => [...it.dom.map((e) => ["dom", e]), ...it.glo.map((e) => ["glo", e])]));
+  assert.equal(all.filter(([s]) => s === "dom").length, 111);
+  assert.equal(all.filter(([s]) => s === "glo").length, 25);
+  assert.equal(new Set(roster.groups.flatMap((g) => g.items.flatMap((it) => [...it.dom, ...it.glo].map((e) => g.g + it.i + e.s)))).size, 55);
+  const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
+  try {
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width: w, height: h } });
+      const errs = [];
+      page.on("pageerror", (e) => errs.push(String(e)));
+      await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+      await page.goto(base + "management.html", { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#pc-tbl tbody tr", { timeout: 15000 });
+      assert.match(await page.locator("h1").innerText(), /경영분석/);
+      assert.deepEqual(await page.locator("#f-grp option").allInnerTexts(), ["전체", "설비", "부품", "원자재"]);
+      await page.selectOption("#f-grp", "설비");
+      await page.selectOption("#f-item", "전공정");
+      const subs = await page.locator("#f-sub option").allInnerTexts();
+      assert.deepEqual(subs, ["전체", "메인설비", "부대설비", "인프라", "계측기"]);
+      await page.selectOption("#f-sub", "메인설비");
+      const heads = await page.locator("#pc-tbl tr.pc-item th").allInnerTexts();
+      assert.deepEqual(heads, ["설비 › 전공정 › 메인설비"]);
+      const body = await page.locator("#pc-tbl").innerText();
+      for (const n of ["에이치피에스피", "피에스케이", "Applied Materials", "히타치하이테크코리아"]) assert.ok(body.includes(n), n);
+      assert.ok(!body.includes("고영테크놀러지"));
+      assert.match(page.url(), /s=%EB%A9%94%EC%9D%B8%EC%84%A4%EB%B9%84/);  // 주소에 구분3 유지
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
+      assert.deepEqual(errs, []);
+      await page.close();
+    }
+    // 기존 업체 비교 화면은 그대로(구분3 선택 없음)
+    const p2 = await browser.newPage();
+    await p2.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+    await p2.goto(base + "pair-compare.html", { waitUntil: "domcontentloaded" });
+    await p2.waitForSelector("#pc-tbl tbody tr", { timeout: 15000 });
+    assert.equal(await p2.locator("#f-sub").count(), 0);
+    assert.ok((await p2.locator("#pc-tbl tr.pc-item").count()) > 0);
+  } finally { await browser.close(); srv.close(); }
+});
