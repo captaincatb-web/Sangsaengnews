@@ -98,6 +98,11 @@ test("연도·분기 실적 화면: 국내 111곳 '23~'25년 · '24.1Q~'26.3Q, �
       const [yb, qb] = await Promise.all(["#year-card", "#quarter-card"].map((s) => page.locator(s).boundingBox()));
       if (w > 900) assert.ok(Math.abs(yb.y - qb.y) < 2 && qb.x > yb.x + yb.width - 1); else assert.ok(qb.y > yb.y + yb.height - 1);
       if (!(await page.locator("#f-grp").isVisible())) await page.click("#filter-toggle");
+      // 대기업 제외('25년 전사 매출 3조 원 이상): 표 업체 수가 줄고 이름이 안내된다
+      await page.selectOption("#f-ex", "1");
+      assert.equal(await page.locator("#qp-count").innerText(), "108곳");
+      assert.match(await page.locator("#q-body").innerText(), /대기업 제외: 고려아연, 엘지이노텍, 엘지화학/);
+      await page.selectOption("#f-ex", "");
       await page.selectOption("#f-grp", "부품");
       await page.selectOption("#f-item", "설비부품");
       await page.click('.qp-pick[data-n="한화비전"]');

@@ -10,8 +10,12 @@
   const { won, sg, growth } = C;
   const YRS = [2023, 2024, 2025];
   let DOM = [], Q = { rows: {} }, A = {}, OV = {};
-  const st = () => ({ g: $('f-grp').value, i: $('f-item').value, s: $('f-sub').value, co: $('f-co').value });
-  const vis = () => { const s = st(); return DOM.filter((x) => (!s.g || x.g === s.g) && (!s.i || x.i === s.i) && (!s.s || x.s === s.s)); };
+  // 대기업 제외: '25년 전사 매출이 BIG(억 원) 이상인 업체. 반도체 외 사업이 함께 잡혀 합계를 크게 흔들 수 있어 빼고 볼 수 있게 한다
+  const BIG = 30000;
+  const isBig = (n) => !!A[n] && A[n].r[2] >= BIG;
+  const bigNames = () => [...new Set(DOM.map((x) => x.n))].filter(isBig);
+  const st = () => ({ g: $('f-grp').value, i: $('f-item').value, s: $('f-sub').value, co: $('f-co').value, ex: $('f-ex').value });
+  const vis = () => { const s = st(); return DOM.filter((x) => (!s.g || x.g === s.g) && (!s.i || x.i === s.i) && (!s.s || x.s === s.s) && (!s.ex || !isBig(x.n))); };
   const opts = (el, vals) => { const cur = el.value; el.length = 1; vals.forEach((v) => el.add(new Option(v, v))); el.value = vals.includes(cur) ? cur : ''; };
   const note = (html) => `<p class="db-note"><i class="ph ph-info" aria-hidden="true"></i><span>${html}</span></p>`;
   function fill() {
@@ -19,7 +23,7 @@
     opts($('f-item'), [...new Set(DOM.filter((x) => !g || x.g === g).map((x) => x.i))]);
     opts($('f-sub'), [...new Set(DOM.filter((x) => (!g || x.g === g) && (!$('f-item').value || x.i === $('f-item').value)).map((x) => x.s))]);
     const s = st();
-    opts($('f-co'), DOM.filter((x) => (!s.g || x.g === s.g) && (!s.i || x.i === s.i) && (!s.s || x.s === s.s)).map((x) => x.n));
+    opts($('f-co'), DOM.filter((x) => (!s.g || x.g === s.g) && (!s.i || x.i === s.i) && (!s.s || x.s === s.s) && (!s.ex || !isBig(x.n))).map((x) => x.n));
   }
 
   // 연간: 3개년 실적이 모두 있는 업체 합계(같은 실적 1회) 또는 선택한 업체
@@ -76,10 +80,11 @@
 
   function render() {
     const list = vis(), co = $('f-co').value;
-    $('year-body').innerHTML = yearly(list, co);
-    $('q-body').innerHTML = quarterly(list, co);
+    const exNote = $('f-ex').value ? `<p class="db-mini">대기업 제외: ${bigNames().map(esc).join(', ')}('25년 전사 매출 3조 원 이상 · 반도체 외 사업 포함 실적)</p>` : '';
+    $('year-body').innerHTML = yearly(list, co) + exNote;
+    $('q-body').innerHTML = quarterly(list, co) + exNote;
     table(list);
-    try { const s = st(), h = []; ['g', 'i', 's', 'co'].forEach((k) => s[k] && h.push(k + '=' + encodeURIComponent(s[k]))); history.replaceState(null, '', h.length ? '#' + h.join('&') : location.pathname); } catch (e) { /* 무시 */ }
+    try { const s = st(), h = []; ['g', 'i', 's', 'co', 'ex'].forEach((k) => s[k] && h.push(k + '=' + encodeURIComponent(s[k]))); history.replaceState(null, '', h.length ? '#' + h.join('&') : location.pathname); } catch (e) { /* 무시 */ }
   }
 
   const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
@@ -96,18 +101,22 @@
       else { const r = sep[e.m || e.n]; if (r) A[e.n] = { r: r.r, o: r.o, basis: '개별(별도)' }; }
     })));
     opts($('f-grp'), [...new Set(DOM.map((x) => x.g))]);
-    try { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('g')) $('f-grp').value = p.get('g'); fill(); if (p.get('i')) $('f-item').value = p.get('i'); fill(); if (p.get('s')) $('f-sub').value = p.get('s'); fill(); if (p.get('co')) $('f-co').value = p.get('co'); } catch (e) { fill(); }
+    try { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('g')) $('f-grp').value = p.get('g'); fill(); if (p.get('i')) $('f-item').value = p.get('i'); fill(); if (p.get('s')) $('f-sub').value = p.get('s'); fill(); if (p.get('ex')) $('f-ex').value = '1'; fill(); if (p.get('co')) $('f-co').value = p.get('co'); } catch (e) { fill(); }
     $('updated').textContent = q.updated || '-';
     const ds = document.querySelector('.site-data-status__date'); if (ds && q.updated) ds.textContent = `${q.updated} 기준 · 분기 ${Object.keys(q.rows).length}곳`;
     $('f-grp').addEventListener('change', () => { $('f-item').value = ''; $('f-sub').value = ''; $('f-co').value = ''; fill(); render(); });
     $('f-item').addEventListener('change', () => { $('f-sub').value = ''; $('f-co').value = ''; fill(); render(); });
     $('f-sub').addEventListener('change', () => { $('f-co').value = ''; fill(); render(); });
+    $('f-ex').addEventListener('change', () => { fill(); render(); });
+    const bn = bigNames();
+    $('f-ex').options[1].textContent = `대기업 제외(${bn.length}곳)`;
+    $('f-ex').title = `'25년 전사 매출 3조 원 이상: ${bn.join(', ')}`;
     $('f-co').addEventListener('change', render);
     $('qp-tbl').addEventListener('click', (e) => { const b = e.target.closest('.qp-pick'); if (!b) return; $('f-co').value = b.dataset.n; render(); $('year-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     let lastW = C.width();
     window.addEventListener('resize', () => { if (C.width() !== lastW) { lastW = C.width(); render(); } });
     // 좁은 화면: 대시보드처럼 '필터' 버튼으로 조건을 펼친다(고른 조건 수 표시)
-    const tg = $('filter-toggle'), tgLabel = () => { const k = ['f-grp', 'f-item', 'f-sub', 'f-co'].filter((id) => $(id).value).length; tg.innerHTML = `<i class="ph ph-sliders-horizontal" aria-hidden="true"></i>필터${k ? ` <b>${k}</b>` : ''}`; };
+    const tg = $('filter-toggle'), tgLabel = () => { const k = ['f-grp', 'f-item', 'f-sub', 'f-co', 'f-ex'].filter((id) => $(id).value).length; tg.innerHTML = `<i class="ph ph-sliders-horizontal" aria-hidden="true"></i>필터${k ? ` <b>${k}</b>` : ''}`; };
     tg.addEventListener('click', () => tg.setAttribute('aria-expanded', $('filters').classList.toggle('open')));
     $('filters').addEventListener('change', tgLabel); tgLabel();
     render();
