@@ -115,3 +115,32 @@ test("연도·분기 실적 화면: 국내 111곳 '23~'25년 · '24.1Q~'26.3Q, �
     }
   } finally { await browser.close(); srv.close(); }
 });
+
+test("8그룹 · 모아팹 기관: 1월 자료 14곳 그대로 + 이후 변경 표시", async () => {
+  const d = JSON.parse(fs.readFileSync(path.join(SITE, "data/moafab.json"), "utf8"));
+  assert.equal(d.institutions.length, 14);
+  assert.equal(d.basis, "26.1월");
+  const kanc = d.institutions.find((x) => x.title === "한국나노기술원");
+  assert.deepEqual(kanc.items.find((i) => i.k === "기관장").v, ["박노재 원장"]);  // 1월 자료 문구는 그대로
+  assert.ok(kanc.updates.some((u) => /변대석/.test(u.text)));                     // 바뀐 점은 따로
+  for (const x of d.institutions) for (const u of x.updates) assert.match(u.src, /^https?:\/\//);
+  for (const x of d.institutions) for (const p of x.images) assert.ok(fs.existsSync(path.join(SITE, p.src)), p.src);
+  const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
+  try {
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width: w, height: h } });
+      const errs = [];
+      page.on("pageerror", (e) => errs.push(String(e)));
+      await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+      await page.goto(base + "moafab.html", { waitUntil: "domcontentloaded" });
+      await page.waitForSelector(".mf-card", { timeout: 15000 });
+      assert.equal(await page.locator(".mf-card").count(), 14);
+      assert.equal(await page.locator("#mf-table tbody tr").count(), 14);
+      assert.match(await page.locator("#mf-8").innerText(), /박노재 원장[\s\S]*변대석/);
+      assert.match(await page.locator("#mf-8").innerText(), /모아팹 참여/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
+      assert.deepEqual(errs, []);
+      await page.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});
