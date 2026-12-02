@@ -56,7 +56,7 @@
     const n = labels.length;
     $('q-sub').textContent = `${co ? co : `상장 ${rows.length}곳`} · ${labels[0]}~${labels[n - 1]}`;
     const yoy = n >= 5 ? growth(s[n - 1], s[n - 5]) : null, ltm = n >= 8 ? growth(s.slice(-4).reduce((a, b) => a + b, 0), s.slice(-8, -4).reduce((a, b) => a + b, 0)) : null;
-    const short = C.width() < 450 ? C.qShort(labels) : labels;
+    const short = C.width() < 450 || n > 8 ? C.qShort(labels) : labels;
     return C.combo(short, s, o, { bw: n > 8 ? 9 : 12, full: labels, label: '분기 매출·영업이익·영업이익률' }) + C.quarterTable(labels, s, o)
       + (X.length ? `<p class="db-mini">같은 분기가 모두 있는 ${rows.length}곳만 합산했습니다. 제외 ${X.length}곳: ${X.map(esc).join(', ')}</p>` : '')
       + (co && Q.rows[co].note ? `<p class="db-mini">${esc(Q.rows[co].note)}</p>` : '')
@@ -106,6 +106,10 @@
     $('qp-tbl').addEventListener('click', (e) => { const b = e.target.closest('.qp-pick'); if (!b) return; $('f-co').value = b.dataset.n; render(); $('year-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     let lastW = C.width();
     window.addEventListener('resize', () => { if (C.width() !== lastW) { lastW = C.width(); render(); } });
+    // 좁은 화면: 대시보드처럼 '필터' 버튼으로 조건을 펼친다(고른 조건 수 표시)
+    const tg = $('filter-toggle'), tgLabel = () => { const k = ['f-grp', 'f-item', 'f-sub', 'f-co'].filter((id) => $(id).value).length; tg.innerHTML = `<i class="ph ph-sliders-horizontal" aria-hidden="true"></i>필터${k ? ` <b>${k}</b>` : ''}`; };
+    tg.addEventListener('click', () => tg.setAttribute('aria-expanded', $('filters').classList.toggle('open')));
+    $('filters').addEventListener('change', tgLabel); tgLabel();
     render();
   }).catch(() => { $('q-body').innerHTML = '<p class="gc-empty">실적 자료를 불러오지 못했습니다. 다시 열어 주세요.</p>'; });
 })();
