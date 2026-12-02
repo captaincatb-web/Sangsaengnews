@@ -42,3 +42,4 @@
   .mf-up-list li small{grid-column:1}
   .mf-card{padding:14px}
 }
+.mf-fix{display:inline-block;padding:0 6px;border-radius:6px;background:#c2410c;color:#fff;font-size:11.5px;font-weight:700;vertical-align:1px}

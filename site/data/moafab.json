@@ -504,10 +504,32 @@
    ],
    "updates": [
     {
-     "date": "2026-01",
-     "text": "모아팹 표기 기관명: 울산과학기술원 연구장비교육·지원처(ResFacT). 2026년 제2회 연구장비 전문가의 날 개최(8월)",
-     "src": "https://www.moafab.kr/css/info/introduce/moafab",
-     "label": "모아팹 기관 소개·공지"
+     "date": "2026-12-02",
+     "kind": "정정",
+     "text": "직원수 정정: '약 100명'이 아니라 58명(장비 전담 48명, 73%가 석·박사). 2023년 기관 소개자료는 운영인력 49명",
+     "src": "https://www.hankookilbo.com/news/article/A2026091117090000588",
+     "label": "한국일보 2026-09-26(서관용 처장 인용)"
+    },
+    {
+     "date": "2026-12-02",
+     "kind": "정정",
+     "text": "관리 형태 보완: 과기정통부가 직접 관리·감독하는 기관이 아니라 UNIST 안의 부서(처)로, 총장·운영위원회 아래에서 운영. 과기정통부 관리·감독과 출연은 상위 법인인 UNIST(울산과학기술원법에 따른 과기정통부 소관 법인)에 해당",
+     "src": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&chrClsCd=010202&efYd=20260102&lsiSeq=276239",
+     "label": "울산과학기술원법 · UCRF 운영조직"
+    },
+    {
+     "date": "2026-09",
+     "kind": "변경",
+     "text": "기관명: 연구장비교육·지원처(Office of Research Facilities and Training, ResFacT). 기관장 서관용 처장(에너지화학공학과 교수). 보유 장비 297종 516대(1월 자료 429대)",
+     "src": "http://www.unist.ac.kr/unist/introduction/people.do",
+     "label": "UNIST 학처장단"
+    },
+    {
+     "date": "2026-08-27",
+     "kind": "변경",
+     "text": "제2회 과학기술혁신을 여는 연구장비 전문가의 날 개최(전국 134개 기관, 600여 명)",
+     "src": "https://www.unist.ac.kr/unist/center/news.do?articleNo=306975&mode=view",
+     "label": "UNIST 뉴스 2026-08-31"
     }
    ]
   },
@@ -1465,9 +1487,15 @@
     "text": "삼성전자-한국나노기술원 컨설팅 결과보고·중고장비 이전. 이후 ETRI·서울대 반도체공동연구소·DGIST로 순차 확대 예정",
     "src": "https://www.edaily.co.kr/News/Read?newsId=03939286645644736",
     "label": "이데일리 2026-11-11"
+   },
+   {
+    "date": "2026-12-02",
+    "text": "⑤ 연구지원본부(UNIST) 1월 자료 정정: 직원수 약 100명 → 58명, 관리 형태는 UNIST 내부 부서(과기정통부 소관은 UNIST 법인)",
+    "src": "https://www.hankookilbo.com/news/article/A2026091117090000588",
+    "label": "한국일보 2026-09-26"
    }
   ],
-  "unchanged": "모아팹 누리집(기관 소개)의 참여기관은 14곳으로 1월과 같습니다. 기관장은 한국나노기술원 외에 변경 보도를 찾지 못했습니다(나머지 기관장·직원 수는 1월 자료 기준, 확인 필요)."
+  "unchanged": "모아팹 누리집(기관 소개)의 참여기관은 14곳으로 1월과 같습니다. 기관장은 한국나노기술원 외에 변경 보도를 찾지 못했습니다(나머지 기관장·직원 수는 1월 자료 기준이며 ⑤ 연구지원본부처럼 실제와 다를 수 있어 확인 필요)."
  },
  "source": {
   "label": "모아FAB 기관별 정리('26.1월 기준, 내부 정리 문서)",
