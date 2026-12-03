@@ -1,0 +1,21 @@
+﻿edge_id,company_id,ticker,company,industry,oem_id,tier,transaction,observed_year,verification,products,evidence,source_ids
+KRX:240810>KRX:005930:DS,KRX:240810,240810,원익IPS,semiconductor,KRX:005930:DS,1,direct,2025,verified,박막 증착 장비,삼성전자 DS 2026년 발표가 2025년 장비 공급 성과를 명시,samsung-ds-2026
+KRX:084370>KRX:005930:DS,KRX:084370,084370,유진테크,semiconductor,KRX:005930:DS,1,direct,2025,verified,반도체 전공정 장비,연결 주석의 반도체 장비 부문 주요 고객에 삼성전자 명시,eugene-notes
+KRX:281820>KRX:005930:DS,KRX:281820,281820,케이씨텍,semiconductor,KRX:005930:DS,1,direct,2025,verified,반도체 장비·소재,삼성전자 DS 2026년 발표가 2025년 반도체 장비·소재 공급 성과를 명시,samsung-ds-2026
+KRX:357780>KRX:005930:DS,KRX:357780,357780,솔브레인,semiconductor,KRX:005930:DS,1,direct,2025,verified,반도체 원판 가공용 케미칼,삼성전자 사업보고서가 DS의 직접 원재료 매입처로 명시,samsung-materials
+KRX:005290>KRX:005930:DS,KRX:005290,005290,동진쎄미켐,semiconductor,KRX:005930:DS,1,direct,2025,verified,반도체 포토레지스트 등 전자재료,삼성전자 DS 공식 공급사 및 공급 품목과 동진쎄미켐 사업보고서 판매경로 교차 확인,samsung-ds-2025|dongjin-sales
+KRX:036810>KRX:005930:DS,KRX:036810,036810,에프에스티,semiconductor,KRX:005930:DS,1,direct,2025,verified,반도체용 펠리클·칠러 사업,삼성전자 DS가 협력사로 실명 발표했고 에프에스티 공시는 삼성전자와의 2025년 거래를 기재,samsung-ds-2025|fst-stakeholders
+KRX:039440>KRX:005930:DS,KRX:039440,039440,에스티아이,semiconductor,KRX:005930:DS,1,direct,2025,verified,반도체 생산라인 제조장비,사업보고서가 삼성전자 반도체 생산라인과 판매를 기재했고 거래소 공시가 직접 계약을 확인,sti-sales|sti-contract
+KRX:264660>KRX:005930:DS,KRX:264660,264660,씨앤지하이테크,semiconductor,KRX:005930:DS,1,direct,2025,verified,반도체 화학약품 공급장치 등,삼성전자 본사 대상 국내 반도체 제조장비 공급계약. 정정 사업보고서의 사업부문으로 교차 확인,cng-contract|cng-business
+KRX:003160>KRX:005930:DS,KRX:003160,003160,디아이,semiconductor,KRX:005930:DS,1,direct,2025,verified,DDR5용 번인테스터,사업보고서 공시 이행현황에 2025년 삼성전자 직접 공급과 납품완료 기재,di-external
+KRX:232140>KRX:005930:DS,KRX:232140,232140,와이씨,semiconductor,KRX:005930:DS,1,direct,2025,verified,메모리 웨이퍼 검사장비,사업보고서의 삼성전자 메모리 사업 설명 및 직접 계약 납품완료 내역,yc-business|yc-external
+KRX:012330>KRX:005380,KRX:012330,012330,현대모비스,automotive,KRX:005380,1,direct,2025,verified,모듈·자동차 부품,현대자동차 직접 공급 및 연결 주석의 현대자동차 본사 거래 확인,mobis-sales|mobis-notes
+KRX:011210>KRX:005380,KRX:011210,011210,현대위아,automotive,KRX:005380,1,direct,2025,verified,모빌리티 부품,사업보고서 판매경로 및 연결 주석의 현대자동차 본사 매출 확인,wia-sales|wia-notes
+KRX:018880>KRX:005380,KRX:018880,018880,한온시스템,automotive,KRX:005380,1,direct,2025,verified,차량 열관리 시스템,현대자동차 OEM 내수 납품 결제조건과 주요 고객을 사업보고서가 명시,hanon-sales
+KRX:204320>KRX:005380,KRX:204320,204320,HL만도,automotive,KRX:005380,1,direct,2025,verified,제동·조향·현가 장치,사업보고서가 현대자동차에 대한 납품 및 결제조건을 명시,mando-sales
+KRX:015750>KRX:005380,KRX:015750,015750,성우하이텍,automotive,KRX:005380,1,direct,2025,verified,차체 부품,사업보고서의 현대자동차 대상 직접 OEM 공급 방식 및 고객별 판매 확인,sungwoo-sales
+KRX:010690>KRX:005380,KRX:010690,010690,화신,automotive,KRX:005380,1,direct,2025,verified,섀시·차체 부품,회사 공식 주요 고객에 현대자동차·기아 각각 명시. 사업보고서에 OEM 판매경로 기재,hwasin-customer|hwasin-sales
+KRX:005850>KRX:005380,KRX:005850,005850,에스엘,automotive,KRX:005380,1,direct,2025,verified,자동차 램프·전동화 부품,사업보고서 주요 고객별 판매와 해당 연결부문의 주요 고객 확인,sl-sales|sl-notes
+KRX:200880>KRX:005380,KRX:200880,200880,서연이화,automotive,KRX:005380,1,direct,2025,verified,자동차 내외장 부품,사업보고서의 현대자동차 및 기아 각각에 대한 공급과 판매 확인,seoyon-sales
+KRX:024900>KRX:005380,KRX:024900,024900,디와이덕양,automotive,KRX:005380,1,direct,2025,verified,운전석 모듈 등 내장 부품,현대자동차 발주 및 납품 경로를 사업보고서에 명시,dukyang-sales
+KRX:013310>KRX:005380,KRX:013310,013310,아진산업,automotive,KRX:005380,1,direct,2025,verified,CKD·차체 부품,아진산업이 현대자동차 울산공장에 직접 납품하는 경로를 명시,ajin-sales
