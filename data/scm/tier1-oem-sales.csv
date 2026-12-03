@@ -1,0 +1,41 @@
+﻿edge_id,company_id,fiscal_year,grade,measurement_scope,oem_sales_krw,source_unit_krw,denominator_krw,dependency_pct,is_estimate,numerator_source_id,denominator_source_id,notes
+KRX:240810>KRX:005930:DS,KRX:240810,2025,D,N/A,N/A,N/A,909795691103,N/A,false,ips-notes,ips-finance,DS 직접 공급 증거 확인. DS 귀속 연간 금액 미식별
+KRX:240810>KRX:005930:DS,KRX:240810,2024,D,N/A,N/A,N/A,748176487524,N/A,false,ips-notes,ips-finance,DS 직접 공급 증거 확인. DS 귀속 연간 금액 미식별
+KRX:084370>KRX:005930:DS,KRX:084370,2025,D,N/A,N/A,N/A,350324287104,N/A,false,eugene-notes,eugene-finance,반도체 장비 부문 전체 매출과 삼성전자 고객별 매출의 교차표 미확인
+KRX:084370>KRX:005930:DS,KRX:084370,2024,D,N/A,N/A,N/A,338067812312,N/A,false,eugene-notes,eugene-finance,반도체 장비 부문 전체 매출과 삼성전자 고객별 매출의 교차표 미확인
+KRX:281820>KRX:005930:DS,KRX:281820,2025,D,N/A,N/A,N/A,382856574357,N/A,false,kctech-notes,kctech-finance,DS 공급 확인. 연결 기준 DS 귀속 금액 미확인
+KRX:281820>KRX:005930:DS,KRX:281820,2024,D,N/A,N/A,N/A,385433971366,N/A,false,kctech-notes,kctech-finance,DS 공급 확인. 연결 기준 DS 귀속 금액 미확인
+KRX:357780>KRX:005930:DS,KRX:357780,2025,D,N/A,N/A,N/A,923381966875,N/A,false,soulbrain-notes,soulbrain-finance,고객별 연결 매출과 DS 귀속 금액 미확인
+KRX:357780>KRX:005930:DS,KRX:357780,2024,D,N/A,N/A,N/A,863356156458,N/A,false,soulbrain-notes,soulbrain-finance,고객별 연결 매출과 DS 귀속 금액 미확인
+KRX:005290>KRX:005930:DS,KRX:005290,2025,D,N/A,N/A,N/A,1194144534567,N/A,false,dongjin-sales,dongjin-finance,공시 59.14%. 삼성전자 DS만 분리한 집계인지 확인 필요
+KRX:005290>KRX:005930:DS,KRX:005290,2024,D,N/A,N/A,N/A,1112812913021,N/A,false,dongjin-sales,dongjin-finance,공시 59.14%. 삼성전자 DS만 분리한 집계인지 확인 필요
+KRX:036810>KRX:005930:DS,KRX:036810,2025,D,N/A,N/A,N/A,280262733555,N/A,false,fst-stakeholders,fst-finance,대주주 거래의 매출 등. DS와 DX 및 매출 외 항목의 경계 미확인
+KRX:036810>KRX:005930:DS,KRX:036810,2024,D,N/A,N/A,N/A,237408450542,N/A,false,fst-stakeholders,fst-finance,대주주 거래의 매출 등. DS와 DX 및 매출 외 항목의 경계 미확인
+KRX:039440>KRX:005930:DS,KRX:039440,2025,D,N/A,N/A,N/A,328058707879,N/A,false,sti-notes,sti-finance,2025년 사업보고서 매출처 표 약 37%. 연결 주석에 삼성디스플레이 별도 열. 삼성전자 내부 DS·DX 분리 금액 미확인
+KRX:039440>KRX:005930:DS,KRX:039440,2024,D,N/A,N/A,N/A,334022337411,N/A,false,sti-notes,sti-finance,2025년 사업보고서 매출처 표 약 37%. 연결 주석에 삼성디스플레이 별도 열. 삼성전자 내부 DS·DX 분리 금액 미확인
+KRX:264660>KRX:005930:DS,KRX:264660,2025,D,N/A,N/A,N/A,196194330780,N/A,false,cng-notes,cng-finance,정정본 연결 주석 44. 익명 고객의 상대 법인 미식별
+KRX:264660>KRX:005930:DS,KRX:264660,2024,D,N/A,N/A,N/A,151187855593,N/A,false,cng-notes,cng-finance,정정본 연결 주석 44. 익명 고객의 상대 법인 미식별
+KRX:003160>KRX:005930:DS,KRX:003160,2025,D,N/A,N/A,N/A,432293560547,N/A,false,di-notes,di-finance,삼성전자 납품완료 확인. 익명 고객과 연결 근거 부족. 계약금의 매출 대체 금지
+KRX:003160>KRX:005930:DS,KRX:003160,2024,D,N/A,N/A,N/A,213957402579,N/A,false,di-notes,di-finance,삼성전자 납품완료 확인. 익명 고객과 연결 근거 부족. 계약금의 매출 대체 금지
+KRX:232140>KRX:005930:DS,KRX:232140,2025,D,N/A,N/A,N/A,272629978227,N/A,false,yc-notes,yc-finance,연결 주석 37-1. 익명 A사를 삼성전자로 치환할 근거 부족
+KRX:232140>KRX:005930:DS,KRX:232140,2024,D,N/A,N/A,N/A,211241210832,N/A,false,yc-notes,yc-finance,연결 주석 37-1. 익명 A사를 삼성전자로 치환할 근거 부족
+KRX:012330>KRX:005380,KRX:012330,2025,A,현대자동차㈜ 본사 재화 판매수익,10861594000000,1000000,61118127000000,17.7715,false,mobis-notes,mobis-summary,연결 주석 36. 본사와 해외법인이 별도 열에 기재. 기타수익은 제외. 공시된 재화 판매분 기준
+KRX:012330>KRX:005380,KRX:012330,2024,A,현대자동차㈜ 본사 재화 판매수익,12117341000000,1000000,57236995000000,21.1705,false,mobis-notes,mobis-summary,연결 주석 36. 본사와 해외법인이 별도 열에 기재. 기타수익은 제외. 공시된 재화 판매분 기준
+KRX:011210>KRX:005380,KRX:011210,2025,A,현대자동차㈜ 본사 매출,830821000000,1000000,8632952000000,9.6238,false,wia-notes,wia-summary|wia-notes,연결 주석 32의 매출. 기아·해외법인과 별도. 전체 분모는 계속영업과 주석의 중단영업 매출을 합산
+KRX:011210>KRX:005380,KRX:011210,2024,A,현대자동차㈜ 본사 매출,896106000000,1000000,8563131000000,10.4647,false,wia-notes,wia-summary|wia-notes,연결 주석 32의 매출. 기아·해외법인과 별도. 전체 분모는 계속영업과 주석의 중단영업 매출을 합산
+KRX:018880>KRX:005380,KRX:018880,2025,D,N/A,N/A,N/A,10883728406000,N/A,false,hanon-sales,hanon-notes,공시 21.39%. 현대자동차 본사와 해외 종속법인의 범위 확인 필요
+KRX:018880>KRX:005380,KRX:018880,2024,D,N/A,N/A,N/A,9998723268000,N/A,false,hanon-sales,hanon-notes,공시 21.39%. 현대자동차 본사와 해외 종속법인의 범위 확인 필요
+KRX:204320>KRX:005380,KRX:204320,2025,D,N/A,N/A,N/A,9454812581000,N/A,false,mando-sales,mando-notes,약 43%. 고객별 본사 분자 미확인
+KRX:204320>KRX:005380,KRX:204320,2024,D,N/A,N/A,N/A,8848181872000,N/A,false,mando-sales,mando-notes,약 43%. 고객별 본사 분자 미확인
+KRX:015750>KRX:005380,KRX:015750,2025,D,N/A,N/A,N/A,4382670411000,N/A,false,sungwoo-notes,sungwoo-summary,기아는 별도 기재. 현대자동차 해외 종속법인 포함 여부 추가 확인
+KRX:015750>KRX:005380,KRX:015750,2024,D,N/A,N/A,N/A,4245092708000,N/A,false,sungwoo-notes,sungwoo-summary,기아는 별도 기재. 현대자동차 해외 종속법인 포함 여부 추가 확인
+KRX:010690>KRX:005380,KRX:010690,2025,D,N/A,N/A,N/A,1962483716837,N/A,false,hwasin-notes,hwasin-finance,A·B 익명 고객을 실명에 연결하기 어려움
+KRX:010690>KRX:005380,KRX:010690,2024,D,N/A,N/A,N/A,1712315816922,N/A,false,hwasin-notes,hwasin-finance,A·B 익명 고객을 실명에 연결하기 어려움
+KRX:005850>KRX:005380,KRX:005850,2025,D,N/A,N/A,N/A,5239939345000,N/A,false,sl-sales,sl-notes,공시 17.27%. 고객별 판매표 및 연결 주석 26의 A 금액이 일치. 해외 법인 합산 여부 추가 확인
+KRX:005850>KRX:005380,KRX:005850,2024,D,N/A,N/A,N/A,4973273970000,N/A,false,sl-sales,sl-notes,공시 17.27%. 고객별 판매표 및 연결 주석 26의 A 금액이 일치. 해외 법인 합산 여부 추가 확인
+KRX:200880>KRX:005380,KRX:200880,2025,D,N/A,N/A,N/A,4505249723000,N/A,false,seoyon-sales,seoyon-sales,공시 52.3%. 기아 별도 기재. 해외 법인 합산 여부 추가 확인
+KRX:200880>KRX:005380,KRX:200880,2024,D,N/A,N/A,N/A,4041529108000,N/A,false,seoyon-sales,seoyon-sales,공시 52.3%. 기아 별도 기재. 해외 법인 합산 여부 추가 확인
+KRX:024900>KRX:005380,KRX:024900,2025,D,N/A,N/A,N/A,1738072339439,N/A,false,dukyang-notes,dukyang-finance,공시 A사 92.74%. 수치가 현대자동차 본사 단독이라는 증거 미확인
+KRX:024900>KRX:005380,KRX:024900,2024,D,N/A,N/A,N/A,1883286365934,N/A,false,dukyang-notes,dukyang-finance,공시 A사 92.74%. 수치가 현대자동차 본사 단독이라는 증거 미확인
+KRX:013310>KRX:005380,KRX:013310,2025,D,N/A,N/A,N/A,1008867839227,N/A,false,ajin-sales,ajin-finance,현대자동차 울산공장 납품 확인. 공개 매출표는 현대·기아 합산 및 별도 기준 항목을 포함
+KRX:013310>KRX:005380,KRX:013310,2024,D,N/A,N/A,N/A,776834397585,N/A,false,ajin-sales,ajin-finance,현대자동차 울산공장 납품 확인. 공개 매출표는 현대·기아 합산 및 별도 기준 항목을 포함
