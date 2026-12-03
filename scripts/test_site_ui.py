@@ -10,8 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 # These are the six primary pages that expose the shared sidebar navigation.
 PAGES = ["companies.html", "analysis2.html", "dashboard.html", "domestic.html", "compare.html", "pair-compare.html", "management.html", "management-quarters.html", "moafab.html", "guide.html", "growth-comparison.html"]
-AUXILIARY_PAGES = ["profile.html", "analysis.html", "index.html", "semiconductor-map.html", "search.html"]
-EXPECTED_LABELS = ["기업 프로필 목록", "8그룹 · 모아팹 기관", "프로필 보는 법", "실리콘 서재", "기업 서가", "교과서 책장", "통합 탐색", "주간 자료", "경영분석(구분별 비교)", "연도·분기 실적(국내업체)", "소부장 경영 정보", "성장 분석", "국내 소부장", "해외 비교", "업체 비교", "종목 리포트", "반도체 산업지도", "한국 산업지도", "반도체 공급망 지도", "SEMI ATLAS", "인력 이동 흐름", "지역별 기업 본사 지도", "반도체 공정 지도", "교과서", "학습 랩", "학습 경로·용어집", "OpenDART 기업 공시", "이번 주 소식", "전체 주차", "올해 대시보드", "수집 품질", "이용안내"]
+AUXILIARY_PAGES = ["profile.html", "analysis.html", "index.html", "semiconductor-map.html", "search.html", "scm.html"]
+EXPECTED_LABELS = ["기업 프로필 목록", "8그룹 · 모아팹 기관", "프로필 보는 법", "실리콘 서재", "기업 서가", "교과서 책장", "통합 탐색", "주간 자료", "경영분석(구분별 비교)", "연도·분기 실적(국내업체)", "소부장 경영 정보", "성장 분석", "국내 소부장", "해외 비교", "업체 비교", "종목 리포트", "SCM 분석", "반도체 산업지도", "한국 산업지도", "반도체 공급망 지도", "SEMI ATLAS", "인력 이동 흐름", "지역별 기업 본사 지도", "반도체 공정 지도", "교과서", "학습 랩", "학습 경로·용어집", "OpenDART 기업 공시", "이번 주 소식", "전체 주차", "올해 대시보드", "수집 품질", "이용안내"]
+SCM_LINK = ("scm.html", "SCM 분석")
 LATEST_NEWS_LINK = ("https://captaincatb-web.github.io/sobujang-news/latest.html", "이번 주 소식")
 NEWSLETTER_LINK = ("https://captaincatb-web.github.io/sobujang-news/", "전체 주차")
 REQUIRED_ASSETS = ["navigation.shared.css", "data-status.css", "data/status.js", "data-status.js"]
@@ -63,6 +64,7 @@ def inspect_page(page: str, *, require_sidebar: bool):
     assert parser.body_open == 1 and parser.body_close == 1, f"{page}: expected exactly one body pair"
     labels = [label for _, label in parser.gnb_links]
     assert labels == EXPECTED_LABELS, f"{page}: GNB labels/order mismatch: {labels}"
+    assert SCM_LINK in parser.gnb_links, f"{page}: incorrect SCM analysis link"
     assert NEWSLETTER_LINK in parser.gnb_links, f"{page}: incorrect newsletter link"
     assert LATEST_NEWS_LINK in parser.gnb_links, f"{page}: incorrect latest newsletter link"
     assert "navigation.shared.css" in html, f"{page}: shared GNB stylesheet missing"

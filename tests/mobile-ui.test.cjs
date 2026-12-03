@@ -334,3 +334,60 @@ test("배포 산출물 = 테스트한 커밋(EXPECT_SHA 지정 시) · 모든 �
   const vs = new Set(); for (const f of fs.readdirSync(SITE).filter((x) => x.endsWith(".html"))) for (const m of fs.readFileSync(path.join(SITE, f), "utf8").matchAll(/(?:src|href)="(?!https?:|\/\/)[^"?#]+\.(?:js|css)(\?v=[^"#]*)?"/g)) vs.add(m[1] || "(없음)");
   assert.deepEqual([...vs], ["?v=" + b.version]);
 });
+
+test("SCM: 검증된 분자·분모, 미확보 데이터, 원문 링크를 공통 메뉴에서 확인한다", async () => {
+  for (const width of [320, 390, 1440]) {
+    const { page, ctx, errs } = await open(width, "", { dark: width === 320 });
+    try {
+      const nav = page.getByRole("navigation", { name: "주 메뉴", exact: true });
+      if (width <= 860) await page.locator("#site-menu").click();
+      await nav.getByRole("link", { name: "SCM 분석", exact: true }).click();
+      await page.waitForURL("**/scm.html");
+      assert.equal(await page.locator('nav.gnb a[href="scm.html"]').getAttribute("aria-current"), "page");
+      await page.locator("#scm-company-list > li").last().waitFor();
+      assert.equal(await page.locator("#scm-company-list > li").count(), 20);
+      assert.deepEqual(await page.locator(".scm-rate").allTextContents(), ["17.77%", "9.62%"]);
+      assert.match(await page.locator("#scm-confirmed").innerText(), /108,615\.94억 원[\s\S]*86,329\.52억 원/);
+
+      await page.locator("#scm-industry").selectOption("semiconductor");
+      assert.equal(await page.locator("#scm-company-list > li:visible").count(), 10);
+      await page.locator("#scm-query").fill("005290");
+      const supplier = page.locator("#scm-company-list > li:visible");
+      assert.equal(await supplier.count(), 1);
+      const row = supplier.locator("summary");
+      assert.match(await row.innerText(), /동진쎄미켐[\s\S]*N\/A/);
+      await row.press("Enter");
+      assert.match(await supplier.locator(".scm-company-body").innerText(), /7,061\.85억 원/);
+      assert.ok((await supplier.locator(".scm-company-body a").first().getAttribute("href")).startsWith("https://"));
+      assert.equal(await overflowInfo(page), "");
+
+      await page.locator("#scm-query").fill("");
+      await page.locator("#scm-measurement").selectOption("measured");
+      assert.equal(await page.locator("#scm-empty").isVisible(), true);
+      await page.locator("#scm-industry").selectOption("automotive");
+      assert.equal(await supplier.count(), 2);
+
+      const edges = page.locator("#scm-relationship-list");
+      assert.equal(await edges.locator(":scope > li").count(), 14);
+      await page.locator("#scm-relationship-industry").selectOption("semiconductor");
+      assert.equal(await edges.locator(":scope > li:visible").count(), 4);
+      const qnc = edges.locator("#scm-edge-074600-240810");
+      await qnc.locator("summary").click();
+      assert.match(await qnc.innerText(), /66\.21억 원[\s\S]*최종 OEM 귀속[\s\S]*N\/A[\s\S]*63\.47억 원/);
+      const csv = await page.request.get(base + "data/scm-relationships.csv");
+      assert.equal(csv.ok(), true);
+      assert.match(await csv.text(), /화신정공/);
+
+      await page.locator("#scm-industry").selectOption("semiconductor");
+      await page.locator("#scm-measurement").selectOption("");
+      await page.locator("#scm-query").fill("동진");
+      await supplier.getByRole("link", { name: "삼양엔씨켐", exact: true }).click();
+      assert.equal(new URL(page.url()).hash, "#scm-edge-482630-005290");
+      await page.waitForFunction(() => document.querySelector("#scm-edge-482630-005290 details")?.open);
+      assert.equal(await overflowInfo(page), "");
+      assert.deepEqual(errs, []);
+    } finally {
+      await ctx.close();
+    }
+  }
+});
