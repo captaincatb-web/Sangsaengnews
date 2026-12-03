@@ -22,10 +22,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.page.css">
   <link rel="stylesheet" href="navigation.shared.css?v=20261130d">
-  <link rel="stylesheet" href="scm.css">
+  <link rel="stylesheet" href="scm.css?v=20261203">
   <script src="theme.page.js?v=20261129"></script>
   <script src="site-menu.js" defer></script>
-  <script src="scm.js" defer></script>
+  <script src="scm.js?v=20261203" defer></script>
 </head>
 <body class="scm-page-shell">
   <a class="skip" href="#content">본문 바로가기</a>
@@ -118,11 +118,17 @@
   <main id="content" class="scm-page">
     <nav class="scm-path" aria-label="현재 위치"><a href="./">홈</a><i class="ph ph-caret-right" aria-hidden="true"></i><span aria-current="page">SCM 분석</span></nav>
 
+    <nav id="scm-oem-nav" class="scm-oem-nav" aria-label="공급망 보기">
+      <a href="scm.html" data-oem="" aria-current="page">전체 비교</a>
+      <a href="scm.html?oem=samsung-ds" data-oem="samsung-ds">삼성전자 DS</a>
+      <a href="scm.html?oem=hyundai" data-oem="hyundai">현대자동차</a>
+    </nav>
+
     <section class="scm-intro" aria-labelledby="scm-title">
       <div class="scm-intro-copy">
         <p class="scm-kicker">SCM 분석 · 2025년 파일럿</p>
         <h1 id="scm-title">반도체·자동차<br>공급망 비교</h1>
-        <p>삼성전자 DS와 현대자동차의 국내 상장 1차 협력사를 대상으로 공급 관계와 OEM 매출 의존도를 확인했습니다.</p>
+        <p id="scm-intro-description">삼성전자 DS와 현대자동차의 국내 상장 1차 협력사를 대상으로 공급 관계와 OEM 매출 의존도를 확인했습니다.</p>
         <div class="scm-actions">
           <a class="scm-button" href="#suppliers">협력사 데이터 보기 <i class="ph ph-arrow-down" aria-hidden="true"></i></a>
           <a class="scm-text-link" href="#relationships">거래 관계 보기</a>
@@ -167,7 +173,7 @@
             <label for="scm-query">기업 찾기</label>
             <input id="scm-query" type="search" placeholder="기업명 또는 종목코드" maxlength="60">
           </div>
-          <div class="scm-field">
+          <div class="scm-field" id="scm-industry-field">
             <label for="scm-industry">산업</label>
             <select id="scm-industry">
               <option value="">전체 산업</option>
@@ -200,21 +206,18 @@
           <h2 id="scm-relationships-title">회사별 거래 관계</h2>
           <p>1차 협력사에 납품하거나 원재료를 공급하는 기업을 공시, 공식 IR 및 기업 자료에서 확인했습니다.</p>
         </div>
-        <a class="scm-label scm-csv" href="data/scm-relationships.csv" download>거래 관계 CSV <i class="ph ph-download-simple" aria-hidden="true"></i></a>
+        <a class="scm-label scm-csv" href="data/scm-relationships.csv" download>전체 거래 관계 CSV <i class="ph ph-download-simple" aria-hidden="true"></i></a>
       </div>
       <div id="scm-relationship-summary" class="scm-relationship-summary"></div>
       <div class="scm-relationship-toolbar">
         <div class="scm-field">
-          <label for="scm-relationship-industry">거래 관계 산업</label>
-          <select id="scm-relationship-industry">
-            <option value="">전체 산업</option>
-            <option value="semiconductor">반도체</option>
-            <option value="automotive">자동차</option>
-          </select>
+          <label for="scm-relationship-query">거래 기업 찾기</label>
+          <input id="scm-relationship-query" type="search" placeholder="공급사·구매사 이름 또는 종목코드" maxlength="60">
         </div>
         <p id="scm-relationship-count" role="status"></p>
       </div>
-      <ul id="scm-relationship-list" class="scm-relationship-list"></ul>
+      <div id="scm-relationship-groups"></div>
+      <p id="scm-relationship-empty" class="scm-footnote" hidden>검색 조건에 맞는 거래 관계가 없습니다.</p>
       <p class="scm-footnote">구매사 비중은 공급사가 해당 거래처에 판매한 매출의 비중입니다. 회사 전체·별도 법인·공조부품 사업 등 공시마다 분모가 다릅니다. 최종 OEM 귀속 의존도는 N/A입니다.</p>
     </section>
 
@@ -235,7 +238,7 @@
         </article>
       </div>
       <div class="scm-report-links">
-        <a href="https://github.com/captaincatb-web/Sangsaengnews/blob/53873c69c0d445f7a9930468aeff292dd551e219/docs/scm/tier1-pilot-2025.md">원본 검증 보고서 및 CSV <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+        <a href="https://github.com/captaincatb-web/Sangsaengnews/blob/HEAD/docs/scm/tier1-pilot-2025.md">검증 보고서 및 원천 데이터 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
         <a href="https://github.com/captaincatb-web/Sangsaengnews/pull/245">검토 내역 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
       </div>
     </section>

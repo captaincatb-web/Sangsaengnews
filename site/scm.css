@@ -11,6 +11,30 @@
 .scm-page p { word-break: keep-all; overflow-wrap: anywhere; }
 .scm-path { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 14px; margin-bottom: 18px; }
 .scm-path a { color: var(--primary-text); text-decoration: underline; text-underline-offset: 3px; }
+.scm-oem-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 32rem;
+  margin-bottom: 15px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.scm-oem-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: clamp(.84rem, 2vw, .98rem);
+  font-weight: 700;
+  text-align: center;
+}
+.scm-oem-nav a:hover { background: var(--primary-5); color: var(--primary-text); }
+.scm-oem-nav [aria-current="page"] { background: #1f6255; color: #fff; }
 
 .scm-intro {
   display: grid;
@@ -104,6 +128,7 @@
 
 .scm-directory { --scm-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.1fr) 22px; overflow: clip; }
 .scm-filters { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px clamp(13px, 3vw, 28px) 6px; }
+.scm-filters:has(#scm-industry-field[hidden]) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .scm-field label { display: block; font-size: .84rem; font-weight: 700; margin-bottom: 4px; }
 .scm-field :is(input, select) {
   width: 100%;
@@ -171,7 +196,8 @@ details[open] .scm-chevron { transform: rotate(180deg); }
   .scm-intro { border-radius: 18px; }
   .scm-confirmed, .scm-methods, .scm-company-body { grid-template-columns: minmax(0, 1fr); }
   .scm-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .scm-field:first-child { grid-column: 1 / -1; }
+  .scm-filters .scm-field:first-child { grid-column: 1 / -1; }
+  .scm-filters:has(#scm-industry-field[hidden]) .scm-field:last-child { grid-column: 1 / -1; }
   .scm-directory-head { display: none; }
   .scm-company-list summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-block: 12px; }
   .scm-company-identity { grid-column: 1 / 3; }
@@ -209,8 +235,29 @@ body.scm-page-shell main .scm-intro h1:first-of-type {
 .scm-relationship-stats dt, .scm-edge-measures dt { color: var(--text-3); font-size: .83rem; }
 .scm-relationship-stats dd { color: var(--primary-text); font-size: 1.55rem; font-weight: 800; margin: 3px 0 0; }
 .scm-relationship-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 12px 0; }
-.scm-relationship-toolbar .scm-field { flex: 0 1 15rem; }
+.scm-relationship-toolbar .scm-field { flex: 0 1 21rem; min-width: 0; }
 .scm-relationship-toolbar p { flex-shrink: 0; margin: 0; color: var(--text-3); font-size: .9rem; }
+.scm-relationship-group + .scm-relationship-group { margin-top: 25px; }
+.scm-relationship-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-bottom: 9px;
+  padding-inline-start: 11px;
+  border-inline-start: 3px solid var(--brand);
+}
+.scm-group-automotive .scm-relationship-heading { border-inline-start-color: #b57645; }
+.scm-relationship-heading h3 { margin: 0; font-size: 1.14rem; color: var(--text-strong); }
+.scm-relationship-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .scm-relationship-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; list-style: none; padding: 0; margin: 0; }
 .scm-relationship-list > li { min-width: 0; scroll-margin-top: 14px; }
 .scm-relationship { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
@@ -242,4 +289,8 @@ body.scm-page-shell main .scm-intro h1:first-of-type {
 
 @media (max-width: 760px) {
   .scm-relationship-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .scm-relationship-toolbar { flex-direction: column; align-items: stretch; gap: 6px; }
+  .scm-relationship-toolbar .scm-field { flex: auto; }
 }
