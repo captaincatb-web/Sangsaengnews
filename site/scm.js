@@ -2,10 +2,15 @@
   "use strict";
 
   const industries = {
-    semiconductor: {name: "반도체", oem: "삼성전자 DS"},
-    automotive: {name: "자동차", oem: "현대자동차"},
+    semiconductor: {name: "반도체", oem: "삼성전자 DS", slug: "samsung-ds"},
+    automotive: {name: "자동차", oem: "현대자동차", slug: "hyundai"},
   };
+  const slug = new URLSearchParams(location.search).get("oem");
+  const industryKeys = Object.keys(industries);
+  const selectedIndustry = industryKeys.find(key => industries[key].slug === slug);
+  const visibleIndustries = selectedIndustry ? [selectedIndustry] : industryKeys;
   const byId = id => document.getElementById(id);
+  const normalize = value => value.normalize("NFKC").toLowerCase().replace(/\s/g, "");
   const precise = new Intl.NumberFormat("ko-KR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const compact = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 1});
   const shareFormat = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 2});
@@ -48,17 +53,20 @@
 
   function coverage(companies, asOf) {
     const summary = byId("scm-industry-summary");
-    const counts = Object.keys(industries).map(key => companies.filter(company => company.industry === key).length);
+    const counts = visibleIndustries.map(key => companies.filter(company => company.industry === key).length);
     const maximum = Math.max(...counts, 1);
-    Object.entries(industries).forEach(([key, industry], index) => {
+    visibleIndustries.forEach((key, index) => {
+      const industry = industries[key];
       const row = element("div", "scm-industry-row");
       row.append(element("span", "", industry.name + " · " + industry.oem), element("strong", "", counts[index] + "개"));
+      summary.append(row);
+      if (selectedIndustry) return;
       const meter = element("div", "scm-industry-track");
       meter.setAttribute("aria-hidden", "true");
       const fill = element("span", "scm-industry-fill scm-industry-" + key);
       fill.style.width = counts[index] * 100 / maximum + "%";
       meter.append(fill);
-      summary.append(row, meter);
+      summary.append(meter);
     });
     byId("scm-asof").textContent = asOf + " 확인";
   }
@@ -133,7 +141,7 @@
     const summary = element("summary");
     const title = element("span", "scm-relationship-title");
     title.append(element("strong", "", edge.supplier + " → " + edge.buyer),
-      element("small", "", industries[edge.industry].name + " · " + edge.product));
+      element("small", "", edge.product));
     const amount = edge.amount === null ? "금액 미확보" : won(edge.amount) + "억 원";
     const chevron = element("i", "ph ph-caret-down scm-chevron");
     chevron.setAttribute("aria-hidden", "true");
@@ -154,37 +162,65 @@
   }
 
   function renderRelationships(relationships) {
-    const industry = byId("scm-relationship-industry");
-    const summary = byId("scm-relationship-summary");
-    const list = byId("scm-relationship-list");
-    const rows = relationships.map(edge => ({edge, node: relationshipRow(edge)}));
-    list.append(...rows.map(row => row.node));
-    const counts = element("dl", "scm-relationship-stats");
-    for (const [key, value] of Object.entries(industries)) {
-      const entries = relationships.filter(edge => edge.industry === key);
-      counts.append(dataPair(value.name + " · 거래 확인", entries.length + "건"));
+    const query = byId("scm-relationship-query");
+    const groups = byId("scm-relationship-groups");
+    const viewGroups = [];
+    for (const key of visibleIndustries) {
+      const industry = industries[key];
+      const group = element("section", "scm-relationship-group scm-group-" + key);
+      const title = element("h3", "", industry.oem + " 거래 관계");
+      title.id = "scm-relationships-" + key;
+      group.setAttribute("aria-labelledby", title.id);
+      const list = element("ul", "scm-relationship-list");
+      const rows = relationships.filter(edge => edge.industry === key).map(edge => ({
+        node: relationshipRow(edge),
+        terms: [edge.supplier, edge.buyer, edge.supplierTicker, edge.buyerTicker].map(normalize),
+      }));
+      list.append(...rows.map(row => row.node));
+      const heading = element("div", "scm-relationship-heading");
+      heading.append(title);
+      if (!selectedIndustry) {
+        const link = element("a", "", industry.oem + "만 보기");
+        link.href = "scm.html?oem=" + industry.slug + "#relationships";
+        heading.append(link);
+      }
+      group.append(heading, list);
+      groups.append(group);
+      viewGroups.push({group, rows});
     }
-    counts.append(dataPair("상대방별 공시 금액 확보", relationships.filter(edge => edge.amount !== null).length + "건"));
-    summary.append(counts);
+    const counts = element("dl", "scm-relationship-stats");
+    counts.append(
+      dataPair("공급 기업", new Set(relationships.map(edge => edge.supplierTicker)).size + "개사"),
+      dataPair("확인된 거래 관계", relationships.length + "건"),
+      dataPair("거래 금액 확인", relationships.filter(edge => edge.amount !== null).length + "건"),
+    );
+    byId("scm-relationship-summary").append(counts);
 
     function filter() {
+      const keyword = normalize(query.value);
       let count = 0;
-      for (const {edge, node} of rows) {
-        node.hidden = Boolean(industry.value && industry.value !== edge.industry);
-        count += Number(!node.hidden);
+      for (const {group, rows} of viewGroups) {
+        let matches = 0;
+        for (const {node, terms} of rows) {
+          node.hidden = !terms.some(term => term.includes(keyword));
+          matches += Number(!node.hidden);
+        }
+        group.hidden = matches === 0;
+        count += matches;
       }
       byId("scm-relationship-count").textContent = "전체 " + relationships.length + "건 중 " + count + "건";
+      byId("scm-relationship-empty").hidden = count > 0;
     }
     function revealRelationship() {
       if (!location.hash.startsWith("#scm-edge-")) return;
       const node = byId(location.hash.slice(1));
       if (!node) return;
-      industry.value = "";
+      query.value = "";
       filter();
       node.querySelector("details").open = true;
       node.scrollIntoView();
     }
-    industry.addEventListener("change", filter);
+    query.addEventListener("input", filter);
     addEventListener("hashchange", revealRelationship);
     filter();
     byId("relationships").hidden = false;
@@ -192,7 +228,8 @@
   }
 
   function render(data) {
-    const companies = data.companies;
+    const companies = data.companies.filter(company => visibleIndustries.includes(company.industry));
+    const relationships = data.relationships.filter(edge => visibleIndustries.includes(edge.industry));
     const confirmed = companies.filter(company => company.oem.percent !== null);
     coverage(companies, data.asOf);
     const missing = companies.length - confirmed.length;
@@ -204,8 +241,7 @@
     const query = byId("scm-query");
     const industry = byId("scm-industry");
     const measurement = byId("scm-measurement");
-    const normalize = value => value.normalize("NFKC").toLowerCase().replace(/\s/g, "");
-    const rows = companies.map(company => ({company, node: companyRow(company, data.relationships)}));
+    const rows = companies.map(company => ({company, node: companyRow(company, relationships)}));
     list.append(...rows.map(row => row.node));
 
     function filter() {
@@ -230,10 +266,22 @@
     byId("scm-load").hidden = true;
     byId("dependence").hidden = false;
     byId("suppliers").hidden = false;
-    renderRelationships(data.relationships);
+    renderRelationships(relationships);
     if (["#suppliers", "#dependence", "#relationships"].includes(location.hash)) {
       document.getElementById(location.hash.slice(1)).scrollIntoView();
     }
+  }
+
+  if (selectedIndustry) {
+    const industry = industries[selectedIndustry];
+    document.title = industry.oem + " 공급망 | 소부장 분석";
+    byId("scm-title").textContent = industry.oem + " 공급망";
+    byId("scm-intro-description").textContent = industry.oem
+      + "의 국내 상장 1차 협력사와 해당 협력사의 공개 거래 자료를 확인할 수 있습니다.";
+    byId("scm-industry-field").hidden = true;
+    const nav = byId("scm-oem-nav");
+    nav.querySelector("[aria-current]").removeAttribute("aria-current");
+    nav.querySelector('[data-oem="' + industry.slug + '"]').setAttribute("aria-current", "page");
   }
 
   fetch("data/scm-pilot.json")
