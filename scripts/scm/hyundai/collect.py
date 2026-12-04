@@ -735,7 +735,9 @@ def main():
             if dart.key and db.execute("SELECT count(*) FROM issues WHERE run_id=?", (run,)).fetchone()[0]:
                 state = "partial"
         elif args.command == "doctor" and dart.key:
-            payload = dart.data("company.json",corp_code="00164779")
+            payload = dart.data("company.json", corp_code="00164742")
+            if payload.get("stock_code") != OEM:
+                raise CollectionError("OpenDART returned an unexpected company")
             print("OpenDART company.json", payload["status"])
     except (CollectionError, ET.ParseError, ValueError, OSError) as exc:
         state = "blocked" if isinstance(exc, DartStatus) or not dart.key and args.command == "match-identities" else "partial"
