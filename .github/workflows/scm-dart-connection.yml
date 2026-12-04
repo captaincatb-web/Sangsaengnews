@@ -23,23 +23,27 @@ jobs:
           from urllib.parse import urlencode
           from urllib.request import urlopen
 
+          def fail(message):
+              print("::error::" + message, flush=True)
+              sys.exit(1)
+
           key = os.environ.get("DART_API_KEY")
           if not key:
-              sys.exit("DART_API_KEY is unavailable to this workflow.")
-          query = urlencode({"crtfc_key": key, "corp_code": "00164779"})
+              fail("DART_API_KEY is unavailable to this workflow.")
+          query = urlencode({"crtfc_key": key, "corp_code": "00164742"})
           try:
               with urlopen("https://opendart.fss.or.kr/api/company.json?" + query, timeout=25) as response:
                   data = json.load(response)
           except HTTPError as exc:
-              sys.exit(f"OpenDART HTTP {exc.code}")
+              fail(f"OpenDART HTTP {exc.code}")
           except (URLError, TimeoutError, ValueError):
-              sys.exit("OpenDART request or response failed.")
+              fail("OpenDART request or response failed.")
           status = str(data.get("status", ""))
           if not re.fullmatch(r"[0-9]{3}", status):
-              sys.exit("OpenDART returned an unexpected status.")
+              fail("OpenDART returned an unexpected status.")
           if status != "000":
-              sys.exit(f"OpenDART status {status}")
+              fail(f"OpenDART status {status}")
           if data.get("stock_code") != "005380":
-              sys.exit("OpenDART returned an unexpected company.")
+              fail("OpenDART returned an unexpected company.")
           print("OpenDART authentication and Hyundai Motor company lookup succeeded.")
           PY
