@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.otf)}
+@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.otf)}
+@font-face{font-family:P;font-weight:800;src:url(Pretendard-ExtraBold.otf)}
+@font-face{font-family:P;font-weight:900;src:url(Pretendard-Black.otf)}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#10273a;font-family:P,sans-serif}
+#head{position:absolute;left:0;top:0;width:1080px;height:330px;padding:96px 56px 0}
+#eyebrow{color:#5fd3bf;font-weight:800;font-size:30px;letter-spacing:1px}
+#title{color:#fff;font-weight:900;font-size:62px;margin-top:10px;white-space:nowrap;transition:opacity .25s}
+#steps{display:flex;gap:10px;margin-top:26px}
+#steps div{flex:1;height:52px;border-radius:12px;background:#1d3d55;color:#7d9bb0;font-weight:800;font-size:24px;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .35s}
+#steps div b{font-weight:900}
+#steps div.done{background:#24566a;color:#bfe9e0}
+#steps div.on{background:#14b8a6;color:#fff;transform:scale(1.06)}
+#view{position:absolute;left:20px;top:350px;width:1040px;height:840px;border-radius:28px;overflow:hidden;background:#fff;
+  box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#deck{position:absolute;left:0;top:0;width:1440px;height:810px;border:0;transform-origin:0 0;
+  transition:transform .8s cubic-bezier(.45,.05,.25,1)}
+#view.slow #deck{transition:transform 2.4s cubic-bezier(.45,.05,.25,1)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .18s}
+#credit{position:absolute;left:40px;bottom:22px;color:#7f9db0;font-weight:600;font-size:22px}
+#lock{position:absolute;left:0;right:0;bottom:70px;text-align:center;color:#9fc3d6;font-weight:700;font-size:28px}
+</style></head><body>
+<div id="head"><div id="eyebrow">AI 대시보드 만들기 · 실제 작업 5단계</div><div id="title"></div>
+<div id="steps"><div><b>1</b>기획</div><div><b>2</b>정리</div><div><b>3</b>개발</div><div><b>4</b>검증</div><div><b>5</b>관리</div></div></div>
+<div id="view"><iframe id="deck" src="deck.html"></iframe><div id="flash"></div></div>
+<div id="lock">🔒 실제 사내 데이터는 승인된 사내 환경에서만</div>
+<div id="credit"></div>
+<script>
+{const c=new URLSearchParams(location.search).get('credit');if(c)document.getElementById('credit').textContent=c}
+const VW=1040,VH=840,MAXZ=2.3;
+const deck=document.getElementById('deck'),view=document.getElementById('view');
+let W,D;
+function cam(r,slow){const [x,y,w,h]=r;let s=Math.min(VW/w,VH/h,MAXZ);
+  let tx=VW/2-(x+w/2)*s,ty=VH/2-(y+h/2)*s;
+  // 빈 여백이 보이지 않도록 슬라이드 범위 안으로
+  tx=Math.min(0,Math.max(VW-1440*s,tx));if(810*s>VH)ty=Math.min(0,Math.max(VH-810*s,ty));else ty=(VH-810*s)/2;
+  view.classList.toggle('slow',!!slow);deck.style.transform=`translate(${tx}px,${ty}px) scale(${s})`}
+function slide(i){if(W.current!==i){W.go(i);flash()}}
+function flash(){const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=.85;void f.offsetWidth;f.style.transition='opacity .35s';f.style.opacity=0}
+function clearHL(){D.querySelectorAll('.zz-hl').forEach(e=>e.remove())}
+function hl(text){ // 활성 슬라이드에서 글자를 찾아 형광펜 표시
+  const root=D.querySelector('.slide.active'),st=D.getElementById('stage').getBoundingClientRect();
+  const it=D.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=it.nextNode()){const k=n.data.indexOf(text);if(k<0)continue;
+    const r=D.createRange();r.setStart(n,k);r.setEnd(n,k+text.length);
+    for(const b of r.getClientRects()){const e=D.createElement('div');e.className='zz-hl';
+      Object.assign(e.style,{position:'absolute',left:(b.left-st.left-4)+'px',top:(b.top-st.top-2)+'px',width:(b.width+8)+'px',height:(b.height+4)+'px',
+        background:'rgba(255,214,0,.38)',border:'3px solid #f5b400',borderRadius:'6px',zIndex:50,pointerEvents:'none',
+        transformOrigin:'left center',animation:'zzin .45s ease-out'});
+      D.getElementById('stage').appendChild(e)}
+    return}
+  console.warn('hl miss',text)}
+function hlEl(sel){const el=D.querySelector('.slide.active '+sel);if(!el)return console.warn('hlEl miss',sel);
+  const st=D.getElementById('stage').getBoundingClientRect(),b=el.getBoundingClientRect(),e=D.createElement('div');e.className='zz-hl';
+  Object.assign(e.style,{position:'absolute',left:(b.left-st.left-4)+'px',top:(b.top-st.top-3)+'px',width:(b.width+8)+'px',height:(b.height+6)+'px',
+    background:'rgba(255,214,0,.30)',border:'3px solid #f5b400',borderRadius:'6px',zIndex:50,pointerEvents:'none',transformOrigin:'left center',animation:'zzin .6s ease-out'});
+  D.getElementById('stage').appendChild(e)}
+function tap(sel){const el=D.querySelector('.slide.active '+sel)||D.querySelector(sel);if(!el)return console.warn('tap miss',sel);
+  const st=D.getElementById('stage').getBoundingClientRect(),b=el.getBoundingClientRect();
+  const e=D.createElement('div');Object.assign(e.style,{position:'absolute',left:(b.left-st.left+b.width/2-30)+'px',top:(b.top-st.top+b.height/2-30)+'px',
+    width:'60px',height:'60px',borderRadius:'50%',background:'rgba(20,184,166,.45)',border:'4px solid #0f766e',zIndex:60,pointerEvents:'none',animation:'zztap .7s ease-out forwards'});
+  D.getElementById('stage').appendChild(e);setTimeout(()=>e.remove(),800);el.click()}
+function header(step,title){const t=document.getElementById('title');if(t.textContent!==title){t.style.opacity=0;setTimeout(()=>{t.textContent=title;t.style.opacity=1},200)}
+  [...document.querySelectorAll('#steps div')].forEach((d,i)=>{d.classList.toggle('on',i+1===step);d.classList.toggle('done',step>0&&i+1<step||step===6)})}
+const flow=i=>W.showFlow(i);
+const FULL=[0,0,1440,810];
+const H0=[0,'엑셀 반복 업무 → AI 대시보드'],H1=[1,'STEP 1 · GPT / Claude 기획'],H2=[2,'STEP 2 · 요구사항 MD 정리'],
+  H3=[3,'STEP 3 · 사내 OpenCode 개발'],H4=[4,'STEP 4 · 로컬 HTML 검증'],H5=[5,'STEP 5 · 사내 GitHub 관리'],H6=[6,'일 대신, 일하는 도구를'];
+// 장면: 시작할 때 enter(), 장면 진행률 p에 맞춰 at:[[p, fn]...]
+const SCENES={
+ excel:{h:H0,enter(){slide(0);cam(FULL)},at:[[.42,()=>cam([797,263,575,392],1)]]},
+ teaser:{h:H0,enter(){slide(14);cam([40,100,1360,680])},at:[[.35,()=>cam([40,137,760,420],1)]]},
+ steps:{h:H0,enter(){slide(2);flow(0);cam([68,190,1304,460])},at:[[.25,()=>flow(1)],[.45,()=>flow(2)],[.65,()=>flow(3)],[.85,()=>flow(4)]]},
+ s1:{h:H1,enter(){slide(2);flow(0);cam([40,230,620,320])}},
+ nodata:{h:H1,enter(){slide(6);cam([68,240,1304,250])},at:[[.4,()=>{cam([60,240,660,250],1);hl('일반화된 컬럼명')}]]},
+ columns:{h:H1,enter(){slide(20);tap('#sample');cam([80,560,640,180])},at:[[.12,()=>hlEl('thead')],[.4,()=>cam([700,560,660,180],1)]]},
+ kpis:{h:H1,enter(){slide(8);cam([659,249,713,294]);hl('KPI: 전체 행 수, 완료 행 수, 지연 행 수')}},
+ prompt:{h:H1,enter(){slide(8);cam([659,249,713,294]);hl('달성률=Σ실적/Σ목표×100')},at:[[.5,()=>hl('외부 통신 금지')]]},
+ s2:{h:H2,enter(){slide(2);flow(1);cam([300,230,620,320])}},
+ mdask:{h:H2,enter(){slide(8);cam([659,249,713,294]);hl('REQUIREMENTS.md로 작성해 줘')},at:[[.55,()=>hl('코드는 아직 만들지 마')]]},
+ mddoc:{h:H2,enter(){slide(7);cam([659,249,713,387]);hl('REQUIREMENTS.md')}},
+ s3:{h:H3,enter(){slide(2);flow(2);cam([300,230,620,320])},at:[[.35,()=>cam([570,230,620,320],1)]]},
+ opencode:{h:H3,enter(){slide(9);cam([659,249,713,322]);hl('REQUIREMENTS.md와 sample_01.csv를 읽어')},at:[[.5,()=>hl('dashboard.html을 만들어 줘')]]},
+ nocdn:{h:H3,enter(){slide(9);cam([659,249,713,322]);hl('외부 CDN·API·폰트·통신·저장 금지')}},
+ s4:{h:H4,enter(){slide(2);flow(3);cam([840,230,620,320])}},
+ verify:{h:H4,enter(){slide(20);tap('#sample');cam([80,280,660,220])},at:[[.08,()=>{hlEl('.livekpis > div:nth-child(1)');hlEl('.livekpis > div:nth-child(2)')}],[.45,()=>cam([700,280,680,220],1)],[.5,()=>{hlEl('.livekpis > div:nth-child(3)');hlEl('.livekpis > div:nth-child(4)')}]]},
+ design:{h:H4,enter(){slide(10);tap('#designButtons button[data-style="basic"]');cam([68,240,1304,470])},at:[[.4,()=>tap('#designButtons button[data-style="apple"]')],[.72,()=>tap('#designButtons button[data-style="public"]')]]},
+ pick:{h:H4,enter(){slide(20);tap('#sample');cam([880,270,500,150])},at:[[.6,()=>hl('샘플 2')]]},
+ swap:{h:H4,enter(){slide(20);cam([880,270,500,150]);tap('#sample2')},at:[[.15,()=>cam([68,270,1304,380],1)],[.45,()=>hlEl('.livekpis')]]},
+ s5:{h:H5,enter(){slide(2);flow(4);cam([820,230,620,320])}},
+ history:{h:H5,enter(){slide(2);flow(4);cam([68,390,1304,150]);hl('사내 GitHub에 업로드했습니다')},at:[[.5,()=>hl('저장소 권한')]]},
+ deploy:{h:H5,enter(){slide(2);flow(4);cam([60,530,700,130]);hl('업로드와 서비스 배포는 별개입니다.')}},
+ outro:{h:H6,enter(){slide(2);flow(0);cam([68,190,1304,460])},at:[[.1,()=>flow(1)],[.2,()=>flow(2)],[.3,()=>flow(3)],[.4,()=>flow(4)],
+   [.55,()=>{slide(0);cam([60,300,720,310])}],[.7,()=>{W.document.querySelector('.slide.active .hero-line em')&&hl('분석하는 도구를 만드는 AI로.')}]]},
+};
+// 형광펜·탭 애니메이션을 덱 안에 등록하고, 발표용 도구 막대는 숨긴다
+deck.onload=()=>{W=deck.contentWindow;D=W.document;
+  const s=D.createElement('style');s.textContent=`#toolbar{display:none!important}#viewport{height:810px!important;width:1440px!important}#stage{transform:none!important}
+  @keyframes zzin{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes zztap{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}`;
+  D.head.appendChild(s);W.fit=()=>{};W.ready=true;window.ready=true};
+// TL: [{scene, t0, t1}] — 녹화기가 start()를 부른다
+window.start=TL=>{const t0=performance.now();let cur=-1;const fired=new Set();
+  function tick(){const t=(performance.now()-t0)/1000;let k=TL.findIndex(x=>t>=x.t0&&t<x.t1);if(k<0)k=TL.length-1;
+    const sc=SCENES[TL[k].scene];
+    if(k!==cur){cur=k;clearHL();header(...sc.h);sc.enter()}
+    const p=(t-TL[k].t0)/(TL[k].t1-TL[k].t0);
+    (sc.at||[]).forEach(([q,fn],j)=>{const key=k+':'+j;if(p>=q&&!fired.has(key)){fired.add(key);fn()}});
+    if(t<TL[TL.length-1].t1+1)requestAnimationFrame(tick)}
+  tick()};
+</script></body></html>

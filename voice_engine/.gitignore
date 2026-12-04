@@ -1,0 +1,11 @@
+.venv/
+.env
+docs/
+output/
+samples/*.wav
+samples/*.mp3
+samples/manifest.json
+data/typecast_usage.json
+data/typecast_voices.json
+config/selected_preset.json
+.pytest_cache/
