@@ -542,12 +542,12 @@ def attribution(db, basis="OFS"):
 def metrics(db):
     queries = {
         "handoff_candidates": "SELECT count(*) FROM seeds",
-        "handoff_krx_matches": "SELECT count(*) FROM seeds JOIN listing_evidence USING(ticker)",
+        "handoff_krx_matches": "SELECT count(*) FROM seeds JOIN listing_evidence USING(ticker) WHERE current_status='listed'",
         "handoff_identified_including_historical": "SELECT count(*) FROM seeds WHERE ticker IS NOT NULL",
-        "listed_target_queue": "SELECT count(DISTINCT ticker) FROM targets",
+        "target_queue": "SELECT count(DISTINCT ticker) FROM targets",
         "handoff_corp_code_matches": "SELECT count(*) FROM seeds JOIN companies USING(ticker) WHERE corp_code IS NOT NULL",
         "legacy_ratios": "SELECT count(*) FROM legacy_observations",
-        "krx_listings": "SELECT count(*) FROM listing_evidence",
+        "krx_listings": "SELECT count(*) FROM listing_evidence WHERE current_status='listed'",
         "kaica_directory": "SELECT count(*) FROM universe WHERE list_name='company'",
         "kaica_members": "SELECT count(*) FROM universe WHERE list_name='members'",
         "kaica_unique_organizations": "SELECT count(DISTINCT external_id) FROM universe",
@@ -603,7 +603,7 @@ def export(db, output):
         "legacy_observations": ("기존잠정값", "SELECT * FROM legacy_observations ORDER BY name"),
         "legacy_routes": ("기존잠정경로", "SELECT * FROM legacy_routes ORDER BY seller,buyer"),
         "sources": ("출처", """SELECT source_url FROM universe UNION SELECT corp_code_url FROM companies WHERE corp_code_url IS NOT NULL
-             UNION SELECT source_url FROM finances UNION SELECT source_url FROM transactions UNION SELECT source_url FROM reviewed"""),
+             UNION SELECT source_url FROM listing_evidence UNION SELECT source_url FROM finances UNION SELECT source_url FROM transactions UNION SELECT source_url FROM reviewed"""),
         "checkpoints": ("진행률", "SELECT * FROM progress ORDER BY fiscal_year,ticker,task"),
         "run_history": ("실행이력", "SELECT * FROM runs ORDER BY started_on"),
         "issues": ("오류", "SELECT * FROM issues ORDER BY logged_on"),
