@@ -13,7 +13,11 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlparse
 
-import feedparser
+try:
+    import feedparser
+except ModuleNotFoundError:  # 뉴스를 쓰지 않는 실행(biz-quarters 등)에서 requests 만 설치해도 죽지 않게
+    feedparser = None
+
 import requests
 
 GOOGLE_NEWS = "https://news.google.com/rss/search?q={q}&hl=ko&gl=KR&ceid=KR:ko"
@@ -151,6 +155,9 @@ def filing_candidates(filings: list, since: datetime) -> list:
 # ---------- 뉴스 ----------
 
 def fetch_google(query: str) -> list:
+    if feedparser is None:
+        print("[news] feedparser 가 없어 Google 뉴스를 건너뜁니다")
+        return []
     try:
         resp = requests.get(GOOGLE_NEWS.format(q=quote(f'"{query}"')), timeout=(5, 10))
         resp.raise_for_status()
