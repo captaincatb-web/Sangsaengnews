@@ -19,6 +19,8 @@ python scripts/scm/hyundai/collect.py collect-universe --work ../hyundai-scm-run
 
 발급받은 무료 OpenDART 키를 작업 환경의 `DART_API_KEY` 환경변수에 설정한다. Codex 환경의 비밀값 설정이나 로컬에서 입력이 화면에 표시되지 않는 방법을 사용한다. `doctor`는 키 포함 여부와 API 응답 상태만 표시한다. 키가 없는 경우에도 공개 목록 수집, 기존 공시 원문 검토 결과 반입, 분석 및 Excel 내보내기를 이용할 수 있다.
 
+GitHub Actions에 `DART_API_KEY`가 이미 있으면 기본 브랜치에 추가된 **SCM OpenDART connection** 워크플로에서 **Run workflow**로 연결을 확인할 수 있다. 워크플로는 현대자동차 기업개황 요청의 성공 여부만 기록한다. 이어서 로컬 또는 Codex에서 수집하려면 해당 실행 환경에 별도로 같은 이름의 비밀값 바인딩이 필요하다.
+
 ```sh
 python scripts/scm/hyundai/collect.py doctor --work ../hyundai-scm-run
 python scripts/scm/hyundai/collect.py match-identities --work ../hyundai-scm-run

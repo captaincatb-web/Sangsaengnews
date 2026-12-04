@@ -2,9 +2,6 @@ name: SCM OpenDART connection
 
 on:
   workflow_dispatch:
-  push:
-    branches: [scm/hyundai-opendart-collector]
-    paths: [".github/workflows/scm-dart-connection.yml"]
 
 permissions: {}
 
