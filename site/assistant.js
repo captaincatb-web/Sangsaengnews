@@ -7,6 +7,7 @@
   if (/internal-tool\.html$/.test(location.pathname) || document.body.dataset.noAssistant != null) return;
   const internalOpen = () => { try { return !!(window.InternalData && window.InternalData.get()); } catch { return false; } };
   const ENDPOINT = (window.ASSISTANT_ENDPOINT || "").replace(/\/$/, "");
+  const providers = new Map([["groq", "Groq"], ["gemini", "Gemini"], ["nim", "NVIDIA NIM"], ["openrouter", "OpenRouter"], ["openai", "OpenAI"]]);
   const STORE = "ask-history:" + location.pathname;
   const load = () => { try { return JSON.parse(sessionStorage.getItem(STORE) || "[]"); } catch { return []; } };
   const save = (h) => { try { sessionStorage.setItem(STORE, JSON.stringify(h.slice(-12))); } catch { /* 저장 불가 환경 */ } };
@@ -95,8 +96,7 @@
       const d = await r.json().catch(() => ({}));
       wait.remove();
       if (!r.ok || !d.answer) { bubble("err", d.error || "답을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요."); return; }
-      const provider = new Map([["groq", "Groq"], ["nim", "NVIDIA NIM"], ["openrouter", "OpenRouter"]]).get(d.provider);
-      const meta = ["AI 참고 답변", provider && `${provider} 무료 모델`, "틀릴 수 있음"].filter(Boolean).join(" · ");
+      const meta = ["AI 참고 답변", providers.get(d.provider), d.model, "틀릴 수 있음"].filter(Boolean).join(" · ");
       bubble("bot", d.answer, meta);
       history.push({ role: "user", content: text }, { role: "assistant", content: d.answer, meta });
       save(history);

@@ -30,6 +30,39 @@ const groq = await ask(msgs, env, async (url, init) => {
 assert.equal(groq.provider, "groq");
 assert.equal(groq.answer, "답");
 
+const alternative = await ask(msgs, { GROQ_API_KEY: "groq-test", GROQ_MODEL: "llama-3.3-70b-versatile" }, async (url, init) => {
+  assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
+  assert.deepEqual(JSON.parse(init.body), {
+    model: "llama-3.3-70b-versatile", messages: msgs, temperature: 0.2, max_completion_tokens: 700,
+  });
+  return answer();
+});
+assert.equal(alternative.model, "llama-3.3-70b-versatile");
+
+const gemini = await ask(msgs, { GROQ_API_KEY: "groq-test", GEMINI_API_KEY: "gemini-test" }, async (url, init) => {
+  if (url.includes("groq")) return new Response(null, { status: 429 });
+  assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+  assert.equal(init.headers.Authorization, "Bearer gemini-test");
+  assert.deepEqual(JSON.parse(init.body), { model: "gemini-3.1-flash-lite", messages: msgs, max_tokens: 700, reasoning_effort: "minimal" });
+  return answer();
+});
+assert.equal(gemini.provider, "gemini");
+
+let openAiCalls = 0;
+const openAiFetch = async (url, init) => {
+  openAiCalls++;
+  assert.equal(url, "https://api.openai.com/v1/chat/completions");
+  assert.equal(init.headers.Authorization, "Bearer openai-test");
+  assert.deepEqual(JSON.parse(init.body), { model: "gpt-5-mini", messages: msgs, max_completion_tokens: 700, store: false });
+  return answer();
+};
+const paid = { OPENAI_API_KEY: "openai-test", OPENAI_MODEL: "gpt-5-mini" };
+assert.match((await ask(msgs, { OPENAI_API_KEY: paid.OPENAI_API_KEY }, openAiFetch)).error, /키가 설정되지/);
+assert.match((await ask(msgs, { ...paid, LLM_PROVIDERS: "groq" }, openAiFetch)).error, /키가 설정되지/);
+assert.equal(openAiCalls, 0);
+assert.equal((await ask(msgs, paid, openAiFetch)).provider, "openai");
+assert.equal(openAiCalls, 1);
+
 // 빈 응답·오류는 다음 공급자로
 const calls = [];
 const fake = async (url, init) => {
