@@ -1,13 +1,14 @@
 /**
  * 소부장 정보 '질문하기' 중계 서버 (Cloudflare Worker)
  * - 사이트(GitHub Pages)는 키를 숨길 수 없으므로 무료 LLM 키는 여기(Worker 비밀값)에만 둔다.
- * - 공급자 순서: NVIDIA NIM(한국어 품질·분당 40회) → OpenRouter :free(하루 50회). 빈 응답은 실패로 보고 다음으로 넘긴다.
+ * - 공급자 순서: Groq → NVIDIA NIM → OpenRouter. 빈 응답은 실패로 보고 다음으로 넘긴다.
  * - 답은 방문자가 보는 페이지 내용을 근거로 하고, 모르면 모른다고 답하게 한다. 답변은 'AI 참고용'으로만 표시된다.
  * - 질문 원문은 저장하거나 로그로 남기지 않는다.
  */
 const DEFAULT_ORIGINS = "https://captaincatb-web.github.io";
 const LIMIT = { perIpWindowMs: 10 * 60 * 1000, perIpMax: 8, dailyMax: 300 };
 const MAX_Q = 500, MAX_PAGE = 6000, MAX_HISTORY = 4, MAX_TOKENS = 700;
+const DEFAULT_LLM_ORDER = "groq,nim,openrouter";
 
 const SYSTEM = `당신은 '소부장 정보' 사이트(반도체 소재·부품·장비 기업 분석)의 안내 도우미입니다.
 규칙:
@@ -60,14 +61,20 @@ export function validate(body) {
 
 export function buildMessages({ q, page, history }) {
   const ctx = `[현재 페이지] ${page.title} (${page.url})\n[현재 페이지 내용]\n${page.text || "(내용 없음)"}`;
-  return [{ role: "system", content: SYSTEM }, { role: "system", content: ctx }, ...history, { role: "user", content: q }];
+  return [{ role: "system", content: SYSTEM + "\n\n" + ctx }, ...history, { role: "user", content: q }];
 }
 
 function providers(env) {
   const list = [];
+  if (env.GROQ_API_KEY) list.push({
+    id: "groq", url: "https://api.groq.com/openai/v1/chat/completions",
+    key: env.GROQ_API_KEY, model: "openai/gpt-oss-20b",
+    options: { max_completion_tokens: MAX_TOKENS, reasoning_effort: "low", include_reasoning: false },
+  });
   if (env.NVIDIA_NIM_API_KEY) list.push({ id: "nim", url: "https://integrate.api.nvidia.com/v1/chat/completions", key: env.NVIDIA_NIM_API_KEY, model: env.NIM_MODEL || "meta/llama-3.3-70b-instruct" });
   if (env.OPENROUTER_API_KEY) list.push({ id: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: env.OPENROUTER_API_KEY, model: env.OPENROUTER_MODEL || "z-ai/glm-5.2:free" });
-  const order = (env.LLM_ORDER || "nim,openrouter").split(",");
+  const order = (env.LLM_ORDER || DEFAULT_LLM_ORDER).split(",");
+  for (const id of DEFAULT_LLM_ORDER.split(",")) if (!order.includes(id)) order.push(id);
   return list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
@@ -78,7 +85,7 @@ export async function ask(messages, env, fetchImpl = fetch) {
       const r = await fetchImpl(p.url, {
         method: "POST",
         headers: { Authorization: `Bearer ${p.key}`, "Content-Type": "application/json", "HTTP-Referer": DEFAULT_ORIGINS, "X-Title": "sobujang-info" },
-        body: JSON.stringify({ model: p.model, messages, temperature: 0.2, max_tokens: MAX_TOKENS }),
+        body: JSON.stringify({ model: p.model, messages, temperature: 0.2, ...(p.options || { max_tokens: MAX_TOKENS }) }),
       });
       if (!r.ok) { tried.push(`${p.id}:${r.status}`); continue; }
       const d = await r.json();

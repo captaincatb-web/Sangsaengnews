@@ -95,7 +95,8 @@
       const d = await r.json().catch(() => ({}));
       wait.remove();
       if (!r.ok || !d.answer) { bubble("err", d.error || "답을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요."); return; }
-      const meta = `AI 참고 답변 · ${d.provider === "nim" ? "NVIDIA NIM" : "OpenRouter"} 무료 모델 · 틀릴 수 있음`;
+      const provider = new Map([["groq", "Groq"], ["nim", "NVIDIA NIM"], ["openrouter", "OpenRouter"]]).get(d.provider);
+      const meta = ["AI 참고 답변", provider && `${provider} 무료 모델`, "틀릴 수 있음"].filter(Boolean).join(" · ");
       bubble("bot", d.answer, meta);
       history.push({ role: "user", content: text }, { role: "assistant", content: d.answer, meta });
       save(history);
