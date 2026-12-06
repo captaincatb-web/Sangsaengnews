@@ -1,0 +1,11 @@
+{
+  "title": "반도체 노광 공정 도입부",
+  "source": "공개된 일반 반도체 상식만 사용",
+  "lines": [
+    {"scene": 1, "text": "여기 동전보다 작은 반도체 칩이 하나 있습니다.", "emotion": "normal"},
+    {"scene": 1, "text": "그런데 이 안에 수백억 개의 트랜지스터를 넣어야 합니다.", "emotion": "toneup"},
+    {"scene": 2, "text": "아무리 작은 도구를 만들어도 직접 그릴 수는 없죠.", "emotion": "tonedown"},
+    {"scene": 2, "text": "그래서 엔지니어들은 빛을 이용해 미세한 회로 패턴을 만드는 방법을 개발했습니다.", "emotion": "normal"},
+    {"scene": 3, "text": "이것이 바로 반도체 노광 공정입니다.", "emotion": "toneup", "twist": true}
+  ]
+}

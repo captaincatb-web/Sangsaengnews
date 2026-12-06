@@ -1,0 +1,4 @@
+typecast-python>=0.5.4
+requests>=2.31
+edge-tts>=7.0
+# MeloTTS(선택): 공식 저장소에서 설치 → README 참고
