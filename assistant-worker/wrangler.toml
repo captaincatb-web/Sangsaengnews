@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://captaincatb-web.github.io"
-LLM_ORDER = "nim,openrouter"
+LLM_ORDER = "groq,nim,openrouter"
 # NIM_MODEL / OPENROUTER_MODEL 로 모델을 바꿀 수 있다(무료 목록은 주 단위로 바뀜)
 
-# 비밀값(wrangler secret put 또는 배포 워크플로가 넣음): NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY
+# 비밀값(wrangler secret put 또는 배포 워크플로가 넣음): GROQ_API_KEY, NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY

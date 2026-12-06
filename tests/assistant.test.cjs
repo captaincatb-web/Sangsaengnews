@@ -43,7 +43,7 @@ test("질문하기: 주소가 없으면 준비 중, 있으면 답변을 글자�
       // 가짜 중계 서버로 답변 흐름
       let sent = null;
       await page.route("**/data/assistant-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.ASSISTANT_ENDPOINT="https://ask.test";' }));
-      await page.route("https://ask.test/ask", async (r) => { sent = JSON.parse(r.request().postData()); await r.fulfill({ contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ answer: "<img src=x onerror=alert(1)> 답변", provider: "nim", model: "m" }) }); });
+      await page.route("https://ask.test/ask", async (r) => { sent = JSON.parse(r.request().postData()); await r.fulfill({ contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ answer: "<img src=x onerror=alert(1)> 답변", provider: "groq", model: "openai/gpt-oss-20b" }) }); });
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#ask-fab");
       await page.locator("#ask-fab").click();
@@ -54,6 +54,7 @@ test("질문하기: 주소가 없으면 준비 중, 있으면 답변을 글자�
       assert.ok(sent.page.text.length > 0 && sent.page.text.length <= 6000);
       assert.equal(await page.locator("#ask-log img").count(), 0);  // HTML 로 해석하지 않음
       assert.match(await page.locator("#ask-log").innerText(), /AI 참고 답변/);
+      assert.match(await page.locator(".ask-msg.bot small").innerText(), /Groq 무료 모델/);
       // 내부 정보가 열려 있으면 전송하지 않음
       sent = null;
       await page.evaluate(() => { window.InternalData = { get: () => ({ secret: 1 }) }; });
