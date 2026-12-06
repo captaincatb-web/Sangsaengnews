@@ -1,14 +1,15 @@
 /**
  * 소부장 정보 '질문하기' 중계 서버 (Cloudflare Worker)
  * - 사이트(GitHub Pages)는 키를 숨길 수 없으므로 무료 LLM 키는 여기(Worker 비밀값)에만 둔다.
- * - 공급자 순서: Groq → NVIDIA NIM → OpenRouter. 빈 응답은 실패로 보고 다음으로 넘긴다.
+ * - Groq부터 시도하고, 응답에 실패하면 설정된 다음 공급자에게 요청한다.
  * - 답은 방문자가 보는 페이지 내용을 근거로 하고, 모르면 모른다고 답하게 한다. 답변은 'AI 참고용'으로만 표시된다.
  * - 질문 원문은 저장하거나 로그로 남기지 않는다.
  */
 const DEFAULT_ORIGINS = "https://captaincatb-web.github.io";
 const LIMIT = { perIpWindowMs: 10 * 60 * 1000, perIpMax: 8, dailyMax: 300 };
 const MAX_Q = 500, MAX_PAGE = 6000, MAX_HISTORY = 4, MAX_TOKENS = 700;
-const DEFAULT_LLM_ORDER = "groq,nim,openrouter";
+const DEFAULT_LLM_ORDER = ["groq", "gemini", "nim", "openrouter", "openai"];
+const CHAT_OPTIONS = { temperature: 0.2, max_tokens: MAX_TOKENS };
 
 const SYSTEM = `당신은 '소부장 정보' 사이트(반도체 소재·부품·장비 기업 분석)의 안내 도우미입니다.
 규칙:
@@ -66,16 +67,31 @@ export function buildMessages({ q, page, history }) {
 
 function providers(env) {
   const list = [];
+  const groqModel = env.GROQ_MODEL || "openai/gpt-oss-20b";
   if (env.GROQ_API_KEY) list.push({
     id: "groq", url: "https://api.groq.com/openai/v1/chat/completions",
-    key: env.GROQ_API_KEY, model: "openai/gpt-oss-20b",
-    options: { max_completion_tokens: MAX_TOKENS, reasoning_effort: "low", include_reasoning: false },
+    key: env.GROQ_API_KEY, model: groqModel,
+    options: {
+      temperature: 0.2, max_completion_tokens: MAX_TOKENS,
+      ...(groqModel.startsWith("openai/gpt-oss-") ? { reasoning_effort: "low", include_reasoning: false } : {}),
+    },
+  });
+  const geminiModel = env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  if (env.GEMINI_API_KEY) list.push({
+    id: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    key: env.GEMINI_API_KEY, model: geminiModel,
+    options: { max_tokens: MAX_TOKENS, ...(geminiModel === "gemini-3.1-flash-lite" ? { reasoning_effort: "minimal" } : {}) },
   });
   if (env.NVIDIA_NIM_API_KEY) list.push({ id: "nim", url: "https://integrate.api.nvidia.com/v1/chat/completions", key: env.NVIDIA_NIM_API_KEY, model: env.NIM_MODEL || "meta/llama-3.3-70b-instruct" });
   if (env.OPENROUTER_API_KEY) list.push({ id: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: env.OPENROUTER_API_KEY, model: env.OPENROUTER_MODEL || "z-ai/glm-5.2:free" });
-  const order = (env.LLM_ORDER || DEFAULT_LLM_ORDER).split(",");
-  for (const id of DEFAULT_LLM_ORDER.split(",")) if (!order.includes(id)) order.push(id);
-  return list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  if (env.OPENAI_API_KEY && env.OPENAI_MODEL) list.push({
+    id: "openai", url: "https://api.openai.com/v1/chat/completions",
+    key: env.OPENAI_API_KEY, model: env.OPENAI_MODEL,
+    options: { max_completion_tokens: MAX_TOKENS, store: false },
+  });
+  const order = [...(env.LLM_ORDER || "").split(",").map((id) => id.trim()), ...DEFAULT_LLM_ORDER];
+  const enabled = env.LLM_PROVIDERS?.split(",");
+  return list.filter((p) => !enabled || enabled.includes(p.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
 export async function ask(messages, env, fetchImpl = fetch) {
@@ -84,8 +100,11 @@ export async function ask(messages, env, fetchImpl = fetch) {
     try {
       const r = await fetchImpl(p.url, {
         method: "POST",
-        headers: { Authorization: `Bearer ${p.key}`, "Content-Type": "application/json", "HTTP-Referer": DEFAULT_ORIGINS, "X-Title": "sobujang-info" },
-        body: JSON.stringify({ model: p.model, messages, temperature: 0.2, ...(p.options || { max_tokens: MAX_TOKENS }) }),
+        headers: {
+          Authorization: `Bearer ${p.key}`, "Content-Type": "application/json",
+          ...(p.id === "openrouter" ? { "HTTP-Referer": DEFAULT_ORIGINS, "X-Title": "sobujang-info" } : {}),
+        },
+        body: JSON.stringify({ model: p.model, messages, ...(p.options || CHAT_OPTIONS) }),
       });
       if (!r.ok) { tried.push(`${p.id}:${r.status}`); continue; }
       const d = await r.json();

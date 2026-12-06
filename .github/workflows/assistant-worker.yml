@@ -32,18 +32,34 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          NIM_MODEL: ${{ vars.NIM_MODEL }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
         run: |
+          declare -A providers=(
+            [GROQ_API_KEY]=groq [GEMINI_API_KEY]=gemini [NVIDIA_NIM_API_KEY]=nim
+            [OPENROUTER_API_KEY]=openrouter [OPENAI_API_KEY]=openai
+          )
           names=()
-          for name in GROQ_API_KEY NVIDIA_NIM_API_KEY OPENROUTER_API_KEY; do
-            if [[ -n "${!name}" ]]; then names+=("$name"); fi
+          enabled=()
+          for name in GROQ_API_KEY GEMINI_API_KEY NVIDIA_NIM_API_KEY OPENROUTER_API_KEY OPENAI_API_KEY; do
+            if [[ "$name" == "OPENAI_API_KEY" && -z "$OPENAI_MODEL" ]]; then continue; fi
+            if [[ -n "${!name}" ]]; then
+              names+=("$name")
+              enabled+=("${providers[$name]}")
+            fi
           done
           missing=0
           if [[ -z "$CF_TOKEN" ]]; then echo "::error::CLOUDFLARE_API_TOKEN Secret이 없습니다"; missing=1; fi
           if [[ -z "$CF_ACCOUNT" ]]; then echo "::error::CLOUDFLARE_ACCOUNT_ID Secret이 없습니다"; missing=1; fi
           if (( ${#names[@]} == 0 )); then
-            echo "::error::GROQ_API_KEY, NVIDIA_NIM_API_KEY, OPENROUTER_API_KEY 중 설정된 Secret이 없습니다"
+            echo "::error::설정된 LLM 공급자가 없습니다. 공급자 API 키와 OpenAI를 사용할 경우 OPENAI_MODEL도 확인하세요."
             missing=1
           fi
           if (( missing )); then exit 1; fi
@@ -51,6 +67,13 @@ jobs:
             echo 'worker_secrets<<END_NAMES'
             printf '%s\n' "${names[@]}"
             echo END_NAMES
+            echo 'worker_vars<<END_VARS'
+            echo LLM_PROVIDERS
+            for name in GROQ_MODEL GEMINI_MODEL NIM_MODEL OPENROUTER_MODEL OPENAI_MODEL; do
+              if [[ -n "${!name}" ]]; then echo "$name"; fi
+            done
+            echo END_VARS
+            printf 'enabled_providers=%s\n' "$(IFS=,; echo "${enabled[*]}")"
           } >> "$GITHUB_OUTPUT"
       - name: Deploy worker
         id: deploy
@@ -60,14 +83,23 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: assistant-worker
           secrets: ${{ steps.credentials.outputs.worker_secrets }}
+          vars: ${{ steps.credentials.outputs.worker_vars }}
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          NIM_MODEL: ${{ vars.NIM_MODEL }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          LLM_PROVIDERS: ${{ steps.credentials.outputs.enabled_providers }}
       - name: Verify Korean answer
         env:
           URL: ${{ steps.deploy.outputs.deployment-url }}
-          WORKER_SECRETS: ${{ steps.credentials.outputs.worker_secrets }}
+          LLM_PROVIDERS: ${{ steps.credentials.outputs.enabled_providers }}
         run: |
           [ -n "$URL" ] || { echo "::error::배포 주소를 받지 못했습니다"; exit 1; }
           node --input-type=module <<'JS'
@@ -75,7 +107,7 @@ jobs:
           const headers = { Origin: "https://captaincatb-web.github.io", "Content-Type": "application/json" };
           const health = await fetch(new URL("/health", url), { headers, signal: AbortSignal.timeout(15000) });
           const status = await health.json();
-          if (!health.ok || !status.ok || !status.providers?.length) {
+          if (!health.ok || !status.ok || status.providers?.join(",") !== process.env.LLM_PROVIDERS) {
             throw new Error("중계 서버의 공급자 설정을 확인하지 못했습니다.");
           }
           const response = await fetch(new URL("/ask", url), {
@@ -86,13 +118,14 @@ jobs:
           if (!response.ok || !result.answer?.includes("반도체")) {
             throw new Error(`공개 테스트 질문에 대한 답변을 확인하지 못했습니다 (HTTP ${response.status}).`);
           }
-          if (process.env.WORKER_SECRETS.split("\n").includes("GROQ_API_KEY") && result.provider !== "groq") {
-            throw new Error("Groq 답변을 받지 못했습니다. 키와 사용 한도를 확인하세요.");
+          if (result.provider !== status.providers[0]) {
+            throw new Error("우선 공급자의 답변을 받지 못했습니다. 키와 사용 한도를 확인하세요.");
           }
           console.log(`공개 질문 답변 확인 · ${result.provider}`);
           JS
           echo "### 질문하기 중계 서버: $URL" >> "$GITHUB_STEP_SUMMARY"
       - name: Connect site
+        id: connect
         env:
           URL: ${{ steps.deploy.outputs.deployment-url }}
         run: |
@@ -105,7 +138,9 @@ jobs:
           if git diff --cached --quiet; then echo "주소 변화 없음"; exit 0; fi
           git commit -m "질문하기 중계 서버 주소 연결"
           git push origin "HEAD:${{ github.ref_name }}"
+          echo "endpoint_changed=true" >> "$GITHUB_OUTPUT"
       - name: Publish site
+        if: steps.connect.outputs.endpoint_changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
