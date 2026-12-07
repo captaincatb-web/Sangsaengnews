@@ -17,7 +17,7 @@
 | Groq | `GROQ_API_KEY` | `GROQ_MODEL` | `openai/gpt-oss-20b` |
 | Gemini | `GEMINI_API_KEY` | `GEMINI_MODEL` | `gemini-3.1-flash-lite` |
 | NVIDIA NIM | `NVIDIA_NIM_API_KEY` | `NIM_MODEL` | `meta/llama-3.3-70b-instruct` |
-| OpenRouter | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` | `z-ai/glm-5.2:free` |
+| OpenRouter | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` | `openrouter/free` (사용 가능한 무료 모델을 자동 선택) |
 | OpenAI | `OPENAI_API_KEY` | `OPENAI_MODEL` (필수) | 직접 지정 (예 `gpt-5-mini`) |
 
 OpenAI는 키와 모델이 모두 설정된 경우에만 마지막에 시도합니다. 사용량은 OpenAI API 계정에 과금될 수 있습니다. 모델 ID에는 해당 공급자의 텍스트 Chat Completions 모델을 지정하세요.

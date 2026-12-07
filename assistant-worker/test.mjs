@@ -70,10 +70,12 @@ const fake = async (url, init) => {
   if (url.includes("groq")) return new Response(null, { status: 429 });
   assert.equal(JSON.parse(init.body).max_tokens, 700);
   if (url.includes("nvidia")) return new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 });
-  return answer();
+  assert.equal(JSON.parse(init.body).model, "openrouter/free");
+  return Response.json({ model: "example/text-model:free", choices: [{ message: { content: "답" } }] });
 };
 const r = await ask(msgs, env, fake);
 assert.equal(r.provider, "openrouter");
+assert.equal(r.model, "example/text-model:free");
 assert.deepEqual(calls.map((url) => new URL(url).hostname), ["api.groq.com", "integrate.api.nvidia.com", "openrouter.ai"]);
 const none = await ask(msgs, {}, fake);
 assert.match(none.error, /키가 설정되지/);

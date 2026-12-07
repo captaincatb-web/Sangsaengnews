@@ -46,14 +46,25 @@ test("질문하기: 주소가 없으면 준비 중, 있으면 답변을 글자�
 
       // 가짜 중계 서버로 답변 흐름
       let sent = null;
+      let networkFailure = true;
       const model = w === 1280 ? { provider: "groq", model: "openai/gpt-oss-20b" } : { provider: "gemini", model: "gemini-3.1-flash-lite" };
       const label = w === 1280 ? "Groq" : "Gemini";
       endpoint = "https://ask.test";
-      await page.route("https://ask.test/ask", async (r) => { sent = JSON.parse(r.request().postData()); await r.fulfill({ contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ answer: "<img src=x onerror=alert(1)> 답변", ...model }) }); });
+      await page.route("https://ask.test/ask", async (r) => {
+        assert.match(r.request().headers()["content-type"], /^text\/plain/);
+        if (networkFailure) return r.abort("connectionfailed");
+        sent = JSON.parse(r.request().postData());
+        await r.fulfill({ contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ answer: "<img src=x onerror=alert(1)> 답변", ...model }) });
+      });
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#ask-fab");
       await page.locator("#ask-fab").click();
       await page.fill("#ask-q", "이 화면은 무엇인가요?");
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".ask-msg.err");
+      assert.match(await page.locator(".ask-msg.err").innerText(), /중계 서버에 연결하지 못했습니다/);
+      assert.equal(await page.locator("#ask-q").inputValue(), "이 화면은 무엇인가요?");
+      networkFailure = false;
       await page.keyboard.press("Enter");
       await page.waitForSelector(".ask-msg.bot small");
       assert.equal(sent.q, "이 화면은 무엇인가요?");
