@@ -279,6 +279,9 @@
     byId("scm-intro-description").textContent = industry.oem
       + "의 국내 상장 1차 협력사와 해당 협력사의 공개 거래 자료를 확인할 수 있습니다.";
     byId("scm-industry-field").hidden = true;
+    const analysisNav = byId("scm-analysis-nav");
+    analysisNav.hidden = industry.slug !== "hyundai";
+    analysisNav.querySelector('[aria-current="page"]').href = "scm.html?oem=hyundai";
     const nav = byId("scm-oem-nav");
     nav.querySelector("[aria-current]").removeAttribute("aria-current");
     nav.querySelector('[data-oem="' + industry.slug + '"]').setAttribute("aria-current", "page");
