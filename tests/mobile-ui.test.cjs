@@ -456,6 +456,11 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     await tier3.locator("summary").filter({ hasText: "현대제철" }).press("Enter");
     assert.match(await tier3.innerText(), /현대제철 → 화신정공 → 화신 → 현대자동차/);
     assert.ok((await tier3.locator(".scm-sources a").first().getAttribute("href")).startsWith("https://"));
+    await search.fill("234100");
+    const polaris = tier3.locator(".scm-tier-company:visible").filter({ hasText: "폴라리스세원" });
+    await polaris.locator("summary").press("Enter");
+    assert.match(await polaris.innerText(), /폴라리스세원 → 한온시스템 → 현대모비스 → 현대자동차/);
+    assert.match(await polaris.innerText(), /동일 품목의 최종 차량 투입 미확인/);
     await search.fill("없는 회사");
     assert.equal(await page.locator(".scm-tier-company:visible").count(), 0);
     assert.equal(await overflowInfo(page), "");

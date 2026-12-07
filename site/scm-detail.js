@@ -50,6 +50,9 @@
     for (const path of company.paths) {
       const group = element("div", "scm-tier-path");
       group.append(element("h4", "", [path[0].from, ...path.map(edge => edge.to)].join(" → ")));
+      if (path.length > 1) {
+        group.append(element("p", "scm-footnote", "개별 거래 확인 · 동일 품목의 최종 차량 투입 미확인"));
+      }
       const edges = element("ul", "scm-sources");
       for (const edge of path) {
         const item = element("li");
