@@ -75,6 +75,8 @@
 
 **집계 범위.** `scm-structure.html?oem=hyundai`에 "집계 범위별 수치 · 2025년" 표를 추가했다: 현대자동차 단독(1,690 · 379 · 직납 360), 국내 완성차 6사 합계(701), 현대차·기아 공동 발표(5,000곳 이상). 2·3차 전체 수, 실명 경로의 최종 차량 투입, 하위 협력사의 현대자동차 귀속 매출은 N/A다.
 
+**PR.** [captaincatb-web/Sangsaengnews#257](https://github.com/captaincatb-web/Sangsaengnews/pull/257) (#256 커밋 포함).
+
 **테스트.** `python scripts/scm/build_public.py`(1차 23·2차 21·3차 8, 55개 거래 모두 대조 결과 연결), `python scripts/test_site_ui.py` 통과, `node --test tests/mobile-ui.test.cjs tests/management.test.cjs` 25건 통과. 두 OEM의 개요·공급망 구조·거래 의존도 메뉴 이동은 기존 SCM 구조 상세 테스트로 확인했다.
 
 **남은 쟁점.** ① 하위 단계 품목이 특정 현대자동차 차종에 들어갔는지(화신·화신정공 개발품목 표를 경로별로 맞춰 보는 작업). ② 대동기어 현대자동차 직납의 2025 사업보고서 근거. ③ 유상사급 거래(에스제이지세종 파이프류, 화신 철판)의 실제 공급 경로. ④ 한국무브넥스 고객표의 납품 법인 구분. ⑤ 삼성전자 DS 실명 경로에 같은 대조 스크립트를 적용.
