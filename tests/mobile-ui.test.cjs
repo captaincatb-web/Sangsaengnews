@@ -456,6 +456,10 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     await tier3.locator("summary").filter({ hasText: "현대제철" }).press("Enter");
     assert.match(await tier3.innerText(), /현대제철 → 화신정공 → 화신 → 현대자동차/);
     assert.ok((await tier3.locator(".scm-sources a").first().getAttribute("href")).startsWith("https://"));
+    assert.match(await tier3.innerText(), /2025 사업보고서 대조 · /);
+    const scope = page.getByRole("table", { name: "집계 범위별 수치 · 2025년" });
+    assert.match(await scope.innerText(), /현대차·기아 공동 발표\s+5,000곳 이상/);
+    assert.equal(await scope.getByText("N/A", { exact: true }).count(), 3);
     await search.fill("234100");
     const polaris = tier3.locator(".scm-tier-company:visible").filter({ hasText: "폴라리스세원" });
     await polaris.locator("summary").press("Enter");
@@ -463,6 +467,24 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     assert.match(await polaris.innerText(), /동일 품목의 최종 차량 투입 미확인/);
     await search.fill("없는 회사");
     assert.equal(await page.locator(".scm-tier-company:visible").count(), 0);
+    assert.equal(await overflowInfo(page), "");
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
+
+
+test("SCM OpenDART: 현대자동차 표본의 사업보고서와 연결 매출 출처를 표시한다", async () => {
+  const { page, ctx, errs } = await open(390, "scm-dependence.html?oem=hyundai#opendart");
+  try {
+    const table = page.getByRole("table", { name: "OpenDART으로 확인한 2025년 공시" });
+    await table.waitFor();
+    const rows = table.locator("tbody tr");
+    assert.equal(await rows.count(), 8);
+    const hyundai = rows.filter({ has: page.getByRole("rowheader", { name: "현대자동차", exact: true }) });
+    const annual = await hyundai.getByRole("link", { name: "사업보고서", exact: true }).getAttribute("href");
+    assert.match(annual, /^https:\/\/dart\.fss\.or\.kr\/dsaf001\/main\.do\?rcpNo=\d{14}$/);
     assert.equal(await overflowInfo(page), "");
     assert.deepEqual(errs, []);
   } finally {

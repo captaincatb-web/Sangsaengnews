@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .env
+
+# SCM 빌드 산출물 (scripts/scm/build_public.py가 CI·Pages에서 생성)
+site/data/scm-pilot.json
+site/data/scm-relationships.csv
