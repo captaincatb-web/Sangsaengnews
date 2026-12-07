@@ -456,7 +456,7 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     await page.getByRole("navigation", { name: "공급망 보기" }).getByRole("link", { name: "현대자동차" }).click();
     await page.getByRole("navigation", { name: "현대자동차 SCM 분석 메뉴" }).getByRole("link", { name: "공급망 구조" }).click();
     const search = page.getByRole("searchbox", { name: "회사 또는 경로 검색" });
-    await page.waitForFunction(() => !document.getElementById("scm-tier-search")?.disabled);
+    await page.waitForFunction(() => document.getElementById("scm-tier-search")?.disabled === false);
     assert.equal(await page.locator(".scm-tier-group").count(), 3);
     assert.ok(await page.locator(".scm-tier-company").count() >= 40);
     await search.fill("004020");
