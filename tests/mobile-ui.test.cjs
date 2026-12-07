@@ -348,6 +348,13 @@ test("SCM: 검증된 분자·분모, 미확보 데이터, 원문 링크를 공�
       assert.equal(await page.locator("#scm-company-list > li").count(), 20);
       assert.deepEqual(await page.locator(".scm-rate").allTextContents(), ["17.77%", "9.62%"]);
       assert.match(await page.locator("#scm-confirmed").innerText(), /108,615\.94억 원[\s\S]*86,329\.52억 원/);
+      // ① 공급망 구조: 산업별 1~3차 공개 수치(정의·출처 포함), 반도체 2·3차 수는 미공개(N/A)
+      assert.equal(await page.locator("#structure").isVisible(), true);
+      assert.equal(await page.locator(".scm-structure-head").isVisible() || page.viewportSize().width < 760, true);
+      assert.ok(await page.locator(".scm-structure-card").count() >= 19);
+      assert.match(await page.locator("#scm-structure-grid").innerText(), /1,889 개사[\s\S]*5,000 개사 이상/);
+      assert.match(await page.locator("#scm-structure-grid").innerText(), /N\/A/);
+      assert.ok(await page.locator(".scm-structure-card .scm-sources a").count() >= 19);
 
       await page.locator("#scm-industry").selectOption("semiconductor");
       assert.equal(await page.locator("#scm-company-list > li:visible").count(), 10);

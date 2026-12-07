@@ -122,11 +122,48 @@ def build():
             "sources": citations(row["source_ids"]),
         })
 
+    structure, structure_sources = industry_structure(sources)
     return {
-        "asOf": max(row["collected_on"] for row in sources.values()),
+        "asOf": max(row["collected_on"] for key, row in sources.items() if key not in structure_sources),
         "companies": companies,
         "relationships": relationships,
+        "structure": structure,
     }
+
+
+TIERS = {"1", "2-3", "1-3", "1+2", "1-2", "1 vs 2-3", "전체"}
+
+
+def industry_structure(sources):
+    """산업별 공급망 구조(① 1~3차 규모·연결): 공식 보고서·통계의 공개 수치만. 정의가 다른 수치는 정의를 함께 싣는다."""
+    rows, used, seen = [], set(), set()
+    for row in read("industry-structure.csv"):
+        if row["metric_id"] in seen or row["industry"] not in ("semiconductor", "automotive") or row["tier"] not in TIERS:
+            raise ValueError(f"Invalid SCM structure row: {row['metric_id']}")
+        seen.add(row["metric_id"])
+        if row["value"] == "N/A":
+            values = None
+        else:
+            parts = row["value"].split("|")
+            if not all(part.isdigit() for part in parts):
+                raise ValueError(f"Non-numeric SCM structure value: {row['metric_id']}")
+            values = [int(part) for part in parts]
+        keys = list(dict.fromkeys(row["source_ids"].split("|")))
+        missing = [key for key in keys if key not in sources]
+        if missing:
+            raise ValueError(f"Unknown SCM structure source {missing} in {row['metric_id']}")
+        used.update(keys)
+        rows.append({
+            "id": row["metric_id"], "industry": row["industry"], "scope": row["scope"], "tier": row["tier"],
+            "metric": row["metric"], "values": values, "unit": row["unit"], "year": row["year"],
+            "definition": row["definition"], "verification": row["verification"], "note": row["notes"],
+            "sources": [sources[key] for key in keys],
+        })
+    pilot = set()
+    for name in ("tier1-supply-chain.csv", "upstream-relationships.csv"):
+        for row in read(name):
+            pilot.update(row["source_ids"].split("|"))
+    return rows, used - pilot
 
 
 if __name__ == "__main__":

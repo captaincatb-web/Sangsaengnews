@@ -294,3 +294,33 @@ body.scm-page-shell main .scm-intro h1:first-of-type {
   .scm-relationship-toolbar { flex-direction: column; align-items: stretch; gap: 6px; }
   .scm-relationship-toolbar .scm-field { flex: auto; }
 }
+
+/* ① 공급망 구조 */
+.scm-structure-grid { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: clip; background: var(--surface); }
+.scm-structure-row { display: grid; grid-template-columns: 150px repeat(var(--scm-structure-columns, 2), minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.scm-structure-row:first-child { border-top: 0; }
+.scm-structure-head { background: color-mix(in srgb, var(--primary, #1f6f66) 8%, var(--surface)); font-weight: 700; }
+.scm-structure-head span, .scm-structure-tier, .scm-structure-cell { padding: 12px 14px; }
+.scm-structure-tier { margin: 0; font-size: .95rem; color: var(--text-strong); }
+.scm-structure-cell { display: grid; gap: 8px; align-content: start; border-left: 1px solid var(--line); }
+.scm-structure-card { border: 1px solid var(--line); border-radius: 12px; background: var(--bg, transparent); }
+.scm-structure-card summary { display: grid; gap: 2px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.scm-structure-card summary::-webkit-details-marker { display: none; }
+.scm-structure-metric { font-size: .86rem; color: var(--text-2); }
+.scm-structure-card strong { font-size: 1.25rem; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.scm-structure-card strong.scm-structure-na { color: var(--text-3); }
+.scm-structure-card small { color: var(--text-3); font-size: .78rem; }
+.scm-structure-body { padding: 0 12px 10px; font-size: .86rem; color: var(--text-2); }
+.scm-structure-body p { margin: 6px 0 0; }
+.scm-structure-note { color: var(--text-3); }
+.scm-structure-empty { margin: 0; color: var(--text-3); font-size: .86rem; }
+.scm-structure-findings { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; }
+.scm-structure-findings h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.scm-structure-findings ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.6; }
+.scm-structure-findings b { margin-right: 6px; }
+@media (max-width: 760px) {
+  .scm-structure-row { grid-template-columns: 1fr; }
+  .scm-structure-head { display: none; }
+  .scm-structure-cell { border-left: 0; padding-top: 0; }
+  .scm-structure-cell::before { content: attr(data-industry); font-size: .78rem; font-weight: 700; color: var(--text-2); }
+}
