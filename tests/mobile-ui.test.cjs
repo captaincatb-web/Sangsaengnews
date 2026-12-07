@@ -469,3 +469,21 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     await ctx.close();
   }
 });
+
+
+test("SCM OpenDART: 현대자동차 표본의 사업보고서와 연결 매출 출처를 표시한다", async () => {
+  const { page, ctx, errs } = await open(390, "scm-dependence.html?oem=hyundai#opendart");
+  try {
+    const table = page.getByRole("table", { name: "OpenDART으로 확인한 2025년 공시" });
+    await table.waitFor();
+    const rows = table.locator("tbody tr");
+    assert.equal(await rows.count(), 8);
+    const hyundai = rows.filter({ has: page.getByRole("rowheader", { name: "현대자동차", exact: true }) });
+    const annual = await hyundai.getByRole("link", { name: "사업보고서", exact: true }).getAttribute("href");
+    assert.match(annual, /^https:\/\/dart\.fss\.or\.kr\/dsaf001\/main\.do\?rcpNo=\d{14}$/);
+    assert.equal(await overflowInfo(page), "");
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});

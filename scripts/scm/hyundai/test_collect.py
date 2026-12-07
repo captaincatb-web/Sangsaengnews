@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
+import api_snapshot
 import collect
 
 
@@ -44,6 +45,36 @@ class CollectionTests(unittest.TestCase):
         scopes = {scope for _, scope, _ in collect.parser_findings(item)}
         self.assertIn("hyundai_group", scopes)
         self.assertEqual(self.db.execute("SELECT count(*) FROM transactions").fetchone()[0], 0)
+
+    def test_snapshot_keeps_consolidated_accounts_and_annual_receipts_distinct(self):
+        report = "20260318001394"
+        financial = "20260319001394"
+        zipped = io.BytesIO()
+        with ZipFile(zipped, "w") as archive:
+            archive.writestr("report.xml", "<DOCUMENT/>")
+        archive = zipped.getvalue()
+
+        test = self
+
+        class FakeDart:
+            def match(self, db):
+                test.assertEqual(db.execute("SELECT ticker FROM companies").fetchone()["ticker"], "005380")
+                db.execute("UPDATE companies SET corp_code='00164742' WHERE ticker='005380'")
+
+            def latest_report(self, code):
+                return report
+
+            def data(self, endpoint, **params):
+                return archive
+
+            def finances(self, code):
+                yield "OFS", report, {"revenue_krw": 25}
+                yield "CFS", financial, {"revenue_krw": 100}
+
+        with patch.object(api_snapshot, "TARGETS", {"005380": "현대자동차"}):
+            row, = list(api_snapshot.snapshot(FakeDart()))
+        self.assertEqual((row["document_status"], row["annual_receipt"]), ("verified", report))
+        self.assertEqual((row["cfs_status"], row["cfs_receipt"], row["cfs_revenue_krw"]), ("verified", financial, 100))
 
     def test_attribution_rejects_group_and_mixed_basis(self):
         for ticker in ("000001", "000002", collect.OEM):

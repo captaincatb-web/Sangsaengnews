@@ -2,13 +2,19 @@ name: SCM OpenDART connection
 
 on:
   workflow_dispatch:
+    inputs:
+      snapshot:
+        description: Collect the public Hyundai SCM sample
+        type: boolean
+        default: false
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - name: Verify the repository secret with OpenDART
         env:
@@ -47,3 +53,24 @@ jobs:
               fail("OpenDART returned an unexpected company.")
           print("OpenDART authentication and Hyundai Motor company lookup succeeded.")
           PY
+      - uses: actions/checkout@v4
+        if: inputs.snapshot
+      - uses: actions/setup-python@v5
+        if: inputs.snapshot
+        with:
+          python-version: "3.11"
+      - name: Install SCM collector dependencies
+        if: inputs.snapshot
+        run: python -m pip install -r scripts/scm/hyundai/requirements.txt
+      - name: Collect Hyundai public filing and financial identifiers
+        if: inputs.snapshot
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python scripts/scm/hyundai/api_snapshot.py --output "$RUNNER_TEMP/hyundai-dart-2025.csv"
+      - uses: actions/upload-artifact@v4
+        if: inputs.snapshot
+        with:
+          name: hyundai-dart-2025
+          path: ${{ runner.temp }}/hyundai-dart-2025.csv
+          if-no-files-found: error
+          retention-days: 14
