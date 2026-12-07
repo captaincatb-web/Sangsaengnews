@@ -227,6 +227,54 @@
     revealRelationship();
   }
 
+  // ① 산업별 공급망 구조: 단계(1차 / 2·3차 / 관리·지원 범위 / 생태계)별로 산업을 나란히 놓는다
+  const structureTiers = [
+    {key: "1", label: "1차 협력사 규모", match: tier => tier === "1"},
+    {key: "23", label: "2·3차 협력사 규모", match: tier => tier === "2-3" || tier === "1-3"},
+    {key: "managed", label: "관리·지원 범위", match: tier => tier === "1+2" || tier === "1 vs 2-3"},
+    {key: "eco", label: "생태계·네트워크", match: tier => tier === "전체" || tier === "1-2"},
+  ];
+  const integer = new Intl.NumberFormat("ko-KR");
+
+  function structureCard(row) {
+    const card = element("details", "scm-structure-card");
+    const summary = element("summary");
+    const value = row.values === null ? "N/A" : row.values.map(number => integer.format(number)).join(" / ");
+    summary.append(element("span", "scm-structure-metric", row.metric),
+      element("strong", row.values === null ? "scm-structure-na" : "", value + (row.values === null ? "" : " " + row.unit)),
+      element("small", "", [row.scope, row.year + "년", row.verification].join(" · ")));
+    card.append(summary);
+    const body = element("div", "scm-structure-body");
+    body.append(element("p", "", row.definition));
+    if (row.note) body.append(element("p", "scm-structure-note", row.note));
+    body.append(sourceLinks(row.sources));
+    card.append(body);
+    return card;
+  }
+
+  function renderStructure(rows) {
+    if (!rows || !rows.length) return;
+    const grid = byId("scm-structure-grid");
+    grid.style.setProperty("--scm-structure-columns", String(visibleIndustries.length));
+    const head = element("div", "scm-structure-row scm-structure-head");
+    head.append(element("span", "", "단계"), ...visibleIndustries.map(key => element("span", "", industries[key].name + " 산업")));
+    grid.append(head);
+    for (const tier of structureTiers) {
+      const row = element("div", "scm-structure-row");
+      row.append(element("h3", "scm-structure-tier", tier.label));
+      for (const key of visibleIndustries) {
+        const cell = element("div", "scm-structure-cell");
+        cell.dataset.industry = industries[key].name + " 산업";
+        const items = rows.filter(item => item.industry === key && tier.match(item.tier));
+        if (items.length) cell.append(...items.map(structureCard));
+        else cell.append(element("p", "scm-structure-empty", "공개 수치 없음"));
+        row.append(cell);
+      }
+      grid.append(row);
+    }
+    byId("structure").hidden = false;
+  }
+
   function render(data) {
     const companies = data.companies.filter(company => visibleIndustries.includes(company.industry));
     const relationships = data.relationships.filter(edge => visibleIndustries.includes(edge.industry));
@@ -267,7 +315,8 @@
     byId("dependence").hidden = false;
     byId("suppliers").hidden = false;
     renderRelationships(relationships);
-    if (["#suppliers", "#dependence", "#relationships"].includes(location.hash)) {
+    renderStructure(data.structure);
+    if (["#suppliers", "#dependence", "#relationships", "#structure"].includes(location.hash)) {
       document.getElementById(location.hash.slice(1)).scrollIntoView();
     }
   }
