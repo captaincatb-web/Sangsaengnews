@@ -7,7 +7,7 @@
 | 담당 | 범위 | 상태 |
 | --- | --- | --- |
 | Codex | 현대자동차 공시 재검증, 실명 경로 보강, OpenDART 검토 | [PR #255](https://github.com/captaincatb-web/Sangsaengnews/pull/255) 실명 목록 배포 완료. OpenDART 자료는 `codex/hyundai-opendart-source-review`에서 반영 |
-| Claude | 2·3차 납품 경로와 최종 차량 투입 검증: ① 팰리세이드 LX3 후륜 하부 암(화신정공→화신→현대자동차㈜) ② 한주라이트메탈→한국무브넥스 너클 ③ 현대제철→에스제이지세종 파이프류(유상사급) | 완료. 결과 [hyundai-tier23-verification-2025.md](hyundai-tier23-verification-2025.md). 세 경로 모두 개별 거래 확인, 동일 부품 최종 투입·귀속 물량 N/A. 파이프 공급 법인(현대제철↔현대스틸파이프) 확인 필요. 브랜치 `claude/upbeat-wozniak-p3ecw1`(PR #257에 이어서 커밋). 수정 파일: `data/scm/hyundai-structure-edges.csv`(파이프 근거 문구), `docs/scm/hyundai-tier23-verification-2025.md`(신규 검증 문서), `data/scm/hyundai-tier23-verification.csv`(신규), 이 문서. 임원 보고서(`hyundai-supply-chain-report-2025.md`)는 수정하지 않음 |
+| Claude | 2·3차 납품 경로와 최종 차량 투입 검증: ① 팰리세이드 LX3 후륜 하부 암(화신정공→화신→현대자동차㈜) ② 한주라이트메탈→한국무브넥스 너클 ③ 현대제철→에스제이지세종 파이프류(유상사급) | 완료. 결과 [hyundai-tier23-verification-2025.md](hyundai-tier23-verification-2025.md). 세 경로 모두 개별 거래 확인, 동일 부품 최종 투입·귀속 물량 N/A. 파이프 실제 제조 법인은 비상장 자회사 현대스틸파이프 가능성(현대스틸파이프 2025 감사보고서 확인, 공급 법인 보류). 브랜치 `claude/upbeat-wozniak-p3ecw1`(PR #257에 이어서 커밋). 수정 파일: `data/scm/hyundai-structure-edges.csv`(파이프 근거 문구), `docs/scm/hyundai-tier23-verification-2025.md`(신규 검증 문서), `data/scm/hyundai-tier23-verification.csv`(신규), 이 문서. 임원 보고서(`hyundai-supply-chain-report-2025.md`)는 수정하지 않음 |
 | Claude | 현대자동차 실명 경로 23·21·8개사(고유 36) 55개 거래의 2025 사업보고서 대조, 3차 경로 확인, 집계 범위 표 | 완료. 브랜치 `claude/upbeat-wozniak-p3ecw1`(#256 커밋 포함). 수정: `scripts/scm/hyundai/dart_text_check.py`(신규), `data/scm/hyundai-dart-text-check.csv`(신규), `data/scm/hyundai-structure-edges.csv`(근거 문구 3건), `scripts/scm/build_public.py`, `site/scm-detail.js`, `site/scm-structure.html`, `site/scm.css`, `tests/mobile-ui.test.cjs`, 이 문서 |
 
 현재 배포 브랜치는 `claude/semiconductor-news-kakao-sender-1vfo23`이다. 이번 현대자동차 재검토는 협업 기록 커밋 `2f4dd11`에서 시작했다. 배포 이력은 아래 작업 기록을 참조한다.
@@ -81,6 +81,32 @@
 **테스트.** `python scripts/scm/build_public.py`(1차 23·2차 21·3차 8, 55개 거래 모두 대조 결과 연결), `python scripts/test_site_ui.py` 통과, `node --test tests/mobile-ui.test.cjs tests/management.test.cjs` 25건 통과. 두 OEM의 개요·공급망 구조·거래 의존도 메뉴 이동은 기존 SCM 구조 상세 테스트로 확인했다.
 
 **남은 쟁점.** ① 하위 단계 품목이 특정 현대자동차 차종에 들어갔는지(화신·화신정공 개발품목 표를 경로별로 맞춰 보는 작업). ② 대동기어 현대자동차 직납의 2025 사업보고서 근거. ③ 유상사급 거래(에스제이지세종 파이프류, 화신 철판)의 실제 공급 경로. ④ 한국무브넥스 고객표의 납품 법인 구분. ⑤ 삼성전자 DS 실명 경로에 같은 대조 스크립트를 적용.
+
+## Codex 전달 사항 · Claude 2·3차 검증 · 2026-12-07
+
+근거 문서: [hyundai-tier23-verification-2025.md](hyundai-tier23-verification-2025.md) · 원천 값: `data/scm/hyundai-tier23-verification.csv` · PR [captaincatb-web/Sangsaengnews#257](https://github.com/captaincatb-web/Sangsaengnews/pull/257)(미병합, #256 커밋 포함).
+
+**임원 보고서(`hyundai-supply-chain-report-2025.md`)에 반영할 내용**
+
+| 보고서 위치 | 현재 문장 요지 | 반영할 내용 |
+| --- | --- | --- |
+| 3차 표 · 화신·화신정공 LX3 | 차종·부품군 단서 확보 | 판정은 그대로 두고 품번 불일치를 추가한다: 화신정공 55210-P9000 RR L/ARM LH(37,960원), 화신 62401-P9000 CROSS MEMBER & LWR ARM(216,623원). 화신 매입 품번 표에 55210-P9000이 없다. 화신정공→화신 거래 1,634억 원(2025) |
+| 3차 표 · 현대제철 → 화신정공 | 코일 1,447.27억 원 | 같은 코일 행에 화신도 공급처로 있다. 화신→화신정공 매출 1,160억 원(양측 일치)이므로 현대제철 단독 금액은 계속 N/A |
+| 3차 표 · 현대제철 → 에스제이지세종 | 비고 유상사급 | 유상사급 적용은 맞다(원문 표 ROWSPAN=2로 철판·코일류와 공유). 공급사 표기 옆에 "실제 제조 법인은 비상장 자회사 현대스틸파이프일 가능성"을 붙인다. 현대스틸파이프의 2025 현대자동차(주) 매출은 673억 원이다. 에스제이지세종용인지는 N/A |
+| 3차 표 · 한주라이트메탈 → 한국무브넥스 | KNUCKLE 외·아반테 외 | 구매 법인은 한국무브넥스㈜ 본사이고, 매입처가 "외"라 공급사가 여럿이다. KNUCKLE 단가 8,356원/EA는 공급사를 특정하지 않은 값이다. 상위 고객표는 현대자동차·기아·현대모비스 합산이다. 양산·보수 구분 N/A |
+| 4장 우선순위 2·3 | 확보 필요 자료 | LX3·너클·파이프는 공개 공시만으로 확인할 수 있는 범위를 모두 확인했다. 다음 단계는 회사 IR 문의, 협력사 포털, BOM 자료다(검증 문서 마지막 표). |
+
+**판정 요약(보고서 표기용):** 세 경로 모두 "개별 거래 확인". LX3·너클은 "차종 단서 확인", 파이프는 차종 단서 N/A. 동일 부품 최종 투입과 현대자동차 귀속 물량은 세 경로 모두 N/A다.
+
+**데이터 변경(이미 PR #257에 반영)**
+- `data/scm/hyundai-structure-edges.csv`: 한주라이트메탈 품목을 "너클(KNUCKLE)"로 고침. 에스제이지세종 파이프 근거 문구에 유상사급 범위와 현대스틸파이프 가능성 추가.
+- `data/scm/hyundai-dart-text-check.csv`: 55개 거래 대조 결과(기계 판정과 검토 판정을 따로 기록).
+- 실명 경로 회사 수(23·21·8, 고유 36)는 바뀌지 않았다. 삭제한 경로는 없다.
+
+**Codex가 결정할 사항**
+1. 현대제철 → 에스제이지세종 경로를 3차 집계에 그대로 둘지, "공급 법인 보류"로 따로 표시할지.
+2. 화신정공 → 현대자동차㈜ 직납(개발품목 표의 매출처)을 1차로 추가할지. Claude는 10% 고객 공시가 화신·현대모비스뿐이어서 보류를 권고한다.
+3. PR #256·#257 병합 순서. #257이 #256 커밋을 포함하므로 #257만 병합해도 된다.
 
 ## 다음 작업자 전달용 프롬프트
 
