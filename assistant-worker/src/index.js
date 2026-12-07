@@ -83,7 +83,7 @@ function providers(env) {
     options: { max_tokens: MAX_TOKENS, ...(geminiModel === "gemini-3.1-flash-lite" ? { reasoning_effort: "minimal" } : {}) },
   });
   if (env.NVIDIA_NIM_API_KEY) list.push({ id: "nim", url: "https://integrate.api.nvidia.com/v1/chat/completions", key: env.NVIDIA_NIM_API_KEY, model: env.NIM_MODEL || "meta/llama-3.3-70b-instruct" });
-  if (env.OPENROUTER_API_KEY) list.push({ id: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: env.OPENROUTER_API_KEY, model: env.OPENROUTER_MODEL || "z-ai/glm-5.2:free" });
+  if (env.OPENROUTER_API_KEY) list.push({ id: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: env.OPENROUTER_API_KEY, model: env.OPENROUTER_MODEL || "openrouter/free" });
   if (env.OPENAI_API_KEY && env.OPENAI_MODEL) list.push({
     id: "openai", url: "https://api.openai.com/v1/chat/completions",
     key: env.OPENAI_API_KEY, model: env.OPENAI_MODEL,
@@ -110,7 +110,8 @@ export async function ask(messages, env, fetchImpl = fetch) {
       const d = await r.json();
       const text = d?.choices?.[0]?.message?.content?.trim();
       if (!text) { tried.push(`${p.id}:empty`); continue; }  // 무료 티어는 한도 초과를 200 + 빈 본문으로 주기도 한다
-      return { answer: text, provider: p.id, model: p.model };
+      const model = typeof d.model === "string" ? d.model.trim() : "";
+      return { answer: text, provider: p.id, model: model || p.model };
     } catch (e) {
       tried.push(`${p.id}:error`);
     }

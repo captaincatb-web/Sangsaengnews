@@ -7,6 +7,7 @@
   if (/internal-tool\.html$/.test(location.pathname) || document.body.dataset.noAssistant != null) return;
   const internalOpen = () => { try { return !!(window.InternalData && window.InternalData.get()); } catch { return false; } };
   const ENDPOINT = (window.ASSISTANT_ENDPOINT || "").replace(/\/$/, "");
+  const TIMEOUT_MS = 45000;
   const providers = new Map([["groq", "Groq"], ["gemini", "Gemini"], ["nim", "NVIDIA NIM"], ["openrouter", "OpenRouter"], ["openai", "OpenAI"]]);
   const STORE = "ask-history:" + location.pathname;
   const load = () => { try { return JSON.parse(sessionStorage.getItem(STORE) || "[]"); } catch { return []; } };
@@ -90,19 +91,40 @@
     bubble("user", text);
     q.value = ""; send.disabled = true;
     const wait = bubble("bot", "생각하는 중…");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const r = await fetch(ENDPOINT + "/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      // JSON 본문은 그대로 보내고 CORS 사전 요청 없이 POST할 수 있는 타입을 사용한다.
+      const r = await fetch(ENDPOINT + "/ask", {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, signal: controller.signal,
         body: JSON.stringify({ q: text, page: pageContext(), history: history.slice(-4).map(({ role, content }) => ({ role, content })) }) });
       const d = await r.json().catch(() => ({}));
-      wait.remove();
-      if (!r.ok || !d.answer) { bubble("err", d.error || "답을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요."); return; }
+      if (controller.signal.aborted) return;
+      if (!r.ok || !d.answer) {
+        if (!q.value) q.value = text;
+        bubble("err", d.error || "답을 받지 못했습니다. 잠시 뒤 다시 보내 주세요.");
+        return;
+      }
       const meta = ["AI 참고 답변", providers.get(d.provider), d.model, "틀릴 수 있음"].filter(Boolean).join(" · ");
       bubble("bot", d.answer, meta);
       history.push({ role: "user", content: text }, { role: "assistant", content: d.answer, meta });
       save(history);
     } catch {
+      if (!controller.signal.aborted) {
+        if (!q.value) q.value = text;
+        bubble("err", navigator.onLine === false
+          ? "인터넷 연결이 끊겼습니다. 연결을 확인한 뒤 다시 보내 주세요."
+          : "AI 중계 서버에 연결하지 못했습니다. 잠시 뒤 다시 보내 주세요.");
+      }
+    } finally {
+      clearTimeout(timeout);
       wait.remove();
-      bubble("err", "AI 서버에 연결하지 못했습니다. 네트워크를 확인하거나 잠시 뒤 다시 시도해 주세요.");
-    } finally { send.disabled = false; q.focus(); }
+      if (controller.signal.aborted) {
+        if (!q.value) q.value = text;
+        bubble("err", "AI 응답 시간이 초과되었습니다. 잠시 뒤 다시 보내 주세요.");
+      }
+      send.disabled = false;
+      q.focus();
+    }
   });
 })();
