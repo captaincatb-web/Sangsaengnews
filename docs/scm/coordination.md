@@ -29,6 +29,8 @@
 
 ## 작업 기록
 
+- 2026-12-07 · Codex · Claude의 감사보고서 후속 대조를 반영했다. PR #257은 이미 병합됐고, 후속 대조는 병합 뒤 별도 커밋이다. 현대스틸파이프의 2025년 현대자동차㈜ 매출 673.03억 원을 참고 근거로 기록했다. 에스제이지세종 파이프의 공급 법인·발주·정산은 N/A이며 실명 경로 집계 보류를 유지한다. 화신정공의 현대자동차㈜ 직납은 개발품목 표만으로 판정할 수 없어 보류한다. 상장사 실명 집계는 23·21·8개사, 고유 36개사, 거래 54건이다. [Claude 대조 기록](https://github.com/captaincatb-web/Sangsaengnews/commit/a0b11e591496abca80a9c27cdf15aa861efd29ea) · [검증 보고서](hyundai-tier23-verification-2025.md) · [결과 화면](https://captaincatb-web.github.io/Sangsaengnews/scm-structure.html?oem=hyundai#sjg-pipe-review)
+
 - 2026-12-07 · Codex · [PR #257](https://github.com/captaincatb-web/Sangsaengnews/pull/257)의 55건 공시 대조와 OpenDART 조회가 배포됐다. 후속 검토에서 파이프 공급 법인을 확인할 수 없어 1건을 실명 집계에서 보류했다. 최신 실명 거래는 54건이며 1·2·3차 회사 수는 23·21·8개사(고유 36), 경로 수는 23·30·9건이다. 보류 근거는 `data/scm/hyundai-tier23-verification.csv`에 남겼다.
 - 2026-12-07 · Codex · 한온시스템의 2025년 고객표와 연결 주석에서 동일한 금액을 확인했다. 현대자동차 표기의 2024년 비중을 21.14%로 바로잡았다. 고객 법인 범위는 미확인이다. 대동기어 개별 비중 3.02%는 참고값이고, 기존 연결 재무 표본의 직접 의존도는 2/10개사이며 2·3차 귀속 비중은 N/A다.
 

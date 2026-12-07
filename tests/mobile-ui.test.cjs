@@ -476,7 +476,9 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     assert.match(await polaris.innerText(), /동일 품목의 최종 차량 투입 미확인/);
     const tierReview = page.locator("#tier23-review");
     assert.match(await tierReview.innerText(), /55210-P9000[\s\S]*62401-P9000/);
-    assert.match(await tierReview.innerText(), /현대스틸파이프[\s\S]*실명 경로 집계에서 보류/);
+    const pipe = page.locator("#sjg-pipe-review");
+    assert.match(await pipe.innerText(), /공급 법인 보류[\s\S]*673\.03억 원[\s\S]*발주·정산[\s\S]*N\/A[\s\S]*실명 경로 집계에서 보류/);
+    assert.match(await pipe.getByRole("link", { name: /현대스틸파이프 2025 감사보고서/ }).getAttribute("href"), /rcpNo=20260327000221$/);
     await search.fill("없는 회사");
     assert.equal(await page.locator(".scm-tier-company:visible").count(), 0);
     assert.equal(await overflowInfo(page), "");
