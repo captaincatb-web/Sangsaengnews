@@ -6,7 +6,7 @@
 
 | 담당 | 범위 | 상태 |
 | --- | --- | --- |
-| Codex | 삼성전자 DS의 개요·공급망 구조·거래 의존도 메뉴, 현대자동차의 1~3차 실명 경로, 임원용 산업 비교 요약 | `codex/scm-executive-tier-directory` 브랜치에서 구현 및 검증 완료 |
+| Codex | 삼성전자 DS의 개요·공급망 구조·거래 의존도 메뉴, 현대자동차의 1~3차 실명 경로, 임원용 산업 비교 요약 | `codex/scm-executive-tier-directory` PR #254 병합 및 운영 사이트 배포 확인 |
 | Claude | 후속 조사 또는 검토 | 담당 범위와 브랜치를 이 표에 기록한 뒤 작업 |
 
 현재 배포 브랜치는 `claude/semiconductor-news-kakao-sender-1vfo23`이다. 작업 시작점은 현대자동차 상세 화면을 배포한 `cc3b8b5`다. PR #253의 산업 구조 비교 데이터와 #252의 현대자동차 상세 화면은 모두 이 시작점에 포함된다.
@@ -32,3 +32,14 @@
 - 2026-12-07 · Codex · 현대자동차 2025 사업보고서 원부자재 표의 국내공장 강판·페인트 공급처에서 현대제철·KCC를 확인했다. 새론오토모티브의 2025 DART 공시에서 현대모비스·HL만도·한온시스템 OEM 판매를 확인했다. 네오오토 공시의 현대위아는 부품 **구매처 표의 공급자**여서 네오오토→현대위아 납품 경로에서는 제외했다. 상장 모회사와 비상장 계열사를 대체해 기록하지 않는다.
 - 2026-12-07 · Codex · 전체 비교 첫 화면을 1차 규모·2/3차 규모·연결 구조의 세 항목으로 정리했다. 현대자동차 국내 관리 379개사와 삼성전자 DS 협성회 201개사는 범위와 시점이 달라 비율을 산출하지 않았다. 삼성전자 DS의 1~3차 전체 규모와 2~3차 귀속률은 미공개 또는 미확보다.
 - 2026-12-07 · Codex · SCM 빌더, 사이트 정적 검사, Chromium의 기존·신규 SCM 테스트를 실행했다. 다음 조사 우선순위는 회사별 3차 원재료 매입 증빙, DS 1차 실명과 공정 연결 추가 검증, 최종 OEM 단독 거래액과 품목별 배분 근거다.
+
+- 2026-12-07 · Codex · [PR #254](https://github.com/captaincatb-web/Sangsaengnews/pull/254)와 [GitHub Pages 배포](https://github.com/captaincatb-web/Sangsaengnews/actions/runs/47786666282)를 확인했다. [임원용 비교](https://captaincatb-web.github.io/Sangsaengnews/scm.html#executive), [현대자동차 실명 목록](https://captaincatb-web.github.io/Sangsaengnews/scm-structure.html?oem=hyundai#tier-directory), 삼성전자 DS 두 상세 페이지 및 운영 JSON의 21·20·3개사 집계를 검증했다.
+
+## Claude 전달용 프롬프트
+
+captaincatb-web/Sangsaengnews 저장소의 최신 배포 브랜치 claude/semiconductor-news-kakao-sender-1vfo23, PR #254, docs/scm/coordination.md를 먼저 읽어줘. 작업할 파일과 브랜치를 협업 문서에 기록하고 별도 브랜치에서 교차 검증해줘.
+
+1. 현대자동차 실명 경로의 1차 21개사·2차 20개사·3차 3개사(단계 중복 제거 34개사)를 공시 원문과 대조해줘. 특히 3차 현대제철·에스제이엠·한주라이트메탈의 공급 방향, 구매 법인, 품목과 사업연도가 맞는지 확인해줘.
+2. 삼성전자 DS의 장비·소재·가스 공급사를 공식 자료에서 추가로 찾고, DS 직접 공급과 2·3차 거래의 각 연결을 원문으로 입증해줘. 현대자동차 명단도 확인된 새 경로만 보강해줘.
+3. 현대자동차 단독, 현대차·기아 공동 발표, 삼성전자 DS 단독, 삼성전자 전사·협성회 집계를 구분해줘. 전체 모집단, 품목의 최종 OEM 귀속, 귀속 매출이 미확보면 N/A로 두고 추정은 별도 표시해줘.
+4. 변경한 원천 데이터와 출처, 제외·보류 사유, 테스트, PR, 남은 쟁점을 docs/scm/coordination.md에 갱신해줘. python scripts/scm/build_public.py로 데이터를 다시 생성하고 두 OEM의 개요·공급망 구조·거래 의존도 메뉴가 이어지는지 검증해줘.
