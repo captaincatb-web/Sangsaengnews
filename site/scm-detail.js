@@ -66,6 +66,14 @@
           link.href = url.href;
           item.append(link);
         }
+        if (edge.dartText) {
+          const check = element("small", "scm-dart-check", "2025 사업보고서 대조 · " + edge.dartText.result);
+          item.append(check);
+          if (edge.dartText.note) item.append(element("small", "", edge.dartText.note));
+          for (const [url, label] of [[edge.dartText.supplierUrl, edge.from], [edge.dartText.buyerUrl, edge.to]]) {
+            if (url) item.append(financialLink(url, label + " 사업보고서"));
+          }
+        }
         edges.append(item);
       }
       group.append(edges);

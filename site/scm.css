@@ -369,6 +369,14 @@ body.scm-page-shell main .scm-intro h1:first-of-type {
 .scm-size-table thead { background: var(--primary-5); color: var(--text-strong); }
 .scm-size-table tbody tr { border-top: 1px solid var(--line); }
 .scm-size-table tbody td:last-child { font-weight: 700; }
+.scm-scope-table { margin-top: 14px; }
+.scm-scope-table caption {
+  padding: 12px clamp(9px, 2.5vw, 24px) 8px;
+  text-align: left;
+  color: var(--text-strong);
+  font-weight: 700;
+}
+.scm-scope-table td:nth-child(2) { text-align: left; color: var(--text-3); word-break: keep-all; }
 .scm-size-table .scm-size-breakdown th {
   padding-inline-start: clamp(17px, 4vw, 42px);
   color: var(--text-3);

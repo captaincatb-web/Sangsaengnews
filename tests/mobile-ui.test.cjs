@@ -456,6 +456,10 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     await tier3.locator("summary").filter({ hasText: "현대제철" }).press("Enter");
     assert.match(await tier3.innerText(), /현대제철 → 화신정공 → 화신 → 현대자동차/);
     assert.ok((await tier3.locator(".scm-sources a").first().getAttribute("href")).startsWith("https://"));
+    assert.match(await tier3.innerText(), /2025 사업보고서 대조 · /);
+    const scope = page.getByRole("table", { name: "집계 범위별 수치 · 2025년" });
+    assert.match(await scope.innerText(), /현대차·기아 공동 발표\s+5,000곳 이상/);
+    assert.equal(await scope.getByText("N/A", { exact: true }).count(), 3);
     await search.fill("234100");
     const polaris = tier3.locator(".scm-tier-company:visible").filter({ hasText: "폴라리스세원" });
     await polaris.locator("summary").press("Enter");

@@ -168,6 +168,18 @@ def hyundai_directory(companies, relationships, citations):
     oem = "005380"
     names = {oem: "현대자동차"}
     incoming = {}
+    dart_viewer = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
+    text_checks = {}
+    if (DATA / "hyundai-dart-text-check.csv").exists():
+        for row in read("hyundai-dart-text-check.csv"):
+            receipts = [row[field] for field in ("supplier_receipt", "buyer_receipt")]
+            if any(r != "N/A" and not re.fullmatch(r"\d{14}", r) for r in receipts):
+                raise ValueError(f"Invalid DART text check receipt: {row['supplier']} → {row['buyer']}")
+            text_checks[(row["supplier_ticker"], row["buyer_ticker"])] = {
+                "result": row["result"], "note": row["review_note"], "checkedOn": row["checked_on"],
+                "supplierUrl": dart_viewer + receipts[0] if receipts[0] != "N/A" else None,
+                "buyerUrl": dart_viewer + receipts[1] if receipts[1] != "N/A" else None,
+            }
 
     def add(supplier, ticker, buyer, product, note, evidence_sources):
         if len(ticker) != 6 or not ticker.isdigit() or ticker == buyer or not evidence_sources:
@@ -178,7 +190,8 @@ def hyundai_directory(companies, relationships, citations):
         edges = incoming.setdefault(buyer, {})
         if ticker in edges:
             raise ValueError(f"Duplicate Hyundai structure edge: {ticker} → {buyer}")
-        edges[ticker] = {"product": product, "note": note, "sources": evidence_sources}
+        edges[ticker] = {"product": product, "note": note, "sources": evidence_sources,
+                         "dartText": text_checks.get((ticker, buyer))}
 
     for company in companies:
         if company["industry"] == "automotive":
