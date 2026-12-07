@@ -1,6 +1,6 @@
 # 현대자동차 2·3차 납품 경로와 최종 차량 투입 검증 · 2025 사업연도
 
-2026-12-07 · Claude. 임원 보고서(`hyundai-supply-chain-report-2025.md`)는 Codex가 이 문서를 받아 갱신한다. 원천 값은 `data/scm/hyundai-tier23-verification.csv`에 있다.
+2026-12-07 · Claude · [captaincatb-web/Sangsaengnews#257](https://github.com/captaincatb-web/Sangsaengnews/pull/257). 임원 보고서(`hyundai-supply-chain-report-2025.md`)는 Codex가 이 문서를 받아 갱신한다. 원천 값은 `data/scm/hyundai-tier23-verification.csv`에 있다.
 
 ## 판정 기준
 
