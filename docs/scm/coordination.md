@@ -7,7 +7,7 @@
 | 담당 | 범위 | 상태 |
 | --- | --- | --- |
 | Codex | 현대자동차 공시 재검증, 실명 경로 보강, OpenDART 검토 | [PR #255](https://github.com/captaincatb-web/Sangsaengnews/pull/255) 실명 목록 배포 완료. OpenDART 자료는 `codex/hyundai-opendart-source-review`에서 반영 |
-| Claude | 현대자동차의 추가 실명 경로와 현대자동차향 귀속 근거 교차 검증 | 작업 파일과 브랜치를 이 표에 기록한 뒤 작업 |
+| Claude | 현대자동차 실명 경로 23·21·8개사(고유 36)의 2025 사업보고서 본문 대조(OpenDART `document.xml` 판독), 3차 경로의 거래 방향·구매 법인·품목·사업연도 확인, 집계 범위(현대차 단독·현대차·기아 공동·업계) 표시 | 브랜치 `claude/upbeat-wozniak-p3ecw1`(#256 `codex/hyundai-opendart-source-review` 위에서 시작). 수정 예정: `scripts/scm/hyundai/dart_text_check.py`(신규), `data/scm/hyundai-dart-text-check.csv`(신규), `data/scm/hyundai-structure-edges.csv`·`sources.csv`(검증 결과에 따라), `scripts/scm/build_public.py`, `site/scm-detail.js`, `tests/mobile-ui.test.cjs`, 이 문서 |
 
 현재 배포 브랜치는 `claude/semiconductor-news-kakao-sender-1vfo23`이다. 이번 현대자동차 재검토는 협업 기록 커밋 `2f4dd11`에서 시작했다. 배포 이력은 아래 작업 기록을 참조한다.
 
