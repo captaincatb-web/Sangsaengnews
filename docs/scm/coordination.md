@@ -7,7 +7,7 @@
 | 담당 | 범위 | 상태 |
 | --- | --- | --- |
 | Codex | 현대자동차 공시 재검증, 실명 경로 보강, OpenDART 검토 | [PR #255](https://github.com/captaincatb-web/Sangsaengnews/pull/255) 실명 목록 배포 완료. OpenDART 자료는 `codex/hyundai-opendart-source-review`에서 반영 |
-| Claude | 2·3차 납품 경로와 최종 차량 투입 검증: ① 팰리세이드 LX3 후륜 하부 암(화신정공→화신→현대자동차㈜) ② 한주라이트메탈→한국무브넥스 너클 ③ 현대제철→에스제이지세종 파이프류(유상사급) | 진행 중. 브랜치 `claude/upbeat-wozniak-p3ecw1`(PR #257에 이어서 커밋). 수정 파일: `docs/scm/hyundai-tier23-verification-2025.md`(신규 검증 문서), `data/scm/hyundai-tier23-verification.csv`(신규), 이 문서. 임원 보고서(`hyundai-supply-chain-report-2025.md`)는 수정하지 않음 |
+| Claude | 2·3차 납품 경로와 최종 차량 투입 검증: ① 팰리세이드 LX3 후륜 하부 암(화신정공→화신→현대자동차㈜) ② 한주라이트메탈→한국무브넥스 너클 ③ 현대제철→에스제이지세종 파이프류(유상사급) | 완료. 결과 [hyundai-tier23-verification-2025.md](hyundai-tier23-verification-2025.md). 세 경로 모두 개별 거래 확인, 동일 부품 최종 투입·귀속 물량 N/A. 파이프 공급 법인(현대제철↔현대스틸파이프) 확인 필요. 브랜치 `claude/upbeat-wozniak-p3ecw1`(PR #257에 이어서 커밋). 수정 파일: `data/scm/hyundai-structure-edges.csv`(파이프 근거 문구), `docs/scm/hyundai-tier23-verification-2025.md`(신규 검증 문서), `data/scm/hyundai-tier23-verification.csv`(신규), 이 문서. 임원 보고서(`hyundai-supply-chain-report-2025.md`)는 수정하지 않음 |
 | Claude | 현대자동차 실명 경로 23·21·8개사(고유 36) 55개 거래의 2025 사업보고서 대조, 3차 경로 확인, 집계 범위 표 | 완료. 브랜치 `claude/upbeat-wozniak-p3ecw1`(#256 커밋 포함). 수정: `scripts/scm/hyundai/dart_text_check.py`(신규), `data/scm/hyundai-dart-text-check.csv`(신규), `data/scm/hyundai-structure-edges.csv`(근거 문구 3건), `scripts/scm/build_public.py`, `site/scm-detail.js`, `site/scm-structure.html`, `site/scm.css`, `tests/mobile-ui.test.cjs`, 이 문서 |
 
 현재 배포 브랜치는 `claude/semiconductor-news-kakao-sender-1vfo23`이다. 이번 현대자동차 재검토는 협업 기록 커밋 `2f4dd11`에서 시작했다. 배포 이력은 아래 작업 기록을 참조한다.
