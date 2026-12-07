@@ -321,6 +321,13 @@
     }
   }
 
+  if (selectedIndustry === "automotive") {
+    const report = byId("hyundai-report");
+    report.hidden = false;
+    byId("scm-hyundai-report-link").hidden = false;
+    if (location.hash === "#hyundai-report") report.scrollIntoView();
+  }
+
   if (selectedIndustry) {
     const industry = industries[selectedIndustry];
     document.title = industry.oem + " 공급망 | 소부장 분석";

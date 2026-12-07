@@ -346,6 +346,7 @@ test("SCM: 검증된 분자·분모, 미확보 데이터, 원문 링크를 공�
       assert.equal(await page.locator('nav.gnb a[href="scm.html"]').getAttribute("aria-current"), "page");
       await page.locator("#scm-company-list > li").last().waitFor();
       assert.equal(await page.locator("#scm-company-list > li").count(), 20);
+      assert.equal(await page.locator("#hyundai-report").isVisible(), false);
       assert.deepEqual(await page.locator(".scm-rate").allTextContents(), ["17.77%", "9.62%"]);
       assert.match(await page.locator("#scm-confirmed").innerText(), /108,615\.94억 원[\s\S]*86,329\.52억 원/);
       // ① 공급망 구조: 산업별 1~3차 공개 수치(정의·출처 포함), 반도체 2·3차 수는 미공개(N/A)
@@ -412,6 +413,7 @@ test("SCM: 검증된 분자·분모, 미확보 데이터, 원문 링크를 공�
       assert.equal(await page.locator("#scm-company-list > li").count(), 10);
       assert.equal(await page.locator(".scm-rate").count(), 0);
       assert.equal(await automotive.count(), 0);
+      assert.equal(await page.locator("#hyundai-report").isVisible(), false);
       assert.equal(await edges.count(), semiCount);
       assert.equal(await overflowInfo(page), "");
 
@@ -422,6 +424,12 @@ test("SCM: 검증된 분자·분모, 미확보 데이터, 원문 링크를 공�
       assert.equal(await page.locator("#scm-company-list > li").count(), 10);
       assert.deepEqual(await page.locator(".scm-rate").allTextContents(), ["17.77%", "9.62%"]);
       assert.equal(await semiconductor.count(), 0);
+      const report = page.getByRole("region", { name: "현대자동차 2025년 공급망 분석 보고서" });
+      assert.equal(await report.isVisible(), true);
+      await page.getByRole("navigation", { name: "현대자동차 SCM 분석 메뉴" }).getByRole("link", { name: "분석 보고서" }).click();
+      await page.waitForURL("**/scm.html?oem=hyundai#hyundai-report");
+      assert.match(await report.innerText(), /36개사·54개 거래[\s\S]*17\.77%[\s\S]*2,000억 원/);
+      assert.match(await report.getByRole("link", { name: "상세 보고서 원문 보기" }).getAttribute("href"), /\/docs\/scm\/hyundai-supply-chain-report-2025\.md$/);
       const sjg = page.locator("#scm-edge-033530-012330");
       await sjg.locator("summary").press("Enter");
       assert.match(await sjg.innerText(), /2,936\.18억 원[\s\S]*15\.5%[\s\S]*최종 OEM 귀속[\s\S]*N\/A/);
