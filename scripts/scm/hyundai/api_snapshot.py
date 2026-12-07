@@ -33,6 +33,7 @@ def safe_status(exc):
 
 def snapshot(dart):
     with sqlite3.connect(":memory:") as db:
+        db.row_factory = sqlite3.Row
         db.execute("CREATE TABLE companies(ticker TEXT PRIMARY KEY, corp_code TEXT, corp_code_url TEXT)")
         db.executemany("INSERT INTO companies(ticker) VALUES (?)", ((code,) for code in TARGETS))
         dart.match(db)
