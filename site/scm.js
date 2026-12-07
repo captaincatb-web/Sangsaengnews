@@ -329,8 +329,12 @@
       + "의 국내 상장 1차 협력사와 해당 협력사의 공개 거래 자료를 확인할 수 있습니다.";
     byId("scm-industry-field").hidden = true;
     const analysisNav = byId("scm-analysis-nav");
-    analysisNav.hidden = industry.slug !== "hyundai";
-    analysisNav.querySelector('[aria-current="page"]').href = "scm.html?oem=hyundai";
+    analysisNav.setAttribute("aria-label", industry.oem + " SCM 분석 메뉴");
+    for (const link of analysisNav.querySelectorAll("a")) {
+      const url = new URL(link.href);
+      url.searchParams.set("oem", industry.slug);
+      link.href = url.href;
+    }
     const nav = byId("scm-oem-nav");
     nav.querySelector("[aria-current]").removeAttribute("aria-current");
     nav.querySelector('[data-oem="' + industry.slug + '"]').setAttribute("aria-current", "page");

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="scm.css?v=20261203">
   <script src="theme.page.js?v=20261129"></script>
   <script src="site-menu.js" defer></script>
+  <script src="scm-detail.js" defer></script>
 </head>
 <body class="scm-page-shell">
   <a class="skip" href="#content">본문 바로가기</a>
@@ -115,7 +116,13 @@
   </header>
 
   <main id="content" class="scm-page">
-    <nav class="scm-path" aria-label="현재 위치"><a href="./">홈</a><i class="ph ph-caret-right" aria-hidden="true"></i><a href="scm.html?oem=hyundai">SCM 분석</a><i class="ph ph-caret-right" aria-hidden="true"></i><span aria-current="page">현대자동차 거래 의존도</span></nav>
+    <nav class="scm-path" aria-label="현재 위치"><a href="./">홈</a><i class="ph ph-caret-right" aria-hidden="true"></i><a data-scm-overview href="scm.html?oem=hyundai">SCM 분석</a><i class="ph ph-caret-right" aria-hidden="true"></i><span aria-current="page">현대자동차 거래 의존도</span></nav>
+
+    <nav class="scm-oem-nav" aria-label="공급망 보기">
+      <a href="scm.html">전체 비교</a>
+      <a href="scm-dependence.html?oem=samsung-ds" data-oem="samsung-ds">삼성전자 DS</a>
+      <a href="scm-dependence.html?oem=hyundai" data-oem="hyundai">현대자동차</a>
+    </nav>
 
     <nav class="scm-analysis-nav" aria-label="현대자동차 SCM 분석 메뉴">
       <a href="scm.html?oem=hyundai">개요</a>
@@ -123,6 +130,7 @@
       <a href="scm-dependence.html?oem=hyundai" aria-current="page">거래 의존도</a>
     </nav>
 
+    <div id="scm-oem-content">
     <section class="scm-intro scm-intro-single" aria-labelledby="scm-trade-title">
       <div class="scm-intro-copy">
         <p class="scm-kicker">현대자동차 · 2025년</p>
@@ -165,6 +173,31 @@
         </article>
       </div>
     </section>
+    </div>
+    <template id="scm-samsung-content">
+    <section class="scm-intro scm-intro-single" aria-labelledby="scm-ds-trade-title">
+      <div class="scm-intro-copy">
+        <p class="scm-kicker">삼성전자 DS · 2025년</p>
+        <h1 id="scm-ds-trade-title">삼성전자 DS 거래 의존도</h1>
+        <p>1차 직접 매출과 2·3차 귀속 매출에서 삼성전자 DS만 분리해 계산할 수 있는 사례는 현재 공개 파일럿에서 확인되지 않았습니다.</p>
+        <div class="scm-actions"><a class="scm-button" href="scm.html?oem=samsung-ds#suppliers">기업별 공시와 미확보 사유 보기 <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></div>
+      </div>
+    </section>
+    <section class="scm-section" aria-labelledby="scm-ds-trade-method">
+      <div class="scm-heading"><div><h2 id="scm-ds-trade-method">산출 기준과 필요한 근거</h2></div></div>
+      <div class="scm-methods">
+        <article>
+          <h3>1차 직접 매출 비중 · N/A</h3>
+          <p>2025년 삼성전자 DS 직접 매출액을 동일 연도의 협력사 연결 전체 매출로 나눕니다. 삼성전자 전사, DX, 삼성디스플레이, 해외 법인이 섞인 수치는 DS 범위가 확인될 때 사용합니다.</p>
+        </article>
+        <article>
+          <h3>2·3차 최종 귀속 비중 · N/A</h3>
+          <p>1차 구매사에 대한 납품액과 해당 품목의 DS 귀속 비중이 필요합니다. 3차는 2차부터 DS까지 같은 품목을 연결할 추가 근거가 필요합니다. 단계별 감소폭도 현재 N/A입니다.</p>
+          <ul class="scm-sources"><li><a href="scm.html?oem=samsung-ds#relationships">확인된 거래 연결과 공시</a></li></ul>
+        </article>
+      </div>
+    </section>
+    </template>
   </main>
   <footer class="scm-footer"><a href="./"><i class="ph ph-house" aria-hidden="true"></i> 소부장 정보 홈</a><span data-ask-launcher></span></footer>
 </body>

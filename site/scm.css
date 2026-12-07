@@ -430,3 +430,34 @@ body.scm-page-shell main .scm-intro h1:first-of-type {
     transform: translateX(50%);
   }
 }
+
+.scm-executive-grid, .scm-tier-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.scm-executive-grid > article, .scm-tier-group {
+  min-width: 0;
+  padding: clamp(15px, 2.5vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.scm-executive-grid h3, .scm-tier-heading h3 { margin: 0; font-size: 1.09rem; color: var(--text-strong); }
+.scm-executive-grid dl { margin: 12px 0; }
+.scm-executive-grid dl > div + div { margin-top: 9px; }
+.scm-executive-grid dt { font-size: .87rem; font-weight: 700; color: var(--primary-text); }
+.scm-executive-grid dd { margin: 2px 0 0; color: var(--text-2); word-break: keep-all; overflow-wrap: anywhere; }
+.scm-tier-search { max-width: 34rem; }
+.scm-tier-groups { margin-top: 12px; }
+.scm-tier-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.scm-tier-company { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.scm-tier-company summary { cursor: pointer; padding: 10px 2px; color: var(--text-strong); }
+.scm-tier-company summary span, .scm-tier-company summary small { margin-inline-start: 7px; color: var(--text-3); font-size: .81rem; }
+.scm-tier-path { padding: 9px 2px; border-top: 1px solid var(--line); font-size: .88rem; }
+.scm-tier-path h4 { margin: 0; color: var(--primary-text); font-size: .92rem; }
+.scm-tier-path .scm-sources a { display: block; }
+@media (max-width: 770px) {
+  .scm-executive-grid, .scm-tier-groups { grid-template-columns: minmax(0, 1fr); }
+}

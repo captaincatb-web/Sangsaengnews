@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="scm.css?v=20261203">
   <script src="theme.page.js?v=20261129"></script>
   <script src="site-menu.js" defer></script>
+  <script src="scm-detail.js" defer></script>
 </head>
 <body class="scm-page-shell">
   <a class="skip" href="#content">본문 바로가기</a>
@@ -115,7 +116,13 @@
   </header>
 
   <main id="content" class="scm-page">
-    <nav class="scm-path" aria-label="현재 위치"><a href="./">홈</a><i class="ph ph-caret-right" aria-hidden="true"></i><a href="scm.html?oem=hyundai">SCM 분석</a><i class="ph ph-caret-right" aria-hidden="true"></i><span aria-current="page">현대자동차 공급망 구조</span></nav>
+    <nav class="scm-path" aria-label="현재 위치"><a href="./">홈</a><i class="ph ph-caret-right" aria-hidden="true"></i><a data-scm-overview href="scm.html?oem=hyundai">SCM 분석</a><i class="ph ph-caret-right" aria-hidden="true"></i><span aria-current="page">현대자동차 공급망 구조</span></nav>
+
+    <nav class="scm-oem-nav" aria-label="공급망 보기">
+      <a href="scm.html">전체 비교</a>
+      <a href="scm-structure.html?oem=samsung-ds" data-oem="samsung-ds">삼성전자 DS</a>
+      <a href="scm-structure.html?oem=hyundai" data-oem="hyundai">현대자동차</a>
+    </nav>
 
     <nav class="scm-analysis-nav" aria-label="현대자동차 SCM 분석 메뉴">
       <a href="scm.html?oem=hyundai">개요</a>
@@ -123,13 +130,15 @@
       <a href="scm-dependence.html?oem=hyundai">거래 의존도</a>
     </nav>
 
+    <div id="scm-oem-content">
     <section class="scm-intro" aria-labelledby="scm-structure-title">
       <div class="scm-intro-copy">
         <p class="scm-kicker">현대자동차 · 2025년</p>
         <h1 id="scm-structure-title">현대자동차 공급망 구조</h1>
         <p>1차 협력사는 완성차 생산에 부품과 모듈을 공급합니다. 2·3차로 올라가면 부품의 구성품, 원재료, 가공 공정이 연결됩니다.</p>
         <div class="scm-actions">
-          <a class="scm-button" href="#supply-routes">실제 납품 경로 보기 <i class="ph ph-arrow-down" aria-hidden="true"></i></a>
+          <a class="scm-button" href="#tier-directory">1~3차 협력사 이름 보기 <i class="ph ph-arrow-down" aria-hidden="true"></i></a>
+          <a class="scm-text-link" href="#supply-routes">납품 경로</a>
           <a class="scm-text-link" href="#structure-method">분석 근거 및 전제조건</a>
         </div>
       </div>
@@ -139,6 +148,7 @@
         <div class="scm-industry-row"><span>국내</span><strong>379개사</strong></div>
         <div class="scm-industry-row"><span>해외</span><strong>1,311개사</strong></div>
         <p class="scm-coverage-note"><a class="scm-text-link" href="https://www.hyundai.com/content/hyundai/ww/data/csr/data/0000000054/attach/korean/hmc-2026-sustainability-report-ko.pdf#page=68">현대자동차 보고서 · PDF 68쪽</a></p>
+        <p class="scm-coverage-note">1차 중점관리 93개사가 구매액의 71%를 차지합니다.</p>
       </section>
     </section>
 
@@ -181,6 +191,23 @@
           <ul class="scm-sources"><li><a href="https://www.hyundaimotorgroup.com/ko/news/CONT0000000000168312">현대자동차그룹 · 2025년 1월 21일 발표</a></li></ul>
         </article>
       </div>
+    </section>
+
+    <section id="tier-directory" class="scm-section" aria-labelledby="scm-tier-directory-title">
+      <div class="scm-heading">
+        <div>
+          <h2 id="scm-tier-directory-title">1~3차 협력사 실명 목록</h2>
+          <p>2025년 공시 및 공식 자료로 거래가 확인된 국내 상장사입니다. 회사를 펼치면 거래 방향, 품목, 단계별 원문을 볼 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="scm-tier-search scm-field">
+        <label for="scm-tier-search">회사 또는 경로 검색</label>
+        <input id="scm-tier-search" type="search" maxlength="60" placeholder="회사명, 종목코드 또는 경로에 포함된 회사" disabled>
+      </div>
+      <p id="scm-tier-status" class="scm-footnote" role="status">회사 목록을 불러오는 중입니다.</p>
+      <noscript><p class="scm-footnote">회사 목록 검색에는 자바스크립트가 필요합니다. 아래 납품 경로와 근거는 이 상태에서도 볼 수 있습니다.</p></noscript>
+      <div id="scm-tier-directory-list" class="scm-tier-groups"></div>
+      <p class="scm-footnote">단계별 회사 수는 공개 자료로 확인한 표본입니다. 직접 납품과 다른 협력사를 통한 납품이 함께 확인되면 여러 단계에 표시합니다. 거래 연결마다 출처가 있으며, 최종 차종 투입이나 현대자동차 귀속 금액은 별도 증빙이 필요합니다.</p>
     </section>
 
     <section id="supply-routes" class="scm-section" aria-labelledby="scm-routes-title">
@@ -290,6 +317,57 @@
         </article>
       </div>
     </section>
+    </div>
+    <template id="scm-samsung-content">
+    <section class="scm-intro" aria-labelledby="scm-ds-title">
+      <div class="scm-intro-copy">
+        <p class="scm-kicker">반도체 · 삼성전자 DS</p>
+        <h1 id="scm-ds-title">삼성전자 DS 공급망 구조</h1>
+        <p>장비·소재·가스가 반도체 제조 공정에 직접 공급됩니다. 장비 구성품과 소재 원료는 구매사와 사용 공정에 따라 납품 경로가 갈립니다.</p>
+        <div class="scm-actions">
+          <a class="scm-button" href="#ds-routes">공정별 공급 경로 보기 <i class="ph ph-arrow-down" aria-hidden="true"></i></a>
+          <a class="scm-text-link" href="scm.html#executive">자동차와 비교</a>
+        </div>
+      </div>
+      <section class="scm-coverage" aria-labelledby="scm-ds-coverage">
+        <p class="scm-kicker">DS 협력사 협의회</p>
+        <h2 id="scm-ds-coverage"><strong class="scm-structure-total">201</strong>개사</h2>
+        <p class="scm-coverage-note">2026년 공개 자료의 협성회 회원 수. DS의 전체 1차 협력사 수는 미공개입니다.</p>
+        <a class="scm-text-link" href="https://semiconductor.samsung.com/kr/sustainability/people/supply-chain">삼성전자 DS · 공급망 관리</a>
+      </section>
+    </section>
+    <section class="scm-section" aria-labelledby="scm-ds-size">
+      <div class="scm-heading"><div><h2 id="scm-ds-size">단계별 규모와 확인 범위</h2></div></div>
+      <div class="scm-size-table">
+        <table aria-labelledby="scm-ds-size">
+          <thead><tr><th scope="col">구분</th><th scope="col">삼성전자 DS 단독</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1차 전체</th><td>미공개</td></tr>
+            <tr><th scope="row">2차 전체</th><td>미공개</td></tr>
+            <tr><th scope="row">3차 전체</th><td>미공개</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scm-footnote">삼성전자 전사 글로벌 협력사 수는 DX 등 다른 사업부를 포함합니다. 국내 상장사 파일럿과 협성회는 각각 범위가 다릅니다.</p>
+      <div class="scm-report-links"><a href="scm.html?oem=samsung-ds#suppliers">국내 상장 1차 협력사와 공시 보기</a></div>
+    </section>
+    <section id="ds-routes" class="scm-section" aria-labelledby="scm-ds-routes-title">
+      <div class="scm-heading"><div><h2 id="scm-ds-routes-title">공정별 연결 사례</h2></div></div>
+      <div class="scm-methods">
+        <article>
+          <h3>원료 → 포토레지스트 소재 → DS</h3>
+          <p>동진쎄미켐 공시에서 삼양엔씨켐의 원료 공급을, 삼성전자 DS 공식 자료와 동진쎄미켐 공시에서 DS 공급 관계를 확인했습니다. 해당 원료의 반도체 라인별 사용량은 미확인입니다.</p>
+          <ul class="scm-sources"><li><a href="scm.html?oem=samsung-ds#scm-edge-482630-005290">삼양엔씨켐 → 동진쎄미켐 · 공시</a></li></ul>
+        </article>
+        <article>
+          <h3>장비 부품·소재 → 전공정 장비 → DS</h3>
+          <p>원익QnC와 원익IPS의 재화 거래, 원익IPS의 삼성전자 DS 장비 공급을 확인했습니다. 두 거래의 세부 품목과 동일 장비 투입 여부는 미확인입니다.</p>
+          <ul class="scm-sources"><li><a href="scm.html?oem=samsung-ds#scm-edge-074600-240810">원익QnC → 원익IPS · 공시</a></li></ul>
+        </article>
+      </div>
+      <p class="scm-footnote">세부 품목이 3차에서 DS까지 이어지는 기업별 거래 경로는 이번 자료에서 검증되지 않았습니다.</p>
+    </section>
+    </template>
   </main>
   <footer class="scm-footer"><a href="./"><i class="ph ph-house" aria-hidden="true"></i> 소부장 정보 홈</a><span data-ask-launcher></span></footer>
 </body>
