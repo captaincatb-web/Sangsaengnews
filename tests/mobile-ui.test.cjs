@@ -455,6 +455,7 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     const tier3 = page.getByRole("region", { name: "3차 · 2차사에 납품", exact: true });
     await tier3.locator("summary").filter({ hasText: "현대제철" }).press("Enter");
     assert.match(await tier3.innerText(), /현대제철 → 화신정공 → 화신 → 현대자동차/);
+    assert.doesNotMatch(await tier3.innerText(), /현대제철 → 에스제이지세종/);
     assert.ok((await tier3.locator(".scm-sources a").first().getAttribute("href")).startsWith("https://"));
     assert.match(await tier3.innerText(), /2025 사업보고서 대조 · /);
     const scope = page.getByRole("table", { name: "집계 범위별 수치 · 2025년" });
@@ -465,6 +466,9 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
     await polaris.locator("summary").press("Enter");
     assert.match(await polaris.innerText(), /폴라리스세원 → 한온시스템 → 현대모비스 → 현대자동차/);
     assert.match(await polaris.innerText(), /동일 품목의 최종 차량 투입 미확인/);
+    const tierReview = page.locator("#tier23-review");
+    assert.match(await tierReview.innerText(), /55210-P9000[\s\S]*62401-P9000/);
+    assert.match(await tierReview.innerText(), /현대스틸파이프[\s\S]*실명 경로 집계에서 보류/);
     await search.fill("없는 회사");
     assert.equal(await page.locator(".scm-tier-company:visible").count(), 0);
     assert.equal(await overflowInfo(page), "");
@@ -485,6 +489,12 @@ test("SCM OpenDART: 현대자동차 표본의 사업보고서와 연결 매출 �
     const hyundai = rows.filter({ has: page.getByRole("rowheader", { name: "현대자동차", exact: true }) });
     const annual = await hyundai.getByRole("link", { name: "사업보고서", exact: true }).getAttribute("href");
     assert.match(annual, /^https:\/\/dart\.fss\.or\.kr\/dsaf001\/main\.do\?rcpNo=\d{14}$/);
+    const verified = page.getByRole("table", { name: "현대자동차 본사 직접 매출 비중" });
+    assert.equal(await verified.locator("tbody tr").count(), 2);
+    assert.match(await verified.innerText(), /현대모비스[\s\S]*17\.77%[\s\S]*현대위아[\s\S]*9\.62%/);
+    const reviewed = page.getByRole("table", { name: "추가 공시 대조 · 5개사" });
+    assert.equal(await reviewed.locator("tbody tr").count(), 5);
+    assert.match(await reviewed.getByRole("row").filter({ hasText: "한온시스템" }).innerText(), /21\.39%[\s\S]*본사 단독 비중은 N\/A/);
     assert.equal(await overflowInfo(page), "");
     assert.deepEqual(errs, []);
   } finally {

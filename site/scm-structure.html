@@ -139,7 +139,7 @@
         <div class="scm-actions">
           <a class="scm-button" href="#tier-directory">1~3차 협력사 이름 보기 <i class="ph ph-arrow-down" aria-hidden="true"></i></a>
           <a class="scm-text-link" href="#supply-routes">납품 경로</a>
-          <a class="scm-text-link" href="#structure-method">분석 근거 및 전제조건</a>
+          <a class="scm-text-link" href="#tier23-review">2·3차 품목 대조</a>
         </div>
       </div>
       <section class="scm-coverage" aria-labelledby="scm-structure-coverage">
@@ -244,7 +244,7 @@
       <p id="scm-tier-status" class="scm-footnote" role="status">회사 목록을 불러오는 중입니다.</p>
       <noscript><p class="scm-footnote">회사 목록 검색에는 자바스크립트가 필요합니다. 아래 납품 경로와 근거는 이 상태에서도 볼 수 있습니다.</p></noscript>
       <div id="scm-tier-directory-list" class="scm-tier-groups"></div>
-      <p class="scm-footnote">단계별 회사 수는 공개 자료로 확인한 표본입니다. 직접 납품과 다른 협력사를 통한 납품이 함께 확인되면 여러 단계에 표시합니다. 보수용 거래나 보수용과 생산용을 구분할 수 없는 거래도 공시 범위 그대로 표시합니다. 같은 품목의 완성차 투입과 현대자동차 귀속 매출은 별도 증빙이 필요합니다.</p>
+      <p class="scm-footnote">단계별 회사 수는 공개 자료로 확인한 표본입니다. 직접 납품과 다른 협력사를 통한 납품이 함께 확인되면 여러 단계에 표시합니다. 보수용 거래나 보수용과 생산용을 구분할 수 없는 거래도 공시 범위 그대로 표시합니다. 공급 법인이 보류된 파이프 거래는 아래 <a href="#tier23-review">품목 대조</a>에서 확인할 수 있습니다.</p>
     </section>
 
     <section id="supply-routes" class="scm-section" aria-labelledby="scm-routes-title">
@@ -299,6 +299,40 @@
       </div>
     </section>
 
+    <section id="tier23-review" class="scm-section" aria-labelledby="scm-tier23-review-title">
+      <div class="scm-heading">
+        <div>
+          <h2 id="scm-tier23-review-title">2·3차 품목 대조 · 2025년 사업보고서</h2>
+          <p>팰리세이드와 아반떼 차종 단서를 확보했습니다. 세 사례 모두 해당 공급사 부품의 최종 차량 투입, 귀속 물량, 현대자동차 귀속 매출은 N/A입니다.</p>
+        </div>
+      </div>
+      <article class="scm-route">
+        <h3>팰리세이드 LX3 · 화신정공 → 화신 → 현대자동차</h3>
+        <p>화신정공과 화신 모두 2024년 12월 생산을 시작한 LX3 후륜 하부 암 계열을 기재합니다. 화신정공 공개 품번은 <strong>55210-P9000</strong>, 화신은 <strong>62401-P9000</strong>입니다. 화신의 공개 매입 품번표에는 55210-P9000이 없어 이 부품의 연결을 확정할 수 없습니다.</p>
+        <ul class="scm-sources">
+          <li><a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316000444">화신정공 · 개발품목과 제품 가격</a> · <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260316000461">화신 · 개발품목과 매입 품번</a></li>
+        </ul>
+      </article>
+      <article class="scm-route">
+        <h3>너클 · 한주라이트메탈 → 한국무브넥스</h3>
+        <p>양사 공시로 거래를 확인했습니다. 한국무브넥스 본사 매입표에 품목 ‘KNUCKLE 외’와 용도 ‘아반테 외’가 나옵니다. 공시된 8,356원/개는 공급사가 특정되지 않은 매입단가입니다. 현대자동차·기아·현대모비스 중 어느 곳으로 이 너클이 납품됐는지는 확인되지 않았습니다.</p>
+        <ul class="scm-sources">
+          <li><a href="https://kind.krx.co.kr/external/2026/03/23/000605/20260323002817/11011.htm#toc_55">한국무브넥스 · 원재료 매입 상세</a> · <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000438">한주라이트메탈 · 주요 매출처</a></li>
+        </ul>
+      </article>
+      <article class="scm-route">
+        <h3>파이프류 · 에스제이지세종 매입처 공시</h3>
+        <p>구매사 표는 ‘현대제철 외’와 유상사급을 기재합니다. 현대제철은 2024년 강관사업부를 현대스틸파이프에 현물출자했습니다. 2025년 실제 공급 법인과 정산 주체를 확인하지 못해 이 거래는 실명 경로 집계에서 보류했습니다. 에스제이지세종이 현대모비스 부품사업부로 납품한 부품은 보수용으로 공시됐습니다.</p>
+        <ul class="scm-sources">
+          <li><a href="https://kind.krx.co.kr/external/2026/03/16/001513/20260316004588/11011.htm#toc_12">에스제이지세종 · 원재료 매입</a> · <a href="https://kind.krx.co.kr/external/2026/03/16/001513/20260316004588/11011.htm#toc_13">판매경로</a> · <a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001506">현대제철 · 사업 이관</a></li>
+        </ul>
+      </article>
+      <div class="scm-report-links">
+        <a href="scm-dependence.html?oem=hyundai#hyundai-direct-review">직접 거래 비중과 귀속 계산 기준</a>
+        <a href="https://github.com/captaincatb-web/Sangsaengnews/blob/claude/semiconductor-news-kakao-sender-1vfo23/docs/scm/hyundai-tier23-verification-2025.md">원문 대조 상세 기록</a>
+      </div>
+    </section>
+
     <section class="scm-section" aria-labelledby="scm-management-title">
       <div class="scm-heading"><div><h2 id="scm-management-title">현대자동차의 2·3차 협력사 관리</h2></div></div>
       <div class="scm-methods">
@@ -309,7 +343,7 @@
         </article>
         <article>
           <h3>2·3차 전용 대출 펀드</h3>
-          <p>2·3차 협력사의 경영환경 개선을 위해 투자·운영자금을 저금리로 지원합니다.</p>
+          <p>현대자동차·기아·현대모비스가 공동 출연한 <strong>2,000억 원 규모</strong>의 펀드입니다. 2025년 2차·3차별 실제 집행액과 수혜 기업 수는 N/A입니다.</p>
           <ul class="scm-sources"><li><a href="https://www.hyundai.com/content/hyundai/ww/data/csr/data/0000000054/attach/korean/hmc-2026-sustainability-report-ko.pdf#page=74">현대자동차 2026 지속가능성 보고서 · PDF 74쪽</a></li></ul>
         </article>
       </div>

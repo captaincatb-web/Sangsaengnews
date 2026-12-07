@@ -9,6 +9,7 @@
 | Codex | 현대자동차 공시 재검증, 실명 경로 보강, OpenDART 검토 | [PR #255](https://github.com/captaincatb-web/Sangsaengnews/pull/255) 실명 목록 배포 완료. OpenDART 자료는 `codex/hyundai-opendart-source-review`에서 반영 |
 | Claude | 2·3차 납품 경로와 최종 차량 투입 검증: ① 팰리세이드 LX3 후륜 하부 암(화신정공→화신→현대자동차㈜) ② 한주라이트메탈→한국무브넥스 너클 ③ 현대제철→에스제이지세종 파이프류(유상사급) | 완료. 결과 [hyundai-tier23-verification-2025.md](hyundai-tier23-verification-2025.md). 세 경로 모두 개별 거래 확인, 동일 부품 최종 투입·귀속 물량 N/A. 파이프 공급 법인(현대제철↔현대스틸파이프) 확인 필요. 브랜치 `claude/upbeat-wozniak-p3ecw1`(PR #257에 이어서 커밋). 수정 파일: `data/scm/hyundai-structure-edges.csv`(파이프 근거 문구), `docs/scm/hyundai-tier23-verification-2025.md`(신규 검증 문서), `data/scm/hyundai-tier23-verification.csv`(신규), 이 문서. 임원 보고서(`hyundai-supply-chain-report-2025.md`)는 수정하지 않음 |
 | Claude | 현대자동차 실명 경로 23·21·8개사(고유 36) 55개 거래의 2025 사업보고서 대조, 3차 경로 확인, 집계 범위 표 | 완료. 브랜치 `claude/upbeat-wozniak-p3ecw1`(#256 커밋 포함). 수정: `scripts/scm/hyundai/dart_text_check.py`(신규), `data/scm/hyundai-dart-text-check.csv`(신규), `data/scm/hyundai-structure-edges.csv`(근거 문구 3건), `scripts/scm/build_public.py`, `site/scm-detail.js`, `site/scm-structure.html`, `site/scm.css`, `tests/mobile-ui.test.cjs`, 이 문서 |
+| Codex | 추가 고객 공시 검증과 하위 공급망 결과 반영 | [거래 의존도](https://captaincatb-web.github.io/Sangsaengnews/scm-dependence.html?oem=hyundai#hyundai-direct-review) · [품목 대조](https://captaincatb-web.github.io/Sangsaengnews/scm-structure.html?oem=hyundai#tier23-review) · [임원 보고서](hyundai-supply-chain-report-2025.md) |
 
 현재 배포 브랜치는 `claude/semiconductor-news-kakao-sender-1vfo23`이다. 이번 현대자동차 재검토는 협업 기록 커밋 `2f4dd11`에서 시작했다. 배포 이력은 아래 작업 기록을 참조한다.
 
@@ -27,6 +28,9 @@
 - 작업 후 검증한 사실, 남은 결측, 수정 파일, 테스트와 PR 링크를 아래에 추가한다. 운영 사이트 확인은 GitHub Pages 배포 완료 뒤 기록한다.
 
 ## 작업 기록
+
+- 2026-12-07 · Codex · [PR #257](https://github.com/captaincatb-web/Sangsaengnews/pull/257)의 55건 공시 대조와 OpenDART 조회가 배포됐다. 후속 검토에서 파이프 공급 법인을 확인할 수 없어 1건을 실명 집계에서 보류했다. 최신 실명 거래는 54건이며 1·2·3차 회사 수는 23·21·8개사(고유 36), 경로 수는 23·30·9건이다. 보류 근거는 `data/scm/hyundai-tier23-verification.csv`에 남겼다.
+- 2026-12-07 · Codex · 한온시스템의 2025년 고객표와 연결 주석에서 동일한 금액을 확인했다. 현대자동차 표기의 2024년 비중을 21.14%로 바로잡았다. 고객 법인 범위는 미확인이다. 대동기어 개별 비중 3.02%는 참고값이고, 기존 연결 재무 표본의 직접 의존도는 2/10개사이며 2·3차 귀속 비중은 N/A다.
 
 - 2026-12-07 · Codex · 협업 문서 작성. 현대자동차 실명 거래와 임원용 비교를 보강하는 작업을 시작했다.
 - 2026-12-07 · Codex · 현대자동차 실명 목록을 1차 21개사·2차 20개사·3차 3개사로 확대했다. 단계 중복을 제거한 고유 상장기업은 34개사, 단계별 거래 경로는 각각 21건·30건·5건이다. 3차에서 확인한 회사는 현대제철·에스제이엠·한주라이트메탈이다. 단계는 경로의 거래 깊이를 뜻하며 상품·차종의 최종 귀속을 뜻하지 않는다.
