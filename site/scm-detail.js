@@ -28,7 +28,8 @@
   }
 
   const directory = document.getElementById("scm-tier-directory-list");
-  if (!directory) return;
+  const dartRows = document.getElementById("scm-dart-rows");
+  if (!directory && !dartRows) return;
   const query = document.getElementById("scm-tier-search");
   const status = document.getElementById("scm-tier-status");
   const normalize = text => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
@@ -73,12 +74,44 @@
     return card;
   }
 
+  function financialLink(url, label) {
+    const parsed = new URL(url);
+    if (parsed.origin !== "https://dart.fss.or.kr") throw new Error("Invalid DART source");
+    const link = element("a", "", label);
+    link.href = parsed.href;
+    return link;
+  }
+
+  function renderDart(rows) {
+    const format = new Intl.NumberFormat("ko-KR", {maximumFractionDigits: 1});
+    for (const company of rows) {
+      const row = element("tr");
+      const nameCell = element("th", "", company.name);
+      nameCell.scope = "row";
+      const revenue = element("td");
+      if (company.revenue === null) revenue.textContent = "N/A";
+      else revenue.append(financialLink(company.financialUrl, format.format(company.revenue / 100_000_000)));
+      const filing = element("td");
+      if (company.filingListed) filing.append(financialLink(company.annualUrl, "사업보고서"));
+      else filing.textContent = "미확보";
+      row.append(nameCell, revenue, filing);
+      dartRows.append(row);
+    }
+    const count = rows.filter(company => company.filingListed).length;
+    document.getElementById("scm-dart-status").textContent = "사업보고서 접수번호 " + count + " / " + rows.length + "개사 · 연결 매출 " + rows.filter(company => company.revenue !== null).length + "개사";
+    document.getElementById("scm-dart-table").hidden = false;
+  }
+
   fetch("data/scm-pilot.json")
     .then(response => {
       if (!response.ok) throw new Error("SCM HTTP " + response.status);
       return response.json();
     })
     .then(data => {
+      if (dartRows) {
+        renderDart(data.hyundaiOpenDart);
+        return;
+      }
       const groups = data.hyundaiDirectory.map(({tier, companies}) => {
         const section = element("section", "scm-tier-group");
         const heading = element("h3", "", tier + "차 · " + tiers[tier - 1]);
@@ -125,6 +158,7 @@
       filter();
     })
     .catch(() => {
-      status.textContent = "회사 목록을 불러오지 못했습니다. 아래 납품 경로의 공시 근거를 확인할 수 있습니다.";
+      if (dartRows) document.getElementById("scm-dart-status").textContent = "OpenDART 확인 결과를 불러오지 못했습니다.";
+      else status.textContent = "회사 목록을 불러오지 못했습니다. 아래 납품 경로의 공시 근거를 확인할 수 있습니다.";
     });
 })();

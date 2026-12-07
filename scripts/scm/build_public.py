@@ -1,6 +1,7 @@
 """Build the published SCM pilot view from reviewed CSVs."""
 import csv
 import json
+import re
 import shutil
 from decimal import Decimal
 from pathlib import Path
@@ -131,7 +132,35 @@ def build():
         "relationships": relationships,
         "structure": industry_structure(sources),
         "hyundaiDirectory": hyundai_directory(companies, relationships, citations),
+        "hyundaiOpenDart": hyundai_open_dart(),
     }
+
+
+def hyundai_open_dart():
+    """Accept only 2025 observations with receipts from the public OpenDART snapshot."""
+    dart_viewer = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
+    records = []
+    seen = set()
+    for row in read("hyundai-dart-2025.csv"):
+        ticker = row["ticker"]
+        if not re.fullmatch(r"\d{6}", ticker) or ticker in seen or row["year"] != "2025":
+            raise ValueError(f"Invalid Hyundai OpenDART record: {ticker}")
+        seen.add(ticker)
+        filing = bool(row["annual_receipt"])
+        financial = row["cfs_status"] == "verified"
+        for verified, field, url in ((filing, "annual_receipt", "annual_url"), (financial, "cfs_receipt", "cfs_url")):
+            receipt = row[field]
+            if verified and (not re.fullmatch(r"\d{14}", receipt) or row[url] != dart_viewer + receipt):
+                raise ValueError(f"Invalid Hyundai OpenDART source: {ticker}")
+        revenue = int(row["cfs_revenue_krw"]) if financial else None
+        if financial and revenue <= 0:
+            raise ValueError(f"Invalid Hyundai OpenDART revenue: {ticker}")
+        records.append({
+            "name": row["company"], "ticker": ticker, "filingListed": filing,
+            "annualUrl": row["annual_url"] if filing else None,
+            "financialUrl": row["cfs_url"] if financial else None, "revenue": revenue,
+        })
+    return records
 
 
 def hyundai_directory(companies, relationships, citations):

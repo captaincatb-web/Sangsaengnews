@@ -49,3 +49,15 @@ python scripts/scm/hyundai/collect.py attribution --work ../hyundai-scm-run
 ```sh
 python -m unittest discover -s scripts/scm/hyundai -p 'test_*.py'
 ```
+
+## 현대자동차 공개 페이지용 OpenDART 확인 표
+
+**SCM OpenDART connection** 워크플로를 `snapshot=true`로 실행하면 현대자동차와 검토 표본의 OpenDART 고유번호, 2025 사업보고서 원문 접근 여부, 공시의 연결 매출 계정을 확인한다. 워크플로는 검토용 CSV만 내보낸다. API 키와 원문 ZIP, 키워드 검출 결과는 공개 사이트 산출물에 포함하지 않는다.
+
+동일한 검토 CSV를 로컬에서 생성하는 명령은 아래와 같다.
+
+```sh
+python scripts/scm/hyundai/api_snapshot.py --output ../hyundai-scm-run/hyundai-dart-2025.csv
+```
+
+검토를 마친 CSV를 `data/scm/hyundai-dart-2025.csv`로 반영하면 `python scripts/scm/build_public.py`가 현대자동차 거래 의존도 화면에서 읽는 자료를 생성한다. **연결 매출 계정의 범위와 현대자동차향 매출을 별도로 확인한다.** 접수번호나 원문이 확보됐다는 사실만으로 신규 공급 관계나 현대자동차향 의존도를 확정할 수 없다.

@@ -461,3 +461,7 @@ body.scm-page-shell main .scm-intro h1:first-of-type {
 @media (max-width: 770px) {
   .scm-executive-grid, .scm-tier-groups { grid-template-columns: minmax(0, 1fr); }
 }
+
+.scm-dart-table { margin-top: 12px; }
+.scm-dart-table a { color: var(--primary-text); text-decoration: underline; text-underline-offset: 3px; }
+.scm-dart-table th:last-child, .scm-dart-table td:last-child { text-align: center; }
