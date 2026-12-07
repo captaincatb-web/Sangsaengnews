@@ -432,3 +432,35 @@ test("SCM: 검증된 분자·분모, 미확보 데이터, 원문 링크를 공�
     }
   }
 });
+
+test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단계별 근거", async () => {
+  const { page, ctx, errs } = await open(390, "scm.html?oem=samsung-ds");
+  try {
+    const dsNav = page.getByRole("navigation", { name: "삼성전자 DS SCM 분석 메뉴" });
+    await dsNav.getByRole("link", { name: "공급망 구조" }).click();
+    await page.getByRole("heading", { name: "삼성전자 DS 공급망 구조", exact: true }).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("oem"), "samsung-ds");
+    await dsNav.getByRole("link", { name: "거래 의존도" }).click();
+    await page.getByRole("heading", { name: "삼성전자 DS 거래 의존도" }).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("oem"), "samsung-ds");
+    await dsNav.getByRole("link", { name: "개요" }).click();
+    await page.waitForURL("**/scm.html?oem=samsung-ds");
+    await page.getByRole("navigation", { name: "공급망 보기" }).getByRole("link", { name: "현대자동차" }).click();
+    await page.getByRole("navigation", { name: "현대자동차 SCM 분석 메뉴" }).getByRole("link", { name: "공급망 구조" }).click();
+    const search = page.getByRole("searchbox", { name: "회사 또는 경로 검색" });
+    await page.waitForFunction(() => !document.getElementById("scm-tier-search")?.disabled);
+    assert.equal(await page.locator(".scm-tier-group").count(), 3);
+    assert.ok(await page.locator(".scm-tier-company").count() >= 40);
+    await search.fill("004020");
+    const tier3 = page.getByRole("region", { name: "3차 · 2차사에 납품", exact: true });
+    await tier3.locator("summary").filter({ hasText: "현대제철" }).press("Enter");
+    assert.match(await tier3.innerText(), /현대제철 → 화신정공 → 화신 → 현대자동차/);
+    assert.ok((await tier3.locator(".scm-sources a").first().getAttribute("href")).startsWith("https://"));
+    await search.fill("없는 회사");
+    assert.equal(await page.locator(".scm-tier-company:visible").count(), 0);
+    assert.equal(await overflowInfo(page), "");
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});
