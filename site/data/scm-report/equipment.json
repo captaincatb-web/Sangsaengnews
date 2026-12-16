@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-16",
+  "sector": "equipment",
+  "label": "설비",
+  "scope": "증착·식각·세정·검사·계측 등 반도체 제조 장비",
+  "demand_driver": "신규 설비투자와 공정 전환",
+  "oem_basis": "제조사 = 삼성전자 + SK하이닉스 합산",
+  "structure": {
+    "concept": ["반도체 제조사", "1차 설비 제조사", "2차 설비 부품 제조사", "3차 정밀가공·기초 소재 공급사"],
+    "note": "개념 구조입니다. 실제 기업 간 거래는 '확인 거래' 표에서 따로 봅니다. 한 기업이 여러 단계에 있을 수 있어 거래 경로 단위로 관리합니다."
+  },
+  "kpis": [
+    {"id": "firms_5y", "label": "5개년 연속 데이터 보유 설비 업체", "unit": "개사"},
+    {"id": "direct_2025", "label": "2025년 제조사 직접 거래 확인", "unit": "개사"},
+    {"id": "direct_5y", "label": "5년 연속 제조사 직접 거래 확인", "unit": "개사"},
+    {"id": "share_mean", "label": "제조사 거래 비중 평균", "unit": "%"},
+    {"id": "share_median", "label": "제조사 거래 비중 중앙값", "unit": "%"},
+    {"id": "share_weighted", "label": "제조사 거래 비중 가중평균", "unit": "%"},
+    {"id": "sub_candidates", "label": "하위 공급사 후보", "unit": "개사"},
+    {"id": "sub_share", "label": "하위 공급사의 설비사 거래 비중", "unit": "%"},
+    {"id": "growth_21_25", "label": "2021→2025 매출 성장률", "unit": "%"},
+    {"id": "op_margin_2025", "label": "2025년 합산 영업이익률", "unit": "%"}
+  ],
+  "items": [
+    {"no": 1, "id": "tier_counts", "label": "단계별 협력사 수"},
+    {"no": 2, "id": "top_firms", "label": "주요 협력사 리스트"},
+    {"no": 3, "id": "direct_dependence", "label": "직상위 거래 의존도"},
+    {"no": 4, "id": "final_attribution", "label": "최종 제조사 귀속 매출 비중"},
+    {"no": 5, "id": "domestic_foreign", "label": "국내외 공급처 구성"},
+    {"no": 6, "id": "buyers_suppliers", "label": "주요 판매처 및 공급처"},
+    {"no": 7, "id": "sales_5y", "label": "5개년 매출액 추이"},
+    {"no": 8, "id": "margin_5y", "label": "5개년 영업이익률 추이"},
+    {"no": 9, "id": "oem_link", "label": "제조사 경영성과와 협력사 실적 연관성"},
+    {"no": 10, "id": "implications", "label": "업종별 상생협력 시사점"}
+  ],
+  "item_status": {
+    "tier_counts": "pending_approval", "top_firms": "pending_approval", "direct_dependence": "pending_approval",
+    "final_attribution": "planned", "domestic_foreign": "planned", "buyers_suppliers": "planned",
+    "sales_5y": "pending_approval", "margin_5y": "planned", "oem_link": "planned", "implications": "planned"
+  },
+  "sub_supplier_notes": [
+    "실제 납품 품목과 공급망 단계가 검증되지 않은 하위 공급사 후보입니다.",
+    "반도체 제조사에 직접 납품하면서 설비사에도 납품하는 혼합 거래 기업이 포함될 수 있습니다.",
+    "순수 2차 협력사로 확정하지 않습니다.",
+    "평균 거래 비중은 분석 대상 설비사에 대한 확인 거래 비중이며 설비 산업 전체의 2차사 평균이 아닙니다."
+  ],
+  "source_id": "SRC-INTERNAL-TRADE-5Y"
+}

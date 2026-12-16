@@ -1,0 +1,20 @@
+{
+  "updated": "2026-12-16",
+  "sources": [
+    {"id": "SRC-BOK-AI-2026", "title": "한국은행 경제연구원 「AI 확산과 글로벌 실물 공급망 변화: 우리나라의 위치와 경제적 영향」(2026년 11월 경제전망보고서 중장기 심층연구)", "publisher": "한국은행", "date": "2026-11-30", "url": "https://www.bok.or.kr/portal/bbs/B0000368/view.do?menuNo=201140&nttId=11067181", "basis": "AI 관련 수출(125개 품목) 100원당 · 2026년 추정 · 2024년 산업연관표", "used_for": "수출 100원당 직접·간접 부가가치, 반도체 국산 중간재 비중(54.5%→40.8%)", "status": "verified", "checked": "2026-12-16"},
+    {"id": "SRC-BOK-IO", "title": "한국은행 전국 산업연관표(2020년 기준년표 · 2024년 연장표)", "publisher": "한국은행", "date": null, "url": "https://ecos.bok.or.kr/", "basis": "산업분류 운송장비 · 컴퓨터·전자·광학기기, 중간투입 국산·수입 구성", "used_for": "중간재 국산·수입 비중", "status": "reported", "checked": null},
+    {"id": "SRC-ICN-AUTO-2025", "title": "인천연구원 2025년 자동차 산업 실태조사", "publisher": "인천연구원", "date": "2025", "url": null, "basis": "협력사 207개사 설문(1차 38 · 2차 106 · 3차 63) · 전체 거래처 유형", "used_for": "자동차 단계별 직상위 거래 비중", "status": "reported", "checked": null},
+    {"id": "SRC-INTERNAL-TRADE-2025", "title": "2025년 매출·매입처 거래 현황 자체 분석", "publisher": "내부 자료", "date": "2025", "url": null, "basis": "주요 5개 매출처 기준 · 표본 수는 공개 승인 후 표시", "used_for": "반도체 단계별 직상위 거래 비중", "status": "pending_approval", "checked": null},
+    {"id": "SRC-INTERNAL-TRADE-5Y", "title": "5개년 매출매입처 현황 · 자동차_반도체_5개년연속_협력사_업종분류 · 자동차_반도체_Top5_산업별_거래비중_2025 (Excel)", "publisher": "내부 자료", "date": "2021~2025", "url": null, "basis": "사업자번호 기준 거래 매칭 · 제조사 = 삼성전자 + SK하이닉스", "used_for": "설비 SCM 지표, 업체별 거래 비중, 매출 지수", "status": "provisional", "checked": null}
+  ],
+  "matching_rules": [
+    "기업 간 거래는 사업자번호로 매칭한다.",
+    "사업자번호가 없으면 업체명 정규화(법인 표기 제거, 공백·특수문자 정리) → 유사 업체명 후보 추출 → 수동 검증 후 확정한다.",
+    "한 기업이 여러 공급망 단계에 있으면 거래 경로 단위로 관리한다.",
+    "원본에 없는 수치를 만들지 않으며, 확인되지 않은 거래 비중을 '거래 없음'으로 해석하지 않는다."
+  ],
+  "security": [
+    "사업자번호, 비공개 기업별 거래금액, 거래처 정보, 사내 원천 Excel은 공개 저장소에 올리지 않는다.",
+    "내부 자료 기반 수치는 공개 승인 전까지 '공개 승인 대기'로 표시한다."
+  ]
+}
