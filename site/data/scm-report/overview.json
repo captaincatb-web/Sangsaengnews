@@ -1,0 +1,85 @@
+{
+  "updated": "2026-12-16",
+  "status_legend": {
+    "verified": "원문 대조 완료",
+    "reported": "출처 수치 · 원문 대조 대기",
+    "provisional": "잠정 · 원본 재계산 대기",
+    "pending_approval": "공개 승인 대기",
+    "planned": "분석 예정"
+  },
+  "conclusion": {
+    "headline": "반도체는 자동차보다 하위 협력사의 확인된 직상위 거래 비중이 낮고 수입 중간재 비중이 높다",
+    "body": "반도체 제조사의 경영성과가 국내 2·3차 협력사까지 확산되는 데 구조적 제약이 있을 가능성을 시사한다.",
+    "caveat": "실제 2·3차 협력사의 경영성과와 제조사 실적 간 연관성은 추가 검증이 필요하다."
+  },
+  "background": "반도체 산업의 협력사 거래구조와 경제적 파급효과를 자동차 산업과 비교해, 반도체 경영성과가 2·3차 협력사에 확산되는 데 구조적 제약이 있는지 검토한다.",
+  "dependence": {
+    "title": "국내 협력사 직상위 거래 비중",
+    "unit": "%",
+    "stages": [
+      {"id": "t1", "label": "1차사 → 제조사"},
+      {"id": "t2", "label": "2차사 → 1차사"},
+      {"id": "t3", "label": "3차사 → 2차사"}
+    ],
+    "automotive": {
+      "values": {"t1": 86.6, "t2": 93.9, "t3": 95.2},
+      "sample": {"total": 207, "t1": 38, "t2": 106, "t3": 63},
+      "base_year": 2025,
+      "method": "설문조사 · 전체 거래처 유형 기준",
+      "source_id": "SRC-ICN-AUTO-2025",
+      "status": "reported"
+    },
+    "semiconductor": {
+      "values": null,
+      "sample": null,
+      "base_year": 2025,
+      "method": "매출·매입처 거래 현황 자체 분석 · 주요 5개 매출처 기준 잠정",
+      "source_id": "SRC-INTERNAL-TRADE-2025",
+      "status": "pending_approval"
+    },
+    "notes": [
+      "자동차는 전체 거래처 유형에 대한 설문조사 기반이다.",
+      "반도체는 주요 5개 매출처 기반 잠정 분석이다.",
+      "두 산업의 조사 방식과 표본이 다르다.",
+      "직상위 거래 비중은 바로 위 단계 거래처에 대한 비중이며, 최종 제조사에 귀속되는 매출 비중과 다르다."
+    ]
+  },
+  "intermediate": {
+    "title": "중간재 투입의 국산·수입 구성",
+    "unit": "%",
+    "years": [2020, 2024],
+    "rows": [
+      {"industry": "automotive", "label": "자동차", "classification": "운송장비", "domestic": {"2020": 84.7, "2024": 84.1}, "imported": {"2020": 15.3, "2024": 15.9}, "status": "reported"},
+      {"industry": "semiconductor", "label": "반도체", "classification": "컴퓨터·전자·광학기기", "domestic": {"2020": 54.5, "2024": 40.8}, "imported": {"2020": 45.5, "2024": 59.2}, "status": "verified", "status_note": "54.5%→40.8%는 한국은행 「AI 확산과 글로벌 실물 공급망 변화」(2026.11.30)의 '반도체 산업 중간재 투입액 중 국산 비중'과 일치. 요청 분류(컴퓨터·전자·광학기기)와 보고서 분류(반도체 산업)의 대응은 산업연관표 원표로 확인 필요"}
+    ],
+    "derived": [
+      {"label": "반도체 국산 중간재 비중 변화(2020→2024)", "value": -13.7, "unit": "%p", "formula": "40.8 − 54.5"},
+      {"label": "반도체 수입 중간재 비중 변화(2020→2024)", "value": 13.7, "unit": "%p", "formula": "59.2 − 45.5"},
+      {"label": "자동차 수입 중간재 비중 변화(2020→2024)", "value": 0.6, "unit": "%p", "formula": "15.9 − 15.3"},
+      {"label": "2024년 수입 중간재 비중 산업 간 차이", "value": 43.3, "unit": "%p", "formula": "59.2 − 15.9"}
+    ],
+    "source_id": "SRC-BOK-IO",
+    "notes": ["산업연관표 산업분류(운송장비, 컴퓨터·전자·광학기기)를 쓴 비교 지표로, 순수 자동차·반도체만의 수치가 아니다."]
+  },
+  "value_added": {
+    "title": "수출 100원당 국내 부가가치 유발액",
+    "unit": "원",
+    "basis": "수출 100원당 · 2026년 추정치 · 2024년 산업연관표 적용",
+    "rows": [
+      {"industry": "semiconductor", "label": "AI 관련 수출(반도체 중심)", "direct": 46.4, "indirect": 18.2, "total": 64.5, "status": "verified", "status_note": "보고서 본문 수치. 직접·간접 합은 반올림으로 64.6"},
+      {"industry": "automotive", "label": "자동차", "direct": 21.2, "indirect": 44.7, "total": 65.9, "status": "reported", "status_note": "보고서 그림 4.3 값(2차 보도 대조). 직접 21.2원은 합계 65.9 − 간접 44.7로 계산"}
+    ],
+    "comparison": [
+      {"label": "5대 주요 수출산업 평균 간접 유발액", "value": 34.0, "unit": "원", "status": "verified"},
+      {"label": "5대 주요 수출산업 평균 전체 유발액", "value": 58.9, "unit": "원", "status": "verified"}
+    ],
+    "derived": [
+      {"label": "간접 부가가치 유발효과(자동차 대비)", "value": 40.7, "unit": "%", "formula": "18.2 ÷ 44.7 × 100"}
+    ],
+    "source_id": "SRC-BOK-AI-2026",
+    "notes": [
+      "한국은행 원문은 'AI 관련 수출'(125개 품목) 지표다. 반도체가 직접 유발액의 약 85%, 직·간접 합계의 약 65%를 차지하지만 순수 반도체 산업 지표는 아니다.",
+      "간접 효과만 자동차 대비 40.7% 수준이다. 전체 부가가치 유발효과(64.5원 대 65.9원)는 비슷하다."
+    ]
+  }
+}

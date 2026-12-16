@@ -1,0 +1,134 @@
+{
+ "updated": "2026-12-16",
+ "sector": "materials",
+ "label": "원자재·소재",
+ "scope": "웨이퍼·PR·특수가스·케미컬 등",
+ "demand_driver": "반도체 생산량과 공정별 소재 투입량",
+ "oem_basis": "제조사 = 삼성전자 + SK하이닉스 합산",
+ "structure": {
+  "concept": [
+   "반도체 제조사",
+   "1차 원자재·소재 공급사",
+   "2차 원료·가공 공급사",
+   "3차 기초 원료 공급사"
+  ],
+  "note": "개념 구조입니다. 정량 분석 전이라 확인 거래는 아직 없습니다."
+ },
+ "kpis": [
+  {
+   "id": "firms_5y",
+   "label": "5개년 연속 데이터 보유 설비 업체",
+   "unit": "개사"
+  },
+  {
+   "id": "direct_2025",
+   "label": "2025년 제조사 직접 거래 확인",
+   "unit": "개사"
+  },
+  {
+   "id": "direct_5y",
+   "label": "5년 연속 제조사 직접 거래 확인",
+   "unit": "개사"
+  },
+  {
+   "id": "share_mean",
+   "label": "제조사 거래 비중 평균",
+   "unit": "%"
+  },
+  {
+   "id": "share_median",
+   "label": "제조사 거래 비중 중앙값",
+   "unit": "%"
+  },
+  {
+   "id": "share_weighted",
+   "label": "제조사 거래 비중 가중평균",
+   "unit": "%"
+  },
+  {
+   "id": "sub_candidates",
+   "label": "하위 공급사 후보",
+   "unit": "개사"
+  },
+  {
+   "id": "sub_share",
+   "label": "하위 공급사의 설비사 거래 비중",
+   "unit": "%"
+  },
+  {
+   "id": "growth_21_25",
+   "label": "2021→2025 매출 성장률",
+   "unit": "%"
+  },
+  {
+   "id": "op_margin_2025",
+   "label": "2025년 합산 영업이익률",
+   "unit": "%"
+  }
+ ],
+ "items": [
+  {
+   "no": 1,
+   "id": "tier_counts",
+   "label": "단계별 협력사 수"
+  },
+  {
+   "no": 2,
+   "id": "top_firms",
+   "label": "주요 협력사 리스트"
+  },
+  {
+   "no": 3,
+   "id": "direct_dependence",
+   "label": "직상위 거래 의존도"
+  },
+  {
+   "no": 4,
+   "id": "final_attribution",
+   "label": "최종 제조사 귀속 매출 비중"
+  },
+  {
+   "no": 5,
+   "id": "domestic_foreign",
+   "label": "국내외 공급처 구성"
+  },
+  {
+   "no": 6,
+   "id": "buyers_suppliers",
+   "label": "주요 판매처 및 공급처"
+  },
+  {
+   "no": 7,
+   "id": "sales_5y",
+   "label": "5개년 매출액 추이"
+  },
+  {
+   "no": 8,
+   "id": "margin_5y",
+   "label": "5개년 영업이익률 추이"
+  },
+  {
+   "no": 9,
+   "id": "oem_link",
+   "label": "제조사 경영성과와 협력사 실적 연관성"
+  },
+  {
+   "no": 10,
+   "id": "implications",
+   "label": "업종별 상생협력 시사점"
+  }
+ ],
+ "item_status": {
+  "tier_counts": "planned",
+  "top_firms": "planned",
+  "direct_dependence": "planned",
+  "final_attribution": "planned",
+  "domestic_foreign": "planned",
+  "buyers_suppliers": "planned",
+  "sales_5y": "planned",
+  "margin_5y": "planned",
+  "oem_link": "planned",
+  "implications": "planned"
+ },
+ "source_id": "SRC-INTERNAL-TRADE-5Y"
+}
