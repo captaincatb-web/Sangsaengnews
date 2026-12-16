@@ -1,6 +1,8 @@
 // 첫 화면: 지정 기업의 매출·이익·주가를 한 표로 보여 준다. 검색·그룹·상장 여부로 거르고, 열 머리글로 정렬한다.
 (() => {
-  const groups = window.COMPANY_GROUPS || [];
+  // 그룹은 번호 순(1→7)으로, '추가 기업'은 맨 아래에 둔다
+  const gNum = (g) => { const m = /^(\d+)그룹/.exec(g.label); return m ? +m[1] : Infinity; };
+  const groups = (window.COMPANY_GROUPS || []).slice().sort((a, b) => gNum(a) - gNum(b));
   const profiles = window.COMPANY_PROFILES || {};
   const updated = window.COMPANY_PROFILES_UPDATED || "";
   const $ = (id) => document.getElementById(id);
@@ -124,19 +126,28 @@
     $("result-count").textContent = `${visible.length}곳 표시`;
 
     // 그룹 탭의 숫자는 검색어·상장 필터를 반영한다
-    $("group-filter").querySelectorAll("button").forEach((b) => {
+    groupButtons().forEach((b) => {
       const n = companies.filter((c) => matchesText(c) && (b.dataset.group === "all" || c.groupId === b.dataset.group)).length;
       b.querySelector(".count").textContent = n;
     });
   }
 
   // ---------- 그룹 탭 ----------
-  $("group-filter").innerHTML = tabs.map((t) => `<button type="button" role="radio" data-group="${t.id}" `
-    + `aria-checked="${t.id === "all"}" tabindex="${t.id === "all" ? 0 : -1}">${esc(t.label)}<span class="count"></span></button>`).join("");
+  const tabHtml = (t) => `<button type="button" role="radio" data-group="${t.id}" `
+    + `aria-checked="${t.id === "all"}" tabindex="${t.id === "all" ? 0 : -1}">${esc(t.label)}<span class="count"></span></button>`;
+  const extraBox = $("group-filter-extra");
+  const isExtra = (t) => extraBox && !/^\d+그룹|^전체$/.test(t.label);
+  $("group-filter").innerHTML = tabs.filter((t) => !isExtra(t)).map(tabHtml).join("");
+  if (extraBox) {
+    extraBox.innerHTML = tabs.filter(isExtra).map(tabHtml).join("");
+    extraBox.hidden = !extraBox.innerHTML;
+  }
+  const groupBoxes = [$("group-filter"), extraBox].filter(Boolean);
+  const groupButtons = () => groupBoxes.flatMap((box) => [...box.querySelectorAll("button")]);
 
   function setGroup(id) {
     state.group = id;
-    $("group-filter").querySelectorAll("button").forEach((b) => {
+    groupButtons().forEach((b) => {
       const on = b.dataset.group === id;
       b.setAttribute("aria-checked", on);
       b.tabIndex = on ? 0 : -1;
@@ -144,19 +155,19 @@
     render();
   }
 
-  $("group-filter").addEventListener("click", (e) => {
+  groupBoxes.forEach((box) => box.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-group]");
     if (b) setGroup(b.dataset.group);
-  });
-  $("group-filter").addEventListener("keydown", (e) => {
+  }));
+  groupBoxes.forEach((box) => box.addEventListener("keydown", (e) => {
     const fwd = e.key === "ArrowRight" || e.key === "ArrowDown", back = e.key === "ArrowLeft" || e.key === "ArrowUp";
     if (!fwd && !back) return;
     e.preventDefault();
     const i = tabs.findIndex((t) => t.id === state.group);
     const next = tabs[(i + (fwd ? 1 : -1) + tabs.length) % tabs.length];
     setGroup(next.id);
-    $("group-filter").querySelector(`[data-group="${next.id}"]`).focus();
-  });
+    groupButtons().find((b) => b.dataset.group === next.id).focus();
+  }));
 
   // ---------- 정렬 ----------
   table.querySelector("thead").addEventListener("click", (e) => {
