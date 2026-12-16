@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, Cpu, FlaskConical, Building2, Share2, Globe2, Atom, ShieldAlert, Database, Search, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LayoutDashboard, Cpu, FlaskConical, Building2, Share2, Globe2, Atom, ShieldAlert, Database, Search, PanelLeftClose, PanelLeftOpen, Home } from "lucide-react";
 import { useAtlas } from "../hooks/useAtlas";
 
 const MENU = [
@@ -32,6 +32,11 @@ export function AppLayout() {
           <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-blue-600 font-black text-white">S</div>
           {!collapsed && <div><div className="text-sm font-extrabold tracking-wide text-white">SEMI ATLAS</div><div className="text-[10px] text-slate-400">Semiconductor Supply Chain Intelligence</div></div>}
         </div>
+        {/* 상위 사이트(소부장 분석)로 돌아가기: SEMI ATLAS 는 사이트 안의 한 메뉴다 */}
+        <a href="../" title="소부장 분석 홈으로" className="mx-2 mb-2 flex items-center gap-3 rounded-md border border-navy-700 px-3 py-2 text-[13px] text-slate-200 no-underline hover:bg-navy-700 hover:text-white hover:no-underline">
+          <Home size={17} className="shrink-0" />
+          {!collapsed && <span className="truncate">소부장 분석 홈으로</span>}
+        </a>
         <nav aria-label="주 메뉴" className="flex-1 overflow-y-auto px-2">
           {MENU.map(([to, no, label, Icon]) => (
             <NavLink key={to} to={to} end={to === "/"} title={label}
@@ -56,6 +61,7 @@ export function AppLayout() {
             <input className="input w-full max-w-xl" value={q} onChange={(e) => setQ(e.target.value)} placeholder="기업·설비·부품·소재·원자재 검색 (예: ESC, 정전척, Lam Research, NF3)" aria-label="통합 검색" />
           </form>
           <span className="hidden rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-900 lg:inline">내부 검토용 · 외부 배포 전</span>
+          <a href="../" className="btn shrink-0 no-underline hover:no-underline" aria-label="소부장 분석 홈으로"><Home size={15} className="mr-1 inline" /><span className="hidden sm:inline">홈으로</span></a>
         </header>
         <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-5 md:px-6">
           <Outlet />
