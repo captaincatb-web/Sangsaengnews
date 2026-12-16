@@ -1,0 +1,34 @@
+name: Life stats data
+on:
+  push:
+    branches: ["claude/kosis-*"]
+    paths: ["scripts/kosis/collect_life.py", "scripts/public_api/**", ".github/workflows/life-data.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 1 3 * *"   # 매월 3일 10:17 KST (연간 통계라 월 1회면 충분)
+permissions:
+  contents: write
+concurrency:
+  group: life-data-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect KOSIS life statistics
+        run: python3 scripts/kosis/collect_life.py
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+      - name: Build life analysis
+        if: always()
+        run: if [ -f scripts/kosis/build_life.py ]; then python3 scripts/kosis/build_life.py; fi
+      - name: Commit data
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/life data/life-raw || true
+          git diff --cached --quiet && exit 0
+          git commit -m "생활 통계 데이터 갱신"
+          git push origin HEAD:${GITHUB_REF_NAME}

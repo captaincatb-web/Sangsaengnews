@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 import os
 import urllib.error
 import urllib.parse
@@ -12,13 +13,21 @@ from .free_guard import Guard
 NAVER_BASE = "https://naverapihub.apigw.ntruss.com"
 
 
-def _send(guard: Guard, req: urllib.request.Request, timeout: int = 30):
-    guard.before(req.full_url)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            status, body = r.status, r.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as e:
-        status, body = e.code, e.read().decode("utf-8", "replace")
+def _send(guard: Guard, req: urllib.request.Request, timeout: int = 60, retries: int = 2):
+    """시간초과·연결 오류만 짧게 재시도(호출 수는 가드에 계속 합산). 한도 응답은 재시도하지 않는다."""
+    for attempt in range(retries + 1):
+        guard.before(req.full_url)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                status, body = r.status, r.read().decode("utf-8", "replace")
+            break
+        except urllib.error.HTTPError as e:
+            status, body = e.code, e.read().decode("utf-8", "replace")
+            break
+        except (urllib.error.URLError, TimeoutError) as e:
+            if attempt == retries:
+                raise RuntimeError(f"{guard.api.name}: 연결 실패 {type(e).__name__}") from None
+            time.sleep(5 * (attempt + 1))
     guard.after(status, body)
     if status >= 400:
         raise RuntimeError(f"{guard.api.name}: HTTP {status}")
