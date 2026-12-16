@@ -80,3 +80,28 @@ class NaverHub:
         req = urllib.request.Request(f"{NAVER_BASE}/search-trend/v1/search", data=body, method="POST",
                                      headers={**self._headers(), "Content-Type": "application/json"})
         return _send(self.trend_guard, req)
+
+
+class DataGoKr:
+    """공공데이터포털(apis.data.go.kr). 키는 DATA_GO_KR_KEY(일반 인증키 Decoding)."""
+    BASE = "https://apis.data.go.kr"
+
+    def __init__(self):
+        self.key = os.environ.get("DATA_GO_KR_KEY", "").strip()
+        self.guards: dict[str, Guard] = {}
+
+    def raw(self, guard_key: str, path: str, **params) -> str:
+        if not self.key:
+            raise RuntimeError("DATA_GO_KR_KEY 없음")
+        g = self.guards.setdefault(guard_key, Guard(guard_key))
+        url = f"{self.BASE}{path}?" + urllib.parse.urlencode({"serviceKey": self.key, **params})
+        g.before(url)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url), timeout=60) as r:
+                status, body = r.status, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            status, body = e.code, e.read().decode("utf-8", "replace")
+        g.after(status, body)
+        if status >= 400:
+            raise RuntimeError(f"{g.api.name}: HTTP {status}")
+        return body

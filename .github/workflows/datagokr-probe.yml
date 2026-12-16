@@ -1,0 +1,14 @@
+name: DATA.GO.KR probe
+on:
+  push:
+    branches: ["claude/datagokr-probe"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/public_api/datagokr_probe.py
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}

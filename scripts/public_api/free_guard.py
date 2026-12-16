@@ -28,6 +28,8 @@ class FreeApi:
     min_interval: float        # 호출 간 최소 간격(초)
     note: str = ""
     pool: str = ""             # 같은 무료 한도를 함께 쓰는 묶음 이름
+    free_daily: int | None = None   # 일일 무료 트래픽(공공데이터포털 개발계정 등)
+    runs_per_day: int = MAX_RUNS_PER_DAY
 
 
 ALLOWED: dict[str, FreeApi] = {
@@ -49,7 +51,21 @@ ALLOWED: dict[str, FreeApi] = {
                            ("/search-trend/v1/search",), 50_000, 100, 0.2, "월 50,000건"),
 }
 
-QUOTA_WORDS = ("quota", "limit exceeded", "rate limit", "사용한도", "한도를 초과", "billing", "payment")
+# 공공데이터포털: 개발계정 일일 트래픽(보수적으로 1,000건 가정)의 절반까지만, 하루 1회 실행
+DATA_GO_KR = "apis.data.go.kr"
+ALLOWED.update({
+    "molit_apt_trade": FreeApi("국토부 아파트 매매 실거래가", DATA_GO_KR,
+                               ("/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade",), None, 450, 0.2,
+                               "개발계정 일일 트래픽", "", 1000, 1),
+    "fsc_fin": FreeApi("금융위원회 기업 재무정보", DATA_GO_KR,
+                       ("/1160100/service/GetFinaStatInfoService_V2/getSummFinaStat_V2",
+                        "/1160100/service/GetFinaStatInfoService_V2/getBs_V2",
+                        "/1160100/service/GetFinaStatInfoService_V2/getIncoStat_V2"), None, 450, 0.2,
+                       "개발계정 일일 트래픽", "", 1000, 1),
+})
+
+QUOTA_WORDS = ("quota", "limit exceeded", "rate limit", "사용한도", "한도를 초과", "billing", "payment",
+               "limited_number_of_service_requests", "트래픽 초과", "service_key_is_not_registered")
 
 
 class BudgetExceeded(RuntimeError):
@@ -66,6 +82,9 @@ def monthly_worst_case(api: FreeApi) -> int:
 
 def check_config() -> None:
     """무료 한도 대비 최악의 월 사용량이 안전 비율을 넘으면 실패."""
+    for key, api in ALLOWED.items():
+        if api.free_daily and api.per_run * api.runs_per_day > api.free_daily * 0.5:
+            raise BudgetExceeded(f"{key}: 하루 최대 {api.per_run * api.runs_per_day}건 > 일일 무료 {api.free_daily}의 50%")
     pools: dict[str, list[FreeApi]] = {}
     for key, api in ALLOWED.items():
         if api.free_monthly is not None:
