@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAtlas } from "../hooks/useAtlas";
 import { Card, EntityLink, PageHead, SourceRef, StatusBadge, fmt, Planned } from "../components/ui";
@@ -11,6 +11,11 @@ export default function CompanyDetail() {
   const { id = "" } = useParams();
   const a = useAtlas();
   const c = a.db.companies.find((x) => x.id === id);
+  // 소부장 분석 사이트의 기업 프로필(../data/companies.js)에 있는 DART 고유번호만 프로필로 잇는다
+  const [profileCodes, setProfileCodes] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    fetch("../data/companies.js").then((r) => (r.ok ? r.text() : "")).then((t) => setProfileCodes(new Set([...t.matchAll(/\[\s*"[^"]+",\s*"(\d{8})"/g)].map((m) => m[1])))).catch(() => {});
+  }, []);
   const rels = useMemo(() => (a.out.get(id) ?? []).filter((r) => r.type !== "COMPANY_OPERATES_FACILITY"), [a, id]);
   const customers = useMemo(() => (a.inc.get(id) ?? []).filter((r) => r.type === "COMPANY_SUPPLIES_TO_COMPANY"), [a, id]);
   const models = useMemo(() => a.db.equipment_models.filter((m) => m.company_id === id), [a, id]);
@@ -33,7 +38,7 @@ export default function CompanyDetail() {
   const field = (l: string, v: React.ReactNode) => <div className="flex gap-2 border-b border-slate-100 py-1.5 text-sm"><dt className="w-28 shrink-0 muted">{l}</dt><dd>{v ?? <span className="muted">미확인</span>}</dd></div>;
   return (
     <div>
-      <PageHead no="04 COMPANY DETAIL" title={companyName(c)} right={<Link className="btn" to="/companies">← 기업 목록</Link>} />
+      <PageHead no="04 COMPANY DETAIL" title={companyName(c)} right={<div className="flex flex-wrap gap-2">{c.dart_corp && profileCodes.has(c.dart_corp) && <a className="btn no-underline hover:no-underline" href={`../profile.html#${c.dart_corp}`}>기업 프로필 보기 →</a>}<Link className="btn" to="/companies">← 기업 목록</Link></div>} />
       <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
         <Card title="기업 정보">
           <CompanyHeader id={id} />
