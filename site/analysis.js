@@ -40,7 +40,7 @@
     const row = (k) => (fin && fin.rows[k]) || [];
     const [kind, sub] = segs[code] || [NA, NA];
     const at = attrs[code] || {};
-    const loc = sitesOf(name, p.adres);
+    const loc = sitesOf(name, (p.hq_doc && p.hq_doc.address) || p.adres);  // 원문 본사가 기업개황 주소와 다르면 원문 기준
     return {
       name, code, listed: !!stock, kind, sub,
       size: at.size || NA, trade: at.trade || NA, semi: at.semiShare ?? null,

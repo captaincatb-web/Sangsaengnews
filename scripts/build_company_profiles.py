@@ -28,7 +28,7 @@ from pathlib import Path
 import requests
 
 from company_highlights import collect_highlights
-from dart_documents import audit_overview, business_overview, merge_sites, shorten_address
+from dart_documents import _site_key, audit_overview, business_overview, merge_sites, shorten_address
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 COMPANIES_PATH = ROOT_DIR / "site" / "data" / "companies.js"
@@ -771,7 +771,14 @@ def build_profile(api_key: str, corp_code: str, names: list = ()) -> dict | None
     p["history"] = overview.get("history", [])
     if overview.get("shareholders") and not p.get("shareholders"):  # 비상장사: 감사보고서 주주 현황
         p["shareholders"] = {"top": overview["shareholders"], "total": None, "source": "감사보고서"}
-    home = [(shorten_address(p["adres"]), "본사")] if p["adres"] else []
+    # 원문(감사보고서 주석·사업보고서)이 적은 본사가 DART 기업개황 주소(등기상 본점)와 다른 시·군·구면 원문을 본사로 쓴다.
+    # 기업개황 주소는 지우지 않고 'DART 등록 주소'로 함께 남긴다.
+    hq = overview.get("hq") or ""
+    p.pop("hq_doc", None)
+    if hq and (not p["adres"] or _site_key(shorten_address(hq)) != _site_key(shorten_address(p["adres"]))):
+        p["hq_doc"] = {"address": hq, "source": "감사보고서 주석" if p.get("fin_source") == "audit" else "사업보고서"}
+        print(f"[hq] {corp_code} {p.get('corp_name', '')}: 원문 본사 '{hq}' ≠ 기업개황 '{p['adres']}'")
+    home = [(shorten_address(p["hq_doc"]["address"] if p.get("hq_doc") else p["adres"]), "본사")] if (p.get("hq_doc") or p["adres"]) else []
     p["sites"] = merge_sites(home + overview.get("sites", []))
     p["standard"] = overview.get("standard") or ("K-IFRS" if p.get("fin_source") == "annual" else "")
 
