@@ -108,7 +108,7 @@
     for (const group of window.COMPANY_GROUPS || []) for (const [name, corp, ticker] of group.companies) {
       const item = company(name, "KR");
       const profile = profiles[corp];
-      Object.assign(item, {profile: corp, ticker, group: group.label, address: profile?.adres});
+      Object.assign(item, {profile: corp, ticker, group: group.label, address: profile?.hq_doc?.address || profile?.adres});
       for (const alias of [profile?.corp_name, profile?.corp_name_eng, profile?.stock_name]) if (alias) item.names.add(alias);
       byCorp.set(corp, item);
     }

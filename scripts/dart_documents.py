@@ -300,6 +300,27 @@ def sentence_sites(text: str, own_only: bool = False) -> list:
     return pairs
 
 
+# 원문에서 회사 자신의 본사 주소를 적은 문장: '지배기업의 본사는 경기도 평택시 산단로 63-16 송탄산업단지내에 입주해 있고'
+_HQ_SUBJECT = re.compile(r"(?:당사|회사|지배기업|지배회사)(?:의)?\s*(?:본사|본점)(?:\s*(?:및|와|과)\s*공장)?(?:\s*소재지)?\s*(?:은|는|이|가)?\s*")
+_HQ_TAIL = re.compile(r"\s*(?:내)?\s*(?:에|으로|로)\s*(?:입주|위치|소재|두고|있)|,|\(|이며|이고|입니다")
+
+
+def document_hq(text: str) -> str:
+    """원문 문장에서 회사 자신의 본사(본점) 주소 전체를 읽는다. 없거나 애매하면 ''(추정하지 않는다).
+    DART 기업개황 주소(등기상 본점)와 원문 본사가 다를 때 원문을 쓰기 위한 것이다."""
+    text = strip_tags(text) if "<" in (text or "") else re.sub(r"\s+", " ", text or "")
+    for m in _HQ_SUBJECT.finditer(text):
+        rest = text[m.end(): m.end() + 80]
+        a = ADDRESS_RE.match(rest)
+        if not a:
+            continue
+        tail = _HQ_TAIL.search(rest, a.end())
+        addr = rest[: tail.start() if tail else a.end()].strip(" ,.")
+        if 6 <= len(addr) <= 60:
+            return addr
+    return ""
+
+
 def detect_standard(doc: str) -> str:
     k_gaap, k_ifrs = doc.count("일반기업회계기준"), doc.count("한국채택국제회계기준")
     if not (k_gaap or k_ifrs):
@@ -309,7 +330,8 @@ def detect_standard(doc: str) -> str:
 
 def business_overview(doc: str) -> dict:
     """사업보고서 원문에서 주요 연혁, 사업장 (위치, 역할) 쌍, 회계기준을 읽는다."""
-    return {"history": parse_history(doc), "sites": parse_sites(doc), "standard": detect_standard(doc)}
+    head = _between(doc, r"회사의\s*개요", r"사업의\s*내용") or doc[:300_000]
+    return {"history": parse_history(doc), "sites": parse_sites(doc), "standard": detect_standard(doc), "hq": document_hq(head)}
 
 
 # ---------- 감사보고서 주석 '회사의 개요' ----------
@@ -345,6 +367,7 @@ def audit_overview(doc: str) -> dict:
                 and not re.search(r"회계|기준서|재무제표|공시|주석|자본금|주주|증자|주식(?!\s*회사)", s)):
             out["history"].append(_history_sentence(s))
         out["sites"] += sentence_sites(s)
+    out["hq"] = document_hq(chunk)
     out["history"] = out["history"][:3]
     out["shareholders"] = audit_shareholders(doc)
     return out

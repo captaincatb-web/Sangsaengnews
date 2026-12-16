@@ -279,10 +279,14 @@
   const hasPlant = roleSet.has("제조") || roleSet.has("사업장");
   if (!hasPlant) missing.add("제조거점");
   const siteLabel = hasPlant ? "본사 및 제조거점" : [...roleSet].some((x) => x !== "본사") ? "본사 및 사업장" : "본사";
-  const address = p.adres ? esc(p.adres.replace(/\s*-\s*$/, "")) : "";
+  const dartAddress = p.adres ? esc(p.adres.replace(/\s*-\s*$/, "")) : "";
+  // 원문(감사보고서 주석·사업보고서)의 본사가 DART 기업개황 주소와 다르면 원문을 본사로 보여 주고 기업개황 주소는 따로 적는다
+  const docHq = p.hq_doc && p.hq_doc.address ? p.hq_doc : null;
+  const address = docHq ? `${esc(docHq.address)} (${esc(docHq.source)} 기준)` : dartAddress;
+  const addressNotes = [address ? `* 본사 주소: ${address}` : "", docHq && dartAddress ? `* DART 기업개황 등록 주소: ${dartAddress}` : ""].filter(Boolean);
   const siteItem = sites.length
-    ? line(siteLabel, sites.map((x) => `${esc(x.location)}(${x.roles.map(esc).join(", ")})`).join(", "), [address ? `* 본사 주소: ${address}` : ""])
-    : line("본사", address);
+    ? line(siteLabel, sites.map((x) => `${esc(x.location)}(${x.roles.map(esc).join(", ")})`).join(", "), addressNotes)
+    : line("본사", address, addressNotes.slice(1));
 
   // ---------- 주요 특징 ----------
   const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? esc(u) : "");
