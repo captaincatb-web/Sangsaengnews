@@ -86,7 +86,9 @@ def main() -> int:
     old_rows = old.get("rows", {})
     corps = load_corps(key)
     found, missing, ambiguous, _ = bf.resolve([[n, n] for n in names], corps)
-    for n, code in CORP.items():
+    # 프로필 기업(companies.js)에서 온 명단 행은 DART 고유번호(cc)가 이미 확인돼 있다
+    cc = {e["n"]: e["cc"] for g in roster["groups"] for it in g["items"] for e in it.get("dom", []) if e.get("cc")}
+    for n, code in {**cc, **CORP}.items():
         if n in names:
             found[code] = (n, n)
             missing = [m for m in missing if m != n]

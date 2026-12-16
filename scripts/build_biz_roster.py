@@ -39,6 +39,25 @@ COUNTRY = {
 }
 
 
+# 프로필 기업(site/data/companies.js) 전체를 명단 뒤에 붙인다. 지정 명단(TSV)에 이미 있는 곳은 건너뛴다.
+# 4~6그룹은 구분1(설비·부품·원자재)로, 나머지 그룹은 '기타'로 둔다. 고객사(삼성전자·SK하이닉스)는 비교 대상이 아니라 넣지 않는다
+PROFILE_G1 = {"g4": "설비", "g5": "부품", "g6": "원자재"}
+PROFILE_SKIP = {"00126380", "00164779"}  # 삼성전자, SK하이닉스
+
+
+def profile_companies() -> list:
+    """companies.js → [(그룹id, 그룹 이름, 표시명, 고유번호, DART 법인명 또는 '')]"""
+    text = (DATA / "companies.js").read_text(encoding="utf-8")
+    out = []
+    for m in re.finditer(r'id:\s*"([^"]+)",\s*label:\s*"([^"]+)"(.*?)\]\s*,?\s*\}', text, re.S):
+        gid, label, body = m.groups()
+        for row in re.finditer(r'\[\s*"([^"]+)",\s*"(\d{8})",\s*"([^"]*)"(?:,\s*"([^"]*)")?\s*\]', body):
+            n, code, _stock, note = row.groups()
+            dn = note[len("DART 법인명 "):].split()[0] if note and note.startswith("DART 법인명 ") else ""
+            out.append((gid, label, n, code, dn))
+    return out
+
+
 def key(s: str) -> str:
     return re.sub(r"[\s()㈜,.]|주식회사|유한회사", "", (s or "").lower())
 
@@ -90,6 +109,18 @@ def main() -> int:
                 missing.append(f"{side}:{n}")
             it[side].append(e)
 
+    seen = {key(x) for g in groups for it in g["items"] for e in it["dom"] for x in (e["n"], e.get("f"), e.get("m")) if x}
+    added = 0
+    for gid, label, n, code, dn in profile_companies():
+        if code in PROFILE_SKIP or key(n) in seen or (dn and key(dn) in seen):
+            continue
+        seen.add(key(n))
+        g1 = PROFILE_G1.get(gid, "기타")
+        it = item(g1, "프로필 기업" if gid in PROFILE_G1 else label)
+        # 실적: 지정 명단과 같은 자료(성장 분석·본사 공시 수집)에 같은 이름이 있으면 그 값, 없으면 배포 때 만드는 프로필 실적(biz-profile-fin.json)
+        it["dom"].append({"n": n, "s": label if gid in PROFILE_G1 else "프로필 기업", "f": dn or n, "m": n, "cc": code, "ct": "한국", "pf": 1})
+        added += 1
+
     dom = sum(len(it["dom"]) for g in groups for it in g["items"])
     glo = sum(len(it["glo"]) for g in groups for it in g["items"])
     subs = {(g["g"], it["i"], e["s"]) for g in groups for it in g["items"] for side in ("dom", "glo") for e in it[side]}
@@ -97,15 +128,15 @@ def main() -> int:
         "version": 1,
         "levels": ["구분1", "구분2", "구분3"],
         "basis": [
-            "당사 거래업체 중 지정 명단(국내 %d개사 · 글로벌 %d개사)" % (dom, glo),
-            "구분1(설비·부품·원자재) › 구분2(%d개) › 구분3(%d개)" % (len({(g['g'], it['i']) for g in groups for it in g['items']}), len(subs)),
+            "당사 거래업체 중 지정 명단과 기업 프로필 전체(국내 %d개사 · 글로벌 %d개사)" % (dom, glo),
+            "구분1(설비·부품·원자재·기타) › 구분2(%d개) › 구분3(%d개)" % (len({(g['g'], it['i']) for g in groups for it in g['items']}), len(subs)),
             "국내업체 / 글로벌업체(본사 소재지 기준) 구분",
         ],
         "basis_note": "글로벌 업체는 본사 실적으로 보여 줍니다(한국 법인·지점·현지 법인의 자체 실적이 아님).",
         "groups": groups,
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"저장 {OUT.relative_to(ROOT)} · 국내 {dom} · 글로벌 {glo} · 구분3 {len(subs)} · 재무 미연결 {len(missing)}: {missing}")
+    print(f"저장 {OUT.relative_to(ROOT)} · 프로필 추가 {added} · 국내 {dom} · 글로벌 {glo} · 구분3 {len(subs)} · 재무 미연결 {len(missing)}: {missing}")
     return 0
 
 

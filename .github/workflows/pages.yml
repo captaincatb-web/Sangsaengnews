@@ -14,6 +14,7 @@ on:
       - "scripts/fill_listed_profiles.py"
       - "scripts/data/listed-profile-overviews.json"
       - "scripts/build_financials.py"
+      - "scripts/build_biz_profile_fin.py"
       - "scripts/build_workforce.py"
       - "scripts/dart_documents.py"
       - "scripts/build_peers.py"
@@ -370,6 +371,11 @@ jobs:
 
       - name: Fill missing new profiles with published financials
         run: python scripts/build_company_profiles.py --fill-dashboard-missing
+
+      # 경영분석: 기업 프로필의 3개년 개별 실적을 명단 보충 값으로 저장(다른 자료에 같은 회사 값이 없을 때만 화면에서 쓴다)
+      - name: Build management analysis profile financials
+        continue-on-error: true
+        run: python scripts/build_biz_profile_fin.py
 
       - name: Save collected profiles and financials
         if: ${{ (steps.profiles.outcome == 'success' && steps.financials.outcome == 'success') || ((steps.plan.outputs.listed == 'true' || steps.seed.outputs.cache-matched-key != '') && steps.need.outputs.collect == 'false') }}
