@@ -50,7 +50,7 @@ npm run test:ui    # 화면 점검(Playwright, build 후)
 | 시설 기업 연결 | 416 | 499 | 완전 일치 398 · 법인 표기 차이 80 · **지역 법인 추정 21(CANDIDATE)** |
 | 점유율 통계 | 1,224 | 1,224 | CSET 2026년 9월 릴리스(비상업) |
 
-- 공개용 빌드(`npm run build:public`): 기업 340 · 관계 4,424 · 시설 연결 339 — CSET·내부 분류·조사 후보 제외.
+- 공개용 빌드(`npm run build:public`): 기업 791(소부장 분석 기업 프로필 전체 포함) · 관계 4,522 · 시설 연결 412 — CSET·내부 분류·조사 후보 제외.
 
 ## 데이터 출처
 CSET Semiconductor Supply Chain Dataset(CC BY-NC 4.0) · OpenDART · 소부장 정보 사업장 위치 자료(AIRD 공장등록·EPA FRS·European Semiconductor Atlas·Wikipedia·기업 공식 사업장) · 소부장 정보 기업 분류 · 명세 조사 후보 목록. 상세: [docs/SOURCES.md](docs/SOURCES.md)
