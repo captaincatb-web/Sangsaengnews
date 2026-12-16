@@ -34,11 +34,12 @@ def regions():
     sido = {c: n for c, n in names.items() if len(c) == 2 and c != "00"}
     five = {c: n for c, n in names.items() if len(c) == 5 and "출장소" not in n}
     out = {}
+    def is_gu_of(k, c):  # k가 시 c 아래의 구인지 (예: 41110 수원시 → 41111 장안구)
+        return k != c and k[:4] == c[:4] and c.endswith("0") and five[c].endswith("시") and five[k].endswith("구")
     for c, n in five.items():
-        kids = [k for k in five if k != c and k[:4] == c[:4] and c.endswith("0")]
-        if kids:
+        if any(is_gu_of(k, c) for k in five):
             continue  # 구가 있는 시는 구 단위로 받는다
-        parent = next((p for p in five if p != c and p.endswith("0") and p[:4] == c[:4]), None)
+        parent = next((p for p in five if is_gu_of(c, p)), None)
         label = f"{five[parent]} {n}" if parent else n
         out[c] = {"n": label, "sido": sido.get(c[:2], "")}
     return out
@@ -98,10 +99,19 @@ def main():
     today = dt.date.today()
     data = json.loads(OUT.read_text()) if OUT.exists() else {}
     regs = regions()
+    for c, e in data.items():   # 이름·시도 표기는 항상 최신 규칙으로
+        if c in regs:
+            e.update(regs[c])
     api = DataGoKr()
     cap = ALLOWED["molit_apt_trade"].per_run
+    iso = today.isoformat()
+    def dead(c):  # 3개월 이상 받아 봤는데 모두 0건 → 코드가 바뀐 지역일 수 있어 더 부르지 않는다
+        m = data.get(c, {}).get("m", {})
+        return len(m) >= 3 and all(v[0] == 0 for v in m.values())
     todo = [(ym, c) for ym in months(today) for c in regs
-            if not (ym in data.get(c, {}).get("m", {}) and settled(ym, data[c]["m"][ym][5]))]
+            if not dead(c) and not (ym in data.get(c, {}).get("m", {}) and settled(ym, data[c]["m"][ym][5]))]
+    # 신고 기한이 지난 달을 먼저 채우고, 아직 잠정인 달(다시 받아야 함)은 뒤로 미룬다
+    todo.sort(key=lambda t: (not settled(t[0], iso), -int(t[0])))
     print(f"시군구 {len(regs)}곳, 받아야 할 (지역·월) {len(todo)}건, 이번 실행 최대 {cap}회")
     done = 0
     try:

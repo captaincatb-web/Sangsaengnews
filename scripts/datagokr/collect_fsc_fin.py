@@ -102,6 +102,9 @@ def main():
             if not items:
                 for y in yrs:
                     items += fetch(api, crno, y)
+                if all_years and items:
+                    print("연도 없이 조회하면 비어 있음 → 이후 연도별로만 조회")
+                    all_years = False
             years = {}
             for it in items:
                 y = str(it.get("bizYear") or "")[:4]
