@@ -288,6 +288,35 @@
     ? line(siteLabel, sites.map((x) => `${esc(x.location)}(${x.roles.map(esc).join(", ")})`).join(", "), addressNotes)
     : line("본사", address, addressNotes.slice(1));
 
+  // ---------- 공장등록 현황 (한국산업단지공단) ----------
+  // 원본에 사업자번호가 없어 회사명으로만 맞춘 자료다. 공시에 나온 지역과 같은 시·군·구의 공장만 '일치'로 보여 주고,
+  // 나머지는 동명 회사일 수 있어 '확인 필요'로 따로 둔다.
+  const FS = window.FACTORY_SITES || {};
+  const factories = (FS.by_code && FS.by_code[code]) || [];
+  const cityOf = (a) => {
+    const w = String(a || "").replace(/[(),]/g, " ").split(/\s+/).filter(Boolean);
+    const out = [];
+    for (const t of w.slice(0, 4)) {
+      const m = t.match(/^(.+?)(시|군|구)$/);
+      if (m && !/(특별|광역|자치)시$/.test(t)) out.push(m[1]);
+    }
+    return out;
+  };
+  const known = new Set([...(p.sites || []).map((x) => x.location), p.adres, docHq && docHq.address].flatMap(cityOf));
+  const fShort = (f) => `${esc(cityOf(f[0])[0] ? f[0].split(/\s+/).slice(0, 2).join(" ") : f[0])}${f[1] ? ` · ${esc(f[1])}` : ""}${f[2] ? ` <span class="pf-src">(${esc(f[2])})</span>` : ""}`;
+  const fMatch = factories.filter((f) => cityOf(f[0]).some((c) => known.has(c)));
+  const fOther = factories.filter((f) => !fMatch.includes(f));
+  const fSrc = FS.as_of ? `* ${esc(FS.source)} ${esc(FS.as_of)} 기준. 회사명으로 연결한 자료입니다.` : "";
+  let factoryItem = "";
+  if (fMatch.length) {
+    factoryItem = block("공장등록 현황", `공시 지역과 일치 ${fMatch.length}곳`, list(fMatch.map(fShort)) +
+      (fOther.length ? `<p class="pf-note">* 같은 이름으로 등록된 다른 공장 ${fOther.length}곳은 동명 회사일 수 있어 제외했습니다(확인 필요).</p>` : "") +
+      (fSrc ? `<p class="pf-note">${fSrc}</p>` : ""));
+  } else if (fOther.length && fOther.length <= 5) {
+    factoryItem = block("공장등록 현황", "확인 필요", list(fOther.map(fShort)) +
+      `<p class="pf-note">* 공시에 나온 지역과 겹치지 않아 동명 회사일 수 있습니다.</p>` + (fSrc ? `<p class="pf-note">${fSrc}</p>` : ""));
+  }
+
   // ---------- 주요 특징 ----------
   const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? esc(u) : "");
   const highlightList = list((p.highlights || []).filter((h) => h.title).map((h) => {
@@ -305,6 +334,7 @@
     block("경영 실적", basis, perfTable),
     block("재무 정보", basis, bsTable),
     siteItem,
+    factoryItem,
     block("주요 특징", "최근 4개월 공시·뉴스에서 자동 선정", highlightList),
   ].join("");
 
