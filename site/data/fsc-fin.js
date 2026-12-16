@@ -1,0 +1,1 @@
+window.FSC_FIN = {"by_code":{},"fields":["매출액","영업이익","당기순이익","총자산","부채총계","자본총계"],"source":"금융위원회_기업 재무정보(공공데이터포털)","unit":"억원","updated":"2026-12-16","url":"https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EA%B8%B0%EC%97%85+%EC%9E%AC%EB%AC%B4%EC%A0%95%EB%B3%B4"};
