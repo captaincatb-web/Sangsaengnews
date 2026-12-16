@@ -351,9 +351,10 @@ function missing(){applyBasis();const m=ALL.filter(x=>!x.row);$('pc-miss-h').tex
 
 /* 초기화 */
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
-Promise.all([document.body.dataset.overrides?get(document.body.dataset.overrides).catch(()=>({companies:{}})):Promise.resolve({companies:{}}),get(document.body.dataset.roster||'data/pair-roster.json'),get('data/growth-companies.json'),get('data/pair-extra.json').catch(()=>({rows:[]})),get('data/pair-parent-consolidated.json').catch(()=>({companies:[]}))]).then(([OVR,R,G,X,P])=>{OV=(OVR&&OVR.companies)||{};
+Promise.all([document.body.dataset.overrides?get(document.body.dataset.overrides).catch(()=>({companies:{}})):Promise.resolve({companies:{}}),get(document.body.dataset.roster||'data/pair-roster.json'),get('data/growth-companies.json'),get('data/pair-extra.json').catch(()=>({rows:[]})),get('data/pair-parent-consolidated.json').catch(()=>({companies:[]})),get('data/biz-profile-fin.json').catch(()=>({rows:[]}))]).then(([OVR,R,G,X,P,PF])=>{OV=(OVR&&OVR.companies)||{};
  RAW_PARENT=Object.fromEntries(((P&&P.companies)||[]).map(c=>[c.name,c]));
- ROSTER=R;GEN=G.generatedAt||'';const bl=(G.modes||[]).find(m=>m.id==='blend')||(G.modes||[])[0];ALL=build(R,G.modes||[],X&&X.rows);applyBasis();
+ ROSTER=R;GEN=G.generatedAt||'';const bl=(G.modes||[]).find(m=>m.id==='blend')||(G.modes||[])[0];ALL=build(R,G.modes||[],[...((X&&X.rows)||[]),...((PF&&PF.rows)||[])]);  /* PF: 기업 프로필 개별 실적. 같은 이름 값이 없을 때만 쓴다 */
+ applyBasis();
  basis();missing();fillGroups();
   try{const p=new URLSearchParams(location.hash.slice(1));if(p.get('g')&&[...$('f-grp').options].some(o=>o.value===p.get('g'))){$('f-grp').value=p.get('g');fillItems()}if(p.get('i')&&[...$('f-item').options].some(o=>o.value===p.get('i')))$('f-item').value=p.get('i');fillSubs();if(p.get('s')&&$('f-sub')&&[...$('f-sub').options].some(o=>o.value===p.get('s')))$('f-sub').value=p.get('s');if(p.get('q'))$('f-q').value=p.get('q');if(['idx','avg'].includes(p.get('v')))$('f-val').value=p.get('v');if(p.get('sdi')==='ex')ALL.forEach(x=>{if(x.e.x&&x.side==='dom')EXC.add(x.e.n)});if(p.get('ex'))p.get('ex').split('|').forEach(n=>{if(ALL.some(x=>x.e.n===n))EXC.add(n)});if(p.get('kr')==='1')$('f-kr').value='kr'}catch(e){}
  $('updated').textContent=GEN.slice(0,10)||'-';

@@ -69,11 +69,13 @@
   }
 
   function table(list) {
-    const rows = list.map((x) => ({ x, r: Q.rows[x.n] })).filter((o) => o.r);
+    const rows = list.map((x) => ({ x, r: Q.rows[x.n] })).filter((o) => o.r || A[o.x.n]);  // 분기 공시가 없는(비상장) 곳도 연간 실적이 있으면 표에 둔다
     $('qp-tbl').innerHTML = `<thead><tr><th scope="col">업체</th><th scope="col" class="l">분류</th><th scope="col">'25년 매출</th><th scope="col">'25년 영업이익률</th><th scope="col">최근 분기</th><th scope="col">매출</th><th scope="col">영업이익</th><th scope="col">영업이익률</th><th scope="col">매출 전년 동기 대비</th></tr></thead><tbody>`
       + rows.map(({ x, r }) => {
-        const n = r.labels.length - 1, s = r.sales[n], o = r.op[n], a = A[x.n];
-        return `<tr><th scope="row"><button type="button" class="qp-pick" data-n="${esc(x.n)}">${esc(x.n)}</button></th><td class="l">${esc([x.i, x.s].join(' › '))}</td><td>${a ? won(a.r[2]) : '-'}</td><td>${a && a.r[2] > 0 ? (a.o[2] / a.r[2] * 100).toFixed(1) + '%' : '-'}</td><td>${esc(r.labels[n])}</td><td>${won(s)}</td><td${o < 0 ? ' class="down"' : ''}>${won(o)}</td><td>${s > 0 ? (o / s * 100).toFixed(1) + '%' : '-'}</td><td>${sg(n >= 4 ? growth(s, r.sales[n - 4]) : null)}</td></tr>`;
+        const a = A[x.n], pick = `<tr><th scope="row"><button type="button" class="qp-pick" data-n="${esc(x.n)}">${esc(x.n)}</button></th><td class="l">${esc([x.i, x.s].join(' › '))}</td><td>${a ? won(a.r[2]) : '-'}</td><td>${a && a.r[2] > 0 && a.o[2] != null ? (a.o[2] / a.r[2] * 100).toFixed(1) + '%' : '-'}</td>`;
+        if (!r) return pick + '<td colspan="5" class="l">분기 공시 없음</td></tr>';
+        const n = r.labels.length - 1, s = r.sales[n], o = r.op[n];
+        return pick + `<td>${esc(r.labels[n])}</td><td>${won(s)}</td><td${o < 0 ? ' class="down"' : ''}>${won(o)}</td><td>${s > 0 ? (o / s * 100).toFixed(1) + '%' : '-'}</td><td>${sg(n >= 4 ? growth(s, r.sales[n - 4]) : null)}</td></tr>`;
       }).join('') + '</tbody>';
     $('qp-count').textContent = `${rows.length}곳`;
   }
@@ -88,12 +90,14 @@
   }
 
   const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
-  Promise.all([get('data/biz-roster.json'), get('data/biz-quarters.json'), get('data/growth-companies.json'), get('data/pair-extra.json').catch(() => ({ rows: [] })), get('data/biz-overrides.json').catch(() => ({ companies: {} }))]).then(([R, q, G, X, O]) => {
+  Promise.all([get('data/biz-roster.json'), get('data/biz-quarters.json'), get('data/growth-companies.json'), get('data/pair-extra.json').catch(() => ({ rows: [] })), get('data/biz-overrides.json').catch(() => ({ companies: {} })), get('data/biz-profile-fin.json').catch(() => ({ rows: [] }))]).then(([R, q, G, X, O, PF]) => {
     Q = q; OV = O.companies || {};
     // 경영분석과 같은 규칙: 이름이 같은 행 중 개별(별도) 3개년(공개 성장 비교 자료 우선, 없으면 별도 수집 값)
     const sep = {};
     (G.modes || []).filter((m) => m.id === 'blend' || m.id === 'cons_listed').forEach((m) => m.rows.forEach((r) => { if (r.s !== '연결' && !sep[r.n]) sep[r.n] = r; }));
     (X.rows || []).forEach((r) => { if (r.s !== '연결' && (r.ov || !sep[r.n])) sep[r.n] = r; });
+    // 기업 프로필 개별 실적(배포 때 생성): 위 자료에 같은 이름이 없을 때만
+    (PF.rows || []).forEach((r) => { if (!sep[r.n]) sep[r.n] = r; });
     R.groups.forEach((g) => g.items.forEach((it) => (it.dom || []).forEach((e) => {
       DOM.push({ n: e.n, g: g.g, i: it.i, s: e.s || '' });
       const ov = OV[e.n];

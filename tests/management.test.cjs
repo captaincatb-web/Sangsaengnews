@@ -1,4 +1,4 @@
-// 경영분석(구분별 비교): 명단 수(국내 111·글로벌 25)·3단계 필터·기존 업체 비교 화면 유지·모바일 가로 넘침
+// 경영분석(구분별 비교): 명단 수(국내 776 = 지정 111 + 기업 프로필 665 · 글로벌 25)·3단계 필터·기존 업체 비교 화면 유지·모바일 가로 넘침
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
@@ -14,9 +14,15 @@ const launch = () => chromium.launch().catch(() => chromium.launch({ executableP
 test("경영분석: 3단계 구분 명단과 필터", async () => {
   const roster = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-roster.json"), "utf8"));
   const all = roster.groups.flatMap((g) => g.items.flatMap((it) => [...it.dom.map((e) => ["dom", e]), ...it.glo.map((e) => ["glo", e])]));
-  assert.equal(all.filter(([s]) => s === "dom").length, 111);
+  assert.equal(all.filter(([s]) => s === "dom").length, 776);
+  // 기업 프로필(companies.js) 전체가 들어간다(고객사 삼성전자·SK하이닉스 제외). 프로필에서 온 행은 DART 고유번호가 있다
+  const pf = all.filter(([, e]) => e.pf);
+  assert.equal(pf.length, 665);
+  assert.ok(pf.every(([, e]) => /^\d{8}$/.test(e.cc)));
+  assert.ok(!all.some(([, e]) => e.n === "삼성전자"));
+  assert.ok(all.some(([, e]) => e.n === "유니락"));
   assert.equal(all.filter(([s]) => s === "glo").length, 25);
-  assert.equal(new Set(roster.groups.flatMap((g) => g.items.flatMap((it) => [...it.dom, ...it.glo].map((e) => g.g + it.i + e.s)))).size, 55);
+  assert.equal(new Set(roster.groups.flatMap((g) => g.items.flatMap((it) => [...it.dom, ...it.glo].map((e) => g.g + it.i + e.s)))).size, 63);
   const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
   try {
     for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -27,7 +33,7 @@ test("경영분석: 3단계 구분 명단과 필터", async () => {
       await page.goto(base + "management.html", { waitUntil: "domcontentloaded" });
       await page.waitForSelector("#pc-tbl tbody tr", { timeout: 15000 });
       assert.match(await page.locator("h1").innerText(), /경영분석/);
-      assert.deepEqual(await page.locator("#f-grp option").allInnerTexts(), ["전체", "설비", "부품", "원자재"]);
+      assert.deepEqual(await page.locator("#f-grp option").allInnerTexts(), ["전체", "설비", "부품", "원자재", "기타"]);
       await page.selectOption("#f-grp", "설비");
       await page.selectOption("#f-item", "전공정");
       const subs = await page.locator("#f-sub option").allInnerTexts();
@@ -76,7 +82,7 @@ test("경영분석: 기존 화면 유지 + 한화비전 동일 사업 기준 실
   } finally { await browser.close(); srv.close(); }
 });
 
-test("연도·분기 실적 화면: 국내 111곳 '23~'25년 · '24.1Q~'26.3Q, 대시보드와 같은 차트", async () => {
+test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 · '24.1Q~'26.3Q, 대시보드와 같은 차트", async () => {
   const q = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-quarters.json"), "utf8"));
   assert.equal(Object.keys(q.rows).length, 111);
   for (const r of Object.values(q.rows)) { assert.equal(r.labels.length, r.sales.length); assert.ok(r.sales.every(Number.isFinite)); assert.ok(r.labels[0] >= "'24.1Q"); assert.notEqual(r.sales[0], 0); }
@@ -93,15 +99,16 @@ test("연도·분기 실적 화면: 국내 111곳 '23~'25년 · '24.1Q~'26.3Q, �
       assert.match(await page.locator("#q-sub").innerText(), /'24\.1Q~'26\.3Q/);
       assert.match(await page.locator("#year-card .db-strip").innerText(), /2025년/);
       assert.match(await page.locator("#quarter-card .db-strip").innerText(), /'26\.3Q/);
-      assert.equal(await page.locator("#qp-count").innerText(), "111곳");
+      // 분기 공시가 있는 곳 + 연간 실적만 있는 곳(분기 공시 없음)
+      assert.equal(await page.locator("#qp-count").innerText(), "255곳");
       // 대시보드와 같은 배치: 넓은 화면은 연도·분기 카드 2열, 좁은 화면은 '필터' 버튼으로 조건을 펼침
       const [yb, qb] = await Promise.all(["#year-card", "#quarter-card"].map((s) => page.locator(s).boundingBox()));
       if (w > 900) assert.ok(Math.abs(yb.y - qb.y) < 2 && qb.x > yb.x + yb.width - 1); else assert.ok(qb.y > yb.y + yb.height - 1);
       if (!(await page.locator("#f-grp").isVisible())) await page.click("#filter-toggle");
       // 대기업 제외('25년 전사 매출 3조 원 이상): 표 업체 수가 줄고 이름이 안내된다
       await page.selectOption("#f-ex", "1");
-      assert.equal(await page.locator("#qp-count").innerText(), "108곳");
-      assert.match(await page.locator("#q-body").innerText(), /대기업 제외: 고려아연, 엘지이노텍, 엘지화학/);
+      assert.equal(await page.locator("#qp-count").innerText(), "247곳");
+      assert.match(await page.locator("#q-body").innerText(), /대기업 제외: 에이에스엠엘코리아, 삼성전기, 고려아연, 엘지이노텍, 엘지화학/);
       await page.selectOption("#f-ex", "");
       await page.selectOption("#f-grp", "부품");
       await page.selectOption("#f-item", "설비부품");
