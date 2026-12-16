@@ -44,6 +44,7 @@ class NaverHub:
         self.sec = os.environ.get("NAVER_HUB_CLIENT_SECRET", "").strip()
         self.news_guard = Guard("naver_news")
         self.trend_guard = Guard("naver_trend")
+        self.guards = {"news": self.news_guard, "encyc": Guard("naver_encyc"), "blog": Guard("naver_blog")}
 
     @property
     def ready(self) -> bool:
@@ -52,10 +53,17 @@ class NaverHub:
     def _headers(self):
         return {"X-NCP-APIGW-API-KEY-ID": self.cid, "X-NCP-APIGW-API-KEY": self.sec}
 
+    def search(self, kind: str, query: str, display: int = 10, sort: str = "sim"):
+        """kind: news | encyc | blog. 약관상 결과는 링크 목록으로만 노출하고 장기 저장·AI 입력 금지."""
+        q = {"query": query, "display": min(display, 100)}
+        if kind != "encyc":
+            q["sort"] = sort
+        req = urllib.request.Request(f"{NAVER_BASE}/search/v1/{kind}?{urllib.parse.urlencode(q)}",
+                                     headers=self._headers())
+        return _send(self.guards[kind], req)
+
     def news(self, query: str, display: int = 10, sort: str = "date"):
-        q = urllib.parse.urlencode({"query": query, "display": min(display, 100), "sort": sort})
-        req = urllib.request.Request(f"{NAVER_BASE}/search/v1/news?{q}", headers=self._headers())
-        return _send(self.news_guard, req)
+        return self.search("news", query, display, sort)
 
     def trend(self, start: str, end: str, groups: list[dict], time_unit: str = "month"):
         body = json.dumps({"startDate": start, "endDate": end, "timeUnit": time_unit,

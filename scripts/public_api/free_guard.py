@@ -27,6 +27,7 @@ class FreeApi:
     per_run: int               # 실행 1회당 최대 호출 수
     min_interval: float        # 호출 간 최소 간격(초)
     note: str = ""
+    pool: str = ""             # 같은 무료 한도를 함께 쓰는 묶음 이름
 
 
 ALLOWED: dict[str, FreeApi] = {
@@ -37,8 +38,13 @@ ALLOWED: dict[str, FreeApi] = {
                       "/openapi/statisticsBigData.do", "/openapi/statisticsExplData.do"),
                      None, 600, 0.35, "분당 200회·요청당 40,000셀"),
     # NAVER API HUB 무료 요금제: 검색 합산 월 775,000건, 검색어 트렌드 월 50,000건, 초당 50건
+    # 검색 API(뉴스·백과사전·블로그)는 월 775,000건을 함께 쓴다 → pool로 합산 검사
     "naver_news": FreeApi("NAVER 뉴스 검색", "naverapihub.apigw.ntruss.com",
-                          ("/search/v1/news",), 775_000, 300, 0.2, "검색 API 합산 월 775,000건"),
+                          ("/search/v1/news",), 775_000, 300, 0.2, "검색 API 합산 월 775,000건", "naver_search"),
+    "naver_encyc": FreeApi("NAVER 백과사전 검색", "naverapihub.apigw.ntruss.com",
+                           ("/search/v1/encyc",), 775_000, 100, 0.2, "검색 API 합산 월 775,000건", "naver_search"),
+    "naver_blog": FreeApi("NAVER 블로그 검색", "naverapihub.apigw.ntruss.com",
+                          ("/search/v1/blog",), 775_000, 200, 0.2, "검색 API 합산 월 775,000건", "naver_search"),
     "naver_trend": FreeApi("NAVER 검색어 트렌드", "naverapihub.apigw.ntruss.com",
                            ("/search-trend/v1/search",), 50_000, 100, 0.2, "월 50,000건"),
 }
@@ -60,12 +66,15 @@ def monthly_worst_case(api: FreeApi) -> int:
 
 def check_config() -> None:
     """무료 한도 대비 최악의 월 사용량이 안전 비율을 넘으면 실패."""
+    pools: dict[str, list[FreeApi]] = {}
     for key, api in ALLOWED.items():
-        if api.free_monthly is None:
-            continue
-        worst = monthly_worst_case(api)
-        if worst > api.free_monthly * SAFETY_SHARE:
-            raise BudgetExceeded(f"{key}: 월 최대 {worst}건 > 무료 한도 {api.free_monthly}의 {int(SAFETY_SHARE*100)}%")
+        if api.free_monthly is not None:
+            pools.setdefault(api.pool or key, []).append(api)
+    for name, apis in pools.items():
+        worst = sum(monthly_worst_case(a) for a in apis)
+        limit = min(a.free_monthly for a in apis)
+        if worst > limit * SAFETY_SHARE:
+            raise BudgetExceeded(f"{name}: 월 최대 {worst}건 > 무료 한도 {limit}의 {int(SAFETY_SHARE*100)}%")
 
 
 @dataclass
