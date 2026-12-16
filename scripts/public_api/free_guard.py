@@ -55,12 +55,12 @@ ALLOWED: dict[str, FreeApi] = {
 DATA_GO_KR = "apis.data.go.kr"
 ALLOWED.update({
     "molit_apt_trade": FreeApi("국토부 아파트 매매 실거래가", DATA_GO_KR,
-                               ("/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade",), None, 450, 0.2,
+                               ("/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade",), None, 450, 0.6,
                                "개발계정 일일 트래픽", "", 1000, 1),
     "fsc_fin": FreeApi("금융위원회 기업 재무정보", DATA_GO_KR,
                        ("/1160100/service/GetFinaStatInfoService_V2/getSummFinaStat_V2",
                         "/1160100/service/GetFinaStatInfoService_V2/getBs_V2",
-                        "/1160100/service/GetFinaStatInfoService_V2/getIncoStat_V2"), None, 450, 0.2,
+                        "/1160100/service/GetFinaStatInfoService_V2/getIncoStat_V2"), None, 450, 0.6,
                        "개발계정 일일 트래픽", "", 1000, 1),
 })
 

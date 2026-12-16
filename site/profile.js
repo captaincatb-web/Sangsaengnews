@@ -317,6 +317,29 @@
       `<p class="pf-note">* 공시에 나온 지역과 겹치지 않아 동명 회사일 수 있습니다.</p>` + (fSrc ? `<p class="pf-note">${fSrc}</p>` : ""));
   }
 
+  // ---------- 금융위원회 요약재무 (DART 재무 수치가 없는 회사만) ----------
+  const FF = window.FSC_FIN || {};
+  const ff = FF.by_code && FF.by_code[code];
+  let fscItem = "";
+  let fscKpi = null;
+  if (ff && !perfTable && !bsTable) {
+    const ys = Object.keys(ff.years || {}).sort().slice(-3);
+    const kind = ys.length && ys.every((y) => ff.years[y]["연결"]) ? "연결" : "별도";
+    const cols = ys.filter((y) => ff.years[y][kind]);
+    if (cols.length) {
+      const F = FF.fields || [];
+      const val = (y, k) => ff.years[y][kind][F.indexOf(k)];
+      const row = (k) => [k, ...cols.map((y) => num(val(y, k)))];
+      const debt = (y) => ratio(val(y, "부채총계"), val(y, "자본총계"));
+      fscItem = block("재무 정보", `금융위원회 요약재무제표(${kind})`, table(["구분", ...cols.map((y) => `'${y.slice(2)}`)], [
+        row("매출액"), row("영업이익"), row("당기순이익"), row("총자산"), row("부채총계"), row("자본총계"),
+        ["부채비율", ...cols.map((y) => pctText(debt(y)))],
+      ], { caption: "(단위: 억원)" }) + `<p class="pf-note">* ${esc(FF.source || "금융위원회 기업 재무정보")} · 법인등록번호로 연결, ${esc(ff.at)} 수집. 공시 원문과 다를 수 있습니다.</p>`);
+      const ly = cols[cols.length - 1];
+      fscKpi = { y: `'${ly.slice(2)}`, sales: val(ly, "매출액"), op: val(ly, "영업이익"), debt: debt(ly) };
+    }
+  }
+
   // ---------- 주요 특징 ----------
   const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? esc(u) : "");
   const highlightList = list((p.highlights || []).filter((h) => h.title).map((h) => {
@@ -333,6 +356,7 @@
     line("주주", shareholders, [p.shareholders && p.shareholders.source ? `* ${esc(p.shareholders.source)} 기준` : ""]),
     block("경영 실적", basis, perfTable),
     block("재무 정보", basis, bsTable),
+    fscItem,
     siteItem,
     factoryItem,
     block("주요 특징", "최근 4개월 공시·뉴스에서 자동 선정", highlightList),
@@ -349,7 +373,7 @@
       { groupCol: true, caption: `(단위: 억원)${accNote}` });
   }
 
-  if (!perfTable && !fin && !q) missing.add("재무제표");
+  if (!perfTable && !fin && !q && !fscItem) missing.add("재무제표");
 
   const RATIO = [
     ["안정성", "유동비율", "100% 이상 양호"], ["안정성", "부채비율", "200% 이하 양호"], ["안정성", "차입금의존도", "30% 이하 안정"],
@@ -452,13 +476,17 @@
     kpiList.push(["매출액", `${eokText(perf["매출액"][lastIdx])}원`, `${y} ${sg(fin && fin.yoy ? fin.yoy["매출액"] : null)}`]);
     kpiList.push(["영업이익", `${eokText(perf["영업이익"][lastIdx])}원`, `영업이익률 ${pctText(perf["영업이익률"][lastIdx])}`]);
   }
+  if (lastIdx == null && fscKpi && fscKpi.sales != null) {
+    kpiList.push(["매출액", `${eokText(fscKpi.sales)}원`, `${fscKpi.y} 금융위원회`]);
+    if (fscKpi.op != null) kpiList.push(["영업이익", `${eokText(fscKpi.op)}원`, `영업이익률 ${pctText(fscKpi.sales ? (fscKpi.op / fscKpi.sales) * 100 : null)}`]);
+  }
   const debtVal = r && r.values["부채비율"] && r.values["부채비율"].filter((v) => v != null).pop();
   if (debtVal != null) kpiList.push(["부채비율", pctText(debtVal), debtVal <= 200 ? "200% 이하 양호" : "200% 초과"]);
   if (listed && mk) kpiList.push(["시가총액", `${eokText(mk.cap)}원`, `주가 ${num(mk.price)}원`]);
   else if (emp.count) kpiList.push(["인력", `${num(emp.count)}명`, esc(emp.as_of || "")]);
   const kpis = kpiList.length ? `<dl class="pf-kpis" data-nocopy>${kpiList.map(([k, v, s]) => `<div class="pf-kpi"><dt>${k}</dt><dd>${v}</dd><small>${s}</small></div>`).join("")}</dl>` : "";
 
-  const overviewOnly = p.overview_source && !p.financials
+  const overviewOnly = p.overview_source && !p.financials && !fscItem
     ? '<p class="pf-missing" data-nocopy>DART에서 확인한 기업개황을 표시합니다. 연간 재무 수치는 수집되지 않았습니다.</p>' : "";
   root.innerHTML = `<header class="pf-head"><h1>${esc(company.name)} 프로필</h1><ul class="meta">${meta}</ul>${overviewOnly}${kpis}</header>`
     + `<div class="pf-items" id="pf-overview">${overview}</div>`

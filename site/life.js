@@ -8,7 +8,7 @@
   const man = v => v == null ? "–" : Math.abs(v) >= 1e4 ? `${(v / 1e4).toLocaleString("ko-KR", { maximumFractionDigits: Math.abs(v) >= 1e5 ? 0 : 1 })}만` : n0(v);
   const won = v => v == null ? "–" : `${Math.round(v / 10000).toLocaleString("ko-KR")}만 원`;
   let D = null;
-  const state = { tab: "school", sido: "", sgg: "", wreg: "전국", hsido: "", hsgg: "" };
+  const state = { tab: "school", sido: "", sgg: "", wreg: "전국", hsido: "", hsgg: "", asido: "", asgg: "" };
 
   /* ---------- 선 그래프(SVG) ---------- */
   function lineChart(series, { fmt = n0, height = 240, now = null, label = "" } = {}) {
@@ -195,18 +195,62 @@
         ${lineChart([{ name: pick.n, color: css("--lf-b"), pts: Object.entries(pick.monthly) }], { fmt: v => v.toFixed(0), label: `${pick.n} 아파트 매매가격지수` })}
         <p class="lf-tip" data-tip-out></p>
       </div>
-      <ul class="sr-notes"><li>${esc(H.method)}</li></ul>
-      ${srcLine(H.sources)}`;
+      ${aptCard(H.apt)}
+      <ul class="sr-notes"><li>${esc(H.method)}</li>${H.apt ? `<li>${esc(H.apt.method)}</li>` : ""}</ul>
+      ${srcLine(H.sources)}${H.apt ? `<p class="sr-src">자료: ${H.apt.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(" · ")} (공공데이터포털, ${esc(H.apt.sources[0].collected)} 수집)</p>` : ""}`;
     $("#h-sido").onchange = e => { state.hsido = e.target.value; state.hsgg = ""; house(); };
     $("#h-sgg").onchange = e => { state.hsgg = e.target.value; house(); };
+    if ($("#a-sido")) {
+      $("#a-sido").onchange = e => { state.asido = e.target.value; state.asgg = ""; house(); };
+      $("#a-sgg").onchange = e => { state.asgg = e.target.value; house(); };
+    }
+  }
+
+  /* 아파트 실거래가(원) — 국토부 실거래가를 시군구·월로 집계한 값 */
+  const eok = v => v == null ? "–" : `${(v / 1e4).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}억`;
+  const ymText = ym => `${ym.slice(0, 4)}.${ym.slice(4)}`;
+  function aptCard(A) {
+    if (!A || !A.regions.length) return "";
+    const regs = A.regions.filter(r => r.last);
+    if (!regs.length) return `<div class="sr-card"><div class="sr-card-head"><div><h2>아파트 실거래가</h2><p>국토교통부 실거래가를 모으는 중입니다. 매일 조금씩 채워집니다.</p></div></div></div>`;
+    const sidos = [...new Set(regs.map(r => r.sido))].filter(Boolean);
+    const sub = regs.filter(r => !state.asido || r.sido === state.asido);
+    const pick = regs.find(r => r.c === state.asgg) || sub.slice().sort((a, b) => (b.m[b.last][0] - a.m[a.last][0]))[0];
+    const v = pick.m[pick.last];
+    const ranked = regs.filter(r => r.pir).sort((a, b) => b.pir.x - a.pir.x);
+    const done = A.regions.reduce((n, r) => n + Object.keys(r.m).length, 0);
+    const settledPts = Object.entries(pick.m).map(([ym, x]) => [ym, !x[5] && x[3] >= 5 ? x[4] : null]);
+    const provPts = Object.entries(pick.m).map(([ym, x]) => [ym, x[3] >= 5 ? x[4] : null]);
+    const li = r => `<li><span>${esc(r.sido)} ${esc(r.n)}</span><span></span><b>${r.pir.x.toFixed(1)}배<br><small>${eok(r.m[r.last][4])}</small></b></li>`;
+    return `
+      <div class="sr-card"><div class="sr-card-head"><div><h2>아파트 실거래가 (원 기준)</h2><p>국토교통부 실거래 신고를 시군구·계약월별로 모은 중위가격입니다. 지수와 달리 실제 가격 수준을 보여 줍니다.</p></div></div>
+        <div class="lf-pick">
+          <label>시도<select id="a-sido"><option value="">전체</option>${opts(sidos.map(x => [x, x]), state.asido)}</select></label>
+          <label>시군구<select id="a-sgg">${opts(sub.map(r => [r.c, state.asido ? r.n : `${r.sido} ${r.n}`]), pick.c)}</select></label>
+        </div>
+        <dl class="sr-kpis" style="margin-top:12px">
+          <div class="sr-kpi"><dt>${esc(pick.n)} 59~85㎡ 중위가 (${ymText(pick.last)})</dt><dd>${v[3] >= 5 ? eok(v[4]) : "거래 적음"}</dd></div>
+          <div class="sr-kpi"><dt>전년 같은 달 대비</dt><dd>${pct(pick.yoy84 ?? null)}</dd></div>
+          <div class="sr-kpi"><dt>거래 건수 (전체 면적)</dt><dd>${n0(v[0])}건</dd></div>
+          <div class="sr-kpi"><dt>1인당 연 가처분소득의</dt><dd>${pick.pir ? `${pick.pir.x.toFixed(1)}배` : "–"}</dd></div>
+        </dl>
+        ${lineChart([{ name: "잠정 포함", color: css("--lf-a"), est: true, pts: provPts }, { name: "59~85㎡ 중위가", color: css("--lf-b"), pts: settledPts }], { fmt: eok, label: `${pick.n} 아파트 59~85㎡ 중위 거래가격` })}
+        ${keys([[css("--lf-b"), "59~85㎡ 중위가"], [css("--lf-a"), "신고 기한 전 잠정값", true]])}
+        <p class="lf-tip" data-tip-out></p>
+        ${pick.pir ? `<p class="sr-c-caveat">소득 배수: ${esc(pick.sido)} 1인당 연간 가계총처분가능소득 ${n0(pick.pir.income / 10)}만 원(${esc(pick.pir.year)}년) 기준. 가구 소득이 아니라 1인 기준이라 실제 가구 부담보다 크게 나옵니다.</p>` : ""}
+      </div>
+      ${ranked.length >= 10 ? `<div class="sr-card"><div class="sr-card-head"><div><h2>소득 대비 아파트값이 높은 곳 / 낮은 곳</h2><p>59~85㎡ 중위가 ÷ 시도 1인당 연 가처분소득 (각 지역 최근 확정월, 거래 5건 이상)</p></div></div>
+        <div class="lf-two"><div><h3>높은 곳</h3><ul class="lf-rank">${ranked.slice(0, 10).map(li).join("")}</ul></div>
+        <div><h3>낮은 곳</h3><ul class="lf-rank">${ranked.slice(-10).reverse().map(li).join("")}</ul></div></div></div>` : ""}
+      <p class="sr-src">수집 현황: ${A.regions.length}개 시군구 · ${n0(done)}개 (지역·월). 무료 이용 한도 안에서 매일 조금씩 채웁니다.</p>`;
   }
 
   /* ---------- 4) 자료 ---------- */
   function sources() {
-    const all = [...D.school.sources, ...D.wage.sources, ...D.house.sources];
+    const all = [...D.school.sources, ...D.wage.sources, ...D.house.sources, ...(D.house.apt ? D.house.apt.sources : [])];
     const seen = new Set();
     $("#panel-sources").innerHTML = `
-      <div class="sr-card"><div class="sr-card-head"><div><h2>사용한 통계표</h2><p>모두 국가통계포털(KOSIS) 공개 통계이며, 월 1회 자동으로 다시 받습니다.</p></div></div>
+      <div class="sr-card"><div class="sr-card-head"><div><h2>사용한 통계표</h2><p>국가통계포털(KOSIS)은 월 1회, 국토교통부 실거래가(공공데이터포털)는 매일 자동으로 받습니다.</p></div></div>
         <div class="sr-table-wrap"><table class="sr-table"><thead><tr><th>통계표</th><th>표 ID</th><th>수집일</th></tr></thead><tbody>
         ${all.filter(s => !seen.has(s.tbl) && seen.add(s.tbl)).map(s => `<tr><td class="l"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></td><td>${esc(s.tbl)}</td><td>${esc(s.collected)}</td></tr>`).join("")}
         </tbody></table></div></div>
@@ -215,6 +259,7 @@
           <li><b>초등학생 전망</b>: ${esc(D.school.method)}</li>
           <li><b>실질임금</b>: ${esc(D.wage.method)}</li>
           <li><b>집값 vs 소득</b>: ${esc(D.house.method)}</li>
+          ${D.house.apt ? `<li><b>아파트 실거래가</b>: ${esc(D.house.apt.method)}</li>` : ""}
           <li>원자료에 없는 값은 만들지 않았습니다. 행정구역이 바뀐 곳(예: 통합·분리된 시군)은 자료가 있는 기간만 계산합니다.</li>
           <li>교육통계와 주민등록 통계는 지역 코드 체계가 달라, 같은 시도 안에서 이름으로 연결했습니다.</li>
         </ul></div>

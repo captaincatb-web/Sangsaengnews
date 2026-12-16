@@ -1,6 +1,7 @@
 """KOSIS·NAVER API HUB 호출. 모든 호출은 free_guard.Guard를 거친다. 키는 환경변수에서만 읽는다."""
 from __future__ import annotations
 
+import http.client
 import json
 import time
 import os
@@ -105,7 +106,7 @@ class DataGoKr:
             except urllib.error.HTTPError as e:
                 status, body = e.code, e.read().decode("utf-8", "replace")
                 break
-            except (urllib.error.URLError, TimeoutError) as e:
+            except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError) as e:
                 if n == 2:
                     raise RuntimeError(f"{g.api.name}: 연결 실패({type(e).__name__})") from None
                 time.sleep(10 * (n + 1))
