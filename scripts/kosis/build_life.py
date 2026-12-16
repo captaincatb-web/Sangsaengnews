@@ -215,8 +215,63 @@ def house():
             "sources": [src(a), src(inc)], "regions": regions, "compare": comp}
 
 
+# ---------------- 3-2) 아파트 실거래가(국토부, 시군구·월 집계) ----------------
+def settled(ym: str, fetched: str) -> bool:
+    y, m = int(ym[:4]), int(ym[4:]) + 2
+    if m > 12:
+        y, m = y + 1, m - 12
+    return fetched >= f"{y}-{m:02d}-01"
+
+
+def apt():
+    f = RAW / "apt-trade.json"
+    if not f.exists():
+        return None
+    raw = json.loads(f.read_text())
+    inc = load("INH_1C96_04")
+    incs = {}
+    for r in inc["rows"]:
+        if r["v"] is not None:
+            incs.setdefault(SHORT.get(r["d"][0][1], r["d"][0][1]), {})[r["p"]] = r["v"]
+    regions = []
+    for c, e in sorted(raw.items()):
+        ms = e.get("m", {})
+        if not ms:
+            continue
+        # [건수, 중위가(만원), 중위 ㎡당(만원), 59~85㎡ 건수, 59~85㎡ 중위가, 수집일]
+        series = {ym: v[:5] + [0 if settled(ym, v[5]) else 1] for ym, v in sorted(ms.items())}
+        ok = [ym for ym, v in series.items() if not v[5] and v[0]]
+        sido = SHORT.get(e.get("sido", ""), e.get("sido", ""))
+        reg = {"c": c, "n": e.get("n", c), "sido": sido, "m": series}
+        if ok:
+            last = ok[-1]
+            v = series[last]
+            reg["last"] = last
+            prev = f"{int(last[:4]) - 1}{last[4:]}"
+            pv = series.get(prev)
+            if pv and pv[4] and v[4] and v[3] >= 5 and pv[3] >= 5:
+                reg["yoy84"] = r1((v[4] / pv[4] - 1) * 100)
+            i = incs.get(sido)
+            if i and v[4] and v[3] >= 5:
+                y = max(i)
+                reg["pir"] = {"year": y, "income": i[y], "x": r1(v[4] * 10 / i[y])}   # 만원 → 천원 환산
+        regions.append(reg)
+    collected = sorted({v[5] for e in raw.values() for v in e.get("m", {}).values()})
+    return {"method": ("국토교통부 아파트 매매 실거래가(공공데이터포털)를 시군구·계약월별로 모아 건수와 중위 거래가격만 계산했습니다. "
+                       "해제된 거래는 빼고, 59~85㎡는 전용면적 기준입니다. 신고 기한(계약 후 30일)이 지나지 않은 달은 '잠정'으로 표시합니다. "
+                       "소득 배수는 59~85㎡ 중위가 ÷ 그 시도 1인당 연간 가계총처분가능소득(최신 연도)이며, 가구 소득이 아니라 1인 기준입니다. "
+                       "거래 5건 미만인 달은 비교에서 뺍니다."),
+            "sources": [{"name": "국토교통부_아파트 매매 실거래가 자료", "tbl": "RTMSDataSvcAptTrade",
+                         "url": "https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EC%95%84%ED%8C%8C%ED%8A%B8+%EB%A7%A4%EB%A7%A4+%EC%8B%A4%EA%B1%B0%EB%9E%98%EA%B0%80",
+                         "collected": collected[-1] if collected else ""}],
+            "regions": regions}
+
+
 def main():
     doc = {"generated": dt.date.today().isoformat(), "school": school(), "wage": wage(), "house": house()}
+    a = apt()
+    if a:
+        doc["house"]["apt"] = a
     OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
     s = doc["school"]
     print(f"school {len(s['regions'])}개 지역 ({s['base_year']}→{s['end_year']}), wage {len(doc['wage']['regions'])}개 시도, house {len(doc['house']['regions'])}개 지역 / 비교 {len(doc['house']['compare'])}개")

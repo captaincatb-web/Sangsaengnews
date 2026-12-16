@@ -1,0 +1,39 @@
+name: DATA.GO.KR data
+on:
+  push:
+    branches: ["claude/datagokr-*"]
+    paths: ["scripts/datagokr/**", "scripts/public_api/**", ".github/workflows/datagokr-data.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "41 18 * * *"   # 매일 03:41 KST, 무료 일일 트래픽 안에서 조금씩 채운다
+permissions:
+  contents: write
+concurrency:
+  group: datagokr-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 아파트 실거래가 (시군구·월 집계)
+        run: python3 scripts/datagokr/collect_apt.py
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 기업 재무정보 (금융위원회)
+        if: always()
+        run: python3 scripts/datagokr/collect_fsc_fin.py
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 생활 통계 다시 만들기
+        if: always()
+        run: python3 scripts/kosis/build_life.py
+      - name: Commit data
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/life-raw/apt-trade.json site/data/fsc-fin.js site/data/life || true
+          git diff --cached --quiet && exit 0
+          git commit -m "공공데이터포털 데이터 갱신(실거래가·재무정보)"
+          for i in 1 2 3; do git pull --rebase -q origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done
