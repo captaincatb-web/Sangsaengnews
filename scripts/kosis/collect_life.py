@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from public_api.clients import Kosis  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / "site" / "data" / "life" / "raw"
+OUT = Path(__file__).resolve().parents[2] / "data" / "life-raw"  # 원자료(공개 사이트에는 올리지 않음)
 THIS_YEAR = dt.date.today().year
 k = Kosis()
 

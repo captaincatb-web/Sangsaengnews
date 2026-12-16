@@ -1,0 +1,43 @@
+/* 생활 통계 페이지: scm-report.css 위에 얹는 추가 스타일 */
+.life-page { --lf-a: var(--sr-semi); --lf-b: var(--sr-auto); --lf-c: var(--sr-imp); }
+.lf-panel { display: grid; gap: 18px; }
+.lf-panel[hidden] { display: none; }
+.lf-load { color: var(--text-2); }
+.lf-pick { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+.lf-pick label { display: grid; gap: 4px; font-size: .84rem; font-weight: 700; color: var(--text-2); }
+.lf-pick select, .lf-pick input {
+  min-height: 40px; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--surface); color: var(--text); font: inherit; font-weight: 600; min-width: 9rem;
+}
+.lf-pick input[type="number"] { width: 10rem; font-variant-numeric: tabular-nums; }
+.lf-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.lf-chart .ax { stroke: var(--line-2); stroke-width: 1; }
+.lf-chart .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.lf-chart text { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lf-chart .ln { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.lf-chart .ln.is-est { stroke-dasharray: 6 5; }
+.lf-chart .dot { stroke: var(--surface); stroke-width: 2; }
+.lf-chart .now { stroke: var(--text-3); stroke-dasharray: 3 3; }
+.lf-tip { min-height: 1.4em; margin: 6px 0 0; color: var(--text-2); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.lf-badge { display: inline-block; padding: 1px 8px; border: 1px dashed currentColor; border-radius: 999px; color: var(--sr-warn); font-size: .78rem; font-weight: 700; vertical-align: 2px; }
+.lf-rank { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lf-rank li { display: grid; grid-template-columns: minmax(6.5rem, 11rem) minmax(0, 1fr) 4.2rem; gap: 10px; align-items: center; font-size: .9rem; }
+.lf-rank button { all: unset; cursor: pointer; font-weight: 700; word-break: keep-all; }
+.lf-rank button:hover, .lf-rank button:focus-visible { color: var(--primary-text); text-decoration: underline; }
+.lf-rank .bar { height: 12px; border-radius: 4px; background: var(--subtle); position: relative; }
+.lf-rank .bar > i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--c); }
+.lf-rank b { text-align: right; font-variant-numeric: tabular-nums; }
+.lf-result { padding: 16px 18px; border-radius: 14px; background: var(--primary-5); border: 1px solid var(--line); }
+.lf-result p { margin: 0 0 4px; }
+.lf-result strong { font-size: 1.15rem; }
+@media (max-width: 640px) {
+  .lf-rank li { grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr) 3.8rem; }
+  .lf-pick select, .lf-pick input { min-width: 0; width: 100%; }
+  .lf-pick label { flex: 1 1 45%; }
+}
+@media print {
+  .lf-panel[hidden] { display: grid !important; }
+  .sr-tabs, .sr-head-actions, .lf-pick { display: none !important; }
+}
+.lf-table { min-width: 30rem; }
+.lf-table td:first-child, .lf-table th:first-child { white-space: nowrap; }
