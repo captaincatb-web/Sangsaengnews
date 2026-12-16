@@ -95,12 +95,20 @@ class DataGoKr:
             raise RuntimeError("DATA_GO_KR_KEY 없음")
         g = self.guards.setdefault(guard_key, Guard(guard_key))
         url = f"{self.BASE}{path}?" + urllib.parse.urlencode({"serviceKey": self.key, **params})
-        g.before(url)
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url), timeout=60) as r:
-                status, body = r.status, r.read().decode("utf-8", "replace")
-        except urllib.error.HTTPError as e:
-            status, body = e.code, e.read().decode("utf-8", "replace")
+        status, body = 0, ""
+        for n in range(3):
+            g.before(url)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as r:
+                    status, body = r.status, r.read().decode("utf-8", "replace")
+                break
+            except urllib.error.HTTPError as e:
+                status, body = e.code, e.read().decode("utf-8", "replace")
+                break
+            except (urllib.error.URLError, TimeoutError) as e:
+                if n == 2:
+                    raise RuntimeError(f"{g.api.name}: 연결 실패({type(e).__name__})") from None
+                time.sleep(10 * (n + 1))
         g.after(status, body)
         if status >= 400:
             raise RuntimeError(f"{g.api.name}: HTTP {status}")
