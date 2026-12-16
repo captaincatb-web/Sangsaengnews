@@ -1,7 +1,7 @@
 name: DATA.GO.KR data
 on:
   push:
-    branches: ["claude/datagokr-*"]
+    branches: ["claude/datagokr-data"]
     paths: ["scripts/datagokr/**", "scripts/public_api/**", ".github/workflows/datagokr-data.yml"]
   workflow_dispatch:
   schedule:
