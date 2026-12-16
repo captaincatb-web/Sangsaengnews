@@ -272,7 +272,9 @@ def build_companies(cos: Companies, public: bool):
         load_cset_and_candidate_companies(cos)
     # DART(소부장 정보 사이트 목록)
     sn = RAW / "sangsaengnews"
-    text = (sn / "companies.js").read_text(encoding="utf-8")
+    # 기업 프로필 사이트의 현재 명단(site/data/companies.js)을 그대로 쓴다. 저장소 밖에서 돌릴 때만 원천 사본을 쓴다
+    live = ROOT.parent / "site" / "data" / "companies.js"
+    text = (live if live.exists() else sn / "companies.js").read_text(encoding="utf-8")
     dart = re.findall(r'\[\s*"([^"]+)",\s*"(\d{8})",\s*"([0-9A-Z]*)"(?:,\s*"([^"]*)")?', text)
     master = js_object(sn / "master.js", "window.SEMI_MASTER")
     mrows = {r["corp"]: r for r in master["rows"] if r.get("corp")}

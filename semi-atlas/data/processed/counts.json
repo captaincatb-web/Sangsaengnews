@@ -7,20 +7,20 @@
   "material_categories": 81,
   "raw_materials": 45,
   "technologies": 12,
-  "companies": 698,
-  "companies_verified": 336,
-  "companies_reported": 341,
+  "companies": 1144,
+  "companies_verified": 785,
+  "companies_reported": 338,
   "companies_candidate": 21,
   "facilities": 4724,
-  "facilities_linked": 499,
+  "facilities_linked": 563,
   "facility_link_types": {
-    "none": 4225,
-    "exact": 398,
+    "none": 4161,
+    "exact": 462,
     "legal_suffix": 80,
     "subsidiary_inferred": 21
   },
   "sites_total": 6529,
-  "relations": 5189,
+  "relations": 5253,
   "relations_verified": 83,
   "market_statistics": 1224,
   "relations_by_type": {
@@ -39,7 +39,7 @@
       "VERIFIED": 36
     },
     "COMPANY_OPERATES_FACILITY": {
-      "REPORTED": 478,
+      "REPORTED": 542,
       "CANDIDATE": 21
     },
     "COMPANY_REFURBISHES_PART": {
