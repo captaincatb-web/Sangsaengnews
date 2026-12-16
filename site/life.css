@@ -41,3 +41,8 @@
 }
 .lf-table { min-width: 30rem; }
 .lf-table td:first-child, .lf-table th:first-child { white-space: nowrap; }
+.lf-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.lf-two h3 { margin: 0 0 8px; font-size: .95rem; }
+.lf-two .lf-rank li { grid-template-columns: minmax(0, 1fr) 0 auto; }
+.lf-two .lf-rank small { font-weight: 400; color: var(--muted, #667); }
+@media (max-width: 640px) { .lf-two { grid-template-columns: 1fr; } }

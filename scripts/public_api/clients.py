@@ -1,6 +1,7 @@
 """KOSIS·NAVER API HUB 호출. 모든 호출은 free_guard.Guard를 거친다. 키는 환경변수에서만 읽는다."""
 from __future__ import annotations
 
+import http.client
 import json
 import time
 import os
@@ -80,3 +81,36 @@ class NaverHub:
         req = urllib.request.Request(f"{NAVER_BASE}/search-trend/v1/search", data=body, method="POST",
                                      headers={**self._headers(), "Content-Type": "application/json"})
         return _send(self.trend_guard, req)
+
+
+class DataGoKr:
+    """공공데이터포털(apis.data.go.kr). 키는 DATA_GO_KR_KEY(일반 인증키 Decoding)."""
+    BASE = "https://apis.data.go.kr"
+
+    def __init__(self):
+        self.key = os.environ.get("DATA_GO_KR_KEY", "").strip()
+        self.guards: dict[str, Guard] = {}
+
+    def raw(self, guard_key: str, path: str, **params) -> str:
+        if not self.key:
+            raise RuntimeError("DATA_GO_KR_KEY 없음")
+        g = self.guards.setdefault(guard_key, Guard(guard_key))
+        url = f"{self.BASE}{path}?" + urllib.parse.urlencode({"serviceKey": self.key, **params})
+        status, body = 0, ""
+        for n in range(3):
+            g.before(url)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as r:
+                    status, body = r.status, r.read().decode("utf-8", "replace")
+                break
+            except urllib.error.HTTPError as e:
+                status, body = e.code, e.read().decode("utf-8", "replace")
+                break
+            except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError) as e:
+                if n == 2:
+                    raise RuntimeError(f"{g.api.name}: 연결 실패({type(e).__name__})") from None
+                time.sleep(10 * (n + 1))
+        g.after(status, body)
+        if status >= 400:
+            raise RuntimeError(f"{g.api.name}: HTTP {status}")
+        return body
