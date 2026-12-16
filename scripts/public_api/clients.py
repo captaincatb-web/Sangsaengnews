@@ -1,0 +1,65 @@
+"""KOSIS·NAVER API HUB 호출. 모든 호출은 free_guard.Guard를 거친다. 키는 환경변수에서만 읽는다."""
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from .free_guard import Guard
+
+NAVER_BASE = "https://naverapihub.apigw.ntruss.com"
+
+
+def _send(guard: Guard, req: urllib.request.Request, timeout: int = 30):
+    guard.before(req.full_url)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            status, body = r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        status, body = e.code, e.read().decode("utf-8", "replace")
+    guard.after(status, body)
+    if status >= 400:
+        raise RuntimeError(f"{guard.api.name}: HTTP {status}")
+    return json.loads(body)
+
+
+class Kosis:
+    def __init__(self):
+        self.key = os.environ.get("KOSIS_API_KEY", "").strip()
+        self.guard = Guard("kosis")
+
+    def call(self, path: str, **params):
+        if not self.key:
+            raise RuntimeError("KOSIS_API_KEY 없음")
+        params.update(apiKey=self.key, format="json", jsonVD="Y")
+        url = "https://kosis.kr/openapi/" + path + "?" + urllib.parse.urlencode(params)
+        return _send(self.guard, urllib.request.Request(url))
+
+
+class NaverHub:
+    def __init__(self):
+        self.cid = os.environ.get("NAVER_HUB_CLIENT_ID", "").strip()
+        self.sec = os.environ.get("NAVER_HUB_CLIENT_SECRET", "").strip()
+        self.news_guard = Guard("naver_news")
+        self.trend_guard = Guard("naver_trend")
+
+    @property
+    def ready(self) -> bool:
+        return bool(self.cid and self.sec)
+
+    def _headers(self):
+        return {"X-NCP-APIGW-API-KEY-ID": self.cid, "X-NCP-APIGW-API-KEY": self.sec}
+
+    def news(self, query: str, display: int = 10, sort: str = "date"):
+        q = urllib.parse.urlencode({"query": query, "display": min(display, 100), "sort": sort})
+        req = urllib.request.Request(f"{NAVER_BASE}/search/v1/news?{q}", headers=self._headers())
+        return _send(self.news_guard, req)
+
+    def trend(self, start: str, end: str, groups: list[dict], time_unit: str = "month"):
+        body = json.dumps({"startDate": start, "endDate": end, "timeUnit": time_unit,
+                           "keywordGroups": groups[:5]}).encode()
+        req = urllib.request.Request(f"{NAVER_BASE}/search-trend/v1/search", data=body, method="POST",
+                                     headers={**self._headers(), "Content-Type": "application/json"})
+        return _send(self.trend_guard, req)
