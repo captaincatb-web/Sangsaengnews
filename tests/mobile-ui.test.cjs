@@ -335,7 +335,16 @@ test("배포 산출물 = 테스트한 커밋(EXPECT_SHA 지정 시) · 모든 �
   assert.deepEqual([...vs], ["?v=" + b.version]);
 });
 
-test("SCM(비공개 소스): 검증된 분자·분모, 미확보 데이터, 원문 링크를 확인한다", async () => {
+// SCM 분석은 비공개: 배포 산출물(site_built)에서는 페이지가 빠지므로 소스(site/)에서만 동작을 검사한다
+const SCM_SKIP = fs.existsSync(path.join(SITE, "scm.html")) ? false : "SCM 페이지는 공개 배포에서 제외됨";
+
+test("SCM 비공개: 배포 산출물에는 SCM 페이지·데이터가 없다", { skip: REAL ? false : "배포 산출물 검사에서만" }, () => {
+  for (const f of ["scm.html", "scm-report.html", "scm-structure.html", "scm-dependence.html", "data/scm-pilot.json"]) {
+    assert.equal(fs.existsSync(path.join(SITE, f)), false, f + " 이 공개 배포에 남아 있음");
+  }
+});
+
+test("SCM(비공개 소스): 검증된 분자·분모, 미확보 데이터, 원문 링크를 확인한다", { skip: SCM_SKIP }, async () => {
   for (const width of [320, 390, 1440]) {
     const { page, ctx, errs } = await open(width, "", { dark: width === 320 });
     try {
@@ -439,7 +448,7 @@ test("SCM(비공개 소스): 검증된 분자·분모, 미확보 데이터, 원�
   }
 });
 
-test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단계별 근거", async () => {
+test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단계별 근거", { skip: SCM_SKIP }, async () => {
   const { page, ctx, errs } = await open(390, "scm.html?oem=samsung-ds");
   try {
     const dsNav = page.getByRole("navigation", { name: "삼성전자 DS SCM 분석 메뉴" });
@@ -487,7 +496,7 @@ test("SCM 구조 상세: 두 OEM 메뉴와 현대자동차 실명 경로의 단�
 });
 
 
-test("SCM OpenDART: 현대자동차 표본의 사업보고서와 연결 매출 출처를 표시한다", async () => {
+test("SCM OpenDART: 현대자동차 표본의 사업보고서와 연결 매출 출처를 표시한다", { skip: SCM_SKIP }, async () => {
   const { page, ctx, errs } = await open(390, "scm-dependence.html?oem=hyundai#opendart");
   try {
     const table = page.getByRole("table", { name: "OpenDART으로 확인한 2025년 공시" });
