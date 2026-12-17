@@ -301,7 +301,7 @@ def sentence_sites(text: str, own_only: bool = False) -> list:
 
 
 # 원문에서 회사 자신의 본사 주소를 적은 문장: '지배기업의 본사는 경기도 평택시 산단로 63-16 송탄산업단지내에 입주해 있고'
-_HQ_SUBJECT = re.compile(r"(?:당사|회사|지배기업|지배회사)(?:의)?\s*(?:본사|본점)(?:\s*(?:및|와|과)\s*공장)?(?:\s*소재지)?\s*(?:은|는|이|가)?\s*")
+_HQ_SUBJECT = re.compile(r"(?:(?:당사|회사|지배기업|지배회사)(?:의)?\s*|[,，]\s*)(?:본사|본점)(?:\s*(?:및|와|과)\s*공장)?(?:\s*소재지)?\s*(?:은|는|이|가)?\s*")
 _HQ_TAIL = re.compile(r"\s*(?:내)?\s*(?:에|으로|로)\s*(?:입주|위치|소재|두고|있)|,|\(|이며|이고|입니다")
 
 
@@ -315,6 +315,24 @@ def document_hq(text: str) -> str:
         if not a:
             continue
         tail = _HQ_TAIL.search(rest, a.end())
+        addr = rest[: tail.start() if tail else a.end()].strip(" ,.")
+        if 6 <= len(addr) <= 60:
+            return addr
+    return ""
+
+
+_COVER_HQ = re.compile(r"본점\s*소재지\s*[:：]?\s*(?:\(\s*도로명\s*주소\s*\)\s*)?")
+
+
+def cover_hq(text: str) -> str:
+    """감사보고서 '재무제표 확인' 면의 '본점 소재지 : (도로명주소) …' 에서 주소를 읽는다. 없으면 ''."""
+    text = re.sub(r"\s+", " ", text or "")
+    for m in _COVER_HQ.finditer(text):
+        rest = text[m.end(): m.end() + 80]
+        a = ADDRESS_RE.match(rest)
+        if not a:
+            continue
+        tail = re.compile(r"\s*\(|\s*\(지번|,|\s{2,}|전\s*화").search(rest, a.end())
         addr = rest[: tail.start() if tail else a.end()].strip(" ,.")
         if 6 <= len(addr) <= 60:
             return addr
@@ -367,7 +385,7 @@ def audit_overview(doc: str) -> dict:
                 and not re.search(r"회계|기준서|재무제표|공시|주석|자본금|주주|증자|주식(?!\s*회사)", s)):
             out["history"].append(_history_sentence(s))
         out["sites"] += sentence_sites(s)
-    out["hq"] = document_hq(chunk)
+    out["hq"] = document_hq(chunk) or cover_hq(text[:start])
     out["history"] = out["history"][:3]
     out["shareholders"] = audit_shareholders(doc)
     return out

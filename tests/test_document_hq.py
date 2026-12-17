@@ -25,3 +25,17 @@ def test_not_own_or_missing():
     assert document_hq("최대주주의 본사는 서울특별시 강남구에 있습니다.") == ""  # 회사 자신이 아닌 본사
     assert document_hq("공장은 경상북도 구미시 3공단 3로 128번지에 위치하고 있습니다.") == ""  # 본사 문장 없음
     assert document_hq("") == ""
+
+
+def test_hq_after_comma_actual_puritec_text():
+    from dart_documents import document_hq
+    t = ("1. 회사의 개요 당사는 1987년 12월에 설립되어 첨단분야의 청정소재를 제조 판매하고 있으며, "
+         "본사는 경기도 평택시 산단로 63-16 송탄산업단지내에 입주해 있고, 공장은 경상북도 구미시에 있습니다.")
+    assert document_hq(t) == "경기도 평택시 산단로 63-16 송탄산업단지"
+
+
+def test_cover_hq():
+    from dart_documents import cover_hq
+    t = "주식회사 퓨리텍 대표이사 조윤제 본점 소재지 : (도로명주소) 경기도 평택시 산단로 63-16(모곡동 437)송탄산업단지 (전 화)"
+    assert cover_hq(t) == "경기도 평택시 산단로 63-16"
+    assert cover_hq("본점 소재지 없음") == ""
