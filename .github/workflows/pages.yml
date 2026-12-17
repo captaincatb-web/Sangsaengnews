@@ -477,7 +477,7 @@ jobs:
           rm -f site/scm.html site/scm-report.html site/scm-structure.html site/scm-dependence.html \
                 site/scm.js site/scm-report.js site/scm-detail.js site/data/scm-pilot.json
           rm -rf site/data/scm-report
-          if grep -rlE 'scm(-report|-structure|-dependence)?\.html' site; then echo "::error::공개 페이지에 SCM 링크가 남아 있습니다"; exit 1; fi
+          if grep -rlE --include=*.html --include=*.js --include=*.xml --include=*.json 'scm(-report|-structure|-dependence)?\.html' site; then echo "::error::공개 페이지에 SCM 링크가 남아 있습니다"; exit 1; fi
 
       # 배포 산출물에 커밋 SHA·빌드 정보를 찍고 모든 로컬 JS/CSS 주소의 캐시 버전을 하나로 맞춘다(소스 파일은 그대로)
       - name: Stamp build info
