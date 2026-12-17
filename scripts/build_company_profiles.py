@@ -921,6 +921,10 @@ def main() -> int:
 
     companies = load_companies()
     corp_codes = list(companies)
+    # 시간 제한(TIME_BUDGET_SECONDS) 때문에 한 번에 다 못 받으므로, 오래전에 받은(또는 한 번도 못 받은) 기업부터 받는다
+    previous = published_data(PROFILES_PATH, "COMPANY_PROFILES") or {}
+    queue = sorted(corp_codes, key=lambda c: (previous.get(c) or {}).get("built", ""))
+    today = datetime.now().strftime("%Y-%m-%d")
     profiles, started, done = {}, time.monotonic(), [0]
     lock = threading.Lock()
     stop = threading.Event()
@@ -938,6 +942,7 @@ def main() -> int:
         with lock:
             done[0] += 1
             if profile:
+                profile["built"] = today
                 profiles[corp_code] = profile
                 print(f"[{done[0]}/{len(corp_codes)}] {corp_code} {profile['corp_name']} "
                       f"(재무 출처: {profile.get('fin_source', '없음')})")
@@ -945,7 +950,7 @@ def main() -> int:
                 print(f"[{done[0]}/{len(corp_codes)}] {corp_code} 개황 없음")
 
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        list(pool.map(work, corp_codes))
+        list(pool.map(work, queue))
 
     if len(profiles) < len(corp_codes):
         print(f"{len(corp_codes) - len(profiles)}개 기업은 이번에 받지 못했습니다.")
