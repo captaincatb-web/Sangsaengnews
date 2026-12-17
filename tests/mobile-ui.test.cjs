@@ -335,15 +335,13 @@ test("배포 산출물 = 테스트한 커밋(EXPECT_SHA 지정 시) · 모든 �
   assert.deepEqual([...vs], ["?v=" + b.version]);
 });
 
-test("SCM: 검증된 분자·분모, 미확보 데이터, 원문 링크를 공통 메뉴에서 확인한다", async () => {
+test("SCM(비공개 소스): 검증된 분자·분모, 미확보 데이터, 원문 링크를 확인한다", async () => {
   for (const width of [320, 390, 1440]) {
     const { page, ctx, errs } = await open(width, "", { dark: width === 320 });
     try {
-      const nav = page.getByRole("navigation", { name: "주 메뉴", exact: true });
-      if (width <= 860) await page.locator("#site-menu").click();
-      await nav.getByRole("link", { name: "SCM 분석", exact: true }).click();
-      await page.waitForURL("**/scm.html");
-      assert.equal(await page.locator('nav.gnb a[href="scm.html"]').getAttribute("aria-current"), "page");
+      // SCM 분석은 공개 메뉴에서 빠지고 배포에서도 제외된다(소스 코드는 저장소에 남겨 페이지 동작만 검사)
+      await page.goto(page.url().replace(/[^/]*$/, "") + "scm.html");
+      assert.equal(await page.locator('nav.gnb a[href="scm.html"]').count(), 0);
       await page.locator("#scm-company-list > li").last().waitFor();
       assert.equal(await page.locator("#scm-company-list > li").count(), 20);
       assert.equal(await page.locator("#hyundai-report").isVisible(), false);
