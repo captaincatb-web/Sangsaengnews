@@ -145,8 +145,10 @@ def main() -> int:
 
     with ThreadPoolExecutor(max_workers=bcp.WORKERS) as pool:
         list(pool.map(work, found.items()))
-    if len(rows) < 0.5 * len(found):
-        print(f"받은 곳이 너무 적어({len(rows)}/{len(found)}) 저장하지 않습니다.")
+    # 분기 공시는 상장사만 있으므로, 비상장사를 빼고 받은 비율을 본다
+    listed = sum(1 for code in found if stock.get(code))
+    if len(rows) < 0.5 * listed:
+        print(f"받은 곳이 너무 적어({len(rows)}/상장 {listed}) 저장하지 않습니다.")
         return 1
     if old and not changed and set(rows) == set(old_rows):
         print(f"새 분기 공시 없음 — 파일을 바꾸지 않습니다({len(rows)}곳).")
