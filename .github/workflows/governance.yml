@@ -1,0 +1,44 @@
+name: Governance (DART shareholders)
+
+# 프로필 '지분·지배구조'의 지분율·주식 수(site/data/governance.js)를 DART 최대주주 현황으로 매일 확인한다.
+# 새 정기보고서가 나와 값이 바뀌었을 때만 커밋하고, 같은 날 23:00 KST 정기 배포(pages.yml)가 반영한다.
+# 계통도 모양·가족관계·직함은 data/governance/<고유번호>.json 에서 손으로 정리한다.
+on:
+  schedule:
+    - cron: "41 12 * * *"  # 매일 21:41 KST
+  push:
+    paths:
+      - "data/governance/*.json"
+      - "scripts/build_governance.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: governance
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Update governance data
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python scripts/build_governance.py
+      - name: Save if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/governance/dart_cache.json site/data/governance.js
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "지분·지배구조 DART 지분율 자동 갱신"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

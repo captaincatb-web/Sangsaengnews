@@ -488,15 +488,20 @@
 
   const overviewOnly = p.overview_source && !p.financials && !fscItem
     ? '<p class="pf-missing" data-nocopy>DART에서 확인한 기업개황을 표시합니다. 연간 재무 수치는 수집되지 않았습니다.</p>' : "";
+  // 지분·지배구조(계통도·가족관계도): 주요 특징과 재무현황 분석 사이 한 페이지. 자료가 있는 회사만
+  const gov = (window.GOVERNANCE || {})[code] && typeof window.renderGovernance === "function" ? window.GOVERNANCE[code] : null;
   root.innerHTML = `<header class="pf-head"><h1>${esc(company.name)} 프로필</h1><ul class="meta">${meta}</ul>${overviewOnly}${kpis}</header>`
     + `<div class="pf-items" id="pf-overview">${overview}</div>`
+    + (gov ? `<h2 class="pf-part" id="pf-governance">지분·지배구조</h2><div class="gv" id="gv-root"></div>` : "")
     + (analysis ? `<h2 class="pf-part" id="pf-analysis">재무현황 분석</h2><div class="pf-items">${analysis}</div>` : "")
     + (extra ? `<h2 class="pf-part" id="pf-extra">추가 정보</h2><div class="pf-items">${extra}</div>` : "")
     + missingNote + ref;
 
+  if (gov) window.renderGovernance(document.getElementById("gv-root"), gov);
+
   // 긴 프로필에서 구역을 바로 오가는 메뉴 (복사 대상인 #profile 밖에 둔다)
   const nav = document.getElementById("pf-nav");
-  const parts = [["pf-overview", "개요"], analysis && ["pf-analysis", "재무현황 분석"], extra && ["pf-extra", "추가 정보"]].filter(Boolean);
+  const parts = [["pf-overview", "개요"], gov && ["pf-governance", "지분·지배구조"], analysis && ["pf-analysis", "재무현황 분석"], extra && ["pf-extra", "추가 정보"]].filter(Boolean);
   if (parts.length > 1) {
     nav.innerHTML = parts.map(([id, label], i) => `<a href="#${id}"${i === 0 ? ' aria-current="true"' : ""}>${label}</a>`).join("");
     nav.hidden = false;
