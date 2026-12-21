@@ -156,16 +156,44 @@
   }
 
   // Word 가 바로 여는 HTML 문서(.doc)로 저장한다. 서버·외부 라이브러리 없이 브라우저에서 만든다.
-  function saveWord(node, fileName, okMessage) {
+  // images 가 있으면 [data-gvimg] 자리에 그림을 넣고(그림과 같은 내용의 [data-gvtables] 표는 뺀다),
+  // 그림을 문서 안에 담을 수 있도록 MHTML(웹 보관 파일) 형식으로 저장한다.
+  function saveWord(node, fileName, okMessage, images) {
     const word = toWord(node);
     const title = String(fileName || "문서").replace(/[\\/:*?"<>|]+/g, "_");
+    const imgs = (images || []).filter((im) => im && /^data:image\/png;base64,/.test(im.data));
+    const slot = word.querySelector("[data-gvimg]");
+    if (imgs.length && slot) {
+      word.querySelectorAll("[data-gvtables]").forEach((n) => n.remove());
+      imgs.forEach((im, i) => {
+        const w = Math.min(640, im.w), h = Math.round((im.h * w) / im.w);
+        const p = el("p", "margin:8pt 0 4pt 0;text-align:center;");
+        p.innerHTML = `<img src="file:///C:/gv${i + 1}.png" width="${w}" height="${h}" alt="${im.title}">`;
+        slot.appendChild(p);
+      });
+    }
+    word.querySelectorAll("[data-gvimg],[data-gvtables]").forEach((n) => { n.removeAttribute("data-gvimg"); n.removeAttribute("data-gvtables"); });
     const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'
       + `<head><meta charset="utf-8"><title>${title}</title>`
       + '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->'
       + '<style>@page WordSection1{size:21cm 29.7cm;margin:2cm 1.8cm 2cm 1.8cm;}div.WordSection1{page:WordSection1;}'
       + 'table{border-collapse:collapse;}</style></head>'
       + `<body><div class="WordSection1">${word.outerHTML}</div></body></html>`;
-    const blob = new Blob(["\ufeff", doc], { type: "application/msword" });
+    let blob;
+    if (imgs.length && slot) {
+      const b64 = (str) => btoa(unescape(encodeURIComponent(str)));
+      const wrap = (t) => t.replace(/.{1,76}/g, "$&\r\n");
+      const B = "----=_NextPart_gv";
+      let mht = `MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n`
+        + `--${B}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/doc.htm\r\n\r\n${wrap(b64(doc))}\r\n`;
+      imgs.forEach((im, i) => {
+        mht += `--${B}\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/gv${i + 1}.png\r\n\r\n${wrap(im.data.split(",")[1])}\r\n`;
+      });
+      mht += `--${B}--\r\n`;
+      blob = new Blob([mht], { type: "application/msword" });
+    } else {
+      blob = new Blob(["\ufeff", doc], { type: "application/msword" });
+    }
     const url = URL.createObjectURL(blob);
     const a = el("a");
     a.href = url;
