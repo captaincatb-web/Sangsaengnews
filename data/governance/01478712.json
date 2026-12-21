@@ -120,6 +120,17 @@
     "lines": [
      "DD USA"
     ]
+   },
+   {
+    "id": "v4",
+    "r": 4,
+    "c": 9,
+    "s": 3,
+    "title": "캐나다법인 100%",
+    "lines": [
+     "DD Electronics Canada",
+     "'26.3Q 신규 설립"
+    ]
    }
   ],
   "links": [
@@ -170,6 +181,10 @@
    {
     "from": "T",
     "to": "v3"
+   },
+   {
+    "from": "T",
+    "to": "v4"
    }
   ]
  },
@@ -302,6 +317,10 @@
    {
     "label": "대덕전자 정기주총 결과(2026.3.26)",
     "url": "https://www.daeduck.com/download/shareholdermeeting/20260327/edc42641-05aa-41b4-b900-5b4df2d829f6.html"
+   },
+   {
+    "label": "대덕전자 2026 3분기보고서 별도 주석(캐나다법인 신설)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001465"
    }
   ],
   "가족·겸직": [
@@ -455,7 +474,7 @@
     ],
     [
      "★ 대덕전자 해외 자회사",
-     "Daeduck Vietnam, Daeduck Electronics (Shanghai), DD USA 각 100%"
+     "Daeduck Vietnam, Daeduck Electronics (Shanghai), DD USA, DD Electronics Canada('26.3Q 신규 설립) 각 100%"
     ],
     [
      "★ 와이솔",
