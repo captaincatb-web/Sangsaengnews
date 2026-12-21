@@ -26,12 +26,16 @@
 .gv-owner > b { color: var(--gv-teal); margin-right: 12px; }
 
 .gv-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 1000px) { .gv-grid { grid-template-columns: 1fr; } }
+.gv { container-type: inline-size; }
+/* 본문 폭이 좁으면(옆 메뉴가 있는 노트북 화면 포함) 계통도와 가족관계도를 위아래로 놓아 가로 스크롤이 생기지 않게 한다 */
+@container (max-width: 1100px) { .gv-grid { grid-template-columns: minmax(0, 1fr); } }
 .gv-panel > header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 14px; border-radius: 4px; color: #fff; background: var(--gv-navy); }
 .gv-right > header { background: var(--gv-teal); }
 .gv-panel h3 { margin: 0; font-size: 17px; color: #fff; }
 .gv-panel header span { font-size: 12px; opacity: .9; text-align: right; }
-.gv-panel { min-width: 0; overflow-x: auto; }
+.gv-panel { min-width: 0; overflow: hidden; }
+.gv-fit { position: relative; }
+.gv-fit > .gv-canvas { transform-origin: 0 0; }
 
 .gv-canvas { position: relative; display: grid; gap: 44px 12px; padding: 14px 0 4px; align-items: stretch; }
 .gv-chart { grid-template-columns: repeat(12, minmax(0, 1fr)); min-width: 640px; }
@@ -64,8 +68,19 @@
 .gv-src b { min-width: 56px; }
 .gv-src a { color: var(--gv-link); text-decoration: underline; text-underline-offset: 2px; }
 .gv-h { margin: 22px 0 8px; font-size: 15px; }
-.gv-tw { overflow-x: auto; }
-.gv-tbl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+.gv-tw { overflow: visible; }
+.gv-tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: auto; }
+/* 휴대폰 폭에서는 표의 한 줄을 카드처럼 세로로 풀어 가로 스크롤 없이 보여 준다 */
+@container (max-width: 560px) {
+  .gv-tbl, .gv-tbl tbody, .gv-tbl tr, .gv-tbl td { display: block; width: 100%; }
+  .gv-tbl thead { display: none; }
+  .gv-tbl tr { border-bottom: 1px solid var(--gv-line, #d8dee6); padding: 6px 0; }
+  .gv-tbl td { display: flex; justify-content: space-between; gap: 12px; padding: 2px 8px !important; border: 0 !important; text-align: right; }
+  .gv-tbl td::before { content: attr(data-label); flex: none; max-width: 48%; text-align: left; font-weight: 600; color: var(--gv-muted, #5b6573); }
+  .gv-tbl td:first-child { font-weight: 700; font-size: 14px; }
+  .gv-tbl td:first-child::before { content: none; }
+  .gv-tbl .num { white-space: nowrap; }
+}
 .gv-tbl th { background: var(--gv-navy); color: #fff; text-align: left; padding: 6px 10px; font-weight: 700; }
 .gv-tbl td { padding: 5px 10px; border-bottom: 1px solid var(--gv-box-line); }
 .gv-tbl td:first-child { font-weight: 700; }

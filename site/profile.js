@@ -528,4 +528,7 @@
   const copyBtn = document.getElementById("copy-profile");
   copyBtn.hidden = false;
   copyBtn.addEventListener("click", () => window.CopyKit.copyNode(root, "프로필을 복사했습니다. Word에 붙여 넣으세요."));
+  const saveBtn = document.getElementById("save-profile");
+  saveBtn.hidden = false;
+  saveBtn.addEventListener("click", () => window.CopyKit.saveWord(root, `${company.name}_기업프로필`, "Word 파일(.doc)로 저장했습니다."));
 })();

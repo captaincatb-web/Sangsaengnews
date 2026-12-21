@@ -33,6 +33,7 @@
   function toWord(source) {
     const root = source.cloneNode(true);
     root.querySelectorAll("[data-nocopy], .ph, button, summary, script").forEach((n) => n.remove());
+    root.querySelectorAll("[data-wordonly]").forEach((n) => { n.removeAttribute("hidden"); n.removeAttribute("data-wordonly"); });
     root.querySelectorAll("details").forEach((d) => d.replaceWith(...d.childNodes));
 
     root.querySelectorAll("ul.meta").forEach((ul) => {
@@ -154,5 +155,27 @@
     return ok;
   }
 
-  window.CopyKit = { S, el, toWord, plainText, copyRich, copyNode, toast };
+  // Word 가 바로 여는 HTML 문서(.doc)로 저장한다. 서버·외부 라이브러리 없이 브라우저에서 만든다.
+  function saveWord(node, fileName, okMessage) {
+    const word = toWord(node);
+    const title = String(fileName || "문서").replace(/[\\/:*?"<>|]+/g, "_");
+    const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'
+      + `<head><meta charset="utf-8"><title>${title}</title>`
+      + '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->'
+      + '<style>@page WordSection1{size:21cm 29.7cm;margin:2cm 1.8cm 2cm 1.8cm;}div.WordSection1{page:WordSection1;}'
+      + 'table{border-collapse:collapse;}</style></head>'
+      + `<body><div class="WordSection1">${word.outerHTML}</div></body></html>`;
+    const blob = new Blob(["\ufeff", doc], { type: "application/msword" });
+    const url = URL.createObjectURL(blob);
+    const a = el("a");
+    a.href = url;
+    a.download = `${title}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+    toast(okMessage || "Word 파일로 저장했습니다.");
+    return true;
+  }
+
+  window.CopyKit = { S, el, toWord, plainText, copyRich, copyNode, saveWord, toast };
 })();

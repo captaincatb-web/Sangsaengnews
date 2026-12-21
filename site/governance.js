@@ -28,9 +28,27 @@
   function table(t) {
     const num = new Set(t.num || []), total = new Set(t.total || []);
     const head = t.header.map((h, i) => `<th${num.has(i) ? ' class="num"' : ""}>${star(h)}</th>`).join("");
-    const rows = t.rows.map((r, ri) => `<tr${total.has(ri) ? ' class="gv-total"' : ""}>${r.map((v, i) => `<td${num.has(i) ? ' class="num"' : ""}>${star(v)}</td>`).join("")}</tr>`).join("");
+    const rows = t.rows.map((r, ri) => `<tr${total.has(ri) ? ' class="gv-total"' : ""}>${r.map((v, i) => `<td class="${num.has(i) ? "num" : "text"}" data-label="${esc(t.header[i] || "")}">${star(v)}</td>`).join("")}</tr>`).join("");
     return `<h4 class="gv-h">${esc(t.title)}</h4><div class="gv-tw"><table class="gv-tbl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
       + (t.notes || []).map((n) => `<p class="gv-n">${esc(n)}</p>`).join("");
+  }
+
+  // Word 로 복사·저장할 때는 그림 대신 같은 내용을 표로 넣는다 (화면에는 보이지 않는다)
+  function wordTables(d) {
+    const text = (b) => [b.title, b.title2, b.pct, b.em, ...(b.lines || [])].filter(Boolean).join(" · ");
+    const byId = (boxes) => Object.fromEntries(boxes.map((b) => [b.id, b]));
+    const cb = byId(d.chart.boxes);
+    const edges = (d.chart.links || []).filter((k) => (k.kind || "arrow") === "arrow" && cb[k.from] && cb[k.to])
+      .map((k) => [text(cb[k.from]), text(cb[k.to]), k.label || ""]);
+    const people = d.family.boxes.filter((b) => b.kind !== "note" && b.kind !== "heading").map((b) => [b.title || "", (b.lines || []).join(" · ")]);
+    const others = d.chart.boxes.filter((b) => b.kind === "note" || b.kind === "heading" || !(d.chart.links || []).some((k) => k.from === b.id || k.to === b.id))
+      .map((b) => [text(b) || (b.lines || []).join(" · ")]);
+    const tbl = (title, header, rows) => (rows.length ? table({ title, header, rows }) : "");
+    return `<div data-wordonly hidden>`
+      + tbl("지분 계통도(출자 관계)", ["출자자", "출자 대상", "지분"], edges)
+      + tbl("지분 계통도(기타)", ["내용"], others)
+      + tbl("오너 가족관계도", ["인물", "직함·관계"], people)
+      + `</div>`;
   }
 
   function sources(src) {
@@ -40,28 +58,45 @@
   }
 
   function render(el, d) {
-    const chart = `<div class="gv-canvas gv-chart">${d.chart.boxes.map((b) => boxHtml(b, true)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div>`;
-    const fam = `<div class="gv-canvas gv-fam" style="--cols:${d.family.cols || 2}">${d.family.boxes.map((b) => boxHtml(b, false)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div>`;
+    const chart = `<div class="gv-fit"><div class="gv-canvas gv-chart">${d.chart.boxes.map((b) => boxHtml(b, true)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div></div>`;
+    const fam = `<div class="gv-fit"><div class="gv-canvas gv-fam" style="--cols:${d.family.cols || 2}">${d.family.boxes.map((b) => boxHtml(b, false)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div></div>`;
     el.innerHTML = `<div class="gv-top"><span class="gv-kick">${esc(d.company)}  ${esc(d.market || "")}  ${esc(d.stock_code || "")}</span><span>지분 기준일  <b>${esc(d.asof)}</b></span></div>`
       + `<p class="gv-legend"><b class="gv-star">★</b> 국내 상장사 · 별표가 없는 회사는 비상장사</p>`
       + `<p class="gv-owner"><b>오너 지분</b>${esc(d.owner_line)}</p>`
-      + `<div class="gv-grid">${panel("gv-left", "지분 계통도", d.chart.caption, chart)}${panel("gv-right", "오너 가족관계도", d.family.caption, fam)}</div>`
+      + wordTables(d)
+      + `<div class="gv-grid" data-nocopy>${panel("gv-left", "지분 계통도", d.chart.caption, chart)}${panel("gv-right", "오너 가족관계도", d.family.caption, fam)}</div>`
       + (d.notes || []).map((n) => `<p class="gv-n">${esc(n)}</p>`).join("")
       + sources(d.sources)
       + (d.tables || []).map(table).join("")
       + `<p class="gv-n gv-auto">* 지분율·주식 수는 DART 정기보고서(최대주주 및 특수관계인 현황)를 매일 확인해 새 보고서가 나오면 바뀝니다. 가족관계·직함·출자 구조는 공시·보도를 확인해 정리한 값입니다.</p>`;
-    const draw = () => { el.querySelectorAll(".gv-canvas").forEach((c, i) => lines(c, i === 0 ? d.chart.links : d.family.links)); };
+    const draw = () => { el.querySelectorAll(".gv-canvas").forEach((c, i) => { fit(c); lines(c, i === 0 ? d.chart.links : d.family.links); }); };
     draw();
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(draw).observe(el);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  }
+
+  // 칸이 그림의 최소 폭보다 좁으면 가로 스크롤 대신 그림 전체를 비율대로 줄인다
+  function fit(canvas) {
+    const wrap = canvas.parentElement;
+    canvas.style.transform = ""; canvas.style.width = ""; wrap.style.height = "";
+    const min = parseFloat(getComputedStyle(canvas).minWidth) || 0;
+    const avail = wrap.clientWidth;
+    const k = min && avail && avail < min ? avail / min : 1;
+    canvas.dataset.k = k;
+    if (k < 1) {
+      canvas.style.width = `${min}px`;
+      canvas.style.transform = `scale(${k})`;
+      wrap.style.height = `${canvas.offsetHeight * k}px`;
+    }
   }
 
   function rect(canvas, id) {
     const n = canvas.querySelector(`[data-id="${id}"]`);
     if (!n) return null;
     const r = canvas.getBoundingClientRect(), b = n.getBoundingClientRect();
-    const x = b.left - r.left, y = b.top - r.top;
-    return { l: x, t: y, r: x + b.width, b: y + b.height, w: b.width, h: b.height, cx: x + b.width / 2, cy: y + b.height / 2 };
+    const k = parseFloat(canvas.dataset.k) || 1; // 줄인 그림은 화면 좌표를 원래 크기로 되돌린다
+    const x = (b.left - r.left) / k, y = (b.top - r.top) / k, w = b.width / k, h = b.height / k;
+    return { l: x, t: y, r: x + w, b: y + h, w, h, cx: x + w / 2, cy: y + h / 2 };
   }
 
   function lines(canvas, links) {
