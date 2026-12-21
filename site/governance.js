@@ -57,6 +57,17 @@
       + "</p>").join("");
   }
 
+  // 보고서형 카드(지분 계통도 + 오너 가족관계도 + 보유 현황, 2026.9.30 공시 기준). scripts/gov3/infographic2.py 로 만든 그림.
+  // 그림을 못 불러오면 아래의 기존 계통도를 다시 보여 준다.
+  const REPORTS = new Set(["00118804", "01478712", "00484682", "01135941", "00521390", "01109539", "01489648", "00569691", "00223434", "01261893"]);
+  function report(d) {
+    if (!REPORTS.has(d.corp_code)) return "";
+    const f = `data/gov-report/${esc(d.corp_code)}`;
+    return `<figure class="gv-report" data-nocopy><a href="${f}.png" target="_blank" rel="noopener"><img src="${f}.png?v=20261221" alt="${esc(d.company)} 지배구조 및 계열사 지분 계통도" loading="lazy"`
+      + ` onerror="var g=this.closest('.gv').querySelector('.gv-grid');if(g)g.hidden=false;this.closest('figure').remove();"></a>`
+      + `<figcaption>보고서 형식 · ${esc(d.asof)} 공시 기준 <a href="${f}.png" download>PNG 저장</a><a href="${f}.pdf" download>PDF 저장</a></figcaption></figure>`;
+  }
+
   function render(el, d) {
     const chart = `<div class="gv-fit"><div class="gv-canvas gv-chart">${d.chart.boxes.map((b) => boxHtml(b, true)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div></div>`;
     const fam = `<div class="gv-fit"><div class="gv-canvas gv-fam" style="--cols:${d.family.cols || 2}">${d.family.boxes.map((b) => boxHtml(b, false)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div></div>`;
@@ -64,7 +75,8 @@
       + `<p class="gv-legend"><b class="gv-star">★</b> 국내 상장사 · 별표가 없는 회사는 비상장사</p>`
       + `<p class="gv-owner"><b>오너 지분</b>${esc(d.owner_line)}</p>`
       + wordTables(d)
-      + `<div class="gv-grid" data-nocopy>${panel("gv-left", "지분 계통도", d.chart.caption, chart)}${panel("gv-right", "오너 가족관계도", d.family.caption, fam)}</div>`
+      + report(d)
+      + `<div class="gv-grid" data-nocopy${REPORTS.has(d.corp_code) ? " hidden" : ""}>${panel("gv-left", "지분 계통도", d.chart.caption, chart)}${panel("gv-right", "오너 가족관계도", d.family.caption, fam)}</div>`
       + (d.notes || []).map((n) => `<p class="gv-n">${esc(n)}</p>`).join("")
       + sources(d.sources)
       + (d.tables || []).map(table).join("")
@@ -244,6 +256,18 @@
   // 반환: [{title, data(PNG dataURL), w, h}] — 실패하면 빈 배열(그때는 표로 대신 넣는다)
   async function images(d) {
     if (!d) return [];
+    if (REPORTS.has(d.corp_code)) {
+      // 보고서형 카드 그림을 그대로 넣는다(PNG는 2배 해상도). 못 받으면 아래 방식으로 그린다.
+      try {
+        const res = await fetch(`data/gov-report/${d.corp_code}.png?v=20261221`);
+        if (res.ok) {
+          const blob = await res.blob();
+          const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+          const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = data; });
+          return [{ title: "지배구조 및 계열사 지분 계통도", data, w: im.naturalWidth / 2, h: im.naturalHeight / 2 }];
+        }
+      } catch (e) { /* 아래 방식으로 */ }
+    }
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const host = document.createElement("div");
     host.className = "gv";

@@ -89,3 +89,10 @@
 .gv-tbl tr.gv-total td { background: var(--gv-total); color: var(--gv-teal); font-weight: 700; }
 .gv-auto { margin-top: 14px; }
 .pf-part + .gv { margin-top: 20px; }
+
+/* 보고서형 카드 그림 */
+.gv-report { margin: 12px 0 16px; }
+.gv-report img { display: block; width: 100%; max-width: 1000px; height: auto; border-radius: 12px; border: 1px solid var(--line, #dbe1e8); background: #fff; }
+.gv-report figcaption { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: var(--muted, #5b6673); margin-top: 8px; }
+.gv-report figcaption a { font-weight: 700; color: var(--gv-link, #145b86); }
+.gv-grid[hidden] { display: none; }
