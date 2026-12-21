@@ -44,7 +44,7 @@
     const others = d.chart.boxes.filter((b) => b.kind === "note" || b.kind === "heading" || !(d.chart.links || []).some((k) => k.from === b.id || k.to === b.id))
       .map((b) => [text(b) || (b.lines || []).join(" · ")]);
     const tbl = (title, header, rows) => (rows.length ? table({ title, header, rows }) : "");
-    return `<div data-wordonly hidden>`
+    return `<div data-wordonly data-gvimg hidden></div><div data-wordonly data-gvtables hidden>`
       + tbl("지분 계통도(출자 관계)", ["출자자", "출자 대상", "지분"], edges)
       + tbl("지분 계통도(기타)", ["내용"], others)
       + tbl("오너 가족관계도", ["인물", "직함·관계"], people)
@@ -152,5 +152,116 @@
     svg.innerHTML = out;
   }
 
+  // ── Word 저장용 그림: 화면과 같은 계통도·가족관계도를 밝은 색으로 다시 그려 PNG 로 만든다 ──
+  const LIGHT = "--gv-navy:#153454;--gv-navy-ink:#172d41;--gv-teal:#00746d;--gv-sub:#435f78;--gv-link:#145b86;"
+    + "--gv-box:#f4f7fa;--gv-box-line:#c9d6e2;--gv-owner:#eaf2fa;--gv-fam:#f3f8f6;--gv-fam-line:#bfdcd3;"
+    + "--gv-famown:#e4f3ee;--gv-row2:#f1f6fa;--gv-total:#e6f4ef;--gv-wire:#4b5d70;--gv-bg:#fff;color:#172d41;background:#fff;";
+
+  function rr(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  const visible = (c) => c && c !== "transparent" && !/rgba\(.*,\s*0\)$/.test(c);
+
+  // 글자는 줄바꿈된 모양 그대로: 글자마다 위치를 재서 같은 줄끼리 묶어 쓴다
+  function drawText(g, node, origin) {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const cs = getComputedStyle(t.parentElement);
+      g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      g.fillStyle = cs.color; g.textBaseline = "alphabetic";
+      const runs = [];
+      for (let i = 0; i < t.length; i++) {
+        range.setStart(t, i); range.setEnd(t, i + 1);
+        const r = range.getClientRects()[0];
+        if (!r) continue;
+        const last = runs[runs.length - 1];
+        if (last && Math.abs(last.top - r.top) < 2) last.text += t.data[i];
+        else runs.push({ text: t.data[i], left: r.left, top: r.top, h: r.height });
+      }
+      const fs = parseFloat(cs.fontSize);
+      runs.forEach((u) => g.fillText(u.text.replace(/\s+$/, ""), u.left - origin.left, u.top - origin.top + u.h / 2 + fs * 0.36));
+    }
+  }
+
+  function drawSvg(g, svg) {
+    svg.querySelectorAll("path").forEach((p) => {
+      if (p.closest("marker")) return;
+      const cs = getComputedStyle(p);
+      const pts = []; let x = 0, y = 0;
+      (p.getAttribute("d").match(/[MHV][^MHV]*/g) || []).forEach((cmd) => {
+        const v = cmd.slice(1).split(/[ ,]+/).filter(Boolean).map(Number);
+        if (cmd[0] === "M") { x = v[0]; y = v[1]; } else if (cmd[0] === "H") x = v[0]; else y = v[0];
+        pts.push([x, y]);
+      });
+      if (pts.length < 2) return;
+      g.strokeStyle = cs.stroke; g.lineWidth = parseFloat(cs.strokeWidth) || 1.6;
+      g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke();
+      if (p.getAttribute("marker-end")) {
+        const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1];
+        const ang = Math.atan2(y2 - y1, x2 - x1), L = 9, W = 4.5;
+        g.fillStyle = cs.stroke; g.beginPath(); g.moveTo(x2 + 2 * Math.cos(ang), y2 + 2 * Math.sin(ang));
+        g.lineTo(x2 - L * Math.cos(ang) + W * Math.sin(ang), y2 - L * Math.sin(ang) - W * Math.cos(ang));
+        g.lineTo(x2 - L * Math.cos(ang) - W * Math.sin(ang), y2 - L * Math.sin(ang) + W * Math.cos(ang)); g.closePath(); g.fill();
+      }
+    });
+    svg.querySelectorAll("text").forEach((t) => {
+      const cs = getComputedStyle(t);
+      g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      g.textAlign = { middle: "center", end: "right" }[t.getAttribute("text-anchor")] || "left";
+      const x = +t.getAttribute("x"), y = +t.getAttribute("y");
+      g.lineWidth = 4; g.strokeStyle = "#fff"; g.strokeText(t.textContent, x, y);
+      g.fillStyle = cs.fill; g.fillText(t.textContent, x, y); g.textAlign = "left";
+    });
+  }
+
+  function snapshot(canvasEl, title, caption, color) {
+    const S = 2, head = 40;
+    const w = canvasEl.scrollWidth, h = canvasEl.scrollHeight + head;
+    const cv = document.createElement("canvas"); cv.width = w * S; cv.height = h * S;
+    const g = cv.getContext("2d"); g.scale(S, S);
+    g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+    const font = getComputedStyle(canvasEl).fontFamily;
+    rr(g, 0, 0, w, 34, 4); g.fillStyle = color; g.fill();
+    g.fillStyle = "#fff"; g.font = `700 17px ${font}`; g.fillText(title, 14, 23);
+    if (caption) { g.font = `400 12px ${font}`; g.textAlign = "right"; g.fillText(caption, w - 14, 22); g.textAlign = "left"; }
+    g.translate(0, head);
+    const origin = canvasEl.getBoundingClientRect();
+    canvasEl.querySelectorAll(".gv-box").forEach((b) => {
+      const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+      const x = r.left - origin.left, y = r.top - origin.top, rad = parseFloat(cs.borderTopLeftRadius) || 0;
+      if (visible(cs.backgroundColor)) { rr(g, x, y, r.width, r.height, rad); g.fillStyle = cs.backgroundColor; g.fill(); }
+      if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== "none") {
+        rr(g, x + 0.5, y + 0.5, r.width - 1, r.height - 1, rad); g.strokeStyle = cs.borderTopColor; g.lineWidth = parseFloat(cs.borderTopWidth); g.stroke();
+      }
+    });
+    drawSvg(g, canvasEl.querySelector(".gv-svg"));
+    canvasEl.querySelectorAll(".gv-box").forEach((b) => drawText(g, b, origin));
+    return { title, data: cv.toDataURL("image/png"), w, h };
+  }
+
+  // 반환: [{title, data(PNG dataURL), w, h}] — 실패하면 빈 배열(그때는 표로 대신 넣는다)
+  async function images(d) {
+    if (!d) return [];
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const host = document.createElement("div");
+    host.className = "gv";
+    host.setAttribute("style", `${LIGHT}position:fixed;left:-20000px;top:0;width:960px;`);
+    host.innerHTML = `<div class="gv-canvas gv-chart" style="width:960px">${d.chart.boxes.map((b) => boxHtml(b, true)).join("")}<svg class="gv-svg"></svg></div>`
+      + `<div class="gv-canvas gv-fam" style="--cols:${d.family.cols || 2};width:${Math.max(420, 190 * (d.family.cols || 2))}px">${d.family.boxes.map((b) => boxHtml(b, false)).join("")}<svg class="gv-svg"></svg></div>`;
+    document.body.appendChild(host);
+    try {
+      const [c1, c2] = host.querySelectorAll(".gv-canvas");
+      lines(c1, d.chart.links); lines(c2, d.family.links);
+      return [snapshot(c1, "지분 계통도", d.chart.caption, "#153454"), snapshot(c2, "오너 가족관계도", d.family.caption, "#00746d")];
+    } catch (e) {
+      return [];
+    } finally {
+      host.remove();
+    }
+  }
+
   window.renderGovernance = render;
+  window.governanceImages = images;
 })();

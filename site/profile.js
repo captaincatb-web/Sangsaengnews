@@ -530,5 +530,10 @@
   copyBtn.addEventListener("click", () => window.CopyKit.copyNode(root, "프로필을 복사했습니다. Word에 붙여 넣으세요."));
   const saveBtn = document.getElementById("save-profile");
   saveBtn.hidden = false;
-  saveBtn.addEventListener("click", () => window.CopyKit.saveWord(root, `${company.name}_기업프로필`, "Word 파일(.doc)로 저장했습니다."));
+  saveBtn.addEventListener("click", async () => {
+    // 지분 계통도·가족관계도는 그림(PNG)으로 넣는다. 그림을 못 만들면 같은 내용의 표가 들어간다.
+    let imgs = [];
+    try { imgs = gov && window.governanceImages ? await window.governanceImages(gov) : []; } catch (e) { imgs = []; }
+    window.CopyKit.saveWord(root, `${company.name}_기업프로필`, "Word 파일(.doc)로 저장했습니다.", imgs);
+  });
 })();
