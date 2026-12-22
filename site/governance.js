@@ -64,18 +64,21 @@
   function report(d) {
     if (!hasReport(d)) return "";
     const f = `data/gov-report/${esc(d.corp_code)}`;
-    return `<figure class="gv-report" data-nocopy><a href="${f}.png" target="_blank" rel="noopener"><img src="${f}.png?v=20261221" alt="${esc(d.company)} 지배구조 및 계열사 지분 계통도" loading="lazy"`
+    return `<figure class="gv-report" data-nocopy><a href="${f}.png" target="_blank" rel="noopener"><img src="${f}.png?v=20261222" alt="${esc(d.company)} 지배구조 및 계열사 지분 계통도" loading="lazy"`
       + ` onerror="var g=this.closest('.gv').querySelector('.gv-grid');if(g)g.hidden=false;this.closest('figure').remove();"></a>`
       + `<figcaption>보고서 형식 · ${esc(d.asof)} 공시 기준 <a href="${f}.png" download>PNG 저장</a><a href="${f}.pdf" download>PDF 저장</a></figcaption></figure>`;
   }
 
-  // 비상장사: 감사보고서 주석으로 만든 카드 그림과 출처만 보여 준다
+  // 수작업 외 회사: 공시로 자동 생성한 카드 그림과 출처만 보여 준다
   function renderReportOnly(el, d) {
-    el.innerHTML = `<div class="gv-top"><span class="gv-kick">${esc(d.company)}  비상장</span><span>기준  <b>${esc(d.asof)}</b></span></div>`
+    const note = d.audit
+      ? "* 비상장사는 분기·반기보고서가 없어 DART 감사보고서 주석(회사의 개요·주주현황·특수관계자·종속기업)을 옮겼습니다. 가족관계·직함은 보도로 확인된 것만 출처와 함께 표시하고, 확인되지 않은 관계는 선을 긋지 않았습니다."
+      : "* DART 정기보고서(최대주주 및 특수관계인·임원 현황·타법인출자)로 자동 생성했습니다. 가족관계는 공시 '관계' 칸에 배우자·자녀로 적힌 경우만 선으로 잇고, 추정하지 않았습니다.";
+    el.innerHTML = `<div class="gv-top"><span class="gv-kick">${esc(d.company)}  ${esc(d.market || "")}  ${esc(d.stock_code || "")}</span><span>기준  <b>${esc(d.asof)}</b></span></div>`
       + `<p class="gv-owner"><b>최대주주</b>${esc(d.owner_line)}</p>`
       + report(d).replace(" onerror=", " data-x=")
       + sources(d.sources)
-      + `<p class="gv-n gv-auto">* 비상장사는 분기·반기보고서가 없어 DART 감사보고서 주석(회사의 개요·주주현황·특수관계자·종속기업)을 옮겼습니다. 가족관계·직함은 보도로 확인된 것만 출처와 함께 표시하고, 확인되지 않은 관계는 선을 긋지 않았습니다.</p>`;
+      + `<p class="gv-n gv-auto">${note}</p>`;
   }
 
   function render(el, d) {
@@ -270,7 +273,7 @@
     if (hasReport(d)) {
       // 보고서형 카드 그림을 그대로 넣는다(PNG는 2배 해상도). 못 받으면 아래 방식으로 그린다.
       try {
-        const res = await fetch(`data/gov-report/${d.corp_code}.png?v=20261221`);
+        const res = await fetch(`data/gov-report/${d.corp_code}.png?v=20261222`);
         if (res.ok) {
           const blob = await res.blob();
           const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
