@@ -64,7 +64,7 @@
   function report(d) {
     if (!hasReport(d)) return "";
     const f = `data/gov-report/${esc(d.corp_code)}`;
-    return `<figure class="gv-report" data-nocopy><a href="${f}.png" target="_blank" rel="noopener"><img src="${f}.png?v=20261221" alt="${esc(d.company)} 지배구조 및 계열사 지분 계통도" loading="lazy"`
+    return `<figure class="gv-report" data-nocopy><a href="${f}.png" target="_blank" rel="noopener"><img src="${f}.png?v=20261222" alt="${esc(d.company)} 지배구조 및 계열사 지분 계통도" loading="lazy"`
       + ` onerror="var g=this.closest('.gv').querySelector('.gv-grid');if(g)g.hidden=false;this.closest('figure').remove();"></a>`
       + `<figcaption>보고서 형식 · ${esc(d.asof)} 공시 기준 <a href="${f}.png" download>PNG 저장</a><a href="${f}.pdf" download>PDF 저장</a></figcaption></figure>`;
   }
@@ -270,7 +270,7 @@
     if (hasReport(d)) {
       // 보고서형 카드 그림을 그대로 넣는다(PNG는 2배 해상도). 못 받으면 아래 방식으로 그린다.
       try {
-        const res = await fetch(`data/gov-report/${d.corp_code}.png?v=20261221`);
+        const res = await fetch(`data/gov-report/${d.corp_code}.png?v=20261222`);
         if (res.ok) {
           const blob = await res.blob();
           const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
