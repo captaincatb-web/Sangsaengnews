@@ -31,3 +31,11 @@ OpenAI는 키와 모델이 모두 설정된 경우에만 마지막에 시도합�
 
 ## 시험
 `node assistant-worker/test.mjs` (네트워크 없이)
+
+## Vercel로도 배포하기 (회사망에서 workers.dev가 막힐 때)
+같은 코드(`src/index.js`)를 Vercel Edge Function(`api/ask.js`, `api/health.js`)으로 감싸 둔다.
+1. Vercel → Add New → Project → GitHub 저장소 `Sangsaengnews` 가져오기
+2. Root Directory: `assistant-worker` (Framework: Other, 빌드 명령 없음)
+3. Environment Variables: `GROQ_API_KEY` (필요하면 `GEMINI_API_KEY` 등) — 키는 여기에만
+4. Deploy → `https://<프로젝트>.vercel.app/api/health` 가 `{"ok":true,...}` 이면 정상
+5. `site/data/assistant-fallback.js` 의 `ASSISTANT_ENDPOINT_FALLBACK` 에 `https://<프로젝트>.vercel.app/api/ask` 를 넣는다
