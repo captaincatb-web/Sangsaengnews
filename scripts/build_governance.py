@@ -1,7 +1,7 @@
 """협력사 프로필의 '지분·지배구조' 자료(site/data/governance.js)를 만든다.
 
 - 손으로 정리한 계통도·가족관계도·표: data/governance/<고유번호>.json
-- 비상장사(정기보고서 없음): data/governance/unlisted.json + site/data/gov-report/<고유번호>.png·pdf (감사보고서 주석 기준 카드)
+- 그 밖의 54개사: data/governance/auto.json + site/data/gov-report/<고유번호>.png·pdf (비상장=감사보고서 주석, 상장=정기보고서)
 - 그 안의 {r:회사:주주} 같은 자리표시는 DART 정기보고서 '최대주주 및 특수관계인' 값으로 채운다.
   {r:C:이름} 지분율  {q:C:이름} 주식 수  {sr:C} / {sr:C:이름+이름} 합계 지분율  {sq:C} 합계 주식 수
   {issued:C} 발행 보통주  {rpt:C} 보고서 이름  {url:C} 공시 원문 주소  {period:C} 기준일
@@ -176,15 +176,18 @@ def main():
         d["asof"] = (cache.get(main_corp) or {}).get("period", "")
         d["basis"] = {c: f"{(cache.get(c) or {}).get('report', '')} {(cache.get(c) or {}).get('period', '')}".strip() for c in d.get("dart", [])}
         data[d["corp_code"]] = walk(d, cache)
-    # 비상장사: DART 감사보고서 주석으로 만든 보고서형 카드만 보여 준다(scripts/gov3/profile_unlisted.py, 사내 저장소)
-    ul = SRC / "unlisted.json"
-    for c, u in (json.loads(ul.read_text(encoding="utf-8")) if ul.exists() else {}).items():
+    # 수작업 10개사 외 54개사: 보고서형 카드만 보여 준다(scripts/gov3/profile_unlisted.py, 사내 저장소)
+    # 비상장 = DART 감사보고서 주석, 상장 = DART 정기보고서 최대주주·임원·타법인출자 현황
+    auto = SRC / "auto.json"
+    for c, u in (json.loads(auto.read_text(encoding="utf-8")) if auto.exists() else {}).items():
         if c in data:
             continue
-        data[c] = {"company": u["company"], "corp_code": c, "market": "비상장", "report_only": True, "asof": u["basis"],
-                   "owner_line": f"최대주주 {u['top']} (감사보고서 주석 기준)",
-                   "sources": {"공시": [{"label": f"DART {u['company']} {u['basis']}",
-                                         "url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={u['rcept']}"}]}}
+        audit = u.get("kind") == "audit"
+        url = f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={u['rcept']}" if u.get("rcept") else f"https://dart.fss.or.kr/dsab007/main.do?textCrpNm={u['company']}"
+        data[c] = {"company": u["company"], "corp_code": c, "market": u.get("market", ""), "stock_code": u.get("stock_code", ""),
+                   "report_only": True, "audit": audit, "asof": u["basis"],
+                   "owner_line": f"최대주주 {u['top']} ({'감사보고서 주석' if audit else '정기보고서'} 기준)",
+                   "sources": {"공시": [{"label": f"DART {u['company']} {u['basis']}", "url": url}]}}
     OUT.write_text("// 자동 생성: scripts/build_governance.py (data/governance/*.json + DART 최대주주 현황)\n"
                    f"window.GOVERNANCE = {json.dumps(data, ensure_ascii=False)};\n", encoding="utf-8")
     print(f"[governance] {len(data)}개사 → {OUT.relative_to(ROOT)}")

@@ -1,0 +1,517 @@
+{
+ "01203808": {
+  "company": "AP시스템",
+  "corp_code": "01203808",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "265520",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "APS 25.38%"
+ },
+ "00218052": {
+  "company": "국제엘렉트릭코리아",
+  "corp_code": "00218052",
+  "market": "비상장",
+  "basis": "감사보고서(2026.03)",
+  "kind": "audit",
+  "rcept": "20260622000018",
+  "top": "KOKUSAI ELECTRIC CORPORATION 100%"
+ },
+ "00540863": {
+  "company": "글로벌스탠다드테크놀로지",
+  "corp_code": "00540863",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "083450",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "김덕준 21.6%"
+ },
+ "00162285": {
+  "company": "버슘머트리얼즈한양기공",
+  "corp_code": "00162285",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260406003004",
+  "top": "버슘머트리얼즈 코리아㈜ 100%"
+ },
+ "00136271": {
+  "company": "신성이엔지",
+  "corp_code": "00136271",
+  "market": "KOSPI",
+  "kind": "periodic",
+  "stock_code": "011930",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "이지선 8.25%"
+ },
+ "00203874": {
+  "company": "에드워드코리아",
+  "corp_code": "00203874",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260331002315",
+  "top": "Edwards Limited UK 100%"
+ },
+ "00298340": {
+  "company": "에스티아이",
+  "corp_code": "00298340",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "039440",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "성도이엔지 20.64%"
+ },
+ "00361637": {
+  "company": "에이에스엠케이",
+  "corp_code": "00361637",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260403000581",
+  "top": "ASM International N.V. 100%"
+ },
+ "00260569": {
+  "company": "유니셈",
+  "corp_code": "00260569",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "036200",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "김형균 13.07%"
+ },
+ "00531014": {
+  "company": "유진테크",
+  "corp_code": "00531014",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "084370",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "엄평용 34.58%"
+ },
+ "00209780": {
+  "company": "케이씨",
+  "corp_code": "00209780",
+  "market": "KOSPI",
+  "kind": "periodic",
+  "stock_code": "029460",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "고상걸 40.73%"
+ },
+ "00524421": {
+  "company": "테스",
+  "corp_code": "00524421",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "095610",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "주숭일 17.75%"
+ },
+ "00625401": {
+  "company": "테키스트",
+  "corp_code": "00625401",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260408002876",
+  "top": "김춘호 64.13%"
+ },
+ "01365825": {
+  "company": "피에스케이",
+  "corp_code": "01365825",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "319660",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "피에스케이홀딩스 32.76%"
+ },
+ "00361646": {
+  "company": "한국알박",
+  "corp_code": "00361646",
+  "market": "비상장",
+  "basis": "감사보고서(2026.06)",
+  "kind": "audit",
+  "rcept": "20261012000482",
+  "top": "ULVAC, Inc. 82.5%"
+ },
+ "00216762": {
+  "company": "한양이엔지",
+  "corp_code": "00216762",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "045100",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "김윤상 23.95%"
+ },
+ "00321578": {
+  "company": "금강쿼츠",
+  "corp_code": "00321578",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260408000561",
+  "top": "김창길 62.96%"
+ },
+ "00118275": {
+  "company": "디아이",
+  "corp_code": "00118275",
+  "market": "KOSPI",
+  "kind": "periodic",
+  "stock_code": "003160",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "박원호 15.01%"
+ },
+ "00486653": {
+  "company": "새솔다이아몬드공업",
+  "corp_code": "00486653",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260403000334",
+  "top": "맹주호 74.72%"
+ },
+ "00137447": {
+  "company": "신한다이아몬드공업",
+  "corp_code": "00137447",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260410001611",
+  "top": "㈜테크노플러스 53.6%"
+ },
+ "00597454": {
+  "company": "싸이노스",
+  "corp_code": "00597454",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260403003455",
+  "top": "조철형 40.00%"
+ },
+ "00260426": {
+  "company": "아드반테스트코리아",
+  "corp_code": "00260426",
+  "market": "비상장",
+  "basis": "감사보고서(2026.03)",
+  "kind": "audit",
+  "rcept": "20260626000289",
+  "top": "Advantest (Singapore) 62.52%"
+ },
+ "00892304": {
+  "company": "엠이케이",
+  "corp_code": "00892304",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260319001315",
+  "top": "㈜일본마이크로닉스 100%"
+ },
+ "00140894": {
+  "company": "영신쿼츠",
+  "corp_code": "00140894",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260323000512",
+  "top": "Heraeus Quarzglas International 50%"
+ },
+ "00530556": {
+  "company": "예스티",
+  "corp_code": "00530556",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "122640",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "합계 -"
+ },
+ "00468374": {
+  "company": "원익큐엔씨",
+  "corp_code": "00468374",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "074600",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "원익홀딩스 21%"
+ },
+ "00246417": {
+  "company": "이오테크닉스",
+  "corp_code": "00246417",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "039030",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "성규동 28.35%"
+ },
+ "00365457": {
+  "company": "제이티",
+  "corp_code": "00365457",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "089790",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "유홍준 26.32%"
+ },
+ "00410623": {
+  "company": "코리아인스트루먼트",
+  "corp_code": "00410623",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260403002446",
+  "top": "크립톤 유한회사 55.32%"
+ },
+ "00997812": {
+  "company": "코미코",
+  "corp_code": "00997812",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "183300",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "미코 41.85%"
+ },
+ "00365934": {
+  "company": "코세스",
+  "corp_code": "00365934",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "089890",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "박명순 49.71%"
+ },
+ "00372226": {
+  "company": "티에스이",
+  "corp_code": "00372226",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "131290",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "권상준 21.23%"
+ },
+ "00325112": {
+  "company": "프로텍",
+  "corp_code": "00325112",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "053610",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "최승환 37.28%"
+ },
+ "00654175": {
+  "company": "피엠티",
+  "corp_code": "00654175",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "147760",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "프로텍 49%"
+ },
+ "00660750": {
+  "company": "하나머티리얼즈",
+  "corp_code": "00660750",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "166090",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "하나마이크론 32.5%"
+ },
+ "00178897": {
+  "company": "동우화인켐",
+  "corp_code": "00178897",
+  "market": "비상장",
+  "basis": "감사보고서(2026.03)",
+  "kind": "audit",
+  "rcept": "20260710000290",
+  "top": "Sumitomo Chemical Co., Ltd. 100%"
+ },
+ "00144261": {
+  "company": "린데코리아",
+  "corp_code": "00144261",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260408003250",
+  "top": "Linde Inc 88.06%"
+ },
+ "00453965": {
+  "company": "머크퍼포먼스머티리얼즈",
+  "corp_code": "00453965",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260402001031",
+  "top": "Merck Holding GmbH 100%"
+ },
+ "00180740": {
+  "company": "삼영순화",
+  "corp_code": "00180740",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260401001668",
+  "top": "미쯔비시가스화학(주) 51%"
+ },
+ "00210360": {
+  "company": "신성전자정밀",
+  "corp_code": "00210360",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260331001764",
+  "top": "박정웅 50.79%"
+ },
+ "01095722": {
+  "company": "심텍",
+  "corp_code": "01095722",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "222800",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "심텍홀딩스 31%"
+ },
+ "00203111": {
+  "company": "아데카코리아",
+  "corp_code": "00203111",
+  "market": "비상장",
+  "basis": "감사보고서(2026.03)",
+  "kind": "audit",
+  "rcept": "20260612000098",
+  "top": "ADEKA CORPORATION 100%"
+ },
+ "01177381": {
+  "company": "에어프로덕츠코리아",
+  "corp_code": "01177381",
+  "market": "비상장",
+  "basis": "감사보고서(2025.09)",
+  "kind": "audit",
+  "rcept": "20260105000102",
+  "top": "Air Products International, LLC 41.63%"
+ },
+ "00423210": {
+  "company": "엔씨케이",
+  "corp_code": "00423210",
+  "market": "비상장",
+  "basis": "감사보고서(2026.03)",
+  "kind": "audit",
+  "rcept": "20260612000381",
+  "top": "Nissan Chemical Corporation 90%"
+ },
+ "00155221": {
+  "company": "엠이엠씨코리아",
+  "corp_code": "00155221",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260401004347",
+  "top": "GlobalWafers B.V. 100%"
+ },
+ "00121686": {
+  "company": "엠케이전자",
+  "corp_code": "00121686",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "033160",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "오션비홀딩스 21.38%"
+ },
+ "00623661": {
+  "company": "원익머트리얼즈",
+  "corp_code": "00623661",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "104830",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "원익홀딩스 45.69%"
+ },
+ "00530185": {
+  "company": "이엔에프테크놀로지",
+  "corp_code": "00530185",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "102710",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "한국알콜산업 26.13%"
+ },
+ "00184773": {
+  "company": "코스탯아이앤씨",
+  "corp_code": "00184773",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260410001552",
+  "top": "변호산과 그 특수관계자 88.89%"
+ },
+ "00920379": {
+  "company": "티엘비",
+  "corp_code": "00920379",
+  "market": "KOSDAQ",
+  "kind": "periodic",
+  "stock_code": "356860",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "백성현 16.13%"
+ },
+ "00965187": {
+  "company": "티오케이첨단재료",
+  "corp_code": "00965187",
+  "market": "비상장",
+  "basis": "감사보고서(2025.12)",
+  "kind": "audit",
+  "rcept": "20260313000225",
+  "top": "Tokyo Ohka Kogyo Co., Ltd. 90%"
+ },
+ "00140955": {
+  "company": "한솔케미칼",
+  "corp_code": "00140955",
+  "market": "KOSPI",
+  "kind": "periodic",
+  "stock_code": "014680",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "조동혁 5%"
+ },
+ "01032413": {
+  "company": "해성디에스",
+  "corp_code": "01032413",
+  "market": "KOSPI",
+  "kind": "periodic",
+  "stock_code": "195870",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "해성산업 34%"
+ },
+ "00595191": {
+  "company": "후성",
+  "corp_code": "00595191",
+  "market": "KOSPI",
+  "kind": "periodic",
+  "stock_code": "093370",
+  "basis": "2026 3분기보고서",
+  "rcept": "",
+  "top": "김용민 20.85%"
+ }
+}
