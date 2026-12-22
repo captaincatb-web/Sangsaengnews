@@ -60,15 +60,26 @@
   // 보고서형 카드(지분 계통도 + 오너 가족관계도 + 보유 현황, 2026.9.30 공시 기준). scripts/gov3/infographic2.py 로 만든 그림.
   // 그림을 못 불러오면 아래의 기존 계통도를 다시 보여 준다.
   const REPORTS = new Set(["00118804", "01478712", "00484682", "01135941", "00521390", "01109539", "01489648", "00569691", "00223434", "01261893"]);
+  const hasReport = (d) => REPORTS.has(d.corp_code) || !!d.report_only;
   function report(d) {
-    if (!REPORTS.has(d.corp_code)) return "";
+    if (!hasReport(d)) return "";
     const f = `data/gov-report/${esc(d.corp_code)}`;
     return `<figure class="gv-report" data-nocopy><a href="${f}.png" target="_blank" rel="noopener"><img src="${f}.png?v=20261221" alt="${esc(d.company)} 지배구조 및 계열사 지분 계통도" loading="lazy"`
       + ` onerror="var g=this.closest('.gv').querySelector('.gv-grid');if(g)g.hidden=false;this.closest('figure').remove();"></a>`
       + `<figcaption>보고서 형식 · ${esc(d.asof)} 공시 기준 <a href="${f}.png" download>PNG 저장</a><a href="${f}.pdf" download>PDF 저장</a></figcaption></figure>`;
   }
 
+  // 비상장사: 감사보고서 주석으로 만든 카드 그림과 출처만 보여 준다
+  function renderReportOnly(el, d) {
+    el.innerHTML = `<div class="gv-top"><span class="gv-kick">${esc(d.company)}  비상장</span><span>기준  <b>${esc(d.asof)}</b></span></div>`
+      + `<p class="gv-owner"><b>최대주주</b>${esc(d.owner_line)}</p>`
+      + report(d).replace(" onerror=", " data-x=")
+      + sources(d.sources)
+      + `<p class="gv-n gv-auto">* 비상장사는 분기·반기보고서가 없어 DART 감사보고서 주석(회사의 개요·주주현황·특수관계자·종속기업)을 옮겼습니다. 가족관계·직함은 보도로 확인된 것만 출처와 함께 표시하고, 확인되지 않은 관계는 선을 긋지 않았습니다.</p>`;
+  }
+
   function render(el, d) {
+    if (d.report_only) return renderReportOnly(el, d);
     const chart = `<div class="gv-fit"><div class="gv-canvas gv-chart">${d.chart.boxes.map((b) => boxHtml(b, true)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div></div>`;
     const fam = `<div class="gv-fit"><div class="gv-canvas gv-fam" style="--cols:${d.family.cols || 2}">${d.family.boxes.map((b) => boxHtml(b, false)).join("")}<svg class="gv-svg" aria-hidden="true"></svg></div></div>`;
     el.innerHTML = `<div class="gv-top"><span class="gv-kick">${esc(d.company)}  ${esc(d.market || "")}  ${esc(d.stock_code || "")}</span><span>지분 기준일  <b>${esc(d.asof)}</b></span></div>`
@@ -256,7 +267,7 @@
   // 반환: [{title, data(PNG dataURL), w, h}] — 실패하면 빈 배열(그때는 표로 대신 넣는다)
   async function images(d) {
     if (!d) return [];
-    if (REPORTS.has(d.corp_code)) {
+    if (hasReport(d)) {
       // 보고서형 카드 그림을 그대로 넣는다(PNG는 2배 해상도). 못 받으면 아래 방식으로 그린다.
       try {
         const res = await fetch(`data/gov-report/${d.corp_code}.png?v=20261221`);
@@ -268,6 +279,7 @@
         }
       } catch (e) { /* 아래 방식으로 */ }
     }
+    if (d.report_only) return [];
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const host = document.createElement("div");
     host.className = "gv";
