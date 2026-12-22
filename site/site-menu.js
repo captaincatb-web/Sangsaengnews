@@ -115,6 +115,12 @@
   document.head.append(css);
   const cfg = document.createElement("script");
   cfg.src = "data/assistant-config.js?v=" + v;
-  cfg.onload = cfg.onerror = () => { const s = document.createElement("script"); s.src = "assistant.js?v=" + v; document.body.append(s); };
+  // 예비 중계 주소(data/assistant-fallback.js)는 자동 배포가 덮어쓰지 않도록 따로 둔다.
+  cfg.onload = cfg.onerror = () => {
+    const fb = document.createElement("script");
+    fb.src = "data/assistant-fallback.js?v=" + v;
+    fb.onload = fb.onerror = () => { const s = document.createElement("script"); s.src = "assistant.js?v=" + v; document.body.append(s); };
+    document.body.append(fb);
+  };
   document.body.append(cfg);
 })();

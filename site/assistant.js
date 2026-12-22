@@ -7,6 +7,25 @@
   if (/internal-tool\.html$/.test(location.pathname) || document.body.dataset.noAssistant != null) return;
   const internalOpen = () => { try { return !!(window.InternalData && window.InternalData.get()); } catch { return false; } };
   const ENDPOINT = (window.ASSISTANT_ENDPOINT || "").replace(/\/$/, "");
+  // 예비 중계(Google Apps Script). 회사망 등에서 기본 주소(workers.dev)가 막히면 이 주소로 다시 보낸다.
+  const FALLBACK = (window.ASSISTANT_ENDPOINT_FALLBACK || "").trim();
+  const ROUTES = [ENDPOINT && ENDPOINT + "/ask", FALLBACK].filter(Boolean);
+  const PREF_KEY = "ask-route";
+  const routeOrder = () => {
+    let first = 0; try { first = Number(sessionStorage.getItem(PREF_KEY)) || 0; } catch {}
+    return first && ROUTES[first] ? [ROUTES[first], ...ROUTES.filter((_, i) => i !== first)] : ROUTES;
+  };
+  async function post(body, signal) {
+    let lastErr;
+    for (const url of routeOrder()) {
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, signal, body, redirect: "follow" });
+        try { sessionStorage.setItem(PREF_KEY, String(ROUTES.indexOf(url))); } catch {}
+        return r;
+      } catch (e) { if (signal.aborted) throw e; lastErr = e; }  // 연결 자체가 안 될 때만 다음 주소로
+    }
+    throw lastErr;
+  }
   const TIMEOUT_MS = 45000;
   const providers = new Map([["groq", "Groq"], ["gemini", "Gemini"], ["nim", "NVIDIA NIM"], ["openrouter", "OpenRouter"], ["openai", "OpenAI"]]);
   const STORE = "ask-history:" + location.pathname;
@@ -65,7 +84,7 @@
   }
   function render() {
     log.textContent = "";
-    if (!ENDPOINT) {
+    if (!ROUTES.length) {
       bubble("err", "준비 중입니다. AI 중계 서버를 연결하면 이 창에서 바로 질문할 수 있습니다.");
       q.disabled = true; send.disabled = true;
       return;
@@ -85,7 +104,7 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = q.value.trim();
-    if (!text || !ENDPOINT || send.disabled) return;
+    if (!text || !ROUTES.length || send.disabled) return;
     if (internalOpen()) { bubble("err", "이 화면에 내부 정보(비밀번호로 연 자료)가 열려 있어 AI로 보내지 않았습니다. 내부 정보를 잠근 뒤 다시 질문해 주세요."); return; }
     log.querySelector(".ask-chips")?.remove();
     bubble("user", text);
@@ -95,9 +114,7 @@
     const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
       // JSON 본문은 그대로 보내고 CORS 사전 요청 없이 POST할 수 있는 타입을 사용한다.
-      const r = await fetch(ENDPOINT + "/ask", {
-        method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, signal: controller.signal,
-        body: JSON.stringify({ q: text, page: pageContext(), history: history.slice(-4).map(({ role, content }) => ({ role, content })) }) });
+      const r = await post(JSON.stringify({ q: text, page: pageContext(), history: history.slice(-4).map(({ role, content }) => ({ role, content })) }), controller.signal);
       const d = await r.json().catch(() => ({}));
       if (controller.signal.aborted) return;
       if (!r.ok || !d.answer) {
