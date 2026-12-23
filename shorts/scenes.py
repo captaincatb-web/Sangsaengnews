@@ -96,7 +96,8 @@ class Icons:
         self.svg_dir = Path(svg_dir)
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self.names = sorted(p.stem for p in self.svg_dir.glob("*.svg"))
+        self.custom_dir = Path(__file__).resolve().parent / "custom_icons"  # 이모지에 없는 그림
+        self.names = sorted({p.stem for d in (self.svg_dir, self.custom_dir) for p in d.glob("*.svg")})
         self._set = set(self.names)
 
     def resolve(self, name: str | None) -> str | None:
@@ -132,7 +133,9 @@ class Icons:
         size = max(32, int(size))
         png = self.cache_dir / f"{name}_{size}.png"
         if not png.exists():
-            svg = self.svg_dir / f"{name}.svg"
+            svg = self.custom_dir / f"{name}.svg"
+            if not svg.exists():
+                svg = self.svg_dir / f"{name}.svg"
             if shutil.which("rsvg-convert"):
                 subprocess.run(
                     ["rsvg-convert", "-w", str(size), "-h", str(size), "-a",
