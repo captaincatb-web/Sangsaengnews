@@ -209,3 +209,4 @@
 .pc-insight-filters .db-sel:focus-within{border-color:var(--brand)}
 .pc-insight-filters .db-sel i{color:var(--text-3)}
 .pc-insight-filters .db-sel span{color:var(--text-3)}
+.pc-unit{font-size:.8rem;font-weight:500;color:var(--muted,#667085);margin-left:.35rem;white-space:nowrap}
