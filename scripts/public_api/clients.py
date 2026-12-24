@@ -49,6 +49,9 @@ class Kosis:
 
 
 class NaverHub:
+    # 2027-01-25 NAVER API HUB 검색 API 변경: display 최대 20, start 최대 181, sort=date 미제공
+    MAX_DISPLAY = 20
+
     def __init__(self):
         self.cid = os.environ.get("NAVER_HUB_CLIENT_ID", "").strip()
         self.sec = os.environ.get("NAVER_HUB_CLIENT_SECRET", "").strip()
@@ -64,15 +67,19 @@ class NaverHub:
         return {"X-NCP-APIGW-API-KEY-ID": self.cid, "X-NCP-APIGW-API-KEY": self.sec}
 
     def search(self, kind: str, query: str, display: int = 10, sort: str = "sim"):
-        """kind: news | encyc | blog. 약관상 결과는 링크 목록으로만 노출하고 장기 저장·AI 입력 금지."""
-        q = {"query": query, "display": min(display, 100)}
+        """kind: news | encyc | blog. 약관상 결과는 링크 목록으로만 노출하고 장기 저장·AI 입력 금지.
+
+        2027-01-25 적용 변경: display는 20 초과 시 오류, sort=date(날짜순)는 미제공 → 20으로 자르고
+        date 요청은 보내지 않는다(start는 보내지 않으므로 기본값 1로 181 이내).
+        """
+        q = {"query": query, "display": min(display, self.MAX_DISPLAY)}
         if kind != "encyc":
-            q["sort"] = sort
+            q["sort"] = "sim" if sort == "date" else sort
         req = urllib.request.Request(f"{NAVER_BASE}/search/v1/{kind}?{urllib.parse.urlencode(q)}",
                                      headers=self._headers())
         return _send(self.guards[kind], req)
 
-    def news(self, query: str, display: int = 10, sort: str = "date"):
+    def news(self, query: str, display: int = 10, sort: str = "sim"):
         return self.search("news", query, display, sort)
 
     def trend(self, start: str, end: str, groups: list[dict], time_unit: str = "month"):
