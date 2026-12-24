@@ -11,11 +11,11 @@ def test_worst_case_within_free_share():
     fg.check_config()
     search = [a for a in fg.ALLOWED.values() if a.pool == "naver_search"]
     assert {a.name for a in search} >= {"NAVER 뉴스 검색", "NAVER 백과사전 검색", "NAVER 블로그 검색"}
-    assert sum(fg.monthly_worst_case(a) for a in search) <= 775_000 * fg.SAFETY_SHARE
+    assert sum(fg.monthly_worst_case(a) for a in search) <= 155_000 * fg.SAFETY_SHARE
 
 
 def test_pool_overflow_fails(monkeypatch):
-    big = fg.FreeApi("X", "naverapihub.apigw.ntruss.com", ("/search/v1/x",), 775_000, 2000, 0, "", "naver_search")
+    big = fg.FreeApi("X", "naverapihub.apigw.ntruss.com", ("/search/v1/x",), 155_000, 2000, 0, "", "naver_search")
     monkeypatch.setitem(fg.ALLOWED, "x", big)
     with pytest.raises(fg.BudgetExceeded):
         fg.check_config()
@@ -45,3 +45,13 @@ def test_quota_response_stops(status, body):
         g.after(status, body)
     with pytest.raises(fg.BudgetExceeded):
         g.before("https://kosis.kr/openapi/statisticsData.do")
+
+
+def test_naver_search_follows_2027_limits(monkeypatch):
+    from public_api import clients
+    sent = []
+    monkeypatch.setattr(clients, "_send", lambda guard, req: sent.append(req.full_url))
+    clients.NaverHub().news("반도체", display=100)
+    assert "display=20" in sent[0] and "sort=" not in sent[0]
+    daily = sum(a.per_run * a.runs_per_day for a in fg.ALLOWED.values() if a.pool == "naver_search")
+    assert daily <= 5_000 * fg.SAFETY_SHARE

@@ -39,14 +39,14 @@ ALLOWED: dict[str, FreeApi] = {
                       "/openapi/statisticsData.do", "/openapi/Param/statisticsParameterData.do",
                       "/openapi/statisticsBigData.do", "/openapi/statisticsExplData.do"),
                      None, 600, 0.35, "분당 200회·요청당 40,000셀"),
-    # NAVER API HUB 무료 요금제: 검색 합산 월 775,000건, 검색어 트렌드 월 50,000건, 초당 50건
-    # 검색 API(뉴스·백과사전·블로그)는 월 775,000건을 함께 쓴다 → pool로 합산 검사
+    # NAVER API HUB 무료 요금제: 검색 합산 일 5,000건·초당 20건(2027-01-25 적용, 이전 월 775,000건), 검색어 트렌드 월 50,000건
+    # 검색 API(뉴스·백과사전·블로그)는 한도를 함께 쓴다 → 일 5,000건 × 31일로 환산해 pool로 합산 검사
     "naver_news": FreeApi("NAVER 뉴스 검색", "naverapihub.apigw.ntruss.com",
-                          ("/search/v1/news",), 775_000, 300, 0.2, "검색 API 합산 월 775,000건", "naver_search"),
+                          ("/search/v1/news",), 155_000, 150, 0.2, "검색 API 합산 일 5,000건", "naver_search"),
     "naver_encyc": FreeApi("NAVER 백과사전 검색", "naverapihub.apigw.ntruss.com",
-                           ("/search/v1/encyc",), 775_000, 100, 0.2, "검색 API 합산 월 775,000건", "naver_search"),
+                           ("/search/v1/encyc",), 155_000, 50, 0.2, "검색 API 합산 일 5,000건", "naver_search"),
     "naver_blog": FreeApi("NAVER 블로그 검색", "naverapihub.apigw.ntruss.com",
-                          ("/search/v1/blog",), 775_000, 200, 0.2, "검색 API 합산 월 775,000건", "naver_search"),
+                          ("/search/v1/blog",), 155_000, 100, 0.2, "검색 API 합산 일 5,000건", "naver_search"),
     "naver_trend": FreeApi("NAVER 검색어 트렌드", "naverapihub.apigw.ntruss.com",
                            ("/search-trend/v1/search",), 50_000, 100, 0.2, "월 50,000건"),
 }
