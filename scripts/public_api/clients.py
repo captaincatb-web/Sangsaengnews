@@ -12,6 +12,7 @@ import urllib.request
 from .free_guard import Guard
 
 NAVER_BASE = "https://naverapihub.apigw.ntruss.com"
+NAVER_MAX_DISPLAY = 20
 
 
 def _send(guard: Guard, req: urllib.request.Request, timeout: int = 60, retries: int = 2):
@@ -63,17 +64,16 @@ class NaverHub:
     def _headers(self):
         return {"X-NCP-APIGW-API-KEY-ID": self.cid, "X-NCP-APIGW-API-KEY": self.sec}
 
-    def search(self, kind: str, query: str, display: int = 10, sort: str = "sim"):
-        """kind: news | encyc | blog. 약관상 결과는 링크 목록으로만 노출하고 장기 저장·AI 입력 금지."""
-        q = {"query": query, "display": min(display, 100)}
-        if kind != "encyc":
-            q["sort"] = sort
+    def search(self, kind: str, query: str, display: int = 10):
+        """kind: news | encyc | blog. 약관상 결과는 링크 목록으로만 노출하고 장기 저장·AI 입력 금지.
+        2027-01-25부터 display는 최대 20(초과 시 오류), 날짜순 정렬(sort=date)은 없다 → 정확도순만 쓴다."""
+        q = {"query": query, "display": min(display, NAVER_MAX_DISPLAY)}
         req = urllib.request.Request(f"{NAVER_BASE}/search/v1/{kind}?{urllib.parse.urlencode(q)}",
                                      headers=self._headers())
         return _send(self.guards[kind], req)
 
-    def news(self, query: str, display: int = 10, sort: str = "date"):
-        return self.search("news", query, display, sort)
+    def news(self, query: str, display: int = 10):
+        return self.search("news", query, display)
 
     def trend(self, start: str, end: str, groups: list[dict], time_unit: str = "month"):
         body = json.dumps({"startDate": start, "endDate": end, "timeUnit": time_unit,
