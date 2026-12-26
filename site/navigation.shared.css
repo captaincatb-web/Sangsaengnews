@@ -124,10 +124,11 @@ html body header.krds-header .btn-navi i{font-size:17px}
 html body header.krds-header .th-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--text-2,#475467);font-size:20px;cursor:pointer}
 html body header.krds-header .th-btn:hover{background:var(--brand-soft,#e1eeea);color:var(--brand,#185a52)}
 html body header.krds-header .th-btn:focus-visible,html body header.krds-header .btn-navi:focus-visible{outline:2px solid var(--brand,#185a52);outline-offset:2px}
-@media(max-width:1140px){html body header.krds-header .site-search-link span{display:none}
+@media(max-width:1290px){html body header.krds-header .site-search-link span{display:none}
  html body header.krds-header nav.gnb .site-primary>li>a,html body header.krds-header .site-menu-section summary{padding-inline:8px;font-size:14px}}
 /* 메뉴가 많아 로고와 겹치는 좁은 PC 폭: 펼침 화살표를 숨긴다 */
-@media(min-width:861px) and (max-width:1010px){html body header.krds-header .site-menu-section summary i{display:none}}
+@media(min-width:861px) and (max-width:1110px){html body header.krds-header .site-menu-section summary i{display:none}}
+@media(min-width:861px) and (max-width:930px){html body header.krds-header nav.gnb .site-primary>li>a,html body header.krds-header .site-menu-section summary{padding-inline:5px;font-size:13.5px}}
 @media(max-width:860px){
  html body header.krds-header{grid-template-columns:minmax(0,1fr) auto;min-height:60px;padding-block:8px}
  html body header.krds-header .head-actions{grid-column:2}
