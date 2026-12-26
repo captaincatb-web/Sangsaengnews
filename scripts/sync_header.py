@@ -22,7 +22,7 @@ FOOTER = """
   </footer>"""
 PAGES = ["index.html", "404.html", "companies.html", "analysis.html", "analysis2.html", "dashboard.html", "domestic.html",
          "compare.html", "pair-compare.html", "guide.html", "growth-comparison.html", "profile.html",
-         "semiconductor-map.html", "workforce.html", "supply-chain.html", "management.html", "management-quarters.html", "moafab.html", "search.html", "internal-tool.html", "stock-report.html", "games.html"]
+         "semiconductor-map.html", "workforce.html", "supply-chain.html", "management.html", "management-quarters.html", "moafab.html", "search.html", "internal-tool.html", "stock-report.html", "games.html", "visitors.html"]
 
 
 def canonical() -> str:
@@ -51,7 +51,7 @@ def for_page(template: str, page: str) -> str:
 SITE_URL = "https://captaincatb-web.github.io/Sangsaengnews/"
 TITLES = {  # 탭 제목을 주 메뉴 이름과 맞춘다
     "companies.html": "기업 프로필", "growth-comparison.html": "성장 분석", "pair-compare.html": "업체 비교", "management.html": "경영분석", "management-quarters.html": "연도·분기 실적", "moafab.html": "모아팹 기관",
-    "compare.html": "해외 비교", "guide.html": "이용안내",
+    "compare.html": "해외 비교", "guide.html": "이용안내", "visitors.html": "방문자 현황",
 }
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E"
         "%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E")
