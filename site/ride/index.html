@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>세계 도시 라이딩 | 소부장 분석</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/ride/">
+<meta name="description" content="실제 지도 데이터로 만든 전 세계 50개 도시를 자전거로 달리는 게임">
+<meta property="og:title" content="세계 도시 라이딩 | 소부장 분석">
+<meta property="og:description" content="실제 지도 데이터로 만든 전 세계 50개 도시를 자전거로 달리는 게임">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--cab:#ffc72c;--pane:rgba(14,26,34,.62);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fb2c9;color:var(--ink);font:500 16px/1.5 'Gothic A1',system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:700 15px/1 'Gothic A1',system-ui,sans-serif;color:#fff;background:var(--pane);border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--cab);outline-offset:2px}
+button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="3D 맨해튼"></canvas>
+
+<style>
+#lens{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(4,9,14,.30) 100%)}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(26px + var(--b));background:linear-gradient(transparent 66%,rgba(6,16,24,.66));transition:opacity .5s;pointer-events:none}
+#intro>*{max-width:560px}
+#intro h1{font-weight:900;font-size:clamp(27px,7vw,40px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px;word-break:keep-all}
+#intro p{display:none}
+#pick{pointer-events:auto;margin-bottom:12px;background:rgba(14,26,34,.62)}
+#go{pointer-events:auto;height:56px;font-size:18px;background:var(--cab);color:#1b1a12;position:relative;overflow:hidden;width:100%}
+#go:disabled{background:rgba(255,255,255,.22);color:#fff;cursor:default}
+#bar{position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,199,44,.5)}
+#go span{position:relative}
+#intro small{font-size:13px;opacity:.85;margin-top:12px}
+</style>
+<div id="lens"></div>
+<section id="intro">
+<button id="pick">다른 도시</button>
+<h1 id="ttl">실제 맨해튼을 자전거로</h1>
+<p id="txt">건물 45,150동을 실제 위치와 높이로 세웠습니다. 다리를 건너 타임스스퀘어까지 달려보세요.</p>
+<button id="go" disabled><i id="bar"></i><span id="gol">도시 데이터 불러오는 중</span></button>
+<small id="src">데이터: NYC Open Data. 맨해튼 밖의 건물, 외벽과 광고판은 가상입니다.</small>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#top{position:absolute;top:calc(12px + var(--t));left:12px;right:12px;display:flex;gap:8px;align-items:flex-start}
+#top button{padding:0 10px;font-size:14px}#where{flex:1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#where b{display:block;font-weight:900;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+#where{min-width:0}#where span{display:block;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+#map{position:absolute;right:12px;top:calc(68px + var(--t));width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+#opts{position:absolute;right:12px;top:calc(66px + var(--t));width:min(300px,calc(100vw - 24px));background:rgba(14,26,34,.92);border-radius:16px;padding:12px 14px 14px;pointer-events:auto;z-index:2}
+#opts p{margin:4px 0 8px;font-weight:700;font-size:14px}#opts div{display:flex;gap:6px;margin-bottom:12px}#opts div:last-child{margin-bottom:0}#opts button{flex:1;padding:0 4px;font-size:14px;background:rgba(255,255,255,.16)}#opts button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
+#hud.clean>*{visibility:hidden}
+#spd{position:absolute;right:16px;bottom:calc(76px + var(--b));text-align:right;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#spd b{font-weight:900;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#stick{position:absolute;left:22px;bottom:calc(84px + var(--b));width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+#stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85)}
+#dock{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--b));display:flex;gap:8px;justify-content:center}
+#dock button{flex:1;max-width:180px;height:50px;padding:0 6px}
+#sheet{position:absolute;left:12px;right:12px;bottom:calc(74px + var(--b));max-width:560px;margin:auto;background:rgba(14,26,34,.88);border-radius:16px;padding:14px;pointer-events:auto}
+#sheet p{margin:0 0 10px;font-weight:700}
+#sheet div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+#sheet button{background:rgba(255,255,255,.16)}
+#keys{position:absolute;left:22px;bottom:84px;font-size:14px;text-shadow:0 1px 5px #000;display:none}
+@media(hover:hover) and (pointer:fine){#stick{display:none}#keys{display:block}}
+</style>
+<style>
+#globe{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#globe .panel{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + var(--b));background:linear-gradient(transparent,rgba(4,8,15,.86) 22%);pointer-events:auto}
+#globe h1{position:absolute;top:calc(20px + var(--t));left:20px;right:20px;margin:0;font-weight:900;font-size:clamp(30px,8vw,46px);line-height:1.1;letter-spacing:-.03em;word-break:keep-all}
+#globe h1 small{display:block;font-weight:500;font-size:16px;letter-spacing:0;line-height:1.4;margin-top:8px;opacity:.85}
+#site{float:right;font:700 14px 'Gothic A1',system-ui,sans-serif;letter-spacing:0;line-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;pointer-events:auto}
+@media(min-width:700px){#site{float:none;position:fixed;top:20px;right:20px}}
+#pins .pin{position:absolute;left:0;top:0;background:none;min-height:30px;padding:0;width:0;height:0;pointer-events:auto;font-size:13px}
+#pins .pin i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--cab);box-shadow:0 0 0 3px rgba(255,199,44,.28)}
+#pins .pin span{position:absolute;left:10px;top:-10px;line-height:20px;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 8px #000}
+#pins .pin.dot span{display:none}
+#gq{width:100%;height:46px;border:0;border-radius:12px;padding:0 14px;font:500 16px 'Gothic A1',system-ui,sans-serif;background:rgba(255,255,255,.14);color:#fff;margin-bottom:10px;user-select:text;-webkit-user-select:text}#gq::placeholder{color:rgba(255,255,255,.72)}#gq:focus{outline:2px solid var(--cab)}
+#gtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}#gtabs button{flex:none;min-height:40px}
+#glist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:25vh;overflow-y:auto}
+#glist button{display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:flex-start;min-height:56px;padding:8px 12px;text-align:left}#glist span{font-weight:500;font-size:13px;opacity:.75}#glist b{word-break:keep-all;line-height:1.1}
+@media(min-width:800px){#globe .panel{right:auto;top:0;width:400px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,8,15,.86),transparent)}#globe h1{max-width:380px}#glist{max-height:46vh;grid-template-columns:1fr 1fr}}
+</style>
+<section id="globe" hidden><div id="pins"></div><div class="panel"><input id="gq" placeholder="도시나 나라 이름 찾기" aria-label="도시 검색"><div id="gtabs"></div><div id="glist"></div></div><h1>세계를 자전거로<a id="site" href="../games.html">게임 목록</a><small>도시를 고르면 실제 건물과 거리로 내려갑니다</small></h1></section>
+<section id="hud" hidden>
+<div id="top"><div id="where"><b id="hood"></b><span id="sub"></span></div>
+<button id="home">지구본</button><button id="view">자전거</button><button id="opt" aria-expanded="false">설정</button></div>
+<canvas id="map" width="232" height="232" aria-label="현재 위치 지도"></canvas>
+<div id="stick"><i></i></div>
+<div id="keys">WASD·방향키 이동, Shift 가속, 드래그 시점, 휠 확대</div>
+<div id="spd"><b id="kmh">0</b> km/h</div>
+<div id="opts" hidden><p>날씨</p><div id="wxs"></div><p>시간</p><div id="tods"></div><p>화면과 소리</p><div><button id="snd" aria-pressed="false">소리 켜기</button><button id="clean">화면만 보기</button></div></div>
+<div id="sheet" hidden><p id="sheett"></p><div id="places"></div></div>
+<div id="dock"><button id="auto" aria-pressed="false">자동 주행</button><button id="jump">순간 이동</button><button id="fast" aria-pressed="false">가속</button></div>
+</section>
+
+<script src="three.min.js"></script>
+<script src="shaders.js"></script>
+<script src="world.js"></script>
+<script src="cities.js"></script>
+<script src="places.js"></script>
+<script src="game.js"></script>
+</body></html>
