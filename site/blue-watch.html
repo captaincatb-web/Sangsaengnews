@@ -53,9 +53,6 @@ b{font-weight:400}
 #ult.on span{background:var(--gold);color:var(--ink)}#ult.on{box-shadow:0 0 0 4px #ffc83d66,0 0 26px #ffc83daa;animation:beat .7s ease-in-out infinite alternate}
 @keyframes beat{to{transform:scale(1.07)}}
 #combo{position:absolute;left:12px;top:104px;color:#fff;font-size:17px;line-height:1;pointer-events:none;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}#combo b{display:block;font-size:38px;color:var(--gold)}
-.perks{display:grid;gap:9px}.perks button{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:14px;padding:9px;min-height:76px;font-size:21px;line-height:1.2;box-shadow:0 4px 0 #b9c5e2}
-.perks button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9c5e2}.perks small{display:block;font-size:16px;color:var(--soft)}.perks i{width:58px;height:58px;border-radius:12px;background:var(--c);display:grid;place-items:center}
-.perks svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.perks em{font-style:normal;color:var(--blue);font-size:16px}
 #skills div{width:58px;height:58px;border-radius:50%;padding:4px;background:conic-gradient(var(--gold) var(--p,0%),#26345f 0)}
 #skills img{width:100%;height:100%;border-radius:50%;display:block}
 #pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -193,9 +190,9 @@ const SETTINGS = {
   left: { first: 20, grow: .6, guns: [[2, 90], [9, 900], [21, 4500]], power: .08 },
   // 오른쪽 통: first 첫 통 내구도, add·pow 통마다 늘어나는 정도, steps 몇 번째 통부터 병사가 몇 명인지, jackpot +99 통 배율, again +99 통이 이어질 때마다 곱해지는 값
   right: { first: 1, add: 2, pow: 1.9, steps: [[0, 1], [11, 2], [20, 3], [27, 99]], jackpot: 5, again: 3 },
-  // 전투 카드: at 카드가 나오는 때(한 판 안에서), show 보여 주는 장수
-  picks: { at: [.1, .36, .62], show: 3 },
-  // 카드 효과의 크기
+  // 전투 강화: at 자동으로 하나씩 붙는 때(한 판 안에서)
+  picks: { at: [.1, .36, .62] },
+  // 강화 효과의 크기
   perk: { power: 1.25, rapid: 1.2, crit: .15, critDmg: 3, fire: .5, frost: .3, bolt: 1.7, boltDmg: .55, burst: .12, burstDmg: .3, men: 15, wood: 1.6, guard: 3, giant: 1.4, hero: 1.35 },
   // 총공격: kills 게이지를 채우는 처치 수, time 화살비 시간(초), dmg 화살비 한 발의 위력, boss 보스가 받는 배율
   ult: { kills: 90, time: 2.6, dmg: .5, boss: 1.6 },
@@ -797,23 +794,23 @@ function perkStep(dt) {
   if (G.perks.bolt && (G.bolt -= dt) <= 0) { // 번개가 가까운 적들을 이어 친다
     const l = near(-24).sort((a, b) => b.z - a.z).slice(0, 2 + G.perks.bolt * 2); if (l.length || bossIn(-24)) { G.bolt = S.perk.bolt; sfx('crit'); let x = G.x, z = -1.5; for (const f of l) { for (let i = 1; i < 5; i++) fx('muzzle', lerp(x, f.x, i / 5) + rnd(-.25, .25), 1.3 + rnd(0, .5), lerp(z, f.z, i / 5), 1.3, .2); fx('spark', f.x, 1.4, f.z, 2.4, .2); x = f.x; z = f.z; hurtFoe(f, firepower() * S.perk.boltDmg) } if (bossIn(-24)) { fx('spark', G.boss.px, 3, G.boss.pz + 1.4, 5, .2); hurtBoss(firepower() * S.perk.boltDmg) } } else G.bolt = .3 }
 }
-/* 전투 카드: 한 판에 세 번, 셋 중 하나를 고른다 */
+/* 전투 강화: 한 판에 세 번, 자동으로 하나씩 붙는다 */
 const PERKS = {
-  power: ['강철 화살촉', '공격력 +25%', '#c92a45', '<path d="M4 20L18 6M12 5l8-1-1 8M4 15v5h5"/>', () => G.power *= S.perk.power],
-  rapid: ['빠른 손', '발사 속도 +20%', '#2f78e0', '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>', () => G.quick *= S.perk.rapid],
-  crit: ['매의 눈', '15% 확률로 3배 피해', '#d9822b', '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
-  fire: ['불화살', '맞은 적이 불타올라요', '#e0522a', '<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 2 4-4z"/>'],
-  frost: ['서리 화살', '맞은 적이 느려져요', '#2a94c9', '<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10M9 4l3 3 3-3M9 20l3-3 3 3"/>'],
-  bolt: ['번개 사슬', '번개가 적들을 이어 쳐요', '#6a4fc0', '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>'],
-  burst: ['연쇄 폭발', '쓰러진 적이 가끔 폭발해요', '#a8432a', '<path d="M12 2l2 6 6-3-3 6 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-6 6 3z"/>'],
-  men: ['증원 부대', '병사 +15명', '#1f8f6a', '<circle cx="9" cy="7" r="4"/><path d="M2 21c0-5 3-8 7-8s7 3 7 8M19 7v8M15 11h8"/>', () => { G.men = Math.min(S.maxMen, G.men + S.perk.men); syncSquad(G.x, 3); sfx('men') }],
-  wood: ['통 부수기', '나무통 피해 +60%', '#8a5a2c', '<path d="M7 3h10c3 6 3 12 0 18H7C4 15 4 9 7 3zM5 9h14M5 15h14"/>', () => G.wood *= S.perk.wood],
-  guard: ['수호의 방패', '피해를 3번 막아요', '#4a62a8', '<path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/>', () => G.guard += S.perk.guard],
-  giant: ['거인 사냥꾼', '보스에게 주는 피해 +40%', '#7a3a5a', '<path d="M5 4c0 5 2 6 4 6h6c2 0 4-1 4-6M8 10v5l4 6 4-6v-5M10 14h.010M14 14h.010"/>', () => G.giant *= S.perk.giant],
-  hero: ['영웅의 함성', '영웅 공격과 스킬 +35%', '#b8860b', '<path d="M12 3l2.600 5.600 6 .800-4.400 4.200 1.100 6-5.300-3-5.300 3 1.100-6L3.400 9.400l6-.800z"/>', () => { G.heroK *= S.perk.hero; for (const h of G.team) h.atk *= S.perk.hero }]
+  power: ['강철 화살촉', '#c92a45', () => G.power *= S.perk.power],
+  rapid: ['빠른 손', '#2f78e0', () => G.quick *= S.perk.rapid],
+  crit: ['매의 눈', '#d9822b'],
+  fire: ['불화살', '#e0522a'],
+  frost: ['서리 화살', '#2a94c9'],
+  bolt: ['번개 사슬', '#6a4fc0'],
+  burst: ['연쇄 폭발', '#a8432a'],
+  men: ['증원 부대', '#1f8f6a', () => { G.men = Math.min(S.maxMen, G.men + S.perk.men); syncSquad(G.x, 3); sfx('men') }],
+  wood: ['통 부수기', '#8a5a2c', () => G.wood *= S.perk.wood],
+  guard: ['수호의 방패', '#4a62a8', () => G.guard += S.perk.guard],
+  giant: ['거인 사냥꾼', '#7a3a5a', () => G.giant *= S.perk.giant],
+  hero: ['영웅의 함성', '#b8860b', () => { G.heroK *= S.perk.hero; for (const h of G.team) h.atk *= S.perk.hero }]
 };
-function deal() { const k = Object.keys(PERKS), out = []; while (out.length < S.picks.show) { const c = k.splice(Math.random() * k.length | 0, 1)[0]; if (c !== 'wood' || G.t / G.cf.time < .5) out.push(c) } return out }
-function takePerk(k) { G.perks[k] = (G.perks[k] || 0) + 1; PERKS[k][4]?.(); if (!quiet()) { sfx('weapon'); wave(G.x, 0, 5, PERKS[k][2]); pop(PERKS[k][0], G.x, 3, 0, '#ffe28a', 1.3) } hud() }
+const deal = () => Object.keys(PERKS).filter(k => k !== 'wood' || G.t / G.cf.time < .5);
+function takePerk(k) { G.perks[k] = (G.perks[k] || 0) + 1; PERKS[k][2]?.(); if (!quiet()) { sfx('weapon'); wave(G.x, 0, 5, PERKS[k][1]); pop(PERKS[k][0], G.x, 2.6, 1, '#ffe28a', .9) } hud() }
 
 function hurtBoss(d) { const b = G.boss; if (!b || b.dead) return; d *= G.giant; charge(d / b.max * 1.6); b.hp -= d; b.sum += d; if (b.flash < .05) b.flash = 1; sfx('hit'); if (b.hp <= 0) bossDown() }
 function bossDown() {
@@ -1074,12 +1071,7 @@ function settle(n, win, part, loot = 0) { // 보상: 금화와 영웅 조각
   if (id) { const h = save.heroes[id]; h.sh += got; if (!h.lv && h.sh >= S.hero.unlock) { h.sh -= S.hero.unlock; h.lv = 1; fresh = id; if (save.team.length < 3) save.team.push(id) } } if (first) save.open++; keep(); return { gold, id, got, fresh, first };
 }
 const share = () => clamp(Math.min(1, G.t / G.cf.time) * .7 + (G.boss ? .3 * (1 - Math.max(0, G.boss.hp) / G.boss.max) : 0), 0, 1);
-function offer() { // 셋 중 하나를 고르는 동안 전투는 멈춘다
-  const list = deal(); if (mode === 'test') { takePerk(pickPerk(list)); return } if (mode !== 'play') return; mode = 'pick'; finger = null; const from = performance.now(); sfx('gate');
-  open(`<h2>카드 선택</h2><div class="perks">${list.map(k => `<button data-k="${k}" style="--c:${PERKS[k][2]}"><i><svg viewBox="0 0 24 24">${PERKS[k][3]}</svg></i><span>${PERKS[k][0]}${G.perks[k] ? ` <em>${G.perks[k] + 1}단계</em>` : ''}<small>${PERKS[k][1]}</small></span></button>`).join('')}</div>`);
-  $('card').querySelectorAll('.perks button').forEach(b => b.onclick = () => { if (mode !== 'pick' || performance.now() - from < 350) return; mode = 'play'; close(); takePerk(b.dataset.k) }); // 끌던 손가락에 잘못 눌리지 않게 잠깐 기다린다
-}
-const pickPerk = l => l[Math.random() * l.length | 0];
+const offer = () => { const l = deal(); takePerk(l[Math.random() * l.length | 0]) }; // 전투를 멈추지 않고 강화 하나가 자동으로 붙는다
 function finish() {
   if (mode === 'test') { mode = 'tested'; return } mode = 'end'; snd.tense(false); $('tip').hidden = $('skills').hidden = $('ult').hidden = $('combo').hidden = true; const n = G.n, extra = G.won ? Math.round(S.reward.gold * S.reward.grow ** (n - 1) * Math.min(S.combo.max, G.best * S.combo.bonus)) : 0, r = settle(n, G.won, share(), G.loot + extra), sec = Math.round(G.t);
   const last = r.first && n === S.stages, text = !G.won ? '성과 영웅을 키워서 다시 도전해 보세요.' : last ? '세 지역의 거인왕을 모두 물리쳤어요. 망루에 평화가 돌아왔어요!' : r.fresh ? HEROES[r.fresh].name + ' 영웅이 부대에 합류했어요!' : r.first && n % 10 === 0 ? '새 지역 ' + AREAS[n / 10].name + '의 길이 열렸어요.' : eul(G.cf.boss) + ' 물리쳤어요.';
@@ -1121,7 +1113,7 @@ let prev = 0, avg = 16, sm = 16.7, seen = 0, odd = 0; const DT = 1 / 60;
 function loop(now) {
   requestAnimationFrame(loop); const raw = now - prev;
   if (mode === 'castle') { if (raw < 30) return; prev = now; const dt = Math.min(raw, 60) / 1000; time += dt; drawTown(time, dt); if (++odd % 60 === 0 && $('sheet').hidden) refresh(); else placeSpots(); snd.music(); return } // 성 화면은 초당 30번이면 충분하다
-  prev = now; if (mode === 'pause' || mode === 'pick' || mode === 'test' || mode === 'tested') return;
+  prev = now; if (mode === 'pause' || mode === 'test' || mode === 'tested') return;
   if (raw < 250) { avg += (raw - avg) * .04; if (++seen > 75 && avg > 20 && level < 3) { level++; store.set('level', level); seen = 0; avg = 16; resize() } }
   sm += (Math.min(raw, 60) - sm) * (Math.abs(raw - sm) > 12 ? .5 : .15); let dt = sm / 1000; if (slow > 0) { slow -= dt; dt *= .2 } time += dt;
   if (mode === 'play') { if (keys.ArrowLeft || keys.a) dragX -= 9 * dt; if (keys.ArrowRight || keys.d) dragX += 9 * dt; G.tx = dragX = clamp(dragX, -LANE - .2, LANE + .2); snd.music() }
