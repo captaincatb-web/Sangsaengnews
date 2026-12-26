@@ -11,7 +11,7 @@
 | 경영분석 | `dashboard.html` 외 | 경영 정보·성장 분석·국내 소부장·해외 비교·업체 비교·종목 리포트 |
 | 지도 | `semiconductor-map.html`, `workforce.html` | 세계·한국 반도체 사업장 지도, **인력 이동 흐름** |
 | 뉴스레터 | sobujang-news (별도 저장소) | 협력사 주간 뉴스 |
-| 게임 | `games.html`, `moon-rabbit.html`, `silver-moon.html`, `blue-watch.html`, `ride/` | 게임 목록(카드로 선택), 달토끼 떡 대작전·은월 수비대·푸른 망루 (three.js 0.160, 기록은 브라우저에 저장), 세계 도시 라이딩(50개 도시 배달 게임, 자료: OpenStreetMap·Overture·NYC Open Data) |
+| 게임 | `games.html`, `moon-rabbit.html`, `silver-moon.html`, `blue-watch.html`, `blue-barrel.html`, `ride/` | 게임 목록(카드로 선택), 달토끼 떡 대작전·은월 수비대·푸른 망루 (three.js 0.160, 기록은 브라우저에 저장), 푸른 배럴(라이브러리 없이 WebGL2로 만든 3D 서핑), 세계 도시 라이딩(50개 도시 배달 게임, 자료: OpenStreetMap·Overture·NYC Open Data) |
 
 ## 반도체 공급망 지도 (`supply-chain.html`)
 공정 → 장비·부품·소재 → 원재료 → 공급기업 → 국가까지 연결합니다.
