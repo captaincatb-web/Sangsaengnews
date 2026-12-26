@@ -142,6 +142,10 @@
   ]
  },
  {
+  "label": "반도체 영상",
+  "href": "https://captaincatb-web.github.io/Sangsaengnews/videos.html"
+ },
+ {
   "label": "뉴스레터",
   "items": [
    {
