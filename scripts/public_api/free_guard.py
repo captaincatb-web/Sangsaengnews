@@ -15,7 +15,8 @@ import urllib.parse
 from dataclasses import dataclass, field
 
 MAX_RUNS_PER_DAY = 3          # 정기 2회 + 수동 1회 여유
-SAFETY_SHARE = 0.20           # 무료 한도의 20%까지만 쓰도록 설계
+SAFETY_SHARE = 0.20           # 무료 월 한도의 20%까지만 쓰도록 설계
+DAILY_SHARE = 0.50            # 무료 일 한도의 50%까지만
 
 
 @dataclass(frozen=True)
@@ -40,13 +41,13 @@ ALLOWED: dict[str, FreeApi] = {
                       "/openapi/statisticsBigData.do", "/openapi/statisticsExplData.do"),
                      None, 600, 0.35, "분당 200회·요청당 40,000셀"),
     # NAVER API HUB 무료 요금제: 검색 합산 일 5,000건·초당 20건(2027-01-25 적용, 이전 월 775,000건), 검색어 트렌드 월 50,000건
-    # 검색 API(뉴스·백과사전·블로그)는 한도를 함께 쓴다 → 일 5,000건 × 31일로 환산해 pool로 합산 검사
+    # 검색 API(뉴스·백과사전·블로그)는 일 5,000건을 함께 쓴다 → pool로 하루 사용량을 합산 검사
     "naver_news": FreeApi("NAVER 뉴스 검색", "naverapihub.apigw.ntruss.com",
-                          ("/search/v1/news",), 155_000, 150, 0.2, "검색 API 합산 일 5,000건", "naver_search"),
+                          ("/search/v1/news",), None, 150, 0.2, "검색 API 합산 일 5,000건", "naver_search", 5_000),
     "naver_encyc": FreeApi("NAVER 백과사전 검색", "naverapihub.apigw.ntruss.com",
-                           ("/search/v1/encyc",), 155_000, 50, 0.2, "검색 API 합산 일 5,000건", "naver_search"),
+                           ("/search/v1/encyc",), None, 50, 0.2, "검색 API 합산 일 5,000건", "naver_search", 5_000),
     "naver_blog": FreeApi("NAVER 블로그 검색", "naverapihub.apigw.ntruss.com",
-                          ("/search/v1/blog",), 155_000, 100, 0.2, "검색 API 합산 일 5,000건", "naver_search"),
+                          ("/search/v1/blog",), None, 100, 0.2, "검색 API 합산 일 5,000건", "naver_search", 5_000),
     "naver_trend": FreeApi("NAVER 검색어 트렌드", "naverapihub.apigw.ntruss.com",
                            ("/search-trend/v1/search",), 50_000, 100, 0.2, "월 50,000건"),
 }
@@ -81,10 +82,16 @@ def monthly_worst_case(api: FreeApi) -> int:
 
 
 def check_config() -> None:
-    """무료 한도 대비 최악의 월 사용량이 안전 비율을 넘으면 실패."""
+    """무료 한도 대비 최악의 일·월 사용량이 안전 비율을 넘으면 실패. 같은 pool은 한도를 함께 쓰므로 합산한다."""
+    daily: dict[str, list[FreeApi]] = {}
     for key, api in ALLOWED.items():
-        if api.free_daily and api.per_run * api.runs_per_day > api.free_daily * 0.5:
-            raise BudgetExceeded(f"{key}: 하루 최대 {api.per_run * api.runs_per_day}건 > 일일 무료 {api.free_daily}의 50%")
+        if api.free_daily:
+            daily.setdefault(api.pool or key, []).append(api)
+    for name, apis in daily.items():
+        worst = sum(a.per_run * a.runs_per_day for a in apis)
+        limit = min(a.free_daily for a in apis)
+        if worst > limit * DAILY_SHARE:
+            raise BudgetExceeded(f"{name}: 하루 최대 {worst}건 > 일일 무료 {limit}의 {int(DAILY_SHARE*100)}%")
     pools: dict[str, list[FreeApi]] = {}
     for key, api in ALLOWED.items():
         if api.free_monthly is not None:
