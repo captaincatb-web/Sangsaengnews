@@ -134,5 +134,9 @@ videos_html = (SITE / "videos.html").read_text(encoding="utf-8")
 video_files = re.findall(r'(?:src|poster)="(videos/[^"]+)"', videos_html)
 assert len(video_files) >= 4 and all((SITE / f).is_file() for f in video_files), f"videos.html: missing video files: {video_files}"
 assert "autoplay" not in videos_html and 'preload="none"' in videos_html, "videos.html: videos must not load or play before the user asks"
+import build_videos  # noqa: E402  (같은 scripts 폴더)
+assert f"<!-- videos -->\n{build_videos.body()}\n    <!-- /videos -->" in videos_html, "videos.html: run python3 scripts/build_videos.py"
+video_ids = [v["id"] for v in build_videos.DATA["videos"]]
+assert len(video_ids) == len(set(video_ids)) and all(f'id="{i}-view"' in videos_html for i in video_ids), "videos.html: duplicate or missing video"
 
 print("PASS: six primary pages, auxiliary GNB, HTML body structure, growth tabs, mobile scrolling and data status")

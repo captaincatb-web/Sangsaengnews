@@ -1,25 +1,80 @@
 /* 반도체 영상 */
-.videos-main{width:min(100% - 32px,1080px);margin:0 auto;padding:clamp(20px,3vw,40px) 0 clamp(40px,6vw,80px)}
+.videos-page .videos-main{width:min(100% - 32px,1180px);margin:0 auto;padding:clamp(20px,3vw,40px) 0 clamp(48px,6vw,88px)}
 .videos-main h1{margin:6px 0 8px;font-size:clamp(30px,4vw,46px);letter-spacing:-.05em;line-height:1.15}
-.videos-lead{margin:0;max-width:46em;color:var(--text-2);word-break:keep-all}
-.video-item{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(28px,4vw,52px) 0;scroll-margin-top:90px}
-.video-item + .video-item{border-top:1px solid var(--line)}
-.video-item video{width:100%;height:auto;aspect-ratio:9/16;display:block;border-radius:16px;background:#07080a;object-fit:cover}
-.video-text h2{margin:0 0 10px;font-size:clamp(24px,2.8vw,34px);letter-spacing:-.045em;line-height:1.25;word-break:keep-all}
-.video-text p{margin:0;line-height:1.65;word-break:keep-all}
-.video-lead{font-size:clamp(17px,1.5vw,19px);color:var(--text-2)}
-.video-points{margin:20px 0;padding-left:1.15em;display:grid;gap:9px;line-height:1.6;word-break:keep-all}
-.video-points li::marker{color:var(--primary-text)}
-.video-text .video-note,.video-text .video-facts{color:var(--text-2);font-size:14px}
-.video-text .video-facts{margin-top:14px}
-.video-text .video-note{margin-bottom:14px}
-.video-text details{border-top:1px solid var(--line)}
-.video-text details:last-of-type{border-bottom:1px solid var(--line)}
-.video-text summary{display:flex;align-items:center;min-height:48px;font-weight:700;cursor:pointer}
-.video-text summary::after{content:"";width:8px;height:8px;margin:-4px 6px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.video-text details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
-.video-text details p{padding-bottom:16px;color:var(--text-2)}
-.video-text details ul{margin:0;padding:0 0 10px;list-style:none}
-.video-text details a{display:flex;align-items:center;min-height:44px;color:var(--primary-text)}
-.video-item video:focus-visible,.video-text summary:focus-visible,.video-text details a:focus-visible{outline:3px solid var(--primary-text);outline-offset:3px}
-@media(max-width:760px){.video-item{grid-template-columns:minmax(0,1fr)}.video-item video{max-width:420px;margin-inline:auto}}
+.videos-lead{margin:0 0 clamp(20px,3vw,32px);max-width:46em;color:var(--text-2);word-break:keep-all}
+
+/* 포스터: 영상 아래쪽 빈 영역을 잘라 3:4 로 보여 준다 */
+.v-poster{position:relative;display:block;overflow:hidden;aspect-ratio:3/4;border-radius:16px;background:#07080a}
+.v-poster img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 16%;transition:transform .5s var(--ease,ease-out)}
+.v-time{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;background:rgb(7 8 10/.78);color:#f4ead3;font-size:13px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+.v-card,.v-top{color:inherit;text-decoration:none}
+.v-card:focus-visible,.v-top:focus-visible{outline:3px solid var(--primary-text);outline-offset:4px;border-radius:16px}
+
+.v-top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,64px);padding:clamp(16px,2vw,24px);border-radius:24px;background:#0b0c10;color:#f4ead3}
+.v-top .v-time{display:none}
+.v-top-text{display:grid;gap:14px;justify-items:start}
+.v-top-text strong{font-size:clamp(26px,3.8vw,44px);line-height:1.2;letter-spacing:-.045em;word-break:keep-all;text-wrap:balance}
+.v-top-text>span:not(.v-play){max-width:32em;color:#c3bba9;font-size:clamp(16px,1.5vw,18px);line-height:1.6;word-break:keep-all}
+.v-play{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:8px;padding:0 22px;border-radius:999px;background:#e5c98f;color:#14110a;font-weight:700}
+
+.v-groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:18px}
+.v-group{grid-column:1/-1;margin-top:clamp(36px,5vw,60px)}
+.v-group[data-count="4"]{grid-column:span 4}
+.v-group[data-count="2"]{grid-column:span 2}
+.v-group h2{margin:0 0 16px;font-size:clamp(20px,2vw,25px);letter-spacing:-.035em;line-height:1.3}
+.v-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 18px;margin:0;padding:0;list-style:none}
+.v-group[data-count="4"] .v-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v-group[data-count="2"] .v-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v-card{display:block;scroll-margin-top:100px}
+.v-card strong{display:block;margin-top:12px;font-size:17px;line-height:1.35;letter-spacing:-.025em;word-break:keep-all}
+.v-sub{display:block;margin-top:5px;color:var(--text-2);font-size:14px;line-height:1.5;word-break:keep-all}
+@media(hover:hover){.v-card:hover img,.v-top:hover img{transform:scale(1.04)}.v-card:hover strong{color:var(--primary-text)}.v-top:hover .v-play{background:#f0d9a6}}
+
+/* 재생 창 */
+.v-view{width:min(100% - 48px,980px);max-width:none;max-height:none;height:min(100dvh - 48px,820px);margin:auto;padding:0;overflow:hidden;border:0;border-radius:24px;background:var(--surface);color:var(--text)}
+.v-view[open]{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.v-view::backdrop{background:rgb(5 6 9/.74)}
+.v-stage{height:100%;min-height:0;background:#07080a}
+.v-stage video{display:block;height:100%;width:auto;aspect-ratio:9/16;background:#07080a}
+.v-text{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(22px,3vw,40px)}
+.v-text h2{margin:0 52px 10px 0;font-size:clamp(23px,2.6vw,32px);letter-spacing:-.045em;line-height:1.25;word-break:keep-all}
+.v-text p{margin:0;line-height:1.65;word-break:keep-all}
+.v-text .v-lead{font-size:17px;color:var(--text-2)}
+.v-points{display:grid;gap:9px;margin:20px 0;padding-left:1.15em;line-height:1.6;word-break:keep-all}
+.v-points li::marker{color:var(--primary-text)}
+.v-text .v-note{margin:14px 0;color:var(--text-2);font-size:14px}
+.v-text details{border-top:1px solid var(--line)}
+.v-text details:last-of-type{border-bottom:1px solid var(--line)}
+.v-text summary{display:flex;align-items:center;min-height:48px;font-weight:700;cursor:pointer}
+.v-text summary::after{content:"";width:8px;height:8px;margin:-4px 6px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.v-text details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.v-text details p{padding-bottom:16px;color:var(--text-2)}
+.v-text details ul{margin:0;padding:0 0 10px;list-style:none}
+.v-text details a{display:flex;align-items:center;min-height:44px;color:var(--primary-text)}
+.v-next{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--primary);color:var(--brand-ink);font:inherit;font-weight:700;cursor:pointer}
+.v-next:hover{background:var(--primary-hover)}
+.v-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--subtle);color:var(--text);font-size:20px;cursor:pointer}
+.v-view :is(video,summary,a,button):focus-visible{outline:3px solid var(--primary-text);outline-offset:3px}
+
+@media(max-width:960px){
+  .v-group[data-count]{grid-column:1/-1}
+  .v-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v-group[data-count="2"] .v-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .v-top{grid-template-columns:minmax(0,1fr);gap:18px;padding:0 0 22px;overflow:hidden}
+  .v-top .v-poster{aspect-ratio:1;border-radius:0}
+  .v-top .v-poster img{object-position:50% 12%}
+  .v-top-text{padding:0 20px}
+  .v-grid,.v-group[data-count] .v-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+  .v-card strong{font-size:16px}
+}
+@media(max-width:760px){
+  .v-view{width:100%;height:100dvh;border-radius:0;overflow-y:auto}
+  .v-view[open]{display:block}
+  .v-stage{height:min(78dvh,177.8vw);display:grid;grid-template-rows:100%;justify-content:center}
+  .v-text{overflow:visible;padding:24px 20px 40px}
+  .v-text h2{margin-right:0}
+  .v-close{position:fixed;background:rgb(7 8 10/.78);color:#f4ead3}
+}
+@media(prefers-reduced-motion:reduce){.v-poster img{transition:none}}
