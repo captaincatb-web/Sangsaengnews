@@ -8,7 +8,7 @@
     "/Sangsaengnews/management.html": "경영분석(구분별 비교)", "/Sangsaengnews/management-quarters.html": "연도·분기 실적", "/Sangsaengnews/dashboard.html": "소부장 경영 정보", "/Sangsaengnews/growth-comparison.html": "성장 분석",
     "/Sangsaengnews/domestic.html": "국내 소부장", "/Sangsaengnews/compare.html": "해외 비교", "/Sangsaengnews/pair-compare.html": "업체 비교", "/Sangsaengnews/stock-report.html": "종목 리포트", "/Sangsaengnews/life.html": "생활 통계",
     "/Sangsaengnews/semiconductor-map.html": "반도체 산업지도", "/Sangsaengnews/supply-chain.html": "반도체 공급망 지도", "/Sangsaengnews/workforce.html": "인력 이동 흐름", "/Sangsaengnews/search.html": "통합 검색",
-    "/Sangsaengnews/guide.html": "이용안내", "/Sangsaengnews/games.html": "게임 목록", "/Sangsaengnews/moon-rabbit.html": "달토끼 떡 대작전", "/Sangsaengnews/silver-moon.html": "은월 수비대", "/Sangsaengnews/blue-watch.html": "푸른 망루",
+    "/Sangsaengnews/guide.html": "이용안내", "/Sangsaengnews/videos.html": "반도체 영상", "/Sangsaengnews/games.html": "게임 목록", "/Sangsaengnews/moon-rabbit.html": "달토끼 떡 대작전", "/Sangsaengnews/silver-moon.html": "은월 수비대", "/Sangsaengnews/blue-watch.html": "푸른 망루",
     "/sobujang-news/": "뉴스레터 전체 주차", "/sobujang-news/latest.html": "뉴스레터 이번 주 소식", "/sobujang-news/dashboard.html": "뉴스레터 올해 대시보드", "/sobujang-news/quality.html": "뉴스레터 수집 품질",
   };
   const view = { scope: "all", metric: "visitors" };

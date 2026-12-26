@@ -16,33 +16,12 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/moafab.html"
    },
    {
+    "label": "OpenDART 기업 공시",
+    "href": "https://dart.fss.or.kr/"
+   },
+   {
     "label": "프로필 보는 법",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/companies.html#guide"
-   }
-  ]
- },
- {
-  "label": "책장",
-  "items": [
-   {
-    "label": "실리콘 서재",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/"
-   },
-   {
-    "label": "기업 서가",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#profiles"
-   },
-   {
-    "label": "교과서 책장",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks"
-   },
-   {
-    "label": "통합 탐색",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#explore"
-   },
-   {
-    "label": "주간 자료",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#updates"
    }
   ]
  },
@@ -50,16 +29,16 @@
   "label": "경영분석",
   "items": [
    {
+    "label": "소부장 경영 정보",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/dashboard.html"
+   },
+   {
     "label": "경영분석(구분별 비교)",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/management.html"
    },
    {
     "label": "연도·분기 실적(국내업체)",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/management-quarters.html"
-   },
-   {
-    "label": "소부장 경영 정보",
-    "href": "https://captaincatb-web.github.io/Sangsaengnews/dashboard.html"
    },
    {
     "label": "성장 분석",
@@ -82,10 +61,6 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/stock-report.html"
    }
   ]
- },
- {
-  "label": "생활 통계",
-  "href": "https://captaincatb-web.github.io/Sangsaengnews/life.html"
  },
  {
   "label": "지도",
@@ -117,31 +92,6 @@
   ]
  },
  {
-  "label": "반도체 자료",
-  "items": [
-   {
-    "label": "반도체 공정 지도",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map"
-   },
-   {
-    "label": "기술 백과",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#tech"
-   },
-   {
-    "label": "학습 랩",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs"
-   },
-   {
-    "label": "학습 경로·용어집",
-    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn"
-   },
-   {
-    "label": "OpenDART 기업 공시",
-    "href": "https://dart.fss.or.kr/"
-   }
-  ]
- },
- {
   "label": "뉴스레터",
   "items": [
    {
@@ -161,6 +111,60 @@
     "href": "https://captaincatb-web.github.io/sobujang-news/quality.html"
    }
   ]
+ },
+ {
+  "label": "반도체 자료",
+  "items": [
+   {
+    "label": "반도체 공정 지도",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map"
+   },
+   {
+    "label": "기술 백과",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#tech"
+   },
+   {
+    "label": "학습 랩",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs"
+   },
+   {
+    "label": "학습 경로·용어집",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn"
+   },
+   {
+    "label": "반도체 영상",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/videos.html"
+   }
+  ]
+ },
+ {
+  "label": "책장",
+  "items": [
+   {
+    "label": "실리콘 서재",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/"
+   },
+   {
+    "label": "기업 서가",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#profiles"
+   },
+   {
+    "label": "교과서 책장",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks"
+   },
+   {
+    "label": "통합 탐색",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#explore"
+   },
+   {
+    "label": "주간 자료",
+    "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#updates"
+   }
+  ]
+ },
+ {
+  "label": "생활 통계",
+  "href": "https://captaincatb-web.github.io/Sangsaengnews/life.html"
  },
  {
   "label": "게임",
