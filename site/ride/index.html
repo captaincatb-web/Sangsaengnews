@@ -3,9 +3,9 @@
 <title>세계 도시 라이딩 | 소부장 분석</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/ride/">
-<meta name="description" content="실제 지도 데이터로 만든 전 세계 50개 도시를 자전거로 달리는 게임">
+<meta name="description" content="실제 지도 데이터로 만든 전 세계 50개 도시를 자전거로 누비는 배달 게임">
 <meta property="og:title" content="세계 도시 라이딩 | 소부장 분석">
-<meta property="og:description" content="실제 지도 데이터로 만든 전 세계 50개 도시를 자전거로 달리는 게임">
+<meta property="og:description" content="실제 지도 데이터로 만든 전 세계 50개 도시를 자전거로 누비는 배달 게임">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,8 @@ button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
 #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(26px + var(--b));background:linear-gradient(transparent 66%,rgba(6,16,24,.66));transition:opacity .5s;pointer-events:none}
 #intro>*{max-width:560px}
 #intro h1{font-weight:900;font-size:clamp(27px,7vw,40px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px;word-break:keep-all}
-#intro p{display:none}
+#intro #txt{display:none}#how{margin:0 0 14px;font-size:15px;word-break:keep-all}
+#free{pointer-events:auto;margin-top:10px;width:100%;height:48px;background:rgba(14,26,34,.62)}#free:disabled{opacity:.5}
 #pick{pointer-events:auto;margin-bottom:12px;background:rgba(14,26,34,.62)}
 #go{pointer-events:auto;height:56px;font-size:18px;background:var(--cab);color:#1b1a12;position:relative;overflow:hidden;width:100%}
 #go:disabled{background:rgba(255,255,255,.22);color:#fff;cursor:default}
@@ -39,7 +40,9 @@ button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
 <button id="pick">다른 도시</button>
 <h1 id="ttl">실제 맨해튼을 자전거로</h1>
 <p id="txt">건물 45,150동을 실제 위치와 높이로 세웠습니다. 다리를 건너 타임스스퀘어까지 달려보세요.</p>
+<p id="how">노란 화살표를 따라가 손님에게 배달하세요. 좌우로 움직여 동전을 먹고 차를 피하면 됩니다.</p>
 <button id="go" disabled><i id="bar"></i><span id="gol">도시 데이터 불러오는 중</span></button>
+<button id="free" disabled>자유롭게 달리기</button>
 <small id="src">데이터: NYC Open Data. 맨해튼 밖의 건물, 외벽과 광고판은 가상입니다.</small>
 </section>
 
@@ -54,6 +57,19 @@ button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
 #opts{position:absolute;right:12px;top:calc(66px + var(--t));width:min(300px,calc(100vw - 24px));background:rgba(14,26,34,.92);border-radius:16px;padding:12px 14px 14px;pointer-events:auto;z-index:2}
 #opts p{margin:4px 0 8px;font-weight:700;font-size:14px}#opts div{display:flex;gap:6px;margin-bottom:12px}#opts div:last-child{margin-bottom:0}#opts button{flex:1;padding:0 4px;font-size:14px;background:rgba(255,255,255,.16)}#opts button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
 #hud.clean>*{visibility:hidden}
+#zoom{position:absolute;right:12px;top:calc(182px + var(--t));display:flex;flex-direction:column;gap:6px;z-index:1}#zoom button{width:46px;height:46px;padding:0;font-size:24px;line-height:1;touch-action:none}
+#race{position:absolute;left:12px;top:calc(82px + var(--t));text-shadow:0 2px 8px rgba(0,0,0,.65)}
+#rt b{font-weight:900;font-size:58px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#rt span{font-weight:700;font-size:17px;margin-left:3px}#race.low #rt{color:#ff6a55;animation:beat .5s infinite alternate}@keyframes beat{to{opacity:.55}}
+#rs{font-weight:700;font-size:15px;margin-top:2px}#rs b{font-weight:900;font-size:24px;font-variant-numeric:tabular-nums}#rs i{font-style:normal;color:var(--cab);font-weight:900;font-size:19px;margin-left:4px}
+#rb{width:132px;height:9px;border-radius:9px;background:rgba(0,0,0,.42);margin-top:7px;overflow:hidden}#rb i{display:block;height:100%;width:0;background:var(--cab);border-radius:9px}
+#pop{position:absolute;left:0;right:0;top:30%;text-align:center;font-weight:900;font-size:34px;line-height:1.15;letter-spacing:-.03em;text-shadow:0 2px 14px rgba(0,0,0,.7);word-break:keep-all;padding:0 24px}
+#pop span{display:block;animation:pop .95s ease-out both}#pop small{display:block;font-size:17px;font-weight:700;letter-spacing:0}@keyframes pop{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.08);opacity:1}70%{transform:none;opacity:1}to{transform:translateY(-22px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#pop span,#race.low #rt{animation-duration:1ms;animation-iteration-count:1}#pop span{opacity:1}}
+#hud.race #auto,#hud.race #jump{display:none}#hud.race #fast{max-width:none;margin-left:44%;height:60px;font-size:19px;touch-action:none}#hud.race #fast.full{background:var(--cab);color:#1b1a12}#hud.race #keys{display:none}
+#over{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,16,.62);z-index:5}#over[hidden]{display:none}
+#over>div{width:min(380px,100%);background:#10202a;border-radius:22px;padding:24px 20px 20px;text-align:center}#over h2{margin:0;font-weight:900;font-size:22px}#over .pt{font-weight:900;font-size:56px;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#over .st{font-size:38px;line-height:1.1;color:#3a4c58;letter-spacing:.08em}#over .st i{font-style:normal;color:var(--cab)}#over ul{list-style:none;margin:12px 0 16px;padding:0;font-size:15px}#over li{display:flex;justify-content:space-between;padding:6px 4px;border-top:1px solid rgba(255,255,255,.12)}#over li b{font-variant-numeric:tabular-nums}
+#over button{width:100%;margin-top:8px;height:50px;background:rgba(255,255,255,.12)}#over #again{background:var(--cab);color:#1b1a12;height:56px;font-size:18px}
 #spd{position:absolute;right:16px;bottom:calc(76px + var(--b));text-align:right;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #spd b{font-weight:900;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 #stick{position:absolute;left:22px;bottom:calc(84px + var(--b));width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
@@ -85,12 +101,16 @@ button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
 @media(min-width:800px){#globe .panel{right:auto;top:0;width:400px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,8,15,.86),transparent)}#globe h1{max-width:380px}#glist{max-height:46vh;grid-template-columns:1fr 1fr}}
 </style>
 <section id="globe" hidden><div id="pins"></div><div class="panel"><input id="gq" placeholder="도시나 나라 이름 찾기" aria-label="도시 검색"><div id="gtabs"></div><div id="glist"></div></div><h1>세계를 자전거로<a id="site" href="../games.html">게임 목록</a><small>도시를 고르면 실제 건물과 거리로 내려갑니다</small></h1></section>
+<section id="over" hidden><div><h2 id="ot">배달 끝</h2><div class="st" id="os"></div><div class="pt" id="op">0</div><ul id="ol"></ul><button id="again">한 번 더</button><button id="ofree">자유롭게 달리기</button><button id="ohome">다른 도시로</button></div></section>
 <section id="hud" hidden>
 <div id="top"><div id="where"><b id="hood"></b><span id="sub"></span></div>
 <button id="home">지구본</button><button id="view">자전거</button><button id="opt" aria-expanded="false">설정</button></div>
 <canvas id="map" width="232" height="232" aria-label="현재 위치 지도"></canvas>
 <div id="stick"><i></i></div>
-<div id="keys">WASD·방향키 이동, Shift 가속, 드래그 시점, 휠 확대</div>
+<div id="keys">WASD·방향키 이동, Shift 가속, 드래그 시점, 휠·+− 확대</div>
+<div id="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button></div>
+<div id="race" hidden><div id="rt"><b>60</b><span>초</span></div><div id="rs"><b>0</b>점 <i>x1</i></div><div id="rb"><i></i></div></div>
+<div id="pop" aria-live="polite"></div>
 <div id="spd"><b id="kmh">0</b> km/h</div>
 <div id="opts" hidden><p>날씨</p><div id="wxs"></div><p>시간</p><div id="tods"></div><p>화면과 소리</p><div><button id="snd" aria-pressed="false">소리 켜기</button><button id="clean">화면만 보기</button></div></div>
 <div id="sheet" hidden><p id="sheett"></p><div id="places"></div></div>
