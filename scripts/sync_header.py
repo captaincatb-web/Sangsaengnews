@@ -6,9 +6,12 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
+from html import unescape
 from pathlib import Path
+from urllib.parse import urljoin
 
 SITE = Path(__file__).resolve().parents[1] / "site"
 HEADER = re.compile(r'<header class="krds-header">.*?</header>', re.S)
@@ -87,10 +90,76 @@ def head_meta(html: str, page: str) -> str:
     return html
 
 
+SHARED_NAV = SITE / "shared-nav.js"
+SHARED_NAV_JS = """/* 자동 생성: scripts/sync_header.py (직접 고치지 않는다. 원본은 index.html 의 주 메뉴)
+   뉴스레터(sobujang-news)와 실리콘 서재(vibe-coding-lecture)가 이 파일을 불러 주 메뉴를 본 사이트와 같게 맞춘다.
+   이 파일을 못 불러오면 각 사이트에 적힌 메뉴가 그대로 보인다. */
+(() => {
+  "use strict";
+  const MENU = __MENU__;
+  const list = document.querySelector(".site-head nav.gnb > .site-primary");
+  if (!list) return;
+  const caret = list.querySelector("summary .caret");
+  const active = list.querySelector(".site-section-active > summary");
+  const activeLabel = active ? active.textContent.trim() : "";
+  const here = new URL(location.href);
+  const pathOf = (url) => url.origin + url.pathname.replace(/index\\.html$/, "");
+  const same = (a, b) => pathOf(a) === pathOf(b) && a.search === b.search;
+  // 이 사이트에만 있는 항목(data-nav-own)은 남긴다
+  const own = [...list.querySelectorAll("a[data-nav-own]")];
+  function link(item) {
+    const url = new URL(item.href), a = document.createElement("a");
+    // 같은 화면 안의 이동은 #주소로 바꿔 새로고침 없이 연다
+    const inPage = list.dataset.navInpage !== undefined && same(url, here);
+    a.href = inPage ? url.hash || "#" : item.href;
+    a.textContent = item.label;
+    if (!inPage && !url.hash && same(url, here)) a.setAttribute("aria-current", "page");
+    return a;
+  }
+  const next = MENU.map((m) => {
+    const li = document.createElement("li");
+    if (!m.items) { li.append(link(m)); return li; }
+    li.className = "site-menu-section";
+    const details = document.createElement("details"), summary = document.createElement("summary"), sub = document.createElement("ul");
+    summary.append(m.label + " ");
+    if (caret) summary.append(caret.cloneNode(true));
+    sub.className = "site-subnav";
+    for (const item of m.items) { const row = document.createElement("li"); row.append(link(item)); sub.append(row); }
+    if (m.label === activeLabel) {
+      details.className = "site-section-active";
+      for (const a of own) { const row = document.createElement("li"); row.append(a); sub.append(row); }
+    }
+    details.append(summary, sub);
+    li.append(details);
+    return li;
+  });
+  list.replaceChildren(...next);
+})();
+"""
+
+
+def shared_nav(template: str) -> str:
+    """홈의 주 메뉴를 다른 두 사이트가 읽을 자료로 만든다(주소는 전체 주소로)."""
+    nav = re.search(r'<ul class="site-primary">(.*)</ul>\s*</nav>', template, re.S).group(1)
+    menu = []
+    for m in re.finditer(r'<summary>\s*([^<]+?)\s*<i.*?<ul class="site-subnav">(.*?)</ul>|<li><a href="([^"]+)">([^<]+)</a></li>', nav, re.S):
+        if m[1]:
+            items = [{"label": unescape(t), "href": urljoin(SITE_URL, unescape(h))} for h, t in re.findall(r'<a href="([^"]+)">([^<]+)</a>', m[2])]
+            menu.append({"label": unescape(m[1]), "items": items})
+        else:
+            menu.append({"label": unescape(m[4]), "href": urljoin(SITE_URL, unescape(m[3]))})
+    return SHARED_NAV_JS.replace("__MENU__", json.dumps(menu, ensure_ascii=False, indent=1))
+
+
 def main() -> int:
     check = "--check" in sys.argv
     template = canonical()
     stale = []
+    nav_js = shared_nav(template)
+    if not SHARED_NAV.exists() or SHARED_NAV.read_text(encoding="utf-8") != nav_js:
+        stale.append(SHARED_NAV.name)
+        if not check:
+            SHARED_NAV.write_text(nav_js, encoding="utf-8")
     for page in PAGES:
         path = SITE / page
         html = path.read_text(encoding="utf-8")
@@ -106,6 +175,16 @@ def main() -> int:
             new = new[:i] + FOOTER + new[i:]
         if new != html:
             stale.append(page)
+            if not check:
+                path.write_text(new, encoding="utf-8")
+    # 목록에 없는 화면(생활 통계·SCM 등)은 바닥글·공유 정보는 그대로 두고 머리글만 맞춘다
+    for path in sorted(SITE.glob("*.html")):
+        if path.name in PAGES:
+            continue
+        html = path.read_text(encoding="utf-8")
+        new = HEADER.sub(lambda _m: for_page(template, path.name), html, count=1)
+        if new != html:
+            stale.append(path.name)
             if not check:
                 path.write_text(new, encoding="utf-8")
     if check and stale:

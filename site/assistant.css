@@ -26,3 +26,5 @@
 .ask-form textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;border:1px solid var(--ask-line);border-radius:10px;background:var(--ask-card);color:var(--ask-fg);padding:9px 10px;font:inherit;font-size:14px}
 .ask-form button{min-width:64px;border:0;border-radius:10px;background:var(--ask-accent);color:var(--ask-on);font:inherit;font-weight:700;cursor:pointer}
 .ask-form button:disabled,.ask-form textarea:disabled{opacity:.55;cursor:not-allowed}
+/* 아래쪽 고정 띠가 있는 휴대폰 화면: 띠의 항목을 가리지 않게 단추를 띠 위로 올린다 */
+@media(max-width:860px){body:has(main.pg-page > .site-side,main.pg-page .an2-layout > .site-side) .ask-fab,body.db:has(> .site-side) .ask-fab{bottom:calc(98px + env(safe-area-inset-bottom,0px))}}
