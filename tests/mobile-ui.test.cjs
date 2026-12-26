@@ -520,3 +520,21 @@ test("SCM OpenDART: 현대자동차 표본의 사업보고서와 연결 매출 �
     await ctx.close();
   }
 });
+
+
+test("반도체 영상: 그림을 누르면 재생 창이 열리고 다음 영상과 닫기가 동작한다", async () => {
+  const { page, ctx, errs } = await open(390, "videos.html");
+  try {
+    assert.equal(await overflowInfo(page), "");
+    await page.locator("#nano3").click();
+    assert.ok(await page.locator("#nano3-view").evaluate(view => view.open));
+    await page.locator("#nano3-view .v-next").click();
+    await page.locator("#nand-view[open]").waitFor();
+    assert.equal(await page.locator("dialog[open]").count(), 1);
+    await page.locator("#nand-view .v-close").click();
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    assert.deepEqual(errs, []);
+  } finally {
+    await ctx.close();
+  }
+});

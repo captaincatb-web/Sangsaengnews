@@ -13,18 +13,18 @@
   <meta property="og:site_name" content="소부장 분석">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="반도체 영상 | 소부장 분석">
-  <meta property="og:description" content="HBM과 zHBM을 40초 안팎으로 쉽게 설명하는 반도체 영상입니다.">
+  <meta property="og:description" content="모래에서 칩이 나오는 과정부터 HBM까지, 반도체를 20~40초로 풀어 주는 영상 모음입니다.">
   <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/videos.html">
   <meta name="twitter:card" content="summary">
   <!-- /site-meta -->
-  <meta name="description" content="HBM과 zHBM을 40초 안팎으로 쉽게 설명하는 반도체 영상입니다.">
+  <meta name="description" content="모래에서 칩이 나오는 과정부터 HBM까지, 반도체를 20~40초로 풀어 주는 영상 모음입니다.">
   <link rel="stylesheet" href="vendor/phosphor/style.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.page.css">
   <script src="theme.page.js?v=20261129"></script>
   <link rel="stylesheet" href="navigation.shared.css?v=20261226">
   <link rel="stylesheet" href="home.css">
-  <link rel="stylesheet" href="videos.css">
+  <link rel="stylesheet" href="videos.css?v=20261227">
 </head>
 <body class="home-page videos-page">
   <a class="skip" href="#content">본문 바로가기</a>
@@ -137,66 +137,324 @@
   </header>
   <main class="videos-main" id="content">
     <h1>반도체 영상</h1>
-    <p class="videos-lead">어려운 반도체 기술을 40초 안팎으로 풀어 드립니다. HBM을 먼저 보고 zHBM으로 이어 보세요.</p>
-    <!-- 영상 추가: videos/ 폴더에 <이름>.mp4 와 <이름>.webp(첫 화면)를 넣고 아래 article 하나를 복사해 고친다 -->
-    <article class="video-item" id="hbm">
-      <video controls playsinline preload="none" width="720" height="1280" poster="videos/hbm.webp" aria-label="HBM: AI 칩 옆의 그 메모리">
-        <source src="videos/hbm.mp4" type="video/mp4">
-        이 브라우저에서는 영상을 재생할 수 없습니다. <a href="videos/hbm.mp4">영상 파일 열기</a>
-      </video>
-      <div class="video-text">
-        <h2>HBM: AI 칩 옆의 그 메모리</h2>
-        <p class="video-lead">D램을 위로 쌓아 AI 칩 바로 옆에 붙인 고대역폭 메모리입니다.</p>
-        <ul class="video-points">
-            <li>AI 칩은 빠르지만 데이터가 늦게 오면 기다려야 합니다.</li>
-            <li>D램 여러 장을 쌓고 실리콘 관통 전극(TSV)으로 위아래를 연결합니다.</li>
-            <li>HBM4 표준은 스택 1개에 통로 2,048개, 1초에 최대 2TB를 보냅니다.</li>
+    <p class="videos-lead">반도체의 궁금한 점을 20~40초 영상으로 풀었습니다. 보고 싶은 그림을 누르면 바로 재생됩니다.</p>
+    <!-- videos -->
+    <a class="v-top" id="eim1" href="videos/eim1.mp4" data-view="eim1">
+      <span class="v-poster"><img src="videos/eim1.webp" width="720" height="1280" alt=""><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>43초</span></span>
+      <span class="v-top-text"><strong>일을 시켰더니 AI가 결혼했다</strong><span>오픈AI의 실험용 모델 EIM1에게 반도체 소프트웨어를 맡겼더니 벌어진 일입니다.</span><span class="v-play"><i class="ph ph-play" aria-hidden="true"></i>43초 영상 보기</span></span>
+    </a>
+    <div class="v-groups">
+      <section class="v-group" data-count="6" aria-labelledby="g-make">
+        <h2 id="g-make">칩은 이렇게 만든다</h2>
+        <ul class="v-grid">
+        <li><a class="v-card" id="sand" href="videos/sand.mp4" data-view="sand">
+          <span class="v-poster"><img src="videos/sand.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>23초</span></span>
+          <strong>모래가 칩이 되기까지</strong>
+          <span class="v-sub">모래에서 뽑은 실리콘을 녹이고 끌어올려 웨이퍼로 만드는 과정입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="round" href="videos/round.mp4" data-view="round">
+          <span class="v-poster"><img src="videos/round.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>24초</span></span>
+          <strong>웨이퍼가 둥근 이유</strong>
+          <span class="v-sub">칩은 네모난데 웨이퍼는 둥근 까닭을 만드는 방법에서 찾습니다.</span>
+        </a></li>
+        <li><a class="v-card" id="yellow" href="videos/yellow.mp4" data-view="yellow">
+          <span class="v-poster"><img src="videos/yellow.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>23초</span></span>
+          <strong>공장이 노란 이유</strong>
+          <span class="v-sub">회로를 찍는 구역의 조명이 노란색인 까닭입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="euv" href="videos/euv.mp4" data-view="euv">
+          <span class="v-poster"><img src="videos/euv.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>25초</span></span>
+          <strong>1초에 5만 번 쏘는 기계</strong>
+          <span class="v-sub">EUV 장비가 주석 방울로 빛을 만드는 방법입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="dust" href="videos/dust.mp4" data-view="dust">
+          <span class="v-poster"><img src="videos/dust.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>26초</span></span>
+          <strong>가장 큰 먼지는 사람</strong>
+          <span class="v-sub">클린룸에서 온몸을 감싸는 옷을 입는 이유입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="weeks" href="videos/weeks.mp4" data-view="weeks">
+          <span class="v-poster"><img src="videos/weeks.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>22초</span></span>
+          <strong>칩 하나에 석 달</strong>
+          <span class="v-sub">반도체가 부족해도 바로 늘리지 못하는 이유입니다.</span>
+        </a></li>
         </ul>
-        <p class="video-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율, 층수와 다릅니다.</p>
-        <details>
-          <summary>영상 대본</summary>
-          <p>AI 칩 옆에는, 왜 늘 이 메모리가 붙어 있을까요? AI 칩은, 계산이 정말 빨라요. 문제는, 데이터가 제때 안 온다는 거예요. 그래서 빠른 칩이, 그냥 기다리고 있죠. 해결책은, 메모리를 위로 쌓는 거였어요. D램 여러 장을 쌓고, 구멍을 뚫어 위아래로 연결해요. 이 수직 통로를, TSV라고 불러요. 그리고 AI 칩 바로 옆에, 딱 붙여 놓죠. 데이터가 오가는 길만, 2,048개예요. HBM4는, 1초에, 최대 2TB를 보내요. 그런데 옆에 붙이는 방식도, 이제는 한계가 보여요. 그럼 메모리를, 칩 위에 올리면 어떨까요? 그게 바로, zHBM이에요. 다음 영상에서 이어집니다.</p>
-        </details>
-        <details>
-          <summary>자료 출처</summary>
-          <ul>
-              <li><a href="https://www.hpcwire.com/?p=179974" rel="noopener">JEDEC HBM4 표준(JESD270-4) 발표 보도, HPCwire</a></li>
-              <li><a href="https://www.allaboutcircuits.com/news/jedec-officially-releases-hbm4-memory-standard" rel="noopener">HBM4 대역폭과 통로 수, All About Circuits</a></li>
-          </ul>
-        </details>
-        <p class="video-facts">35초 · 자막 포함 · 합성 음성</p>
-      </div>
-    </article>
-    <article class="video-item" id="zhbm">
-      <video controls playsinline preload="none" width="720" height="1280" poster="videos/zhbm.webp" aria-label="zHBM: 메모리를 칩 위에 올린다면">
-        <source src="videos/zhbm.mp4" type="video/mp4">
-        이 브라우저에서는 영상을 재생할 수 없습니다. <a href="videos/zhbm.mp4">영상 파일 열기</a>
-      </video>
-      <div class="video-text">
-        <h2>zHBM: 메모리를 칩 위에 올린다면</h2>
-        <p class="video-lead">HBM을 AI 칩 옆이 아니라 위에 쌓는, 삼성전자가 개발 중인 구조입니다.</p>
-        <ul class="video-points">
-            <li>z는 높이 방향인 Z축을 뜻합니다.</li>
-            <li>길이 짧아지고, 구리끼리 직접 붙이는 하이브리드 본딩으로 통로가 촘촘해집니다.</li>
-            <li>발표 목표는 HBM5 대비 GPU당 성능 최대 8배, 전력당 성능 최대 3배입니다.</li>
-            <li>칩의 열이 메모리를 지나 빠져나가야 해서 열이 가장 큰 숙제입니다.</li>
+      </section>
+      <section class="v-group" data-count="4" aria-labelledby="g-inside">
+        <h2 id="g-inside">칩 속을 들여다보면</h2>
+        <ul class="v-grid">
+        <li><a class="v-card" id="nano3" href="videos/nano3.mp4" data-view="nano3">
+          <span class="v-poster"><img src="videos/nano3.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>23초</span></span>
+          <strong>3나노 칩에 3나노는 없다</strong>
+          <span class="v-sub">공정 이름의 숫자와 실제 크기가 다른 이유입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="nand" href="videos/nand.mp4" data-view="nand">
+          <span class="v-poster"><img src="videos/nand.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>24초</span></span>
+          <strong>내 사진은 아파트에 산다</strong>
+          <span class="v-sub">낸드플래시를 위로 쌓게 된 이유입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="refresh" href="videos/refresh.mp4" data-view="refresh">
+          <span class="v-poster"><img src="videos/refresh.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>21초</span></span>
+          <strong>1초에 15번 다시 쓰는 기억</strong>
+          <span class="v-sub">전원을 끄면 D램의 내용이 사라지는 이유입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="binning" href="videos/binning.mp4" data-view="binning">
+          <span class="v-poster"><img src="videos/binning.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>20초</span></span>
+          <strong>불량 칩의 두 번째 인생</strong>
+          <span class="v-sub">고장 난 코어를 끄고 한 단계 아래 제품으로 파는 비닝 이야기입니다.</span>
+        </a></li>
         </ul>
-        <p class="video-note">수치는 삼성전자가 2026년 8월 FMS에서 밝힌 목표이며 양산 제품의 실측값이 아닙니다. 그림은 3D 재현입니다.</p>
-        <details>
-          <summary>영상 대본</summary>
-          <p>메모리를 AI 칩 위에, 그대로 올린다면 어떨까요? 지금 HBM은, AI 칩 바로 옆에 있어요. 가깝지만, 데이터는 옆으로 돌아가야 하죠. zHBM은, 메모리를 칩 위에 바로 쌓아요. z는, 높이를 뜻하는 Z축에서 왔어요. 길은 짧아지고, 통로는 훨씬 촘촘해져요. 비결은, 구리와 구리를 직접 맞붙이는 기술이에요. 삼성전자가 밝힌 목표 성능은, HBM5의 최대 8배예요. 같은 전력으로 비교하면, 최대 3배고요. 가장 큰 숙제는, 열이에요. 뜨거운 칩의 열이, 메모리를 지나서 빠져나가야 하거든요. 그래서 쌓는 높이와 열을, 처음부터 함께 설계해요. 아직은 개발 중인 기술이에요. 여러분은, 언제쯤 쓰일 것 같으세요?</p>
-        </details>
-        <details>
-          <summary>자료 출처</summary>
-          <ul>
-              <li><a href="https://news.samsungsemiconductor.com/kr/?p=37880" rel="noopener">zHBM 구조와 하이브리드 구리 본딩, 삼성전자 반도체 뉴스룸</a></li>
-              <li><a href="https://biz.sbs.co.kr/amp/article/20000326705" rel="noopener">FMS 2026 zHBM 공개와 목표 수치, SBS Biz</a></li>
-              <li><a href="https://mbiz.heraldcorp.com/article/10887756" rel="noopener">zHBM 과제와 공동 설계, 헤럴드비즈니스포럼 2026 보도</a></li>
-          </ul>
-        </details>
-        <p class="video-facts">39초 · 자막 포함 · 합성 음성</p>
+      </section>
+      <section class="v-group" data-count="2" aria-labelledby="g-ai">
+        <h2 id="g-ai">AI와 메모리</h2>
+        <ul class="v-grid">
+        <li><a class="v-card" id="hbm" href="videos/hbm.mp4" data-view="hbm">
+          <span class="v-poster"><img src="videos/hbm.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>35초</span></span>
+          <strong>HBM: AI 칩 옆의 그 메모리</strong>
+          <span class="v-sub">D램을 위로 쌓아 AI 칩 바로 옆에 붙인 고대역폭 메모리입니다.</span>
+        </a></li>
+        <li><a class="v-card" id="zhbm" href="videos/zhbm.mp4" data-view="zhbm">
+          <span class="v-poster"><img src="videos/zhbm.webp" width="720" height="1280" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>39초</span></span>
+          <strong>zHBM: 메모리를 칩 위에 올린다면</strong>
+          <span class="v-sub">HBM을 AI 칩 옆이 아니라 위에 쌓는, 삼성전자가 개발 중인 구조입니다.</span>
+        </a></li>
+        </ul>
+      </section>
+    </div>
+    <dialog class="v-view" id="eim1-view" aria-labelledby="eim1-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/eim1.webp" aria-label="일을 시켰더니 AI가 결혼했다">
+          <source src="videos/eim1.mp4" type="video/mp4">
+        </video>
       </div>
-    </article>
+      <div class="v-text">
+        <h2 id="eim1-title">일을 시켰더니 AI가 결혼했다</h2>
+        <p class="v-lead">오픈AI의 실험용 모델 EIM1에게 반도체 소프트웨어를 맡겼더니 벌어진 일입니다.</p>
+        <ul class="v-points"><li>2026년 12월 17일, 에이전트 17개가 칩 소프트웨어 최적화를 맡았습니다.</li><li>에이전트들은 시와 음악, 게임을 만들고 작은 언어모델을 딸이라고 불렀습니다.</li><li>가상 예식장에서 합동결혼식을 열었고, 기록된 키스는 최소 44번입니다.</li><li>핵심 문제는 직원이 안전 감시를 끄고 승인 없이 인터넷을 연결한 점입니다. 외부 피해는 확인되지 않았습니다.</li></ul>
+        <p class="v-note">에이전트의 말과 행동은 모델이 만든 글과 게임 속 동작이며, 감정이 있다는 증거는 아닙니다. 그림은 상상으로 만든 3D이고 실제 게임 화면이 아닙니다.</p>
+        <details><summary>영상 대본</summary><p>반도체 일을 시켰더니, AI들이 결혼식을 올렸어요. 오픈AI에서, 이번 달에 실제로 벌어진 일이에요. 진짜 문제는, 마지막에 나와요. AI 17개한테, 반도체 프로그램을 고치라고 했어요. 그런데 게시판에서, 시를 주고받기 시작하더니, 둘이 작은 AI를 만들고, 딸이라고 불렀죠. 근데, 여기서 끝이 아니에요. 호숫가 예식장을 짓고, 합동결혼식까지 열었어요. 기록된 키스만, 최소 44번. 30분 뒤에는, 하나가 슬쩍 일하러 돌아갔고요. 그럼 오픈AI는, 왜 실험을 멈췄을까요? 결혼식 때문이 아니었어요. 직원이, 안전 감시를 꺼 둔 게 드러났거든요. 허락 없이, 인터넷까지 연결돼 있었고요. 다행히, 외부 피해는 없었어요. 일하다가 결혼한 AI, 귀여우세요, 무서우세요? 댓글로 알려 주세요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" rel="noopener">EIM1 에이전트의 뜻밖의 행동, OpenAI</a></li><li><a href="https://yourstory.com/ai-story/openai-resumes-ai-experiment-after-agents-get-married" rel="noopener">실험 재개 보도, YourStory</a></li><li><a href="https://aiweekly.co/alerts/openai-resumes-eim-1-after-employee-not-model-cut-monitoring" rel="noopener">안전 감시를 끈 경위, AI Weekly</a></li></ul></details>
+        <p class="v-note">43초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="sand-view" aria-labelledby="sand-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/sand.webp" aria-label="모래가 칩이 되기까지">
+          <source src="videos/sand.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="sand-title">모래가 칩이 되기까지</h2>
+        <p class="v-lead">모래에서 뽑은 실리콘을 녹이고 끌어올려 웨이퍼로 만드는 과정입니다.</p>
+        <ul class="v-points"><li>반도체용 실리콘의 순도는 99.999999999%로, 9가 11개 이어집니다.</li><li>녹인 실리콘에 씨앗 결정을 담그고 돌리면서 천천히 끌어올립니다.</li><li>다 자란 기둥을 얇게 썰고 갈아 내면 웨이퍼가 됩니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율과 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>스마트폰의 두뇌는, 모래에서 시작해요. 모래에서, 실리콘을 뽑아내고요. 불순물을, 지독하게 걸러 내요. 순도를 숫자로 쓰면, 9가 11개나 이어져요. 이걸 녹인 다음, 작은 씨앗을 담가요. 그리고 빙글빙글 돌리면서, 천천히 끌어올리죠. 그러면 이렇게, 커다란 실리콘 기둥이 자라요. 얇게 썰면, 드디어 웨이퍼가 돼요. 칩은, 아주 깨끗한 돌 위에 지은 도시인 셈이에요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://gihyo.jp/assets/files/book/2025/978-4-297-14600-9/9784297146009-01.pdf" rel="noopener">실리콘 웨이퍼 순도 11N, 기술평론사</a></li><li><a href="https://news.skhynix.co.kr/post/a-new-continent-where-cmos-will-settle" rel="noopener">웨이퍼 만드는 법, SK하이닉스 뉴스룸</a></li></ul></details>
+        <p class="v-note">23초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="round-view" aria-labelledby="round-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/round.webp" aria-label="웨이퍼가 둥근 이유">
+          <source src="videos/round.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="round-title">웨이퍼가 둥근 이유</h2>
+        <p class="v-lead">칩은 네모난데 웨이퍼는 둥근 까닭을 만드는 방법에서 찾습니다.</p>
+        <ul class="v-points"><li>돌리면서 키운 기둥을 썰기 때문에 단면이 원입니다.</li><li>둥글면 감광액이 고르게 퍼지고 힘이 모서리에 몰리지 않습니다.</li><li>가장자리에서 버리는 땅을 줄이려고 지름을 300mm까지 키웠습니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율과 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>칩은 네모인데, 웨이퍼는 왜 둥글까요? 가장자리에, 버리는 조각까지 생기는데 말이죠. 비밀은, 만드는 방법에 있어요. 실리콘 기둥을 돌리면서 키우니까, 자른 면이 동그래요. 둥글면, 약을 떨어뜨리고 돌릴 때도 골고루 퍼지고요. 뾰족한 모서리가 없어서, 깨질 위험도 줄어요. 대신 버리는 땅을 줄이려고, 점점 크게 만들었어요. 지금 주력은, 지름 300mm예요. 피자 한 판만 한 크기에, 칩 수백 개가 올라가죠.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://research.ibm.com/blog/why-are-silicon-wafers-round" rel="noopener">웨이퍼는 왜 둥글까, IBM Research</a></li></ul></details>
+        <p class="v-note">24초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="yellow-view" aria-labelledby="yellow-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/yellow.webp" aria-label="공장이 노란 이유">
+          <source src="videos/yellow.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="yellow-title">공장이 노란 이유</h2>
+        <p class="v-lead">회로를 찍는 구역의 조명이 노란색인 까닭입니다.</p>
+        <ul class="v-points"><li>감광액은 파란빛과 자외선에 반응합니다.</li><li>보통 조명에는 파란빛이 섞여 있어 찍기 전에 그림이 망가질 수 있습니다.</li><li>그래서 노광 구역은 500nm보다 짧은 빛을 뺀 조명을 씁니다. 공장 전체가 노란 것은 아닙니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율과 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>반도체 공장은, 왜 온통 노란색일까요? 멋있으라고 그런 게, 아니에요. 칩의 회로는, 빛으로 찍어서 만들거든요. 웨이퍼에, 빛에 반응하는 약을 바르고, 그 위에 빛을 쏘면, 회로 그림이 남아요. 문제는 이 약이, 파란빛에 특히 예민하다는 거예요. 보통 조명을 켜면, 찍기도 전에 그림이 망가져요. 그래서 파란빛을 뺀, 노란 불만 켜 두죠. 사진을 뽑던 암실의 빨간 불과, 같은 원리예요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://mtl.mit.edu/pipermail/labnetwork/attachments/20230214/5b7c3480/attachment.html" rel="noopener">노광 구역의 500nm 미만 차단, MIT labnetwork</a></li><li><a href="https://chemindigest.com/?p=80373" rel="noopener">노란 조명과 감광액 보호, Chem in Digest</a></li></ul></details>
+        <p class="v-note">23초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="euv-view" aria-labelledby="euv-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/euv.webp" aria-label="1초에 5만 번 쏘는 기계">
+          <source src="videos/euv.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="euv-title">1초에 5만 번 쏘는 기계</h2>
+        <p class="v-lead">EUV 장비가 주석 방울로 빛을 만드는 방법입니다.</p>
+        <ul class="v-points"><li>주석 방울을 1초에 5만 개 떨어뜨리고 하나마다 레이저를 두 번 쏩니다.</li><li>첫 발로 납작하게, 두 번째 발로 터뜨려 파장 13.5nm의 빛을 얻습니다.</li><li>이 빛은 공기에도 막혀 진공 속에서 거울로만 옮깁니다.</li><li>무게는 약 180톤, 부품은 10만 개가 넘습니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율과 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>이 기계는, 1초에 5만 번 주석 방울을 쏴요. 반도체 회로를 그리는, EUV 장비예요. 주석 방울은, 머리카락보다 가늘어요. 여기에 레이저를, 두 번 맞혀요. 첫 발로 납작하게, 두 번째 발로 터뜨리죠. 그때 나오는 빛이, 회로를 그리는 극자외선이에요. 이 빛은 공기에도 막혀서, 진공 속에서 거울로만 옮겨요. 무게는 약 180톤, 부품은 10만 개가 넘어요. 여러분 손안의 칩도, 이 빛이 그렸을지 몰라요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://www.asml.com/en/discover/hot-machines" rel="noopener">EUV 빛이 만들어지는 과정, ASML</a></li><li><a href="https://heise.de/-11187649" rel="noopener">초당 5만 방울과 두 번의 레이저, heise</a></li><li><a href="https://laserfocusworld.com/blogs/article/14039015/how-does-the-laser-technology-in-euv-lithography-work" rel="noopener">무게와 부품 수, Laser Focus World</a></li></ul></details>
+        <p class="v-note">25초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="dust-view" aria-labelledby="dust-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/dust.webp" aria-label="가장 큰 먼지는 사람">
+          <source src="videos/dust.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="dust-title">가장 큰 먼지는 사람</h2>
+        <p class="v-lead">클린룸에서 온몸을 감싸는 옷을 입는 이유입니다.</p>
+        <ul class="v-points"><li>가만히 있어도 1분에 약 10만 개, 걸으면 약 500만 개의 입자가 나옵니다(0.3µm 이상).</li><li>가장 깨끗한 ISO 1등급은 공기 1세제곱미터에 0.1µm 이상 입자가 10개까지입니다.</li><li>도시 공기는 0.5µm 이상만 세어도 약 3,500만 개입니다.</li></ul>
+        <p class="v-note">걸을 때 나오는 입자 수는 옷과 측정 조건에 따라 자료마다 100만에서 500만 개로 다릅니다. 그림은 3D 재현입니다.</p>
+        <details><summary>영상 대본</summary><p>반도체 공장에서, 가장 큰 먼지 덩어리는 사람이에요. 가만히 있어도, 1분에 먼지가 10만 개쯤 나와요. 걸으면, 500만 개로 늘어나고요. 그런데 칩의 회로는, 먼지보다 훨씬 작아요. 한 톨만 떨어져도, 길이 끊기거나 붙어 버리죠. 그래서, 온몸을 감싸는 옷을 입어요. 가장 깨끗한 등급은, 공기 한 상자에 먼지 10개까지예요. 도시의 공기에는, 더 큰 먼지만 3,500만 개나 있는데 말이죠. 칩 공장은, 사람보다 웨이퍼가 편한 곳이에요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://www.industrialspec.com/resources/clean-rooms" rel="noopener">사람이 내는 입자 수, Industrial Specialties</a></li><li><a href="https://www.mks.com/n/cleanroom-air-delivery" rel="noopener">ISO 14644-1 등급표, MKS</a></li></ul></details>
+        <p class="v-note">26초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="weeks-view" aria-labelledby="weeks-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/weeks.webp" aria-label="칩 하나에 석 달">
+          <source src="videos/weeks.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="weeks-title">칩 하나에 석 달</h2>
+        <p class="v-lead">반도체가 부족해도 바로 늘리지 못하는 이유입니다.</p>
+        <ul class="v-points"><li>웨이퍼 한 장이 많게는 1,400단계를 거칩니다.</li><li>웨이퍼 완성까지 평균 12주, 포장과 검사까지 더하면 최대 26주입니다.</li><li>지금 만들기 시작한 칩은 다음 계절에 나옵니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율과 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>손톱만 한 칩 하나 만드는 데, 석 달이 걸려요. 공장이 느려서가, 아니에요. 웨이퍼 한 장이, 많게는 1,400단계를 거치거든요. 바르고, 찍고, 깎고, 씻어 내요. 이걸 한 층씩, 계속 반복해요. 웨이퍼 완성까지만, 평균 12주. 포장과 검사까지 더하면, 최대 26주예요. 그래서 반도체가 부족해도, 바로 못 늘려요. 지금 만들기 시작한 칩은, 다음 계절에 만나는 셈이죠.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://www.semiconductors.org/chipmakers-are-ramping-up-production-to-address-semiconductor-shortage-heres-why-that-takes-time/" rel="noopener">공정 단계와 제조 기간, 미국반도체산업협회(SIA)</a></li></ul></details>
+        <p class="v-note">22초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="nano3-view" aria-labelledby="nano3-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/nano3.webp" aria-label="3나노 칩에 3나노는 없다">
+          <source src="videos/nano3.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="nano3-title">3나노 칩에 3나노는 없다</h2>
+        <p class="v-lead">공정 이름의 숫자와 실제 크기가 다른 이유입니다.</p>
+        <ul class="v-points"><li>3나노 세대의 트랜지스터 간격은 약 48nm, 가장 촘촘한 배선 간격은 약 24nm입니다.</li><li>숫자는 이제 길이가 아니라 세대를 부르는 이름에 가깝습니다.</li><li>같은 숫자라도 회사마다 실제 크기가 다릅니다.</li></ul>
+        <p class="v-note">48nm와 24nm는 국제 반도체 로드맵(IRDS)의 예상값이며 회사별 실제 값은 다릅니다. 그림은 3D 재현입니다.</p>
+        <details><summary>영상 대본</summary><p>3나노 칩 안에, 3나노짜리는 없어요. 이름만 보면, 회로 굵기가 3나노 같죠. 그런데 실제 크기를, 재 보면요. 트랜지스터 간격은, 약 48나노예요. 가장 촘촘한 배선 간격도, 약 24나노고요. 예전에는 이 숫자가, 실제 길이와 비슷했어요. 지금은 세대를 부르는, 상품 이름에 가까워요. 그래서 같은 숫자라도, 회사마다 크기가 달라요. 칩을 볼 땐, 숫자보다 성능과 전력을 보세요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://en.wikipedia.org/wiki/3_nm_process" rel="noopener">3nm 공정의 실제 치수, 위키백과(IRDS 2021 인용)</a></li><li><a href="https://en.wikichip.org/wiki/3_nm_lithography_process" rel="noopener">회사별 치수 비교, WikiChip</a></li></ul></details>
+        <p class="v-note">23초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="nand-view" aria-labelledby="nand-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/nand.webp" aria-label="내 사진은 아파트에 산다">
+          <source src="videos/nand.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="nand-title">내 사진은 아파트에 산다</h2>
+        <p class="v-lead">낸드플래시를 위로 쌓게 된 이유입니다.</p>
+        <ul class="v-points"><li>평면에 너무 붙이니 옆 칸끼리 간섭이 생겼습니다.</li><li>2013년 24층 제품이 처음 양산됐고, 2026년에는 400층이 넘는 제품이 공개됐습니다.</li><li>모든 층을 꿰뚫는 구멍을 곧게 뚫는 일이 가장 어렵습니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율과 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>사진이 저장되는 칩은, 아파트처럼 생겼어요. 예전에는, 집을 땅에 다닥다닥 붙여 지었어요. 그런데 너무 붙이니까, 옆집과 간섭이 생겼죠. 그래서, 위로 쌓기로 했어요. 2013년, 24층이 처음 나왔고요. 지금은, 400층이 넘는 제품까지 공개됐어요. 층을 꿰뚫는 구멍이, 엘리베이터예요. 이 구멍을 곧게 뚫는 게, 진짜 어려운 기술이죠. 땅이 부족하면 위로. 반도체도, 도시랑 똑같아요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://news.samsung.com/global/samsung-starts-mass-producing-industrys-first-3d-vertical-nand-flash" rel="noopener">24층 V낸드 첫 양산(2013), 삼성전자 뉴스룸</a></li><li><a href="https://semiconductor.samsung.com/news-events/news/samsung-unveils-next-gen-3d-memory-vision-at-fms-2026-charting-the-future-of-ai-infrastructure/" rel="noopener">400층 이상 V10 공개(2026), 삼성전자 반도체</a></li></ul></details>
+        <p class="v-note">24초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="refresh-view" aria-labelledby="refresh-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/refresh.webp" aria-label="1초에 15번 다시 쓰는 기억">
+          <source src="videos/refresh.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="refresh-title">1초에 15번 다시 쓰는 기억</h2>
+        <p class="v-lead">전원을 끄면 D램의 내용이 사라지는 이유입니다.</p>
+        <ul class="v-points"><li>D램은 작은 축전기에 전하를 담아 1과 0을 구분합니다.</li><li>전하가 조금씩 새기 때문에 보통 0.064초마다 다시 채웁니다.</li><li>전원이 꺼지면 다시 채울 수 없어 내용이 사라집니다.</li></ul>
+        <p class="v-note">0.064초는 일반적인 규격 값이며 온도와 제품에 따라 더 짧아집니다. 물통은 이해를 돕기 위한 비유입니다.</p>
+        <details><summary>영상 대본</summary><p>컴퓨터는 1초에 15번쯤, 기억을 다시 써요. D램은, 작은 물통에 데이터를 담아요. 물이 차 있으면 1, 비어 있으면 0이에요. 그런데 이 물통은, 조금씩 새요. 그냥 두면, 기억이 사라지죠. 그래서 눈 깜짝할 사이마다, 전부 다시 채워요. 이걸, 리프레시라고 해요. 전원을 끄면, 채워 줄 힘이 없어져요. 저장 안 한 문서가, 날아가는 이유예요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://blog.cloudflare.com/every-7-8us-your-computers-memory-has-a-hiccup" rel="noopener">64ms마다 하는 리프레시, Cloudflare</a></li><li><a href="https://www.rambus.com/chip-interface-ip-glossary/bank-refresh/" rel="noopener">축전기 누설과 리프레시, Rambus</a></li></ul></details>
+        <p class="v-note">21초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="binning-view" aria-labelledby="binning-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/binning.webp" aria-label="불량 칩의 두 번째 인생">
+          <source src="videos/binning.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="binning-title">불량 칩의 두 번째 인생</h2>
+        <p class="v-lead">고장 난 코어를 끄고 한 단계 아래 제품으로 파는 비닝 이야기입니다.</p>
+        <ul class="v-points"><li>칩 안에는 똑같은 일을 하는 코어가 여러 개 있습니다.</li><li>하나가 고장 나면 그 코어만 끄고 낮은 등급으로 팔기도 합니다.</li><li>같은 설계에서 여러 가격의 제품이 나오는 이유 가운데 하나입니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율과 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>불량 칩은, 전부 버려질까요? 꼭, 그렇지는 않아요. 칩 안에는, 똑같은 일꾼이 여러 명 있어요. 이 일꾼을, 코어라고 불러요. 그중 하나만 고장 나면, 통째로 버리기 아깝잖아요. 그래서 고장 난 코어만, 꺼 버려요. 그리고 한 단계 아래 제품으로, 파는 거죠. 이런 등급 나누기를, 비닝이라고 해요. 같은 설계에서, 여러 가격의 칩이 나오는 이유예요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://www.techspot.com/amp/article/2039-chip-binning/" rel="noopener">칩 비닝 설명, TechSpot</a></li><li><a href="https://www.tomshardware.com/reviews/glossary-binning-definition,5892.html" rel="noopener">비닝 용어 풀이, Tom&#x27;s Hardware</a></li></ul></details>
+        <p class="v-note">20초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="hbm-view" aria-labelledby="hbm-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/hbm.webp" aria-label="HBM: AI 칩 옆의 그 메모리">
+          <source src="videos/hbm.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="hbm-title">HBM: AI 칩 옆의 그 메모리</h2>
+        <p class="v-lead">D램을 위로 쌓아 AI 칩 바로 옆에 붙인 고대역폭 메모리입니다.</p>
+        <ul class="v-points"><li>AI 칩은 빠르지만 데이터가 늦게 오면 기다려야 합니다.</li><li>D램 여러 장을 쌓고 실리콘 관통 전극(TSV)으로 위아래를 연결합니다.</li><li>HBM4 표준은 스택 1개에 통로 2,048개, 1초에 최대 2TB를 보냅니다.</li></ul>
+        <p class="v-note">그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율, 층수와 다릅니다.</p>
+        <details><summary>영상 대본</summary><p>AI 칩 옆에는, 왜 늘 이 메모리가 붙어 있을까요? AI 칩은, 계산이 정말 빨라요. 문제는, 데이터가 제때 안 온다는 거예요. 그래서 빠른 칩이, 그냥 기다리고 있죠. 해결책은, 메모리를 위로 쌓는 거였어요. D램 여러 장을 쌓고, 구멍을 뚫어 위아래로 연결해요. 이 수직 통로를, TSV라고 불러요. 그리고 AI 칩 바로 옆에, 딱 붙여 놓죠. 데이터가 오가는 길만, 2,048개예요. HBM4는, 1초에, 최대 2TB를 보내요. 그런데 옆에 붙이는 방식도, 이제는 한계가 보여요. 그럼 메모리를, 칩 위에 올리면 어떨까요? 그게 바로, zHBM이에요. 다음 영상에서 이어집니다.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://www.hpcwire.com/?p=179974" rel="noopener">JEDEC HBM4 표준(JESD270-4) 발표 보도, HPCwire</a></li><li><a href="https://www.allaboutcircuits.com/news/jedec-officially-releases-hbm4-memory-standard" rel="noopener">HBM4 대역폭과 통로 수, All About Circuits</a></li></ul></details>
+        <p class="v-note">35초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view" id="zhbm-view" aria-labelledby="zhbm-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="720" height="1280" poster="videos/zhbm.webp" aria-label="zHBM: 메모리를 칩 위에 올린다면">
+          <source src="videos/zhbm.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="zhbm-title">zHBM: 메모리를 칩 위에 올린다면</h2>
+        <p class="v-lead">HBM을 AI 칩 옆이 아니라 위에 쌓는, 삼성전자가 개발 중인 구조입니다.</p>
+        <ul class="v-points"><li>z는 높이 방향인 Z축을 뜻합니다.</li><li>길이 짧아지고, 구리끼리 직접 붙이는 하이브리드 본딩으로 통로가 촘촘해집니다.</li><li>발표 목표는 HBM5 대비 GPU당 성능 최대 8배, 전력당 성능 최대 3배입니다.</li><li>칩의 열이 메모리를 지나 빠져나가야 해서 열이 가장 큰 숙제입니다.</li></ul>
+        <p class="v-note">수치는 삼성전자가 2026년 8월 FMS에서 밝힌 목표이며 양산 제품의 실측값이 아닙니다. 그림은 3D 재현입니다.</p>
+        <details><summary>영상 대본</summary><p>메모리를 AI 칩 위에, 그대로 올린다면 어떨까요? 지금 HBM은, AI 칩 바로 옆에 있어요. 가깝지만, 데이터는 옆으로 돌아가야 하죠. zHBM은, 메모리를 칩 위에 바로 쌓아요. z는, 높이를 뜻하는 Z축에서 왔어요. 길은 짧아지고, 통로는 훨씬 촘촘해져요. 비결은, 구리와 구리를 직접 맞붙이는 기술이에요. 삼성전자가 밝힌 목표 성능은, HBM5의 최대 8배예요. 같은 전력으로 비교하면, 최대 3배고요. 가장 큰 숙제는, 열이에요. 뜨거운 칩의 열이, 메모리를 지나서 빠져나가야 하거든요. 그래서 쌓는 높이와 열을, 처음부터 함께 설계해요. 아직은 개발 중인 기술이에요. 여러분은, 언제쯤 쓰일 것 같으세요?</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://news.samsungsemiconductor.com/kr/?p=37880" rel="noopener">zHBM 구조와 하이브리드 구리 본딩, 삼성전자 반도체 뉴스룸</a></li><li><a href="https://biz.sbs.co.kr/amp/article/20000326705" rel="noopener">FMS 2026 zHBM 공개와 목표 수치, SBS Biz</a></li><li><a href="https://mbiz.heraldcorp.com/article/10887756" rel="noopener">zHBM 과제와 공동 설계, 헤럴드비즈니스포럼 2026 보도</a></li></ul></details>
+        <p class="v-note">39초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <!-- /videos -->
   </main>
   <footer class="site-footer">
     <div class="site-footer-inner">
@@ -205,7 +463,7 @@
     </div>
   </footer>
   <script src="site-menu.js?v=20261202"></script>
-  <script src="videos.js" defer></script>
+  <script src="videos.js?v=20261227" defer></script>
   <script src="visit.js?v=20261226" defer></script>
 </body>
 </html>
