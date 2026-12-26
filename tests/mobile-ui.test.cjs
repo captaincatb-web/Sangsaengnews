@@ -35,7 +35,9 @@ async function open(w, url, opts = {}) {
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push("console: " + m.text()); });
   page.on("response", (r) => { const u = new URL(r.url()); if (r.status() >= 400 && r.url().startsWith(base) && !OPTIONAL.some((o) => u.pathname.endsWith(o))) errs.push(`HTTP ${r.status()} ${u.pathname}`); });
   if (!REAL) await page.route("**/data/peers.js*", (r) => r.fulfill({ contentType: "application/javascript", body: "window.PEERS=" + JSON.stringify(PEERS) + ";" }));
-  await page.goto(base + url); await page.waitForTimeout(500);
+  // 러너가 잠깐 멈춰 페이지 열기가 시간 초과되면 한 번만 다시 연다(내용 검사는 재시도하지 않는다). 두 번째도 초과하면 실패
+  await page.goto(base + url).catch((e) => { if (e.name !== "TimeoutError") throw e; console.log(`페이지 열기 재시도: ${w}px ${url}`); return page.goto(base + url); });
+  await page.waitForTimeout(500);
   return { page, ctx, errs };
 }
 
