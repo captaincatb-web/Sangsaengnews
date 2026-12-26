@@ -50,8 +50,10 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 #view{margin-top:-96px}
 #view{flex:1 1 38%;pointer-events:none!important;position:relative;min-height:150px}
 #sheet{flex:0 1 auto;height:56%;background:var(--stone);border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#dbe1ec}
-#tabs button{min-height:50px;background:none;color:var(--soft);font-size:17px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#dbe1ec}
+#tabs button{min-height:50px;background:none;color:var(--soft);font-size:16px;padding:0 2px}
+#tower{width:100%;min-height:60px;border-radius:14px;background:#22408c;color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;padding:8px 16px;text-align:left}#tower b{font-size:18px;color:#ffd97a}#tower span{font-size:14px;font-weight:500}#tower:disabled{background:#dbe1ec;color:var(--soft)}#tower:disabled b{color:inherit}
+.row.goal{grid-template-columns:minmax(0,1fr) 92px}.goal .need{margin:6px 0 5px}
 #tabs button[aria-selected=true]{background:var(--stone);color:var(--ink);box-shadow:inset 0 4px 0 var(--blue)}
 #body{flex:1;overflow-y:auto;padding:12px 14px 20px;overscroll-behavior:contain}
 .row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -81,7 +83,7 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
   <nav id="back" aria-label="사이트로 이동"><a href="games.html"><svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>게임 목록</a><a href="./"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>홈</a></nav>
   <div id="view"><div id="labels"></div></div>
   <div id="sheet">
-    <div id="tabs" role="tablist"><button data-t="keep" role="tab">성</button><button data-t="hero" role="tab">영웅</button><button data-t="map" role="tab">스테이지</button></div>
+    <div id="tabs" role="tablist"><button data-t="keep" role="tab">성</button><button data-t="hero" role="tab">영웅</button><button data-t="map" role="tab">스테이지</button><button data-t="goal" role="tab">임무</button></div>
     <div id="body"></div>
     <div id="foot"><div><b id="fs"></b><p id="fp"></p></div><button class="btn war" id="war">출전</button></div>
   </div>
@@ -96,8 +98,13 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 #hud .ic{pointer-events:auto}
 .bar{height:11px;border-radius:9px;background:#0b1430b8;margin-top:8px;padding:2px;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:7px;background:#5b9bff}
 #boss{margin-top:5px;text-align:center;font-weight:700;text-shadow:0 1px 3px #000}#boss .bar{height:19px;margin-top:2px}#boss .bar i{background:#e23a50}
-#skills{position:fixed;left:0;right:0;bottom:14px;display:flex;gap:12px;justify-content:center;pointer-events:none}
-#skills div{width:58px;height:58px;border-radius:50%;padding:4px;background:conic-gradient(#7fd0ff var(--p),#0b1430c0 0)}#skills div.fire{animation:beat .5s}
+#skills{position:fixed;left:0;right:0;bottom:18px;display:flex;gap:8px;justify-content:center;pointer-events:none}
+#skills div{width:clamp(48px,14vw,58px);height:clamp(48px,14vw,58px);border-radius:50%;padding:4px;background:conic-gradient(#7fd0ff var(--p),#0b1430c0 0)}#skills div.fire{animation:beat .5s}
+#ult,#spd{position:fixed;bottom:14px;padding:0;color:#fff}
+#spd{left:max(12px,calc(50% - 268px));width:50px;height:50px;border-radius:14px;background:#0b1430d8;font-size:16px}
+#ult{right:max(12px,calc(50% - 268px));width:68px;height:68px;border-radius:50%;background:conic-gradient(#ffd34d var(--p,0%),#0b1430c0 0);padding:5px}
+#ult span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#22408c}#ult svg{width:34px;height:34px;fill:#8fa6de}
+#ult:not(:disabled) span{background:#fff}#ult:not(:disabled) svg{fill:#2c66dd}#ult:not(:disabled){animation:glow 1s infinite;box-shadow:0 0 0 4px #ffd34d88}@keyframes glow{50%{transform:scale(1.1)}}
 #skills img{width:100%;height:100%;border-radius:50%;display:block}
 @keyframes beat{40%{transform:scale(1.35)}}
 #msg{position:fixed;left:0;right:0;top:45%;text-align:center;font-size:40px;color:#fff;pointer-events:none;opacity:0;text-shadow:0 3px 0 #0b1430,0 0 14px #0b1430}
@@ -105,12 +112,14 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;width:max-content;max-width:92vw;text-align:center;pointer-events:none;background:#0b1430d8;color:#fff;border-radius:14px;padding:8px 16px}
 </style>
 <div id="hud" hidden>
-  <div class="r"><div class="pill"><small>스테이지</small><b id="hs">1</b></div><div class="pill"><small>병사</small><b id="hn">5</b></div><div class="pill" id="wpill"><small id="ha">공격 100%</small><b id="hw">활</b></div>
+  <div class="r"><div class="pill"><small id="hl">스테이지</small><b id="hs">1</b></div><div class="pill"><small>병사</small><b id="hn">5</b></div><div class="pill" id="wpill"><small id="ha">공격 100%</small><b id="hw">활</b></div>
   <button class="ic mute" aria-label="소리 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M17 9q2 3 0 6M20 6q4 6 0 12"/></svg></button>
   <button class="ic" id="pause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
   <div class="bar"><i id="prog"></i></div><div id="boss" hidden><span id="bn"></span><div class="bar"><i id="bb"></i></div></div>
 </div>
-<div id="skills" hidden></div><div id="msg" class="big" aria-live="polite"></div>
+<div id="skills" hidden></div>
+<button id="spd" aria-label="게임 속도" hidden>1배</button>
+<button id="ult" aria-label="은월의 일격" disabled hidden><span><svg viewBox="0 0 24 24"><path d="M15.5 3.2A9.2 9.2 0 1 0 20.8 16 7.6 7.6 0 0 1 15.5 3.2z"/></svg></span></button><div id="msg" class="big" aria-live="polite"></div>
 <div id="hint" hidden>좌우로 드래그해서 이동<br>왼쪽 통은 무기, 오른쪽 통은 병사</div>
 
 <style>
@@ -140,8 +149,8 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 const CFG={
   // 스테이지 i(0부터)의 값 = 기본값 × 배율^i
   stage:{count:30, time:[48,62], rate:[[5,10],[8,16]], // 전투 시간(초), 초당 적 수 [첫 스테이지 처음,끝] → [마지막 스테이지 처음,끝]
-    hp:.62, hpGrow:1.163, ramp:11, hpEase:[.42,.06],          // 적 체력, 스테이지당 증가, 한 판 안에서 끝날 때 몇 배
-    boss:62000, bossGrow:1.108, lord:1.6, bossEase:[.1,.11],  // 거인 체력, 스테이지당 증가, 지역 보스 배율, 초반 완화(첫 판 비율, 판마다 회복)
+    hp:.62, hpGrow:1.19, ramp:11, hpEase:[.42,.06],          // 적 체력, 스테이지당 증가, 한 판 안에서 끝날 때 몇 배
+    boss:62000, bossGrow:1.15, lord:1.6, bossEase:[.1,.11],  // 거인 체력, 스테이지당 증가, 지역 보스 배율, 초반 완화(첫 판 비율, 판마다 회복)
     barrel:1, barrelGrow:1.12, gateHp:2, gateBoss:3}, // 통 내구도, 스테이지당 증가, 관문 전투의 적·거인 체력 배율
   weapons:[{name:'활',dmg:1,rate:1.5,splash:0},{name:'석궁',dmg:1.7,rate:1.7,splash:0},{name:'연발 석궁',dmg:1.5,rate:3,splash:0},{name:'대포',dmg:4,rate:1.7,splash:1.3}],
   enemies:{grunt:{hp:2,speed:2.3,hit:1},runner:{hp:1.4,speed:3.9,hit:1},shield:{hp:9,speed:1.9,hit:2}},
@@ -152,6 +161,8 @@ const CFG={
   moveSpeed:15,maxDraw:60,maxEnemies:230,maxMen:9999,
   rec:[24,1.128],        // 권장 전투력 = 첫 값 × 둘째 값^스테이지
   assist:{per:.2,max:1},  // 같은 스테이지에서 질 때마다 공격력 +20%, 최대 +100%
+  ult:{need:110,more:35,dmg:6,boss:1.2,wait:7},   // 은월의 일격: 필요한 처치 수, 다음번 증가, 피해 배율, 보스 배율, 꽉 찬 뒤 자동 발동까지(초)
+  tower:{open:6,time:24,i:n=>4.51+n*3,grow:1.35,barrel:1.25,gold:n=>Math.round(90*1.22**n),shard:n=>n%3==2?6:3}, // 끝없는 다리: 열리는 스테이지, 구간 길이(초), n번째 구간의 난이도, 구간마다 적·거인과 통이 더 단단해지는 배율, 보상
   setBonus:1.2,          // 같은 진영 3명
   hero:{unlock:10,shard:l=>4+l*2,gold:l=>Math.round(50*1.28**(l-1)),perLevel:.1,winStage:10,winTeam:4,loseTeam:1},
   build:{max:15,
@@ -176,6 +187,9 @@ const HEROES={
   tarkan:{n:'타르칸',f:'step',r:'def',s:'대지의 포효',d:'가까운 적을 멀리 밀어낸다',cd:13},
   juha:{n:'주하',f:'step',r:'atk',s:'불씨 항아리',d:'적이 몰린 곳에 불 항아리를 던진다',cd:11},
   sarna:{n:'사르나',f:'step',r:'sup',s:'전쟁의 북',d:'5초 동안 공격력이 크게 오른다',cd:14}};
+// 임무: 단계 t(0부터)의 목표와 보상
+const MISSION=[{k:'kill',n:'붉은 군단 처치',g:t=>Math.round(20*2.1**t)*10},{k:'barrel',n:'나무통 부수기',g:t=>Math.round(4*1.9**t)*10},{k:'boss',n:'거인 쓰러뜨리기',g:t=>Math.round(3*1.7**t)},{k:'win',n:'스테이지 승리',g:t=>Math.round(2*1.7**t)},{k:'ult',n:'은월의 일격 사용',g:t=>Math.round(5*1.8**t)},{k:'floor',n:'끝없는 다리 최고 구간',g:t=>2+t*2}],
+  MGOLD=t=>Math.round(12*1.65**t)*10,MSHARD=t=>4+t;
 const HK=Object.keys(HEROES), ORDER=['seria','mariel','bramble','arien','iseul','tarkan','juha','sarna','rowen'];
 const BLD=[{n:'성',d:'다른 건물의 최대 레벨을 정한다'},{n:'병영',d:'시작 병사'},{n:'대장간',d:'공격력'},{n:'영웅의 집',d:'영웅 최대 레벨'},{n:'금광',d:'시간당 금화'}];
 
@@ -306,6 +320,7 @@ const mPart=inst(new T.BoxGeometry(1,1,1),MAXP,{mat:new T.MeshLambertMaterial()}
 const mSh=inst(new T.CircleGeometry(1,14).rotateX(-PI/2),CFG.maxEnemies+CFG.maxDraw+20,{mat:new T.MeshBasicMaterial({color:0x2b2550,transparent:true,opacity:.42,depthWrite:false})});
 const heroM={};for(const k of HK){heroM[k]=solid(HG[k],.024);heroM[k].visible=false}
 const lance=solid(build([[cyl(.12,.05,4,7),0xeaf2ff,0,0,0,PI/2],[cone(.42,1.5,7),0xffffff,0,0,-2.6,-PI/2],[tor(.42,.09,PI*2),GD,0,0,-1.8]]),.04);lance.visible=false;
+const moonM=(()=>{const g=new T.Group(),s=new T.Shape();s.absarc(0,0,3.6,PI*.06,PI*.94);s.absarc(0,-1.5,3.75,PI*.84,PI*.16,true);const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.35,bevelEnabled:false,curveSegments:24}).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xf4f8ff})),h=new T.Sprite(new T.SpriteMaterial({map:glowT,color:0x2c55a8,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending}));h.scale.set(11,5,1);h.position.y=.6;g.add(h,m);g.visible=false;scene.add(g);return g})();
 const flat=(g,c,o,top)=>{const m=new T.Mesh(g.rotateX(-PI/2),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,depthTest:!top}));if(top)m.renderOrder=3;return m};
 const warn=Array.from({length:4},()=>{const g=new T.Group(),R=CFG.bomb.radius;g.add(flat(new T.CircleGeometry(R,28),0xe01f2f,.45,1),flat(new T.RingGeometry(R-.16,R,32),0xff2a3a,.95,1),new T.Mesh(new T.IcosahedronGeometry(.6,0),new T.MeshToonMaterial({gradientMap:ramp,color:0x8d95a8})));g.visible=false;scene.add(g);return g});
 const rings=Array.from({length:6},()=>{const m=flat(new T.RingGeometry(.86,1,40),0xffffff,.9,1);m.visible=false;m.t=0;scene.add(m);return m});
@@ -340,14 +355,16 @@ function music(){if(!AC||muted||mode!='play'||AC.state!=='running')return;const 
 
 /* ---------- 저장 ---------- */
 let sim=false,mode='title',S,cloud=null,cloudT=0,sel=0,tab='keep';
-const blank=()=>({v:1,ts:0,gold:CFG.startGold,stage:0,b:[1,1,1,1,1],h:{rowen:{l:1,s:0}},team:['rowen'],mine:Date.now(),f:[0,0]});
-function clean(v){const d=blank();if(!v||v.v!==1)return null;const I=(x,a,b)=>clamp(Math.floor(+x)||0,a,b);d.ts=+v.ts||0;d.gold=I(v.gold,0,1e12);d.stage=I(v.stage,0,CFG.stage.count);d.b=d.b.map((_,i)=>I(v.b?.[i],1,CFG.build.max));for(const k of HK)if(v.h?.[k])d.h[k]={l:I(v.h[k].l,0,30),s:I(v.h[k].s,0,1e6)};if(!d.h.rowen.l)d.h.rowen.l=1;d.team=(Array.isArray(v.team)?v.team:[]).filter((k,i,a)=>d.h[k]?.l&&a.indexOf(k)==i).slice(0,3);d.f=[I(v.f?.[0],0,30),I(v.f?.[1],0,99)];d.mine=Math.min(Date.now(),+v.mine||Date.now());return d}
+const blank=()=>({v:1,ts:0,gold:CFG.startGold,stage:0,b:[1,1,1,1,1],h:{rowen:{l:1,s:0}},team:['rowen'],mine:Date.now(),f:[0,0],c:{},m:{}});
+function clean(v){const d=blank();if(!v||v.v!==1)return null;const I=(x,a,b)=>clamp(Math.floor(+x)||0,a,b);d.ts=+v.ts||0;d.gold=I(v.gold,0,1e12);d.stage=I(v.stage,0,CFG.stage.count);d.b=d.b.map((_,i)=>I(v.b?.[i],1,CFG.build.max));for(const k of HK)if(v.h?.[k])d.h[k]={l:I(v.h[k].l,0,30),s:I(v.h[k].s,0,1e6)};if(!d.h.rowen.l)d.h.rowen.l=1;d.team=(Array.isArray(v.team)?v.team:[]).filter((k,i,a)=>d.h[k]?.l&&a.indexOf(k)==i).slice(0,3);d.f=[I(v.f?.[0],0,30),I(v.f?.[1],0,99)];for(const x of MISSION){d.c[x.k]=I(v.c?.[x.k],0,1e9);d.m[x.k]=I(v.m?.[x.k],0,40)}d.mine=Math.min(Date.now(),+v.mine||Date.now());return d}
 let G=blank();try{G=clean(JSON.parse(localStorage.getItem('silver-moon')))||G}catch(e){}
 function save(){if(sim)return;G.ts=Date.now();try{localStorage.setItem('silver-moon',JSON.stringify(G))}catch(e){}if(cloud){clearTimeout(cloudT);cloudT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify(G))).catch(()=>{}),1500)}}
 (async()=>{try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const ref=db.doc('data/users/'+id+'/castle'),s=await ref.get();if(!s.exists&&s.metadata?.fromCache)return;
   if(s.exists){const c=clean(JSON.parse(JSON.stringify(s.data())));if(c&&(c.stage>G.stage||c.stage==G.stage&&c.ts>G.ts)&&mode!='play'&&mode!='pause'){G=c;try{localStorage.setItem('silver-moon',JSON.stringify(G))}catch(e){}if(mode=='home')home();else if(mode=='title')title()}}cloud=ref}catch(e){}})();
 
 /* ---------- 성장 계산 ---------- */
+const cnt=(k,n=1)=>G.c[k]=(G.c[k]||0)+n,mTier=x=>G.m[x.k]||0,mDone=x=>(G.c[x.k]||0)>=x.g(mTier(x)),mHero=x=>ORDER[(MISSION.indexOf(x)*2+mTier(x))%9];
+function claim(x){if(!mDone(x))return null;const t=mTier(x),k=mHero(x),h=G.h[k]||(G.h[k]={l:0,s:0});G.gold+=MGOLD(t);h.s+=MSHARD(t);G.m[x.k]=t+1;save();return{g:MGOLD(t),k,n:MSHARD(t)}}
 const B=CFG.build,setOn=()=>G.team.length==3&&new Set(G.team.map(k=>HEROES[k].f)).size==1,hv=k=>(1+CFG.hero.perLevel*(G.h[k].l-1))*(setOn()?CFG.setBonus:1),
   menStart=()=>B.men(G.b[1]),atkMul=()=>B.atk(G.b[2])*(1+roleSum('atk'))*(setOn()?CFG.setBonus:1),roleSum=r=>G.team.filter(k=>HEROES[k].r==r).reduce((a,k)=>a+ROLEV[r]*hv(k),0),
   power=()=>Math.round(20*Math.sqrt(menStart()/8)*atkMul()*(1+roleSum('sup'))*(1+roleSum('def')*.6)*(1+.12*G.team.length)),
@@ -358,13 +375,15 @@ function upHero(k){const h=G.h[k];if(!canHero(k))return;if(!h.l){h.s-=CFG.hero.u
 function upBuild(i){if(!canBuild(i))return;if(i==4)collect();G.gold-=B.cost[i](G.b[i]);G.b[i]++;save()}
 function collect(){const g=mineGold();if(g>0){G.gold+=g;G.mine=Date.now();save()}return g}
 const helpOf=i=>G.f[0]==i?Math.min(CFG.assist.max,G.f[1]*CFG.assist.per):0,recPower=i=>Math.round(CFG.rec?CFG.rec[0]*CFG.rec[1]**i:20);
-function st(i){const C=CFG.stage,t=i/(C.count-1),gate=(i+1)%3==0,lord=(i+1)%10==0,r=i/10|0;return{i,r,gate,lord,time:lerp(C.time[0],C.time[1],t),rate:[lerp(C.rate[0][0],C.rate[1][0],t),lerp(C.rate[0][1],C.rate[1][1],t)],hp:C.hp*C.hpGrow**i*Math.min(1,C.hpEase[0]+C.hpEase[1]*i)*(gate?C.gateHp:1),boss:Math.round(C.boss*C.bossGrow**i*(lord?C.lord:1)*(gate?C.gateBoss:1)*Math.min(1,C.bossEase[0]+C.bossEase[1]*i)),barrel:C.barrel*C.barrelGrow**i,name:lord?REGIONS[r].lord:REGIONS[r].boss}}
+function st(i){const C=CFG.stage,t=i/(C.count-1),gate=(i+1)%3==0,lord=(i+1)%10==0,r=Math.min(2,i/10|0);return{i,r,gate,lord,time:lerp(C.time[0],C.time[1],t),rate:[lerp(C.rate[0][0],C.rate[1][0],t),lerp(C.rate[0][1],C.rate[1][1],t)],hp:C.hp*C.hpGrow**i*Math.min(1,C.hpEase[0]+C.hpEase[1]*i)*(gate?C.gateHp:1),boss:Math.round(C.boss*C.bossGrow**i*(lord?C.lord:1)*(gate?C.gateBoss:1)*Math.min(1,C.bossEase[0]+C.bossEase[1]*i)),barrel:C.barrel*C.barrelGrow**i,name:lord?REGIONS[r].lord:REGIONS[r].boss}}
+
+const stT=n=>{const x=st(CFG.tower.i(n)),lord=n%3==2,r=n%3;return{...x,r,lord,gate:n%2==1,time:CFG.tower.time,hp:x.hp*CFG.tower.grow**n,barrel:x.barrel*CFG.tower.barrel**n,boss:Math.round(x.boss*(lord?1.4:1)*CFG.tower.grow**n),name:lord?REGIONS[r].lord:REGIONS[r].boss}};
 
 /* ---------- 전투 ---------- */
 function barrel(side,i){const b=S.st.barrel;
   if(side>0){const r=CFG.right,step=r.steps.find(s=>i<=s[0]);const hp=Math.max(1,Math.round((step?r.hp*r.grow**i:r.jackHp*r.jackGrow**(i-r.steps[2][0]-1))*b));return{hp,add:step?step[1]:r.jackpot}}
   const l=CFG.left,w=l.weaponAt.indexOf(i)+1,hp=Math.round(l.hp*l.grow**i*b*(w?1.3:1));return w?{hp,weapon:w}:{hp,power:i>l.weaponAt[2]&&(i-l.weaponAt[2])%6==0?l.after:l.power}}
-function reset(i){S={st:st(i),n:menStart(),n0:0,weapon:0,mul:atkMul()*(1+helpOf(i)),haste:1+roleSum('sup'),guard:Math.min(.6,roleSum('def')),x:0,tx:0,t:0,sp:.2,en:[],bu:[],pa:[],men:[],boss:null,shake:0,flash:0,over:0,q:[[],[]],idx:[0,0],off:[0,0],jolt:[0,0],fall:[],bombs:[],bcd:CFG.bomb.first,gates:[],gi:0,
+function reset(i,tower){S={st:tower?stT(0):st(i),tower:!!tower,floor:0,loot:0,shards:{},u:0,un:CFG.ult.need,uw:0,moon:null,mul0:atkMul(),n:menStart(),n0:0,weapon:0,mul:atkMul()*(1+(tower?0:helpOf(i))),haste:1+roleSum('sup'),guard:Math.min(.6,roleSum('def')),x:0,tx:0,t:0,sp:.2,en:[],bu:[],pa:[],men:[],boss:null,shake:0,flash:0,over:0,q:[[],[]],idx:[0,0],off:[0,0],jolt:[0,0],fall:[],bombs:[],bcd:CFG.bomb.first,gates:[],gi:0,
     he:G.team.map((k,j)=>({k,cd:HEROES[k].cd*(.45+j*.2),max:HEROES[k].cd,x:0,a:0,p:hv(k)})),shield:0,hasteT:0,slow:0,fury:0,chill:0,lance:null};S.n0=S.n;
   for(const k of[0,1])while(S.q[k].length<NB)S.q[k].push(barrel(k?1:-1,S.idx[k]++));
   for(let r=0;r<4;r++)rowOf(-31-r*2.4);bosses.forEach(b=>b.visible=false);for(const p of pops){p.s.visible=false;p.t=0}for(const r of rings){r.t=0;r.visible=false}setRegion(S.st.r)}
@@ -375,15 +394,17 @@ function part(x,y,z,n,cols,pw=5,sz=.2){if(sim)return;for(let i=0;i<n;i++){if(S.p
 function pop(t,x,y,z,bg,h=1.3,wide){if(sim)return;const p=pops[p0++%pops.length];setSpr(p.s,flagTex(t,bg,wide),h);p.t=1;p.s.position.set(x,y,z)}
 function ring(x,z,r,c){if(sim)return;const m=rings[r0++%rings.length];m.t=1;m.r=r;m.material.color.set(c);m.position.set(x,.08,z);m.visible=true}
 function say(t){if(sim)return;const m=$('msg');m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}
-function kill(e,b){e.dead=.001;e.vx=rnd(-3,3);e.vy=rnd(5,8);e.vz=b?-rnd(4,8):rnd(-3,1);part(e.x,.6,e.z,3,[RD,0xffffff],3,.14);sfx('kill')}
+function kill(e,b){if(b&&!e.dead){cnt('kill');if(!S.moon)S.u++}e.dead=.001;e.vx=rnd(-3,3);e.vy=rnd(5,8);e.vz=b?-rnd(4,8):rnd(-3,1);part(e.x,.6,e.z,3,[RD,0xffffff],3,.14);sfx('kill')}
 function hurt(e,d,b){e.hp-=d;e.fl=.1;if(e.hp<=0)kill(e,b);else{e.z-=e.type=='shield'?.04:.15;sfx('hit')}}
-function bossHurt(d){const b=S.boss;if(!b||b.hp<=0||S.over)return;b.hp-=d;b.fl=.07;sfx('hit');if(b.hp<=0){S.over=.001;S.win=true;S.shake=.7;S.bombs=[];part(b.x,2,b.z,70,[0xffffff,0xffc53d,0x8d95a8],9,.4);for(const e of S.en)if(!e.dead)kill(e,true);sfx('win')}}
+function bossHurt(d){const b=S.boss;if(!b||b.hp<=0||S.over)return;b.hp-=d;b.fl=.07;sfx('hit');if(b.hp<=0){cnt('boss');if(S.tower)return nextFloor(b);S.over=.001;S.win=true;S.shake=.7;S.bombs=[];part(b.x,2,b.z,70,[0xffffff,0xffc53d,0x8d95a8],9,.4);for(const e of S.en)if(!e.dead)kill(e,true);sfx('win')}}
+function nextFloor(b){const f=S.floor,k=ORDER[Math.random()*9|0],n=CFG.tower.shard(f);S.loot+=CFG.tower.gold(f);S.shards[k]=(S.shards[k]||0)+n;S.floor++;S.st=stT(S.floor);S.t=0;S.sp=1.2;S.gi=0;S.boss=null;S.bombs=[];S.bcd=CFG.bomb.first;S.shake=.6;part(b.x,2,b.z,60,[0xffffff,0xffc53d,0x8d95a8],9,.4);ring(b.x,b.z,9,0xffd34d);for(const e of S.en)if(!e.dead){kill(e)}setRegion(S.st.r);sfx('win');say(S.floor+1+'번째 구간')}
+function ult(){if(S.u<S.un||S.over||S.moon)return;S.u=0;S.un+=CFG.ult.more;S.uw=0;cnt('ult');S.moon={z:1,hit:new Set,d:CFG.weapons[S.weapon].dmg*S.mul*Math.max(S.n,8)*CFG.ult.dmg};S.shake=.5;ring(S.x,0,7,0xcfe4ff);say('은월의 일격!');sfx('skill');sfx('boom')}
 function loseMen(k,x,z){if(S.shield>0||Math.random()<S.guard){pop('방어',x,1.8,z,'#2c66dd',.9);return}k=Math.min(k,S.n);S.n-=k;S.flash=.2;sfx('lose');pop('-'+k,x,1.8,z,'#c92f45',1.1);part(x,.5,z,5,[BL,ST],3.5,.16)}
 function hitBarrel(k,d,x){const b=S.q[k][0];b.hp-=d;S.jolt[k]=.09;const sx=k?HX:-HX;if(Math.random()<.4)part(x,.7,HZ+.6,1,[0xd98f42,0x9b5220],2.5,.13);sfx('crack');if(b.hp>0)return;
-  part(sx,.7,HZ,14,[0xd98f42,0x9b5220,0x59617a],5.5,.27);sfx('break');S.q[k].shift();S.q[k].push(barrel(k?1:-1,S.idx[k]++));S.off[k]+=SP;
+  part(sx,.7,HZ,14,[0xd98f42,0x9b5220,0x59617a],5.5,.27);sfx('break');cnt('barrel');S.q[k].shift();S.q[k].push(barrel(k?1:-1,S.idx[k]++));S.off[k]+=SP;
   if(b.add){S.n=Math.min(CFG.maxMen,S.n+b.add);const j=b.add>50;pop('+'+b.add,S.x,2.4,0,j?'#e09a00':'#2c66dd',j?2.2:1.4);sfx('men');if(j){say('+99 증원!');S.shake=.3}}
   else if(b.weapon){S.weapon=b.weapon;say('황금 '+CFG.weapons[b.weapon].name+'!');sfx('weapon');part(S.x,1,0,18,[0xffc53d,0xfff0b0],5,.18)}
-  else{S.mul*=1+b.power;pop('공격 +'+Math.round(b.power*100)+'%',S.x,2.4,0,'#c0552b',1.1,true);sfx('men')}}
+  else{if(S.tower)S.mul+=S.mul0*b.power;else S.mul*=1+b.power;pop('공격 +'+Math.round(b.power*100)+'%',S.x,2.4,0,'#c0552b',1.1,true);sfx('men')}}
 function gateDo(op){const v=+op.slice(1),n=S.n;S.n=clamp(op[0]=='+'?n+v:op[0]=='x'?n*v:op[0]=='-'?n-v:Math.floor(n/v),1,CFG.maxMen);const good='+x'.includes(op[0]);pop(op,S.x,2.6,0,good?'#2c66dd':'#c92f45',2);sfx(good?'men':'bad');ring(S.x,0,4,good?0x5b9bff:0xff3a4a)}
 /* 영웅 자동 스킬 */
 function crowd(){let best=null,bc=0;for(let i=0;i<10;i++){const e=S.en[Math.random()*S.en.length|0];if(!e||e.dead||e.z<-48)continue;let c=0;for(const o of S.en)if(!o.dead&&Math.abs(o.x-e.x)<2&&Math.abs(o.z-e.z)<2)c++;if(c>bc){bc=c;best=e}}return S.boss&&S.boss.hp>0&&(!best||Math.random()<.5)?S.boss:best||{x:0,z:-24}}
@@ -423,6 +444,8 @@ function step(dt){const s=S.st,W=CFG.weapons[S.weapon];S.t+=dt;for(const k of['s
     let c=0;for(const m of S.men)if(Math.hypot(m.x-b.x,m.z-b.z)<CFG.bomb.radius)c++;if(c&&!S.over){loseMen(Math.max(1,Math.round(S.n*c/S.men.length*CFG.bomb.loss)),b.x,b.z);if(s.r==1&&S.shield<=0){S.chill=2;pop('얼어붙음',S.x,3,0,'#5c93c4',1,true)}}}
   for(let i=S.fall.length-1;i>=0;i--){const f=S.fall[i];f.y-=(f.k?20:34)*dt;if(f.y>0)continue;S.fall.splice(i,1);part(f.x,.3,f.z,f.k?14:3,f.k?[0xff8a2a,0xffd34d]:[0x9fe4ff,0xffffff],f.k?6:4,.22);if(f.k){ring(f.x,f.z,f.r,0xff8a2a);S.shake=Math.max(S.shake,.15)}sfx('boom');
     for(const e of S.en)if(!e.dead&&Math.hypot(e.x-f.x,e.z-f.z)<f.r)hurt(e,f.d,true);if(bs&&bs.hp>0&&Math.hypot(bs.x-f.x,bs.z-f.z)<f.r+1)bossHurt(f.d)}
+  if(S.u>=S.un&&!S.over&&(S.uw+=dt)>CFG.ult.wait)ult();
+  if(S.moon){const l=S.moon;l.z-=30*dt;for(const e of S.en)if(!e.dead&&!l.hit.has(e)&&Math.abs(e.z-l.z)<1.8){l.hit.add(e);hurt(e,l.d,true)}if(!sim)part(rnd(-3,3),.4,l.z+.8,2,[0xffffff,0x9fc8ff],3,.2);if(bs&&bs.hp>0&&!l.hit.has(bs)&&l.z<bs.z+1){l.hit.add(bs);S.shake=.5;bossHurt(l.d*CFG.ult.boss)}if(l.z<-58)S.moon=null}
   if(S.lance){const l=S.lance;l.z-=34*dt;for(const e of S.en)if(!e.dead&&!l.hit.has(e)&&Math.abs(e.x-l.x)<1.25&&Math.abs(e.z-l.z)<1.6){l.hit.add(e);hurt(e,l.d,true)}if(bs&&bs.hp>0&&!l.hit.has(bs)&&l.z<bs.z+1){l.hit.add(bs);bossHurt(l.d*2)}if(l.z<-58)S.lance=null}
   for(let i=S.bu.length-1;i>=0;i--){const b=S.bu[i],z0=b.z;b.z-=36*dt;let gone=b.z<-58;
     if(!gone&&b.z<HZ+.7&&Math.abs(b.x)>LANE){if(Math.abs(Math.abs(b.x)-HX)<1.15)hitBarrel(b.x>0?1:0,b.d,b.x);gone=true}
@@ -462,13 +485,14 @@ function draw(time){let sh=0;const shadow=(x,z,r)=>{if(sh<mSh.instanceMatrix.cou
   gateM.forEach((pr,i)=>{const g=S.gates[i];pr.forEach((m,j)=>{m.visible=m.s.visible=!!g;if(!g)return;const w=hw(g.z),op=g.o[j],good='+x'.includes(op[0]);m.position.set(j?0:-w,0,g.z);m.scale.set(w,1,1);m.p.material.color.set(good?0x3f8bff:0xff3348);setSpr(m.s,flagTex(op,good?'#2c66dd':'#c92f45'),1.8);m.s.position.set(j?w/2:-w/2,1.7,g.z+.2)})});
   let na=0,nl=0;for(const b of S.bu)if(b.ball){put(mBall,nl,b.x,.55,b.z,0,0,0,1);put(mBT,nl++,b.x,.55,b.z,0,0,0,1)}else put(mArrow,na++,b.x,.55,b.z,0,0,0,1);
   for(const f of S.fall)if(f.k){if(nl<MAXB){put(mBall,nl,f.x,f.y,f.z,0,0,0,2);put(mBT,nl++,f.x,f.y,f.z,-PI/2,0,0,2)}}else if(na<MAXB)put(mArrow,na++,f.x,f.y,f.z,-PI/2,0,0,1.6);done(mArrow,na);done(mBall,nl);done(mBT,nl);
+  moonM.visible=!!S.moon;if(S.moon){moonM.position.set(0,.7,S.moon.z+2);moonM.scale.set(S.moon.z>-14?1.35:1,1,1)}
   lance.visible=!!S.lance;if(S.lance)lance.position.set(S.lance.x,.9,S.lance.z);shieldM.visible=S.shield>0;if(S.shield>0){const r=formR()+1.5;shieldM.position.set(S.x,0,-.4);shieldM.scale.set(r,r*.75,r)}
   warn.forEach((w,i)=>{const b=S.bombs[i];w.visible=!!b;if(!b)return;w.position.set(b.x,.05,b.z);w.children[0].scale.setScalar(Math.max(.01,b.t));const s=w.children[2];s.material.color.set([0x8d95a8,0xbfe6ff,0xff7a2e][S.st.r]);s.position.set((b.x0-b.x)*(1-b.t),2+Math.sin(b.t*PI)*7-b.t*2+.4,(b.z0-b.z)*(1-b.t));s.rotation.x=b.t*9});
   S.pa.forEach((p,i)=>{put(mPart,i,p.x,p.y,p.z,p.a,p.a*.7,0,p.s*Math.min(1,p.t*4));mPart.setColorAt(i,col.set(p.c))});done(mPart,S.pa.length);done(mSh,sh);
   mSea.map.offset.set(time*.012,time*.02);if(drops.visible){drops.position.y=(drops.up?1:-1)*((time*1.6)%4);drops.position.x=Math.sin(time*.4)*.8}
   const k=calm?0:S.shake*.5;cam.position.set(S.x*.1+rnd(-k,k),17+rnd(-k,k),13.5);cam.lookAt(S.x*.06,0,-12.4);renderer.render(scene,cam)}
 const hv0={},txt=(i,t)=>{if(hv0[i]!==t)$(i).textContent=hv0[i]=t};
-function hud(){txt('hs',S.st.i+1+' / '+CFG.stage.count);txt('hn',fmt(S.n));txt('hw',CFG.weapons[S.weapon].name);txt('ha','공격 '+fmt(S.mul*100*(S.fury>0?1+S.fv:1))+'%');$('prog').style.width=Math.min(100,S.t/S.st.time*100)+'%';const b=S.boss,on=b&&b.hp>0;$('boss').hidden=!on;if(on){txt('bn',S.st.name);$('bb').style.width=b.hp/b.max*100+'%'}
+function hud(){txt('hl',S.tower?'끝없는 다리':'스테이지');txt('hs',S.tower?S.floor+1+'구간':S.st.i+1+' / '+CFG.stage.count);const ur=Math.min(1,S.u/S.un);$('ult').style.setProperty('--p',ur*100+'%');if($('ult').disabled!==ur<1)$('ult').disabled=ur<1;txt('hn',fmt(S.n));txt('hw',CFG.weapons[S.weapon].name);txt('ha','공격 '+fmt(S.mul*100*(S.fury>0?1+S.fv:1))+'%');$('prog').style.width=Math.min(100,S.t/S.st.time*100)+'%';const b=S.boss,on=b&&b.hp>0;$('boss').hidden=!on;if(on){txt('bn',S.st.name);$('bb').style.width=b.hp/b.max*100+'%'}
   S.he.forEach((h,i)=>{const el=$('skills').children[i];if(el)el.style.setProperty('--p',clamp(1-h.cd/h.max,0,1)*100+'%')})}
 
 /* ---------- 내 성 3D ---------- */
@@ -500,12 +524,13 @@ function portraits(){const s=new T.Scene(),c=new T.PerspectiveCamera(30,1,.1,50)
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),2300)};
 const gold=n=>`<span class="coin"></span>${fmt(n)}`;
 const beff=(i,l)=>[`건물 최대 레벨 ${l}`,`시작 병사 ${B.men(l)}명`,`공격력 ${fmt(B.atk(l)*100)}%`,`영웅 최대 레벨 ${B.heroCap(l)}`,`시간당 금화 ${fmt(B.mine(l))}`][i];
-function home(t){if(t)tab=t;mode='home';sel=clamp(sel,0,Math.min(G.stage,CFG.stage.count-1));for(const i of['hud','skills','panel','hint','card'])$(i).hidden=true;$('home').hidden=false;$('gold').textContent=fmt(G.gold);
+function home(t){if(t)tab=t;mode='home';sel=clamp(sel,0,Math.min(G.stage,CFG.stage.count-1));for(const i of['hud','skills','panel','hint','card','ult','spd'])$(i).hidden=true;$('home').hidden=false;$('gold').textContent=fmt(G.gold);
   for(const b of $('tabs').children){b.setAttribute('aria-selected',b.dataset.t==tab)}const H=HK.filter(canHero);
-  $('tabs').children[1].textContent='영웅'+(H.length?' ('+H.length+')':'');const el=$('body'),y=el.dataset.t==tab?el.scrollTop:0;el.dataset.t=tab;
+  $('tabs').children[1].textContent='영웅'+(H.length?' ('+H.length+')':'');const M=MISSION.filter(mDone).length;$('tabs').children[3].textContent='임무'+(M?' ('+M+')':'');const el=$('body'),y=el.dataset.t==tab?el.scrollTop:0;el.dataset.t=tab;
   if(tab=='keep')el.innerHTML=BLD.map((b,i)=>{const l=G.b[i],mx=l>=B.max,cap=i&&l>=G.b[0]&&!mx,m=i==4?mineGold():0;return`<div class="row"><img src="${BIMG[i]}" alt=""><div><b>${b.n}</b><span class="lv">${l}레벨</span><p>${beff(i,l)}${mx?'':'<br>다음: '+beff(i,l+1)}</p>${i==4?`<button class="btn alt" id="mine" style="margin-top:7px" ${m<1?'disabled':''}>모으기 ${gold(m)}</button>`:''}</div><button class="btn" data-b="${i}" ${canBuild(i)?'':'disabled'}>${mx?'최고':cap?'성 먼저':'강화<br>'+gold(B.cost[i](l))}</button></div>`}).join('')+`<p style="font-size:14px;color:var(--soft);margin:10px 0 0">금광은 자리를 비워도 최대 ${CFG.mineHours}시간분까지 쌓입니다.</p>`;
   if(tab=='hero'){const on=setOn();el.innerHTML=`<h2>출전 영웅</h2><div class="team">${[0,1,2].map(i=>{const k=G.team[i];return k?card(k,1):'<div class="hc" style="display:grid;place-items:center;min-height:120px;background:#dbe1ec">빈 자리</div>'}).join('')}</div><div class="set ${on?'on':''}">${on?FAC[HEROES[G.team[0]].f].name+' 진영 결집: 능력치 +20%':'같은 진영 3명을 편성하면 능력치 +20%'}</div>`+Object.keys(FAC).map(f=>`<h2>${FAC[f].name} 진영</h2><div class="team">${HK.filter(k=>HEROES[k].f==f).map(k=>card(k)).join('')}</div>`).join('')}
-  if(tab=='map')el.innerHTML=REGIONS.map((r,j)=>`<h2>${r.name}</h2><div class="nodes">${Array.from({length:10},(_,n)=>{const i=j*10+n,s=st(i);return`<button data-s="${i}" class="${i<G.stage?'done':i==G.stage?'now':''}" aria-pressed="${i==sel}" ${i>G.stage?'disabled':''}>${i+1}<i>${s.lord?'왕':s.gate?'문':''}</i></button>`}).join('')}</div>`).join('')+'<p style="font-size:14px;color:var(--soft)">문: 관문 전투, 왕: 지역 보스</p>';
+  if(tab=='goal')el.innerHTML=MISSION.map((x,i)=>{const t=mTier(x),g=x.g(t),c=G.c[x.k]||0,k=mHero(x);return`<div class="row goal"><div><b>${x.n}</b><span class="lv">${t+1}단계</span><div class="need"><i style="width:${Math.min(100,c/g*100)}%"></i></div><p>${fmt(Math.min(c,g))} / ${fmt(g)}<br>보상: ${gold(MGOLD(t))}, ${HEROES[k].n} 조각 ${MSHARD(t)}</p></div><button class="btn" data-g="${i}" ${mDone(x)?'':'disabled'}>받기</button></div>`}).join('');
+  if(tab=='map')el.innerHTML=`<button id="tower" ${G.stage>=CFG.tower.open?'':'disabled'}><b>끝없는 다리</b><span>${G.stage<CFG.tower.open?'스테이지 '+CFG.tower.open+'을 깨면 열립니다':G.c.floor?'최고 기록 '+G.c.floor+'구간':'몇 구간까지 버틸 수 있을까?'}</span></button>`+REGIONS.map((r,j)=>`<h2>${r.name}</h2><div class="nodes">${Array.from({length:10},(_,n)=>{const i=j*10+n,s=st(i);return`<button data-s="${i}" class="${i<G.stage?'done':i==G.stage?'now':''}" aria-pressed="${i==sel}" ${i>G.stage?'disabled':''}>${i+1}<i>${s.lord?'왕':s.gate?'문':''}</i></button>`}).join('')}</div>`).join('')+'<p style="font-size:14px;color:var(--soft)">문: 관문 전투, 왕: 지역 보스</p>';
   el.scrollTop=y;const s=st(sel),r=ORDER[sel%9];$('fs').textContent='스테이지 '+(sel+1)+(s.gate?' 관문 전투':s.lord?' 지역 보스':'');$('fp').innerHTML=`내 전투력 ${fmt(power())}, 권장 ${fmt(recPower(sel))}<br>보상: ${HEROES[r].n} 조각`}
 const card=(k,team)=>{const h=G.h[k],H=HEROES[k],open=h&&h.l;return`<button class="hc ${G.team.includes(k)&&!team?'on':''} ${open?'':'lock'}" data-h="${k}"><img src="${IMG[k]}" alt="">${H.n}<small>${open?h.l+'레벨 · '+ROLE[H.r]:'조각 '+(h?h.s:0)+'/'+CFG.hero.unlock}</small>${canHero(k)&&!team?`<span class="up">${open?'강화':'획득'}</span>`:''}</button>`};
 function heroCard(k){const H=HEROES[k],h=G.h[k]||{l:0,s:0},open=h.l>0,cap=B.heroCap(G.b[3]),need=open?CFG.hero.shard(h.l):CFG.hero.unlock,inT=G.team.includes(k),pv=l=>Math.round(ROLEV[H.r]*(1+CFG.hero.perLevel*(l-1))*1000)/10,rn={def:'피해 무시 확률',atk:'부대 공격력',sup:'발사 속도'}[H.r],C=$('card');C.hidden=false;
@@ -514,40 +539,44 @@ function heroCard(k){const H=HEROES[k],h=G.h[k]||{l:0,s:0},open=h.l>0,cap=B.hero
   <div class="a"><button class="btn" data-a="up" ${canHero(k)?'':'disabled'}>${!open?'영웅 획득':h.l>=cap?'영웅의 집 강화 필요':'레벨 올리기 '+gold(CFG.hero.gold(h.l))}</button>${open?`<button class="btn alt" data-a="team">${inT?'출전에서 빼기':G.team.length<3?'출전시키기':'자리가 가득 참 (한 명을 빼세요)'}</button>`:''}<button class="btn alt" data-a="x">닫기</button></div></div>`;
   C.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(e.target===C||a=='x'){C.hidden=true;return}if(a=='up'){upHero(k);sfx('weapon');home();heroCard(k)}if(a=='team'){if(inT)G.team=G.team.filter(x=>x!=k);else if(G.team.length<3)G.team.push(k);else return;save();sfx('men');home();heroCard(k)}}}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)home(b.dataset.t)};
-$('body').onclick=e=>{audio();const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.b){const i=+b.dataset.b;upBuild(i);kB[i].pulse=1;sfx('weapon');home()}else if(b.id=='mine'){const g=collect();sfx('coin');toast('금화 '+fmt(g)+' 획득');home()}else if(b.dataset.h)heroCard(b.dataset.h);else if(b.dataset.s){sel=+b.dataset.s;home()}};
+$('body').onclick=e=>{audio();const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.b){const i=+b.dataset.b;upBuild(i);kB[i].pulse=1;sfx('weapon');home()}else if(b.id=='mine'){const g=collect();sfx('coin');toast('금화 '+fmt(g)+' 획득');home()}else if(b.id=='tower')play(sel,true);else if(b.dataset.g){const g=claim(MISSION[+b.dataset.g]);if(g){sfx('coin');sfx('men');toast('금화 '+fmt(g.g)+', '+HEROES[g.k].n+' 조각 '+g.n+' 획득');home()}}else if(b.dataset.h)heroCard(b.dataset.h);else if(b.dataset.s){sel=+b.dataset.s;home()}};
 $('war').onclick=()=>{audio();play(sel)};
 
 /* ---------- 흐름 ---------- */
 let goF,altF;
 function panel(t,sub,go,f,alt,af,end=true,loot=''){const p=$('panel');p.hidden=false;p.classList.toggle('end',end);$('pt').innerHTML=t;$('pp').textContent=sub;$('go').textContent=go;$('go').disabled=false;goF=f;$('alt').hidden=!alt;$('alt').textContent=alt||'';altF=af;$('loot').hidden=!loot;$('loot').innerHTML=loot}
-function play(i){sel=i;reset(i);mode='play';for(const k of['panel','home','card'])$(k).hidden=true;$('hud').hidden=$('skills').hidden=false;$('skills').innerHTML=G.team.map(k=>`<div style="--p:0%"><img src="${IMG[k]}" alt="${HEROES[k].s}"></div>`).join('');$('hint').hidden=i>0;setTimeout(()=>$('hint').hidden=true,6000);say(helpOf(i)?'응원 효과 공격 +'+Math.round(helpOf(i)*100)+'%':S.st.gate?'관문 전투':'스테이지 '+(i+1))}
+function play(i,tower){sel=i;reset(i,tower);mode='play';for(const k of['panel','home','card'])$(k).hidden=true;$('hud').hidden=$('skills').hidden=$('ult').hidden=$('spd').hidden=false;$('skills').innerHTML=G.team.map(k=>`<div style="--p:0%"><img src="${IMG[k]}" alt="${HEROES[k].s}"></div>`).join('');$('hint').hidden=i>0||!!tower;setTimeout(()=>$('hint').hidden=true,6000);say(tower?'끝없는 다리':helpOf(i)?'응원 효과 공격 +'+Math.round(helpOf(i)*100)+'%':S.st.gate?'관문 전투':'스테이지 '+(i+1))}
 function reward(win){const s=S.st,first=s.i>=G.stage;G.f=win?[0,0]:[s.i,G.f[0]==s.i?G.f[1]+1:1];const g=Math.round(CFG.winGold(s.i)*(win?(first?1:CFG.replay):CFG.loseGold*Math.min(1,S.t/(s.time+12))*(first?1:.6)));G.gold+=g;const sh={},add=(k,n)=>{const h=G.h[k]||(G.h[k]={l:0,s:0});h.s+=n;sh[k]=(sh[k]||0)+n};
-  if(win)add(ORDER[s.i%9],first?CFG.hero.winStage:Math.round(CFG.hero.winStage*CFG.replay));for(const k of G.team)add(k,win?CFG.hero.winTeam:CFG.hero.loseTeam);if(win&&first)G.stage=s.i+1;save();return{g,sh,first}}
-function finish(){mode='end';if(sim)return;const s=S.st,w=S.win,r=reward(w),loot=`<div class="g"><span class="coin"></span>${fmt(r.g)}</div>`+Object.entries(r.sh).map(([k,n])=>`<div><img src="${IMG[k]}" alt="">${HEROES[k].n}<br>조각 +${n}</div>`).join('');$('skills').hidden=true;
-  const keep=()=>home(HK.some(canHero)?'hero':'keep');
+  if(win)add(ORDER[s.i%9],first?CFG.hero.winStage:Math.round(CFG.hero.winStage*CFG.replay));for(const k of G.team)add(k,win?CFG.hero.winTeam:CFG.hero.loseTeam);if(win&&first)G.stage=s.i+1;if(win)cnt('win');save();return{g,sh,first}}
+function towerEnd(){const n=S.floor+1,rec=n>(G.c.floor||0),g=Math.round(S.loot+CFG.tower.gold(S.floor)*.4*Math.min(1,S.t/S.st.time));G.gold+=g;for(const k in S.shards){(G.h[k]||(G.h[k]={l:0,s:0})).s+=S.shards[k]}if(rec)G.c.floor=n;save();return{n,rec,g,sh:S.shards}}
+const lootHtml=r=>`<div class="g"><span class="coin"></span>${fmt(r.g)}</div>`+Object.entries(r.sh).map(([k,n])=>`<div><img src="${IMG[k]}" alt="">${HEROES[k].n}<br>조각 +${n}</div>`).join('');
+function finish(){mode='end';if(sim)return;$('ult').hidden=$('spd').hidden=true;if(S.tower){const r=towerEnd();$('skills').hidden=true;return panel(r.n+'구간',r.rec?'새 최고 기록입니다!':'최고 기록은 '+G.c.floor+'구간입니다.','내 성으로',()=>home(MISSION.some(mDone)?'goal':HK.some(canHero)?'hero':'keep'),'다시 도전',()=>play(sel,true),true,lootHtml(r))}const s=S.st,w=S.win,r=reward(w),loot=lootHtml(r);$('skills').hidden=true;
+  const keep=()=>home(MISSION.some(mDone)?'goal':HK.some(canHero)?'hero':'keep');
   if(w&&s.i==CFG.stage.count-1&&r.first)return panel('평화가<br>왔다!','불의 군주를 물리치고 은월성을 지켜냈습니다.','내 성으로',keep,'',null,true,loot);
   if(w){if(r.first&&s.i<CFG.stage.count-1)sel=s.i+1;return panel('승리!',(s.lord&&r.first?'새로운 지역 '+REGIONS[Math.min(2,s.r+1)].name+' 도착! ':'')+'남은 병사 '+fmt(S.n)+'명','내 성으로',keep,s.i<CFG.stage.count-1?'바로 다음 스테이지':'',()=>play(s.i+1),true,loot)}
   panel('패배',(BLD.some((_,i)=>canBuild(i))||HK.some(canHero)?'지금 강화할 수 있는 것이 있습니다. 성에서 키우고 다시 도전하세요.':'오른쪽 통으로 병사를 먼저 늘려 보세요.')+' 다음 도전은 공격력 +'+Math.round(helpOf(s.i)*100)+'%!','내 성으로',keep,'다시 도전',()=>play(s.i),true,loot)}
 function title(){mode='title';$('home').hidden=$('hud').hidden=true;const g=mineGold(),n=G.ts>0;panel('은월<br>수비대',n&&g>0?'금광에 쌓인 금화 '+fmt(g):'붉은 군단이 다리를 건너온다',n?'이어하기':'게임 시작',()=>{sel=Math.min(G.stage,CFG.stage.count-1);n?home('keep'):play(0)},'',null,false)}
-function pauseIt(){if(mode!='play'||S.over)return;mode='pause';panel('일시정지','스테이지 '+(S.st.i+1),'계속하기',()=>{mode='play';$('panel').hidden=true},'포기하고 성으로',()=>home('keep'))}
+function pauseIt(){if(mode!='play'||S.over)return;mode='pause';panel('일시정지',S.tower?'끝없는 다리 '+(S.floor+1)+'구간':'스테이지 '+(S.st.i+1),'계속하기',()=>{mode='play';$('panel').hidden=true},'포기하고 성으로',()=>home('keep'))}
 $('go').onclick=()=>{audio();goF&&goF()};$('alt').onclick=()=>{audio();altF&&altF()};$('pause').onclick=pauseIt;
-document.querySelectorAll('.mute').forEach(b=>b.onclick=()=>{audio();muted=!muted;if(master)master.gain.value=muted?0:.5;document.querySelectorAll('.wave').forEach(w=>w.setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 6q4 6 0 12'));document.querySelectorAll('.mute').forEach(x=>x.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기'))});
+const PREF='silver-moon-pref';let spd=1;const savePref=()=>{try{localStorage.setItem(PREF,JSON.stringify({muted,spd}))}catch(e){}},showPref=()=>{$('spd').textContent=spd+'배';if(master)master.gain.value=muted?0:.5;document.querySelectorAll('.wave').forEach(w=>w.setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 6q4 6 0 12'));document.querySelectorAll('.mute').forEach(x=>x.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기'))};
+document.querySelectorAll('.mute').forEach(b=>b.onclick=()=>{audio();muted=!muted;showPref();savePref()});$('spd').onclick=()=>{spd=spd==1?1.5:spd==1.5?2:1;showPref();savePref()};$('ult').onclick=()=>{if(mode=='play')ult()};
+try{const o=JSON.parse(localStorage.getItem(PREF));if(o){muted=!!o.muted;spd=[1,1.5,2].includes(o.spd)?o.spd:1}}catch(e){}showPref();
 document.addEventListener('visibilitychange',()=>document.hidden&&pauseIt());
 let drag=null;const Gm=$('game');
 Gm.addEventListener('pointerdown',e=>{if(mode!='play')return;drag=[e.pointerId,e.clientX,S.tx];try{Gm.setPointerCapture(e.pointerId)}catch(_){}});
 Gm.addEventListener('pointermove',e=>{if(!drag||drag[0]!=e.pointerId)return;const w=43*Math.tan(cam.fov*PI/360)*cam.aspect,t=drag[2]+(e.clientX-drag[1])/innerWidth*w*1.35;S.tx=clamp(t,-HX,HX);if(t!==S.tx){drag[1]=e.clientX;drag[2]=S.tx}});
 for(const k of['pointerup','pointercancel'])Gm.addEventListener(k,()=>drag=null);
-const keys={};addEventListener('keydown',e=>{keys[e.key]=1;if(e.key=='Escape'){if(!$('card').hidden)$('card').hidden=true;else pauseIt()}});addEventListener('keyup',e=>keys[e.key]=0);
+const keys={};addEventListener('keydown',e=>{keys[e.key]=1;if(e.key==' '&&mode=='play'){e.preventDefault();ult()}if(e.key=='Escape'){if(!$('card').hidden)$('card').hidden=true;else pauseIt()}});addEventListener('keyup',e=>keys[e.key]=0);
 setInterval(()=>{if(mode=='home'&&tab=='keep'&&$('card').hidden){const b=$('mine'),m=mineGold();if(b){b.disabled=m<1;b.innerHTML='모으기 '+gold(m)}}},4000);
 
 let prev=0,clock=0,slow=.016,qt=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000||0);prev=now;if(sim||mode=='pause')return;clock+=dt;
   if(mode=='home'||mode=='title')return drawKeep(clock);
   if(mode=='play'){const d=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);if(d)S.tx=clamp(S.tx+d*12*dt,-HX,HX)}
-  step(dt);hud();music();draw(clock);
+  const k=mode=='play'?spd:1,sub=k>1?2:1;for(let i=0;i<sub&&(i==0||mode=='play');i++)step(dt*k/sub);hud();music();draw(clock);
   // 느린 기기: 외곽선을 끄고 해상도를 자동으로 낮춤
   slow=slow*.97+dt*.03;if(mode=='play'&&slow>.024&&clock-qt>2){qt=clock;if(lines[0].visible)lines.forEach(l=>l.visible=false);else if(ratio>1){ratio=Math.max(1,ratio-.35);resize()}}}
-window.__t={step,draw,drawKeep,reset,play,home,hud,CFG,power,reward,upHero,upBuild,canHero,canBuild,HK,HEROES,st,setOn,get S(){return S},get G(){return G},set G(v){G=v},blank,set sim(v){sim=v},set mode(v){mode=v},get mode(){return mode}};
+window.__t={ult,claim,towerEnd,MISSION,mDone,step,draw,drawKeep,reset,play,home,hud,CFG,power,reward,upHero,upBuild,canHero,canBuild,HK,HEROES,st,setOn,get S(){return S},get G(){return G},set G(v){G=v},blank,set sim(v){sim=v},set mode(v){mode=v},get mode(){return mode}};
 window.claude?.hot?.snapshot?.(()=>G);
 const boot=()=>{portraits();resize();addEventListener('resize',resize);reset(0);title();requestAnimationFrame(loop)};
 (document.fonts?Promise.race([Promise.all([document.fonts.load('700 40px "Noto Sans KR"','공격+1'),document.fonts.load('40px "Black Han Sans"','은월')]),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}):Promise.resolve()).then(boot);
