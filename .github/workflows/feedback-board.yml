@@ -1,0 +1,50 @@
+name: Feedback board deploy
+
+# 의견 게시판 서버(Cloudflare Worker)를 배포한다. 저장된 글은 다시 배포해도 유지된다.
+on:
+  push:
+    branches: [claude/semiconductor-news-kakao-sender-1vfo23]
+    paths: ["feedback-board/**", ".github/workflows/feedback-board.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feedback-board
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node feedback-board/test.mjs
+      - name: Check admin key
+        env:
+          BOARD_ADMIN_KEY: ${{ secrets.BOARD_ADMIN_KEY }}
+        run: |
+          if (( ${#BOARD_ADMIN_KEY} < 12 )); then echo "::error::Secrets 에 BOARD_ADMIN_KEY(12자 이상)를 넣고 다시 실행하세요. 관리자 키 없이는 게시판을 열지 않습니다"; exit 1; fi
+      - name: Deploy worker
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: feedback-board
+          secrets: |
+            BOARD_ADMIN_KEY
+        env:
+          BOARD_ADMIN_KEY: ${{ secrets.BOARD_ADMIN_KEY }}
+      - name: Verify (읽기만, 글을 만들지 않음)
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          grep -qF "\"$URL\"" site/board.js || { echo "::error::site/board.js 의 ENDPOINT 가 배포 주소($URL)와 다릅니다"; exit 1; }
+          for i in 1 2 3 4 5 6; do curl -fsS -m 15 "$URL/posts" | grep -q '"open":true' && exit 0; sleep 10; done
+          echo "::error::게시판 서버가 응답하지 않거나 닫혀 있습니다"; exit 1
