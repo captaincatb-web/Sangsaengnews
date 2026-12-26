@@ -182,6 +182,10 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/blue-watch.html"
    },
    {
+    "label": "푸른 배럴",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/blue-barrel.html"
+   },
+   {
     "label": "세계 도시 라이딩",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/ride/"
    }

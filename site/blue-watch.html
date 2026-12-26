@@ -46,16 +46,13 @@ b{font-weight:400}
 .bar i{display:block;height:100%;width:100%;border-radius:4px;background:var(--gold);transform-origin:left}
 #boss{position:relative;color:#fff;text-align:center;font-size:19px;text-shadow:0 0 5px var(--ink),0 2px 0 var(--ink)}
 #boss span{position:absolute;inset:0;line-height:28px;z-index:1}#boss .bar{height:28px;border-radius:9px}#boss .bar i{background:#e0334f}
-#spd{justify-self:end;height:44px;font-size:19px;display:block}
-.link{display:grid;place-items:center;color:inherit;text-decoration:none}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3 .sub{min-height:48px}.hot{background:var(--gold)!important}
-.list{display:grid;gap:8px}.item{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;text-align:left;font-size:19px;line-height:1.25}.item small{display:block;color:var(--soft);font-size:15px}.item .go{min-height:46px;width:86px;font-size:19px;border-radius:11px}.item .meter{grid-column:1/-1;height:8px;border-radius:4px;background:#d5def3;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}.stars{color:#b97b12;letter-spacing:1px;white-space:nowrap}.item.off{opacity:.6}
 #skills{position:absolute;left:12px;bottom:22px;display:flex;gap:9px;pointer-events:none}
 #ult{position:absolute;right:12px;bottom:16px;width:84px;height:84px;border-radius:50%;padding:6px;background:conic-gradient(var(--gold) var(--p,0%),#26345f 0);touch-action:manipulation}
 #ult span{display:grid;place-items:center;align-content:center;width:100%;height:100%;border-radius:50%;background:var(--ink);color:#8fa1cf;font-size:16px;line-height:1.1}
 #ult svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #ult.on span{background:var(--gold);color:var(--ink)}#ult.on{box-shadow:0 0 0 4px #ffc83d66,0 0 26px #ffc83daa;animation:beat .7s ease-in-out infinite alternate}
 @keyframes beat{to{transform:scale(1.07)}}
+#ult,#combo,#banner,#pops>*{will-change:transform}#skills,#ult,#combo,.top{contain:layout}
 #combo{position:absolute;left:12px;top:104px;color:#fff;font-size:17px;line-height:1;pointer-events:none;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}#combo b{display:block;font-size:38px;color:var(--gold)}
 #skills div{width:58px;height:58px;border-radius:50%;padding:4px;background:conic-gradient(var(--gold) var(--p,0%),#26345f 0)}
 #skills img{width:100%;height:100%;border-radius:50%;display:block}
@@ -123,14 +120,13 @@ dt{font-size:15px;color:var(--soft)}dd{margin:0;font-size:26px;line-height:1.1}
 
   <div id="hud" hidden>
     <div class="top">
-      <div class="chip"><small id="lStage">스테이지</small><b id="tStage">1</b></div>
+      <div class="chip"><small>스테이지</small><b id="tStage">1</b></div>
       <div class="chip"><small>병사</small><b id="tMen">0</b></div>
       <div class="chip" id="cWeapon"><small>무기 <span id="pips"></span></small><b id="tWeapon">활</b></div>
       <button class="ico" id="bPause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
     <div class="bar" id="prog" aria-label="보스까지 진행"><i></i></div>
     <div id="boss" hidden><span id="tBoss"></span><div class="bar"><i></i></div></div>
-    <button class="ico" id="spd" aria-label="게임 속도">1배</button>
   </div>
   <div id="skills" hidden></div>
   <button id="ult" hidden aria-label="총공격"><span><svg viewBox="0 0 24 24"><path d="M6 3v13M3 13l3 4 3-4M12 5v14M9 16l3 4 3-4M18 3v13M15 13l3 4 3-4"/></svg><b id="tUlt">총공격</b></span></button>
@@ -143,7 +139,6 @@ dt{font-size:15px;color:var(--soft)}dd{margin:0;font-size:26px;line-height:1.1}
     <div id="spots"></div>
     <div class="foot">
       <div id="pick"><button id="bPrev" aria-label="이전 스테이지">‹</button><div><b id="tPick"></b><small id="tArea"></small></div><button id="bNext" aria-label="다음 스테이지">›</button></div>
-      <div class="row3"><button class="sub" id="bSiege">사수전</button><button class="sub" id="bQuest">의뢰</button><button class="sub" id="bRelic">유물</button></div>
       <div class="acts"><button class="sub" id="bHero" style="min-height:62px;font-size:23px">영웅</button><button class="go" id="bStart" disabled>불러오는 중</button></div>
     </div>
   </section>
@@ -207,11 +202,6 @@ const SETTINGS = {
   combo: { time: 1.1, bonus: .002, max: .4 }, // 콤보: 이어지는 시간(초), 콤보 1마다 늘어나는 금화 비율, 최대 비율
   // 관문 전투: every 몇 스테이지마다, at 나오는 때, cap 병사 x2로 늘어나는 최대 인원, hp·boss 적·보스 체력 배율
   gate: { every: 3, at: [.18, .45, .74], cap: 50, speed: 2.4, hp: 1.6, boss: 2.6 },
-  // 망루 사수전(무한 모드): open 열리는 스테이지, time 파도 하나의 길이(초), from·step 파도마다 기준이 되는 스테이지, hp·barrel 파도마다 더 단단해지는 배율, gold 파도 보상(그 스테이지 승리 금화의 비율), relic 몇 파도마다 유물을 얻는지
-  siege: { open: 5, time: 22, from: 3, step: 2, hp: 1.5, barrel: 1.25, gold: .13, relic: 3 },
-  // 오늘의 의뢰: gold 보상(지금 스테이지 승리 금화의 비율), shard 영웅 조각
-  quest: { gold: .8, shard: 4 },
-  relicMax: 5,
   // 건물: cost 첫 비용, grow 단계마다 곱해지는 값, 효과는 단계마다 늘어난다
   maxLevel: 15,
   build: {
@@ -246,20 +236,6 @@ const HEROES = {
   bram:   { name: '브람',   side: 'wood',  role: 'guard',  cd: 10, skill: '덩굴 덫', text: '가까운 적의 걸음을 크게 늦춰요' },
   noara:  { name: '노아라', side: 'plain', role: 'help',   cd: 12, skill: '바람의 표식', text: '잠시 적이 받는 피해가 늘어요' }
 };
-/* 유물: k 레벨마다 늘어나는 값 */
-const RELICS = {
-  horn:  { name: '전쟁 뿔피리',   k: 3,   text: v => `시작 병사 +${v}` },
-  plume: { name: '독수리 깃',     k: .08, text: v => `총공격이 ${Math.round(v * 100)}% 빨리 차요` },
-  fang:  { name: '거인의 송곳니', k: .06, text: v => `거인에게 주는 피해 +${Math.round(v * 100)}%` },
-  stone: { name: '수호석',        k: .03, text: v => `병사 손실 -${Math.round(v * 100)}%` },
-  glass: { name: '모래시계',      k: .06, text: v => `영웅 스킬이 ${Math.round(v * 100)}% 빨라져요` },
-  pouch: { name: '황금 주머니',   k: .08, text: v => `전투에서 얻는 금화 +${Math.round(v * 100)}%` }
-};
-/* 의뢰: [설명, 목표, 가장 큰 값으로 재는지] 날마다 이 중 셋이 나온다 */
-const QUESTS = {
-  kill:  ['적 처치', 600], cask: ['나무통 부수기', 60], giant: ['거인 쓰러뜨리기', 3], ult: ['총공격 사용', 6],
-  combo: ['한 판에서 콤보 이어 가기', 120, true], thief: ['금화 도둑 잡기', 3], win: ['스테이지 승리', 3]
-};
 /* 지역: 10스테이지마다 바뀐다 */
 const AREAS = [
   { name: '밤바다 다리', boss: '붉은 바위 거인', chief: '거인왕 그롬', move: ['rock', 'charge'] },
@@ -267,7 +243,7 @@ const AREAS = [
   { name: '불타는 만',   boss: '용암 거인',     chief: '화산왕 볼칸', move: ['lava', 'charge', 'rock'] }
 ];
 </script>
-<script src="vendor/three/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -325,7 +301,7 @@ const snd = (() => {
     win: () => [523, 523, 659, 784, 1047].forEach((f, i) => tone(f, .35, .2, 'triangle', f, i * .13)),
     lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, .45, .2, 'triangle', f, i * .2))
   };
-  const gap = { shot0: .09, shot1: .09, shot2: .08, shot3: .12, hit: .09, kill: .08, wood: .08, lose1: .12, crit: .12 };
+  const gap = { shot0: .12, shot1: .12, shot2: .11, shot3: .14, hit: .13, kill: .11, wood: .12, lose1: .12, crit: .12 };
   return {
     wake, on,
     play(n) { if (!ac || !on.sound || ac.state !== 'running') return; to = 'sound'; const t = ac.currentTime; if (t - (last[n] ?? -1) < (gap[n] || 0)) return; last[n] = t; fx[n]() },
@@ -351,7 +327,7 @@ const snd = (() => {
 if (!window.THREE) { $('bStart').textContent = '불러오지 못했어요. 새로고침해 주세요'; throw new Error('three.js 불러오기 실패') }
 const T = THREE, SKY = 0x173a6b;
 let gl;
-try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }) }
+try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true, stencil: false, powerPreference: 'high-performance' }); gl.debug.checkShaderErrors = !!window.__dbg }
 catch (e) { $('bStart').textContent = '이 기기는 3D 화면을 지원하지 않아요'; throw e }
 const scene = new T.Scene(); scene.background = new T.Color(SKY); scene.fog = new T.Fog(SKY, 44, 90);
 const cam = new T.PerspectiveCamera(50, .5625, 1, 140), CAM = new T.Vector3(0, 16.5, 14.5), LOOK = new T.Vector3(0, 0, -9.5);
@@ -359,8 +335,9 @@ cam.position.copy(CAM); cam.lookAt(LOOK);
 const hemi = new T.HemisphereLight(0xdbe6ff, 0x4a4f86, 2.3); scene.add(hemi);
 const sun = new T.DirectionalLight(0xffe2ac, 2.5); sun.position.set(-7, 14, 9); scene.add(sun);
 // 화질 단계: [해상도 배율, 적 외곽선]. 느리면 자동으로 한 단계씩 내려간다
-const LEVELS = [[1.75, true], [1.4, true], [1.15, false], [.9, false]];
-let level = clamp((+store.get('level', 0) || 0) - 1, 0, 3), dpr = 1, W = 1, H = 1;
+const LEVELS = [[1.7, true], [1.4, true], [1.15, false], [.9, false]], touch = matchMedia('(pointer: coarse)').matches;
+// 지난번에 매끄러웠던 화질로 바로 시작한다. 휴대폰은 처음에 한 단계 낮춰 시작하고, 사흘이 지나면 한 단계 올려 다시 시도한다
+let level = (() => { const [l, day] = store.get('pace', touch ? '1,0' : '0,0').split(',').map(Number), old = +day && Date.now() / 864e5 - day > 3; return clamp((l || 0) - (old ? 1 : 0), 0, 3) })(), dpr = 1, W = 1, H = 1;
 let townCam = null;
 function resize() {
   W = $('frame').clientWidth || 1; H = $('frame').clientHeight || 1;
@@ -389,8 +366,42 @@ function build(parts, far = false) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('limb', new T.Float32BufferAttribute(limb, 1));
-  return g;
+  return weld(g);
 }
+// 겹치는 꼭짓점을 합쳐 그래픽 칩의 일을 줄인다. line: 외곽선용(위치만 비교, 얼굴 부분은 뺀다)
+function weld(g, line = false) {
+  const P = g.attributes.position, N = g.attributes.normal, K = g.attributes.color, L = g.attributes.limb, X = g.index, seen = new Map(), idx = [], pos = [], nor = [], col = [], limb = [], q = (v, k) => Math.round(v * k);
+  for (let j = 0, n = X ? X.count : P.count; j < n; j++) {
+    const i = X ? X.getX(j) : j, l = L.getX(i); if (line && l % 10 === 9) continue;
+    const key = q(P.getX(i), 2e3) + ',' + q(P.getY(i), 2e3) + ',' + q(P.getZ(i), 2e3) + ',' + l + (line ? '' : ',' + q(N.getX(i), 50) + ',' + q(N.getY(i), 50) + ',' + q(N.getZ(i), 50) + ',' + q(K.getX(i), 200) + ',' + q(K.getY(i), 200) + ',' + q(K.getZ(i), 200));
+    let k = seen.get(key); if (k === undefined) { seen.set(key, k = limb.length); pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); if (!line) col.push(K.getX(i), K.getY(i), K.getZ(i)); limb.push(l) }
+    else if (line) { nor[k * 3] += N.getX(i); nor[k * 3 + 1] += N.getY(i); nor[k * 3 + 2] += N.getZ(i) } idx.push(k);
+  }
+  const ix = []; for (let i = 0; i < idx.length; i += 3) if (idx[i] !== idx[i + 1] && idx[i + 1] !== idx[i + 2] && idx[i] !== idx[i + 2]) ix.push(idx[i], idx[i + 1], idx[i + 2]);
+  if (line) for (let i = 0; i < nor.length; i += 3) { const d = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1; nor[i] /= d; nor[i + 1] /= d; nor[i + 2] /= d }
+  const w = new T.BufferGeometry(); w.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); w.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); if (!line) w.setAttribute('color', new T.Float32BufferAttribute(col, 3)); w.setAttribute('limb', new T.Float32BufferAttribute(limb, 1)); w.setIndex(ix); return w;
+}
+const lines = new Map(), lineOf = geo => { const k = geo.attributes.position; if (!lines.has(k)) lines.set(k, weld(geo, true)); const w = lines.get(k), g = new T.BufferGeometry(); for (const n in w.attributes) g.setAttribute(n, w.attributes[n]); g.setIndex(w.index); if (geo.attributes.pose) g.setAttribute('pose', geo.attributes.pose); return g };
+// 빛을 꼭짓점에서 한 번만 계산하는 가벼운 재질. toon: 만화풍 명암, body: 관절 있는 인물, glow: 스스로 내는 빛
+const LIT = { uUp: { value: new T.Color() }, uDown: { value: new T.Color() }, uSun: { value: new T.Color() }, uDir: { value: new T.Vector3(-7, 14, 9).normalize() } };
+const lit = (o = {}) => {
+  const m = new T.MeshBasicMaterial({ vertexColors: true }), key = 'lit' + JSON.stringify(o);
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, LIT); if (o.toon) s.uniforms.uRamp = { value: toon };
+    s.vertexShader = 'uniform vec3 uUp, uDown, uSun, uDir;\n' + (o.toon ? 'uniform sampler2D uRamp;\n' : '') + (o.body ? POSE : '') + s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position, nn = normal; ${o.body ? 'act(transformed, nn);' : ''}
+#ifdef USE_INSTANCING
+  mat4 wm = modelMatrix * instanceMatrix;
+#else
+  mat4 wm = modelMatrix;
+#endif
+  nn = normalize(mat3(wm) * nn); float sunK = dot(nn, uDir); vec3 light = (mix(uDown, uUp, nn.y * .5 + .5) + uSun * ${o.toon ? 'texture2D(uRamp, vec2(sunK * .5 + .5, .5)).r' : 'max(sunK, 0.)'}) * .31831;
+#if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR)
+  ${o.toon ? `vec3 eye = normalize(cameraPosition - (wm * vec4(transformed, 1.)).xyz); float rimK = 1. - abs(dot(nn, eye)); rimK *= rimK * rimK; light += rimK * .8;
+  float lo = min(vColor.r, min(vColor.g, vColor.b)), hi = max(vColor.r, max(vColor.g, vColor.b)), metal = smoothstep(.55, .8, lo / (hi + .001)) * smoothstep(.12, .4, hi);
+  vColor.rgb = vColor.rgb * light + pow(max(0., dot(mat3(viewMatrix) * nn, normalize(vec3(-.35, .75, .55)))), 14.) * metal * .6;` : 'vColor.rgb *= light;'} ${o.glow ? `vColor.rgb += vec3(${o.glow});` : ''}
+#endif`);
+  }; m.customProgramCacheKey = () => key; return m;
+};
 // 걷기·공격·망토 움직임은 셰이더에서 처리한다 (CPU 부담 없음). pose = [걷는 정도, 동작, 박자]
 const POSE = `attribute float limb; attribute vec3 pose;
 void turn(inout vec3 p, inout vec3 n, float y, float z, float a) { float c = cos(a), s = sin(a); mat2 m = mat2(c, s, -s, c); p.yz = m * (p.yz - vec2(y, z)) + vec2(y, z); n.yz = m * n.yz; }
@@ -411,16 +422,17 @@ float lo = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), hi = max(di
 float shine = pow(max(0., dot(normal, normalize(vec3(-.35, .75, .55)))), 22.); // 쇠붙이는 번쩍인다
 outgoingLight += diffuseColor.rgb * rimK * .8 + rimK * .05 + shine * metal * .75;
 #include <opaque_fragment>`) };
-const patch = (m, line = 0) => { m.onBeforeCompile = s => { if (!m.isMeshBasicMaterial) rim(s); s.vertexShader = POSE + s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 q = position; act(q, objectNormal); }').replace('#include <begin_vertex>', `#include <begin_vertex>\n{ vec3 q = normal; act(transformed, q); transformed += q * ${line.toFixed(3)} * (abs(mod(limb, 10.) - 9.) < .5 ? 0. : 1.); }`) }; m.customProgramCacheKey = () => 'w' + line; return m };
-function crowd(geo, max, outline = true, mat = skin, tint = false) {
+const patch = (m, line = 0) => { m.onBeforeCompile = s => { if (!m.isMeshBasicMaterial) rim(s); s.vertexShader = POSE + s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 posed = position; act(posed, objectNormal);').replace('#include <begin_vertex>', line ? `vec3 transformed = position; { vec3 q = normal; act(transformed, q); transformed += q * ${line.toFixed(3)}; }` : 'vec3 transformed = posed;') }; m.customProgramCacheKey = () => 'w' + line; return m };
+function crowd(geo, max, outline = true, mat = null, tint = false) {
+  mat = mat || (tint ? army : armyPlain); // 색이 바뀌는 무리와 아닌 무리는 재질을 나눠 매번 다시 고르지 않게 한다
   const m = new T.InstancedMesh(geo, mat, max); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   if (tint) { m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3); m.instanceColor.setUsage(T.DynamicDrawUsage) }
   scene.add(m);
-  if (outline) { const o = new T.InstancedMesh(geo, ink, max); o.instanceMatrix = m.instanceMatrix; o.frustumCulled = false; o.count = 0; scene.add(o); m.edge = o }
+  if (outline) { const o = new T.InstancedMesh(lineOf(geo), ink, max); o.instanceMatrix = m.instanceMatrix; o.frustumCulled = false; o.count = 0; scene.add(o); m.edge = o }
   return m;
 }
 const send = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true }; // 실제로 쓰는 만큼만 GPU로 보낸다
-const flush = (m, n) => { m.count = n; m.visible = n > 0; if (n) { send(m.instanceMatrix, n * 16); if (m.instanceColor) send(m.instanceColor, n * 3); if (m.geometry.attributes.pose) send(m.geometry.attributes.pose, n * 3) } if (m.edge) { m.edge.count = n; m.edge.visible = n > 0 && (m === men || LEVELS[level][1]) } };
+const flush = (m, n) => { n = Math.min(n, m.instanceMatrix.count); m.count = n; m.visible = n > 0; if (n) { send(m.instanceMatrix, n * 16); if (m.instanceColor) send(m.instanceColor, n * 3); if (m.geometry.attributes.pose) send(m.geometry.attributes.pose, n * 3) } if (m.edge) { m.edge.count = n; m.edge.visible = n > 0 && (m === men || LEVELS[level][1] && !m.far) } };
 const put = (m, i, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => m.setMatrixAt(i, M4.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), V2.set(sx, sy, sz)));
 
 const canvasTex = (w, art, rx = 1, ry = 1) => { const cv = document.createElement('canvas'); cv.width = cv.height = w; art(cv.getContext('2d'), w); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t };
@@ -428,7 +440,7 @@ const blob = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); for (let i
 /* ---------------------------------------------------------------- 등장인물: 사람 비율의 몸에 관절을 넣었다 */
 const toon = (() => { const d = new Uint8Array([92, 120, 168, 214, 242, 255].flatMap(v => [v, v, v, 255])), t = new T.DataTexture(d, 6, 1); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t })();
 const INK = .02, skin = patch(new T.MeshToonMaterial({ vertexColors: true, gradientMap: toon })), ink = patch(new T.MeshBasicMaterial({ color: 0x0e1430, side: T.BackSide }), INK);
-const stone = new T.MeshLambertMaterial({ vertexColors: true }), solid = new T.MeshToonMaterial({ vertexColors: true, gradientMap: toon }); solid.onBeforeCompile = rim;
+const army = lit({ toon: 1, body: 1 }), armyPlain = lit({ toon: 1 }), stone = lit(), rocks = lit(), solid = new T.MeshToonMaterial({ vertexColors: true, gradientMap: toon }); solid.onBeforeCompile = rim;
 const inkSolid = new T.MeshBasicMaterial({ color: 0x0e1430, side: T.BackSide }); inkSolid.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * .04;') };
 const R90 = Math.PI / 2, STEEL = '#aab6c9', STEEL2 = '#76839b', IRON = '#5b6478', LEATHER = '#6b4326', DARKL = '#3f2a1e';
 // 관절 번호: 1·2 왼 허벅지·정강이, 3·4 오른쪽, 5 왼팔, 6 무기 든 팔, 7 시위를 당기는 팔, 8 망토, 9 외곽선 없는 얼굴 부분
@@ -512,10 +524,11 @@ const heroGeo = Object.fromEntries(Object.entries({
   bram: [...body('#6b4a30', '#4f7a3e', { w: 1.22, cape: '#3a5a34', plate: '#5f7a4a', pants: '#4a3a2a', boot: DARKL, sleeve: '#c08a60', fore: LEATHER }), ...face('#c98f64', '#3f5a30', { stern: 1, eye: '#4a7a3a' }), ...beard('#3f5a30', .3, 1.15), [new T.SphereGeometry(.2, 11, 5, 0, 6.3, 0, 1.25), '#5a4028', [0, 1.75, .01], [0, 0, 0], [1, 1.1, 1.08]], ...[-1, 1].flatMap(k => [bone([k * .13, 1.86, .02], [k * .3, 2.06, .06], .03, .024, '#cdb48a'), bone([k * .3, 2.06, .06], [k * .33, 2.36, .02], .024, .008, '#cdb48a'), bone([k * .24, 1.99, .05], [k * .42, 2.06, -.02], .02, .006, '#cdb48a'), bone([k * .31, 2.18, .05], [k * .46, 2.3, .02], .018, .005, '#cdb48a')]), ...roundShield('#8a5a34', '#5a3a22', '#7cc452', .52), ...at6([bone([.43, .86, -.2], [.43, 1.75, -.62], .035, .085, '#5a3a22', 6, 8), ball([.43, 1.78, -.635], .125, '#6b4a2c', 6, [1, 1.2, 1], 9, 6), ...[0, 1, 2, 3].map(i => [cone(.028, .1, 4), STEEL, [.43 + Math.cos(i * 1.57) * .13, 1.78, -.635 + Math.sin(i * 1.57) * .13], [Math.sin(i * 1.57) * R90, 0, -Math.cos(i * 1.57) * R90]])])],
   noara: [...body('#d9602f', '#ffe0a0', { cape: '#a02f50', pants: '#5a3040', skirt: '#e8a04a', sleeve: '#c88a5c' }), ...face('#c88a5c', '#17131f', { eye: '#2f9a94', lip: '#b04a50' }), ...[-1, 1].map(k => bone([k * .15, 1.66, .02], [k * .2, 1.16, -.1], .05, .028, '#17131f')), ...[-2, -1, 0, 1, 2].map(i => [cone(.05, .42 - Math.abs(i) * .05, 5), ['#5fd0c9', '#ffe0a0', '#ff8a5a'][Math.abs(i)], [i * .085, 2.02 - Math.abs(i) * .035, .08], [.15, 0, -i * .28], [1, 1, .35]]), [new T.TorusGeometry(.178, .025, 5, 16), '#5fd0c9', [0, 1.8, 0], [R90 - .1, 0, 0], [1, 1.06, 1]], [new T.TorusGeometry(.13, .02, 4, 12), '#5fd0c9', [0, 1.49, -.02], [R90 - .3, 0, 0]], ...[-1, 1].map(k => [box(.05, .02, .02), '#ffe0a0', [k * .09, 1.65, -.14], [0, k * .5, k * .2]]), ...rod(.2, 1.9, .026, '#b98a4a'), ...at6([0, 1, 2].map(i => [cone(.085, .42, 5), '#8ff0e4', [.36 + Math.sin(i * 2.1) * .18, 1.98 + Math.cos(i * 2.1) * .18, -.3], [0, 0, -i * 2.1], [1, 1, .3]])), ...at6([ball([.36, 1.98, -.3], .06, '#ffe28a')])]
 }).map(([k, p]) => [k, build(p)]));
-const poseOf = (geo, max) => { const g = new T.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const a = new T.InstancedBufferAttribute(new Float32Array(max * 3), 3); a.setUsage(T.DynamicDrawUsage); g.setAttribute('pose', a); return g };
+const poseOf = (geo, max) => { const g = new T.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const a = new T.InstancedBufferAttribute(new Float32Array(max * 3), 3); a.setUsage(T.DynamicDrawUsage); g.setAttribute('pose', a); return g };
 const setPose = (m, i, go, act, ph) => m.geometry.attributes.pose.setXYZ(i, go, act, ph);
-const heroMesh = (id, sc) => { const g = poseOf(heroGeo[id], 1), m = new T.InstancedMesh(g, skin, 1), o = new T.InstancedMesh(g, ink, 1); for (const x of [m, o]) { x.setMatrixAt(0, M4.identity()); x.frustumCulled = false } m.add(o); m.pose = (go, act, ph) => { setPose(m, 0, go, act, ph); g.attributes.pose.needsUpdate = true }; sc.add(m); return m };
-const FALL = 14, men = crowd(poseOf(manGeo, S.drawMen + FALL), S.drawMen + FALL, true, skin, true), guns = wGeo.map(g => crowd(g, S.drawMen, true)), foes3 = foeGeo.map(g => crowd(poseOf(g, FOE_MAX), FOE_MAX, true, skin, true)), far3 = farGeo.map(g => crowd(poseOf(g, FOE_MAX), FOE_MAX, false, skin, true)), dead3 = crowd(poseOf(deadGeo, 90), 90, true, skin, false);
+const heroMesh = (id, sc) => { const g = poseOf(heroGeo[id], 1), m = new T.InstancedMesh(g, skin, 1), o = new T.InstancedMesh(lineOf(g), ink, 1); for (const x of [m, o]) { x.setMatrixAt(0, M4.identity()); x.frustumCulled = false } m.add(o); m.pose = (go, act, ph) => { setPose(m, 0, go, act, ph); g.attributes.pose.needsUpdate = true }; sc.add(m); return m };
+const FALL = 14, men = crowd(poseOf(manGeo, S.drawMen + FALL), S.drawMen + FALL, true, army, true), guns = wGeo.map(g => crowd(g, S.drawMen, true)), foes3 = foeGeo.map(g => crowd(poseOf(g, FOE_MAX), FOE_MAX, true, army, true)), far3 = farGeo.map(g => crowd(poseOf(g, FOE_MAX), FOE_MAX, false, army, true)), dead3 = crowd(poseOf(deadGeo, 90), 90, true, skin, false);
+far3.forEach(m => m.far = true);
 const heroes3 = Object.fromEntries(Object.keys(HEROES).map(k => [k, heroMesh(k, scene)])); for (const k in heroes3) heroes3[k].visible = false;
 // 오른쪽 아래로 길게 드리운 굵은 그림자
 const shade = new T.InstancedMesh(new T.CircleGeometry(.5, 12).rotateX(-R90).scale(1.25, 1, .95).translate(.24, 0, .12), new T.MeshBasicMaterial({ color: 0x2a2850, transparent: true, opacity: .42, depthWrite: false }), S.drawMen + FOE_MAX + 8 + FALL);
@@ -523,7 +536,7 @@ shade.frustumCulled = false; shade.renderOrder = 1; scene.add(shade);
 
 /* ---------------------------------------------------------------- 다리와 바다 */
 const LANE = 4.1, HALF = 5.7, BRIDGE = 2.45, GATE = -13.6, STOP = -11.2;
-const deck = new T.MeshLambertMaterial({ map: canvasTex(512, c => {
+const deck = new T.MeshBasicMaterial({ map: canvasTex(512, c => {
   c.fillStyle = '#ddd7cb'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 26; i++) { const x = rnd(0, 480), y = rnd(0, 480), w = rnd(26, 62), h = rnd(16, 32); c.fillStyle = ['#cbc4b6', '#d3ccbf', '#e8e3d8', '#c4bdb0'][i % 4]; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill(); if (i % 3 === 0) { c.beginPath(); c.roundRect(x + w + 5, y + 4, w * .5, h * .8, 5); c.fill() } }
 }) }), deckSide = new T.MeshLambertMaterial({ color: 0x6d7588 });
 {
@@ -552,7 +565,7 @@ const DECOR = { // 지역 장식: 바위섬, 빙산, 용암 봉우리
   ice: build([[cone(1, 2.2, 5), '#e2f3ff', [0, .6, 0]], [cone(.6, 1.4, 5), '#b8dcf2', [.8, .3, .2], [0, 0, -.2]], [cone(.5, 1, 4), '#ffffff', [-.7, .2, .3], [0, 0, .25]]]),
   lava: build([[cone(1.1, 2.4, 6), '#4a2c3a', [0, .6, 0]], [cone(.42, .7, 6), '#ff8a2a', [0, 1.6, 0]], [cone(.6, 1.3, 5), '#38202c', [.9, .2, .2], [0, 0, -.2]]])
 };
-for (const k in DECOR) { const m = DECOR[k] = new T.InstancedMesh(DECOR[k], stone, 34); m.frustumCulled = false; m.visible = false; for (let i = 0; i < 34; i++) put(m, i, (i % 2 ? 1 : -1) * rnd(12, 34), rnd(-15.5, -14), -i * 2.4 - rnd(2, 6), 0, rnd(0, 6), 0, rnd(2.2, 4.8)); scene.add(m) }
+for (const k in DECOR) { const m = DECOR[k] = new T.InstancedMesh(DECOR[k], rocks, 34); m.frustumCulled = false; m.visible = false; for (let i = 0; i < 34; i++) put(m, i, (i % 2 ? 1 : -1) * rnd(12, 34), rnd(-15.5, -14), -i * 2.4 - rnd(2, 6), 0, rnd(0, 6), 0, rnd(2.2, 4.8)); scene.add(m) }
 const motes = (() => { // 별빛·눈·불티: 위치는 셰이더가 계산
   const g = new T.BufferGeometry(), a = []; for (let i = 0; i < 80; i++) a.push(rnd(-14, 14), rnd(0, 16), rnd(-36, 6)); g.setAttribute('position', new T.Float32BufferAttribute(a, 3));
   const m = new T.PointsMaterial({ size: .2, transparent: true, opacity: .8, depthWrite: false }), u = { value: 0 }, v = { value: .2 };
@@ -566,7 +579,7 @@ const LOOKS = [
 ];
 let lookNow = -1;
 function look(a) {
-  if (a === lookNow) return; lookNow = a; const o = LOOKS[a]; scene.background.set(o.sky); scene.fog.color.set(o.sky); hemi.color.set(o.up); hemi.groundColor.set(o.down); sun.color.set(o.sun); sun.intensity = o.power; deck.color.set(o.deck); stone.color.set(o.deck); water.material.map = WATER[o.water]; motes.material.color.set(o.mote); motes.v.value = o.fall;
+  if (a === lookNow) return; lookNow = a; const o = LOOKS[a]; scene.background.set(o.sky); scene.fog.color.set(o.sky); hemi.color.set(o.up); hemi.groundColor.set(o.down); sun.color.set(o.sun); sun.intensity = o.power; LIT.uUp.value.copy(hemi.color).multiplyScalar(hemi.intensity); LIT.uDown.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity); LIT.uSun.value.copy(sun.color).multiplyScalar(sun.intensity); stone.color.set(o.deck); rocks.color.set(o.deck); deck.color.copy(LIT.uSun.value).multiplyScalar(LIT.uDir.value.y).add(LIT.uUp.value).multiplyScalar(1 / Math.PI).multiply(stone.color); water.material.map = WATER[o.water]; motes.material.color.set(o.mote); motes.v.value = o.fall;
   for (const k in DECOR) DECOR[k].visible = k === o.water;
 }
 
@@ -601,7 +614,7 @@ const barrelGeo = (() => {
   for (let i = 0; i < a.count; i += 6) { let x = 0, y = 0, z = 0; for (let k = 0; k < 6; k++) { x += a.getX(i + k); y += a.getY(i + k) / 6; z += a.getZ(i + k) } const an = Math.atan2(x, z), ay = Math.abs(y); const c = ay > .6 ? cap : ay > .33 && ay < .42 ? band : Math.floor((an + 7) / .6283) % 2 ? base : alt; for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b) }
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('limb', new T.Float32BufferAttribute(new Float32Array(a.count), 1)); g.rotateZ(Math.PI / 2); return g;
 })();
-const CASKS = 72, casks = crowd(barrelGeo, CASKS, true, skin, true);
+const CASKS = 72, casks = crowd(barrelGeo, CASKS, true, army, true);
 
 /* 글자판: 모든 표시와 숫자를 그림표 한 장에 미리 그려 두고, 게임 중에는 새로 그리지 않는다 */
 function word(c, s, x, y, size, fill, edge = '#131d38', lw = 10) { c.font = size + 'px "Do Hyeon",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = edge; c.strokeText(s, x, y); c.fillStyle = fill; c.fillText(s, x, y) }
@@ -646,7 +659,7 @@ function number(v, x, y, z, k, set = 'n') { const t = String(v), w = .52 * k; fo
 /* ---------------------------------------------------------------- 화살·파편 (재사용) */
 // 무기마다 다른 화살: 깃털 화살, 푸른 석궁살, 금빛 연발살, 불타는 포탄
 const arrow = (shaft, tip, feather, w, len) => build([[cyl(w, w, len, 5), shaft, [0, 0, 0], [Math.PI / 2, 0, 0]], [cone(w * 3.4, .36, 4), tip, [0, 0, -len / 2 - .14], [-Math.PI / 2, 0, 0]], [box(w * 7, .02, .3), feather, [0, 0, len / 2 - .1]], [box(.02, w * 7, .3), feather, [0, 0, len / 2 - .1]]]);
-const glow = new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x3a4a6a });
+const glow = lit({ glow: '.042, .068, .145' });
 const ammo = [arrow('#a8622a', '#e6f7ff', '#8fd8ff', .045, 1.1), arrow('#ffc531', '#fffbe0', '#8fd8ff', .06, .9), arrow('#ffc531', '#fffbe0', '#fff2a8', .05, .8), build([[sph(.3, 10, 8), '#3b3046'], [new T.TorusGeometry(.3, .05, 4, 10), '#ff9d1c', [0, 0, 0], [0, .5, 0]]])].map(g => crowd(g, 260, false, glow));
 const CRIT = [1, .02, .12], COLD = [.2, .8, 1], TRAIL = [[.03, .38, 1], [.02, .5, 1], [.08, .6, 1], [.05, .35, 1]];
 const trails = (() => { // 뒤로 갈수록 투명해지는 빛줄기
@@ -661,7 +674,7 @@ function fx(key, x, y, z, size, life) { Object.assign(fxs[fxAt = (fxAt + 1) % 13
 const dmgs = Array.from({ length: 14 }, () => ({ t: 1 })); let dmgAt = 0;
 const hitNumber = (v, x, y, z, k = 1) => Object.assign(dmgs[dmgAt = (dmgAt + 1) % 14], { t: 0, v: Math.round(v), x, y, z, k });
 const shots = Array.from({ length: 260 }, () => ({ on: false })); let shotAt = 0;
-const bitMesh = crowd(box(1, 1, 1), 420, false, new T.MeshLambertMaterial(), true);
+const bitMesh = crowd(box(1, 1, 1), 420, false, Object.assign(lit({ bits: 1 }), { vertexColors: false }), true);
 const bits = Array.from({ length: 420 }, () => ({ life: 0 })); let bitAt = 0;
 function bit(x, y, z, color, size, power, long = 1, life = .8) {
   const b = bits[bitAt = (bitAt + 1) % bits.length]; C.set(color);
@@ -739,27 +752,17 @@ function drawTown(t, dt) {
 }
 /* ---------------------------------------------------------------- 저장 기록과 성장 */
 const BUILDS = Object.keys(S.build), IDS = Object.keys(HEROES), HOUR = 3600e3;
-const fresh = () => ({ gold: S.startGold, open: 1, b: { castle: 1, barracks: 1, forge: 1, hall: 1, mine: 1 }, heroes: Object.fromEntries(IDS.map(k => [k, { lv: k === 'garon' ? 1 : 0, sh: 0 }])), team: ['garon'], mineAt: Date.now(), seen: 0, relic: {}, wave: 0, day: '', did: {}, got: [] });
+const fresh = () => ({ gold: S.startGold, open: 1, b: { castle: 1, barracks: 1, forge: 1, hall: 1, mine: 1 }, heroes: Object.fromEntries(IDS.map(k => [k, { lv: k === 'garon' ? 1 : 0, sh: 0 }])), team: ['garon'], mineAt: Date.now(), seen: 0 });
 let save = (() => {
   const d = fresh(), num = (v, a, b) => clamp(Math.floor(+v || 0), a, b);
   try {
     const o = JSON.parse(store.get('save', '{}')); if (!o.b) return d;
     d.gold = num(o.gold, 0, 1e12); d.open = num(o.open, 1, S.stages + 1); for (const k of BUILDS) d.b[k] = num(o.b[k], 1, S.maxLevel); for (const k of IDS) { const h = o.heroes?.[k]; if (h) d.heroes[k] = { lv: num(h.lv, k === 'garon' ? 1 : 0, S.hero.max), sh: num(h.sh, 0, 1e6) } }
-    d.team = [...new Set(Array.isArray(o.team) ? o.team : [])].filter(k => d.heroes[k]?.lv).slice(0, 3); d.mineAt = num(o.mineAt, 0, Date.now()) || Date.now(); d.seen = num(o.seen, 0, 99); d.wave = num(o.wave, 0, 9999); for (const k in RELICS) d.relic[k] = num(o.relic?.[k], 0, S.relicMax); d.day = String(o.day || ''); for (const k in QUESTS) d.did[k] = num(o.did?.[k], 0, 1e9); d.got = (Array.isArray(o.got) ? o.got : []).filter(k => k in QUESTS || k === 'all');
+    d.team = [...new Set(Array.isArray(o.team) ? o.team : [])].filter(k => d.heroes[k]?.lv).slice(0, 3); d.mineAt = num(o.mineAt, 0, Date.now()) || Date.now(); d.seen = num(o.seen, 0, 99);
   } catch {} return d;
 })();
 const keep = () => { if (!simulating) store.set('save', JSON.stringify(save)) };
 let simulating = false;
-const relic = k => (save.relic[k] || 0) * RELICS[k].k, today = () => { const d = new Date; return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-') };
-function quests() { // 날짜로 정해지는 오늘의 의뢰 셋
-  const day = today(); if (save.day !== day) { save.day = day; save.did = {}; save.got = []; keep() }
-  let h = 7; for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0; const l = Object.keys(QUESTS), out = []; while (out.length < 3) { h = (h * 1103515245 + 12345) >>> 0; out.push(l.splice((h >>> 8) % l.length, 1)[0]) }
-  return out.map((k, i) => ({ k, text: QUESTS[k][0], goal: QUESTS[k][1], now: Math.min(QUESTS[k][1], save.did[k] || 0), got: save.got.includes(k), hero: IDS[(h + i * 4) % 9] }));
-}
-function did(k, n = 1) { if (simulating) return; quests(); save.did[k] = QUESTS[k][2] ? Math.max(save.did[k] || 0, n) : (save.did[k] || 0) + n }
-const questReady = () => { const l = quests(); return l.some(q => !q.got && q.now >= q.goal) || l.every(q => q.got) && !save.got.includes('all') }, questGold = () => Math.round(S.reward.gold * S.reward.grow ** (Math.min(save.open, S.stages) - 1) * S.quest.gold);
-function giveShard(id, n) { const h = save.heroes[id]; h.sh += n; if (!h.lv && h.sh >= S.hero.unlock) { h.sh -= S.hero.unlock; h.lv = 1; if (save.team.length < 3) save.team.push(id); return true } return false }
-function giveRelic() { const l = Object.keys(RELICS).filter(k => (save.relic[k] || 0) < S.relicMax); if (!l.length) return null; const k = l[Math.random() * l.length | 0]; save.relic[k] = (save.relic[k] || 0) + 1; return k }
 const buildCost = k => Math.round(S.build[k].cost * S.build[k].grow ** (save.b[k] - 1) / 5) * 5;
 const buildCap = k => k === 'castle' ? S.maxLevel : save.b.castle;
 const mineRate = (l = save.b.mine) => S.build.mine.step * l, mineGold = () => Math.floor(clamp((Date.now() - save.mineAt) / HOUR, 0, S.mineHours) * mineRate());
@@ -774,25 +777,20 @@ const prize = n => n <= 16 ? IDS[1 + (n - 1 >> 1)] : IDS[(n - 17) % 9];
 const areaOf = n => Math.min(2, (n - 1) / 10 | 0);
 function stageOf(n) {
   const s = S.stage, t = (n - 1) / (S.stages - 1), a = AREAS[areaOf(n)], chief = n % 10 === 0, gate = n % S.gate.every === 0;
-  return { n, a, area: areaOf(n), chief, gate, time: lerp(s.time[0], s.time[1], t), hp: s.hp * s.hpGrow ** (n - 1) * (gate ? S.gate.hp : 1) * s.area[areaOf(n)], rate: [s.rate[0], s.rate[1] + s.rate[2] * n], bossHp: s.boss * s.bossGrow ** (n - 1) * (chief ? s.chief : 1) * (s.soft[n - 1] || 1) * (gate ? S.gate.boss : 1) * s.area[areaOf(n)], barrel: s.barrel * s.barrelGrow ** (n - 1), boss: chief ? a.chief : a.boss, moves: chief ? a.move : a.move.slice(0, n % 10 > 3 ? 2 : 1) };
-}
-
-function siegeOf(f) { // 망루 사수전의 f번째 파도(0부터)
-  const q = S.siege, n = q.from + f * q.step, c = stageOf(n), area = f % 3, a = AREAS[area], chief = f % 3 === 2, k = q.hp ** f;
-  return { ...c, a, area, chief, gate: false, time: q.time, hp: S.stage.hp * S.stage.hpGrow ** (n - 1) * k, bossHp: S.stage.boss * S.stage.bossGrow ** (n - 1) * (chief ? 1.3 : 1) * .55 * k, rate: [Math.min(12, 7 + f * .5), Math.min(16, 11 + f * .5)], barrel: S.stage.barrel * q.barrel ** f, boss: chief ? a.chief : a.boss, moves: chief ? a.move : a.move.slice(0, 2) };
+  return { n, a, chief, gate, time: lerp(s.time[0], s.time[1], t), hp: s.hp * s.hpGrow ** (n - 1) * (gate ? S.gate.hp : 1) * s.area[areaOf(n)], rate: [s.rate[0], s.rate[1] + s.rate[2] * n], bossHp: s.boss * s.bossGrow ** (n - 1) * (chief ? s.chief : 1) * (s.soft[n - 1] || 1) * (gate ? S.gate.boss : 1) * s.area[areaOf(n)], barrel: s.barrel * s.barrelGrow ** (n - 1), boss: chief ? a.chief : a.boss, moves: chief ? a.move : a.move.slice(0, n % 10 > 3 ? 2 : 1) };
 }
 
 /* ---------------------------------------------------------------- 전투 상태 */
 let G, mode = 'castle', stageNo = 1, dragX = 0, shake = 0, slow = 0, time = 0, flash = 0;
 const quiet = () => mode === 'test', sfx = n => { if (!quiet()) snd.play(n) }, kick = v => { if (!calm) shake = Math.max(shake, v) };
-function newGame(n, siege = false) {
-  const cf = siege ? siegeOf(0) : stageOf(n), same = allied(save.team); for (const o of zones) o.on = false; for (const s of shots) s.on = false;
+function newGame(n) {
+  const cf = stageOf(n), same = allied(save.team); for (const o of zones) o.on = false; for (const s of shots) s.on = false;
   const team = save.team.map((id, i) => ({ id, ...HEROES[id], ...heroStat(id, save.heroes[id].lv, same), lv: save.heroes[id].lv, slot: i, x: 0, z: -2, act: .4 + i * .25, cool: HEROES[id].cd * (.45 + i * .15), kick: 0, wx: 0 }));
-  G = { n: cf.n, cf, team, siege, wave: 0, next: 0, prize: 0, relics: [], cut: Math.min(.6, team.reduce((a, h) => a + h.cut, 0) + relic('stone')), t: 0, x: 0, tx: 0, men: relic('horn') + S.startMen + (save.b.barracks - 1) * S.build.barracks.step, squad: [], gun: 0, power: (1 + (save.b.forge - 1) * S.build.forge.step) * (1 + team.reduce((a, h) => a + h.boost, 0)), fire: 0, pick: 0, foes: [], sp: 0, boss: null, kills: 0, lost: 0, healed: 0, over: 0, won: false, cold: 0, haste: 0, mark: 0, gate: null, gates: 0,
-    perks: {}, picks: 0, quick: 1, giant: 1 + relic('fang'), wood: 1, guard: 0, heroK: 1 + relic('glass'), bolt: 0, booms: [], fallen: [], rage: 0, rain: 0, drop: 0, combo: 0, best: 0, comboT: 0, loot: 0, thieves: 0 };
-  G.base = G.power; for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
+  G = { n, cf, team, cut: Math.min(.6, team.reduce((a, h) => a + h.cut, 0)), t: 0, x: 0, tx: 0, men: S.startMen + (save.b.barracks - 1) * S.build.barracks.step, squad: [], gun: 0, power: (1 + (save.b.forge - 1) * S.build.forge.step) * (1 + team.reduce((a, h) => a + h.boost, 0)), fire: 0, pick: 0, foes: [], sp: 0, boss: null, kills: 0, lost: 0, healed: 0, over: 0, won: false, cold: 0, haste: 0, mark: 0, gate: null, gates: 0,
+    perks: {}, picks: 0, quick: 1, giant: 1, wood: 1, guard: 0, heroK: 1, bolt: 0, booms: [], fallen: [], rage: 0, rain: 0, drop: 0, combo: 0, best: 0, comboT: 0, loot: 0, thieves: 0 };
+  for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
   syncSquad(0, 1.5); for (let i = 0; i < 90; i++) spawn(0, rnd(-1.95, 1.95), -19 - i * .25);
-  look(cf.area); boss3.g.visible = false; for (const k in heroes3) heroes3[k].visible = save.team.includes(k); snd.tense(false); hud();
+  look(areaOf(n)); boss3.g.visible = false; for (const k in heroes3) heroes3[k].visible = save.team.includes(k); snd.tense(false); hud();
 }
 function addCask(sd, d) {
   const i = sd.made++, k = G.cf.barrel; let b;
@@ -814,13 +812,13 @@ function hurtFoe(f, dmg, bite = false) { // 남은 피해는 뒤의 적에게 �
   return Math.max(0, left);
 }
 function killed(f) { // 콤보, 총공격 게이지, 폭발, 도둑의 금화
-  G.kills++; did('kill'); G.combo++; G.comboT = S.combo.time; G.best = Math.max(G.best, G.combo); if (!G.rain) charge((1 + relic('plume')) / S.ult.kills); if (G.combo % 50 === 0 && !quiet()) { pop(['멋져요!', '굉장해요!', '무시무시해요!', '전설이에요!'][Math.min(3, G.combo / 50 - 1 | 0)], 0, 3, -7, '#ffd23f', 1.5) }
+  G.kills++; G.combo++; G.comboT = S.combo.time; G.best = Math.max(G.best, G.combo); if (!G.rain) charge(1 / S.ult.kills); if (G.combo % 50 === 0 && !quiet()) { pop(['멋져요!', '굉장해요!', '무시무시해요!', '전설이에요!'][Math.min(3, G.combo / 50 - 1 | 0)], 0, 3, -7, '#ffd23f', 1.5) }
   if (f.type === 4) G.booms.push([f.x, f.z, S.keg.size, firepower() * S.keg.dmg, .06]); else if (G.perks.burst && Math.random() < S.perk.burst * G.perks.burst) G.booms.push([f.x, f.z, 1.8, firepower() * S.perk.burstDmg, .08]);
-  if (f.type === 5) { const n = Math.round(S.reward.gold * S.reward.grow ** (Math.min(G.n, S.stages) - 1) * S.thief.gold * (G.siege ? .15 : 1)); G.loot += n; did('thief'); pop('금화 +' + n, f.x, 2, f.z, '#ffd23f', 1.6); sfx('jackpot'); for (let i = 0; i < 26; i++) bit(f.x, 1.4, f.z, i % 3 ? '#ffd23f' : '#fff0a0', .2, 8, 1, 1.2) }
+  if (f.type === 5) { const n = Math.round(S.reward.gold * S.reward.grow ** (G.n - 1) * S.thief.gold); G.loot += n; pop('금화 +' + n, f.x, 2, f.z, '#ffd23f', 1.6); sfx('jackpot'); for (let i = 0; i < 26; i++) bit(f.x, 1.4, f.z, i % 3 ? '#ffd23f' : '#fff0a0', .2, 8, 1, 1.2) }
 }
 function charge(k) { const full = G.rage >= 1; G.rage = Math.min(1, G.rage + k); if (!full && G.rage >= 1) { sfx('men'); if (!quiet()) tell('ult') } }
 function ult() { // 총공격: 하늘에서 화살비가 쏟아진다
-  if (G.rage < 1 || G.over) return false; G.rage = 0; did('ult'); G.rain = S.ult.time; G.drop = 0; banner('총공격!'); sfx('volley'); sfx('roar'); kick(.6); if (!quiet()) { slow = calm ? 0 : .35; flash = calm ? 0 : .5 } wave(G.x, 0, 7, '#ffc83d'); for (const m of G.squad) m.kick = 1; return true;
+  if (G.rage < 1 || G.over) return false; G.rage = 0; G.rain = S.ult.time; G.drop = 0; banner('총공격!'); sfx('volley'); sfx('roar'); kick(.6); if (!quiet()) { flash = calm ? 0 : .5 } wave(G.x, 0, 7, '#ffc83d'); for (const m of G.squad) m.kick = 1; return true;
 }
 function rainStep(dt) {
   if (!(G.rain > 0)) return; G.rain = Math.max(0, G.rain - dt); G.drop -= dt;
@@ -854,27 +852,22 @@ function takePerk(k) { G.perks[k] = (G.perks[k] || 0) + 1; PERKS[k][2]?.(); if (
 
 function hurtBoss(d) { const b = G.boss; if (!b || b.dead) return; d *= G.giant; charge(d / b.max * 1.6); b.hp -= d; b.sum += d; if (b.flash < .05) b.flash = 1; sfx('hit'); if (b.hp <= 0) bossDown() }
 function bossDown() {
-  const b = G.boss; b.dead = .001; b.pop = 0; b.big = false; for (const o of zones) o.on = false; did('giant'); if (G.siege) G.next = 1.9; else { G.won = true; G.over = 2.1 } slow = calm ? 0 : 1.6; kick(1.3); sfx('slam'); sfx('win'); hitNumber(Math.max(b.sum, 1), b.px, 5, b.pz + 1, 1.5); wave(b.px, b.pz, 7, '#cfe2ff'); for (const f of G.foes) if (!f.dead) hurtFoe(f, 1e9);
-}
-function nextWave() { // 사수전: 거인을 쓰러뜨리면 보상을 쌓고 곧바로 다음 파도
-  const q = S.siege, g = G; g.prize += Math.round(S.reward.gold * S.reward.grow ** (Math.min(g.n, S.stages) - 1) * q.gold); g.wave++; if (g.wave % q.relic === 0 && !simulating) { const k = giveRelic(); if (k) { g.relics.push(k); pop('유물 · ' + RELICS[k].name, 0, 3, -3, '#ffe28a', 1.2); sfx('jackpot') } }
-  g.cf = siegeOf(g.wave); g.n = g.cf.n; g.t = 0; g.sp = 0; g.boss = null; g.picks = g.thieves = 0; bossBar = progBar = -1; look(g.cf.area); if (!quiet()) snd.tense(false); banner('파도 ' + (g.wave + 1)); hud(); keep();
+  const b = G.boss; b.dead = .001; b.pop = 0; b.big = false; for (const o of zones) o.on = false; G.won = true; G.over = 2.1; slow = calm ? 0 : .8; kick(1.3); sfx('slam'); sfx('win'); hitNumber(Math.max(b.sum, 1), b.px, 5, b.pz + 1, 1.5); wave(b.px, b.pz, 7, '#cfe2ff'); for (const f of G.foes) if (!f.dead) hurtFoe(f, 1e9);
 }
 function bossBurst(b, dt) {
   if ((b.pop -= dt) <= 0 && b.dead < .7) { b.pop = .07; const x = b.px + rnd(-1.8, 1.8), z = b.pz + rnd(-1, 1.4), y = rnd(.8, 4.6); fx('spark', x, y, z, rnd(3, 5), .2); fx('smoke', x, y, z, 2.4, .45); kick(.35); sfx('shot3') }
-  if (!b.big && b.dead > .75) { b.big = true; kick(1.6); sfx('boom'); flash = calm ? 0 : 1; fx('spark', b.px, 2.6, b.pz + 1, 15, .34); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; fx('smoke', b.px + Math.cos(a) * 2.2, 1.6 + rnd(0, 2), b.pz + Math.sin(a) * 1.6, 3.6, .9) } for (const [q, c] of [[14, '#7cc8ff'], [9, '#ffffff'], [5, '#ffc83d']]) wave(b.px, b.pz, q, c); for (let i = 0; i < 90; i++) bit(b.px, 2.4, b.pz, ['#ffc83d', '#7cc8ff', '#eef4ff', BOSS_COLOR[G.cf.area]][i % 4], rnd(.16, .42), 13, 1, 1.6) }
+  if (!b.big && b.dead > .75) { b.big = true; kick(1.6); sfx('boom'); flash = calm ? 0 : 1; fx('spark', b.px, 2.6, b.pz + 1, 15, .34); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; fx('smoke', b.px + Math.cos(a) * 2.2, 1.6 + rnd(0, 2), b.pz + Math.sin(a) * 1.6, 3.6, .9) } for (const [q, c] of [[14, '#7cc8ff'], [9, '#ffffff'], [5, '#ffc83d']]) wave(b.px, b.pz, q, c); for (let i = 0; i < 90; i++) bit(b.px, 2.4, b.pz, ['#ffc83d', '#7cc8ff', '#eef4ff', BOSS_COLOR[areaOf(G.n)]][i % 4], rnd(.16, .42), 13, 1, 1.6) }
 }
 function lose(n, x, z) {
   if (G.over) return; if (G.guard > 0 && n >= 1) { G.guard--; sfx('ice'); wave(x, z, 3, '#9fd8ff'); wave(x, z, 2, '#ffffff'); pop('방패!', x, 2, z, '#9fd8ff', 1.1); return } n *= 1 - G.cut; n = Math.min(Math.floor(n) + (Math.random() < n % 1 ? 1 : 0), G.men); if (!n) return; for (let i = 0; i < Math.min(n, 5); i++) { const m = G.squad[Math.random() * G.squad.length | 0]; if (m && G.fallen.length < FALL) G.fallen.push({ x: m.x, y: .1, z: m.z, vx: rnd(-3, 3), vy: rnd(4, 7), vz: rnd(3, 6), a: 0, s: rnd(3, 6), t: 1 }) } G.men -= n; G.lost += n; syncSquad(G.x, 1); sfx('lose1'); kick(.28); pop('-' + n, x, 1.6, z, '#ff7a8c'); hurtGlow = 1;
   for (let i = 0; i < Math.min(12, 3 + n); i++) bit(x, .8, z, i % 2 ? '#3f8fe8' : '#d5deee', .2, 4.5); if (G.men <= 0) { G.over = 1.5; sfx('lose'); kick(.8) } hud();
 }
 function breakCask(sd, b) {
-  const x = sd.s * LANE, z = STOP, big = b.gun || b.add > 50; sd.list.shift(); sd.broken++; did('cask'); sfx('crack'); kick(big ? .5 : .1); for (let i = 0; i < 12; i++) bit(x + rnd(-.5, .5), rnd(.3, 1), z, ['#d98a35', '#b9651f', '#f0b565', '#5b6478'][i % 4], rnd(.13, .2), 6, i % 3 ? 3.6 : 1);
+  const x = sd.s * LANE, z = STOP, big = b.gun || b.add > 50; sd.list.shift(); sd.broken++; sfx('crack'); kick(big ? .5 : .1); for (let i = 0; i < 12; i++) bit(x + rnd(-.5, .5), rnd(.3, 1), z, ['#d98a35', '#b9651f', '#f0b565', '#5b6478'][i % 4], rnd(.13, .2), 6, i % 3 ? 3.6 : 1);
   addCask(sd, (sd.list.at(-1)?.d ?? 0) + GAP);
   if (b.add) { G.men = Math.min(S.maxMen, G.men + b.add); syncSquad(x, z + 1); pop('+' + b.add, x, 2, z + 1, big ? '#ffd23f' : '#9fd8ff', big ? 2 : 1.25); sfx(big ? 'jackpot' : 'men'); if (big) { banner('지원군 +99'); wave(x, z, 5, '#ffd23f') } }
   else if (b.gun) { G.gun = Math.max(G.gun, b.gun); banner(S.weapons[b.gun].name + '!'); sfx('weapon'); wave(G.x, 0, 4, '#ffd23f'); for (let i = 0; i < 16; i++) bit(G.x + rnd(-1, 1), 1.2, rnd(-1, 1), '#ffd23f', .16, 5) }
-  else { if (G.siege) G.power += G.base * S.left.power; else G.power *= 1 + S.left.power; // 사수전은 더하기로 쌓아 끝없이 세지지 않는다
-    pop('공격 +' + Math.round(S.left.power * 100) + '%', x + .6, 2, z + 1, '#ffb27a', .95); sfx('men') }
+  else { G.power *= 1 + S.left.power; pop('공격 +' + Math.round(S.left.power * 100) + '%', x + .6, 2, z + 1, '#ffb27a', .95); sfx('men') }
   hud();
 }
 const hurtShare = o => { const q = o.size + .15, c = G.squad.filter(m => o.kind === 'charge' ? Math.abs(m.x - o.x) < q : (m.x - o.x) ** 2 + (m.z - o.z) ** 2 < q * q).length; return G.squad.length ? c / G.squad.length : 0 };
@@ -937,7 +930,6 @@ function burst(s, x, z) {
 
 /* 한 프레임 계산 */
 function step(dt) {
-  if (G.next > 0 && !G.over && (G.next -= dt) <= 0) nextWave();
   const g = G, cf = g.cf; g.t += dt; g.cold = Math.max(0, g.cold - dt); g.x += (g.tx - g.x) * Math.min(1, dt * 16 * (g.cold ? S.moves.ice.slow : 1));
   g.squad.forEach((m, i) => { const sx = SLOTS[i][0], sz = SLOTS[i][1], tx = clamp(g.x + sx, -HALF + .35, HALF - .35), far = Math.hypot(tx - m.x, sz - m.z), sp = far > 3 ? Math.min(1, dt * 14 / far) : Math.min(1, dt * (13 - i * .08)); m.x += (tx - m.x) * sp; m.z += (sz - m.z) * sp; m.kick = Math.max(0, m.kick - dt * 7) });
   heroes(dt); rainStep(dt); perkStep(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
@@ -955,11 +947,11 @@ function step(dt) {
   }
   // 적 등장: 다리를 채우며 쉬지 않고 몰려온다
   if (!g.over) { const p = Math.min(1, g.t / cf.time); g.sp += lerp(cf.rate[0], cf.rate[1], p) * (g.boss ? .4 : 1) * dt; while (g.sp >= 1) { g.sp--; spawn(pickType(), rnd(-1.95, 1.95), -42 - rnd(0, 1.4)) } }
-  if (!g.over && g.thieves < (g.siege ? 1 : S.thief.at.length) && g.t >= S.thief.at[g.thieves] * cf.time) { g.thieves++; spawn(5, rnd(-1.5, 1.5), -36); if (!quiet()) tell('thief') }
-  if (!g.over && g.picks < (g.siege ? 1 : S.picks.at.length) && g.t >= S.picks.at[g.picks] * cf.time) { g.picks++; offer() }
+  if (!g.over && g.thieves < S.thief.at.length && g.t >= S.thief.at[g.thieves] * cf.time) { g.thieves++; spawn(5, rnd(-1.5, 1.5), -36); if (!quiet()) tell('thief') }
+  if (!g.over && g.picks < S.picks.at.length && g.t >= S.picks.at[g.picks] * cf.time) { g.picks++; offer() }
   if (cf.gate && !g.over) { if (!g.gate && g.gates < S.gate.at.length && g.t >= S.gate.at[g.gates] * cf.time) { g.gates++; openGate() } if (g.gate) { g.gate.t += dt; g.gate.z += S.gate.speed * dt * Math.min(1, g.gate.t * 2); if (g.gate.z > 0) passGate() } }
   if (!g.boss && !g.over && g.t >= cf.time) {
-    g.boss = { x: 0, z: -40, px: 0, pz: -40, hp: cf.bossHp, max: cf.bossHp, flash: 0, slam: 0, swing: 0, dead: 0, walk: 0, spec: 5, turn: 0, sum: 0, tick: 0, lock: 0, wind: 0, age: 0 }; const a = cf.area;
+    g.boss = { x: 0, z: -40, px: 0, pz: -40, hp: cf.bossHp, max: cf.bossHp, flash: 0, slam: 0, swing: 0, dead: 0, walk: 0, spec: 5, turn: 0, sum: 0, tick: 0, lock: 0, wind: 0, age: 0 }; const a = areaOf(g.n);
     boss3.mats.forEach(m => m.color.set(BOSS_COLOR[a])); boss3.wear.forEach((m, i) => m.visible = cf.chief ? i === 3 : i === a); banner(cf.boss); kick(1.2); sfx('roar'); if (!quiet()) snd.tense(true); hud();
   }
   for (let i = g.foes.length - 1; i >= 0; i--) {
@@ -979,7 +971,7 @@ function step(dt) {
       const busy = b.dash || zones.some(o => o.on);
       if (b.z > -32 && (b.spec -= dt) <= 0 && !busy && !b.lock) { const k = cf.moves[b.turn % cf.moves.length]; if (k === 'charge' && b.z < -24) { if (cf.moves.length > 1) b.turn++; else b.spec = .5 } else { b.turn++; b.spec = S.boss.special; cast(k) } }
       if (b.dash) { const o = b.dash; o.t += dt; const k = o.t < 0 ? -.06 * Math.min(1, (o.t + 1) * 2) : o.t < .3 ? (o.t / .3) ** 2 : Math.max(0, 1 - (o.t - .45) / .8); b.px = lerp(b.x, o.x, clamp(k, 0, 1)); b.pz = lerp(b.z, Math.max(b.z, -1.8), k); if (o.t > .3 && !o.hit) { o.hit = 1; b.swing = 1 } if (o.t > 1.25) b.dash = null } else { b.px = b.x; b.pz = b.z }
-      if (b.z < -4.2) { if (!b.dash) b.z += (b.z < -29 ? 2.6 : S.boss.speed) * dt; b.walk += dt; const s = Math.floor(b.walk / .7); if (s !== b.foot) { b.foot = s; if (b.z > -28) { kick(.16); wave(b.x, b.z + .6, 2.2, '#cfd8ea') } } }
+      if (b.z < -4.2) { if (!b.dash) b.z += (b.z < -29 ? 2.6 : S.boss.speed) * dt; b.walk += dt; const s = Math.floor(b.walk / .7); if (s !== b.foot) { b.foot = s; if (b.z > -28) wave(b.x, b.z + .6, 2.2, '#cfd8ea') } }
       else if ((b.slam -= dt) <= 0 && !busy) { b.slam = S.boss.slam; b.wind = S.boss.warn - .28; b.lock = S.boss.warn + .3; threat('hit', clamp(g.x, -3.4, 3.4), 0, 2.5, S.boss.warn, S.boss.loss, 0) }
       if (b.wind && (b.wind -= dt) <= 0) { b.wind = 0; b.swing = 1 } b.lock = Math.max(0, b.lock - dt); if (b.z > GATE + 1 && !b.lock && !b.dash) b.x += clamp(g.x - b.x, -1, 1) * 1.3 * dt;
     }
@@ -1008,7 +1000,7 @@ function draw(time) {
   const cnt = Array(KINDS).fill(0), cntF = Array(KINDS).fill(0);
   for (const f of g.foes) {
     const s = FOE_SIZE[f.type]; if (f.dead > 0) { if (dn < 90) setPose(dead3, dn, 1, .5, f.spinA * 3 + f.ph); put(dead3, dn++, f.x, f.y, f.z, f.spinA, 0, f.spinA * .5, Math.min(1, f.dead * 4) * s); continue }
-    const away = f.z < -17, m = (away ? far3 : foes3)[f.type], i = (away ? cntF : cnt)[f.type]++, hop = 0, hit = f.z > -4.5 ? .35 + Math.sin(time * 11 + f.ph) * .45 : f.type === 1 ? .1 : 0, sq = 1 + f.flash * .14, c = 1 + f.flash * 1.6;
+    const away = f.z < (level > 1 ? -13 : -17), m = (away ? far3 : foes3)[f.type], i = (away ? cntF : cnt)[f.type]++, hop = 0, hit = f.z > -4.5 ? .35 + Math.sin(time * 11 + f.ph) * .45 : f.type === 1 ? .1 : 0, sq = 1 + f.flash * .14, c = 1 + f.flash * 1.6;
     put(m, i, f.x, hop, f.z, (f.type === 1 || f.type === 5 ? .2 : .06) - f.kb * .1, f.run ? f.run * 1.4 : f.z > GATE ? clamp((g.x - f.x) * .12, -.5, .5) : 0, 0, s * sq, s / sq, s * sq); setPose(m, i, f.stun > 0 ? 0 : f.type === 1 || f.type > 4 ? 1.25 : 1, hit, f.stun > 0 ? time * 2 : (f.z + (f.run ? time * 6 : 0)) * 3.1 / s + f.ph); if (f.burn > 0) m.instanceColor.setXYZ(i, c * 1.5, c * .85, c * .5); else if (f.cold > 0) m.instanceColor.setXYZ(i, c * .6, c * 1.1, c * 1.7); else m.instanceColor.setXYZ(i, c, c + f.flash * 1.5, c + f.flash * 1.5); put(shade, sh++, f.x, .02, f.z, 0, 0, 0, s);
   }
   foes3.forEach((m, i) => flush(m, cnt[i])); far3.forEach((m, i) => flush(m, cntF[i])); flush(dead3, dn);
@@ -1048,7 +1040,7 @@ function draw(time) {
   for (const d of dmgs) if (d.t < 1) number(d.v, d.x, d.y + d.t * 1.7, d.z, (d.t < .15 ? .6 + d.t * 4 : 1.2 - (d.t - .15) * .5) * 1.05 * d.k, 'd');
   let q = 0; for (const p of bits) if (p.life > 0) { const s = p.size * Math.min(1, p.life / p.full * 2.2); put(bitMesh, q, p.x, p.y, p.z, p.a, p.b, p.a * .7, s, s, s * p.long); bitMesh.instanceColor.setXYZ(q++, p.r, p.g, p.bl) } flush(bitMesh, q);
   flush(casks, n); tags.done(); digits.done();
-  cam.position.set(CAM.x + g.x * .1 + rnd(-1, 1) * shake * .45, CAM.y + rnd(-1, 1) * shake * .45, CAM.z); cam.lookAt(LOOK.x + g.x * .1, LOOK.y, LOOK.z); gl.render(scene, cam);
+  const jolt = Math.min(.42, shake * shake * .34); cam.position.set(CAM.x + g.x * .1 + Math.sin(time * 43) * jolt, CAM.y + Math.sin(time * 57 + 1) * jolt, CAM.z); cam.lookAt(LOOK.x + g.x * .1, LOOK.y, LOOK.z); gl.render(scene, cam);
 }
 let hurtGlow = 0, bossBar = -1, progBar = -1;
 const popEls = Array.from({ length: 12 }, () => { const d = document.createElement('div'); d.className = 'pop'; $('pops').append(d); return d }); let popAt = 0;
@@ -1059,16 +1051,16 @@ function pop(text, x, y, z, color, size = 1) {
 }
 function banner(t) { if (quiet()) return; const b = $('banner'); b.textContent = t; b.getAnimations().forEach(a => a.cancel()); b.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .15 }, { transform: 'scale(1)', opacity: 1, offset: .75 }, { transform: 'scale(1)', opacity: 0 }], { duration: 1500, easing: 'ease-out' }) }
 $('pips').innerHTML = S.weapons.map(() => '<i></i>').join('');
-let ultBar = -1, comboNow = 0;
-function hud() { if (quiet()) return; $('lStage').textContent = G.siege ? '파도' : '스테이지'; $('tStage').textContent = G.siege ? G.wave + 1 : G.n; $('tMen').textContent = G.men; $('tWeapon').textContent = S.weapons[G.gun].name; [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i <= G.gun)); $('boss').hidden = !G.boss; $('prog').hidden = !!G.boss; $('tBoss').textContent = G.cf.boss }
+let ultBar = -1, comboNow = 0, comboAt = 0;
+function hud() { if (quiet()) return; $('tStage').textContent = G.n; $('tMen').textContent = G.men; $('tWeapon').textContent = S.weapons[G.gun].name; [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i <= G.gun)); $('boss').hidden = !G.boss; $('prog').hidden = !!G.boss; $('tBoss').textContent = G.cf.boss }
 const TELL = { hit: '빨간 원에서 벗어나세요!', rock: '바위가 떨어져요. 비켜서세요', charge: '돌진! 옆으로 피하세요', ice: '파란 원에 맞으면 느려져요', lava: '타오르는 바닥을 피하세요', gate: '문 하나를 골라 지나가세요', ult: '총공격 준비 완료! 오른쪽 아래를 누르세요', thief: '금화 도둑이에요! 달아나기 전에 잡으세요' };
 const FIRST = [[.6, 6, '손가락으로 좌우로 끌어 움직이세요'], [8, 13, '오른쪽 통은 병사, 왼쪽 통은 황금 무기예요'], [17, 22, '적이 가까우면 가운데에서 막으세요']];
 let tipNow = null, note = null; const told = {};
 function tell(k) { if (quiet() || (told[k] || 0) >= 2) return; told[k] = (told[k] || 0) + 1; note = { text: TELL[k], till: time + 2.6 } }
 function bars() {
-  if (note && time > note.till) note = null; const tip = G.over ? null : note ? note.text : !G.siege && G.n === 1 && save.open === 1 ? (FIRST.find(t => G.t > t[0] && G.t < t[1]) || [])[2] || null : null; if (tip !== tipNow) { tipNow = tip; $('tip').hidden = !tip; $('tip').textContent = tip || '' }
+  if (note && time > note.till) note = null; const tip = G.over ? null : note ? note.text : G.n === 1 && save.open === 1 ? (FIRST.find(t => G.t > t[0] && G.t < t[1]) || [])[2] || null : null; if (tip !== tipNow) { tipNow = tip; $('tip').hidden = !tip; $('tip').textContent = tip || '' }
   const p = Math.round(Math.min(1, G.t / G.cf.time) * 200) / 200; if (p !== progBar) $('prog').firstElementChild.style.transform = `scaleX(${progBar = p})`; if (G.boss) { const h = Math.round(clamp(G.boss.hp / G.boss.max, 0, 1) * 300) / 300; if (h !== bossBar) $('boss').querySelector('i').style.transform = `scaleX(${bossBar = h})` }
-  const r = Math.floor(G.rage * 50) * 2; if (r !== ultBar) { ultBar = r; $('ult').style.setProperty('--p', r + '%'); $('ult').classList.toggle('on', r >= 100) } if (G.combo !== comboNow) { if (G.combo >= 10 && Math.floor(G.combo / 10) !== Math.floor(comboNow / 10)) $('tCombo').animate([{ transform: 'scale(1.45)' }, { transform: 'scale(1)' }], 180); comboNow = G.combo; $('combo').hidden = G.combo < 10; $('tCombo').textContent = G.combo }
+  const r = Math.floor(G.rage * 50) * 2; if (r !== ultBar) { ultBar = r; $('ult').style.setProperty('--p', r + '%'); $('ult').classList.toggle('on', r >= 100) } if (G.combo !== comboNow && (time > comboAt || G.combo < comboNow)) { comboAt = time + .12; if (G.combo >= 10 && Math.floor(G.combo / 10) !== Math.floor(comboNow / 10)) $('tCombo').animate([{ transform: 'scale(1.45)' }, { transform: 'scale(1)' }], 180); comboNow = G.combo; $('combo').hidden = G.combo < 10; $('tCombo').textContent = G.combo }
   G.team.forEach((h, i) => { const v = Math.round((1 - clamp(h.cool / h.cd, 0, 1)) * 50) * 2; if (v !== h.shown) { h.shown = v; $('skills').children[i].style.setProperty('--p', v + '%') } });
 }
 
@@ -1081,7 +1073,7 @@ function castle() {
 function refresh() {
   $('purse').textContent = won(save.gold); $('tPick').textContent = '스테이지 ' + stageNo; const c = stageOf(stageNo); $('tArea').textContent = c.a.name + (c.chief ? ' · ' + c.boss : c.gate ? ' · 관문 전투' : ''); $('bPrev').disabled = stageNo <= 1; $('bNext').disabled = stageNo >= Math.min(save.open, S.stages);
   $('spots').innerHTML = BUILDS.map(k => `<button class="spot${canBuild(k) ? ' can' : ''}" id="at-${k}">${S.build[k].name}<small>${k === 'mine' && mineGold() > 9 ? '금화 +' + won(mineGold()) : save.b[k] + '레벨'}</small></button>`).join(''); for (const k of BUILDS) $('at-' + k).onclick = () => house(k);
-  const up = IDS.some(canHero); $('bHero').style.background = up ? 'var(--gold)' : ''; $('bSiege').disabled = save.open <= S.siege.open; $('bQuest').classList.toggle('hot', questReady()); for (const k in guests) guests[k].visible = save.team.includes(k); placeSpots();
+  const up = IDS.some(canHero); $('bHero').style.background = up ? 'var(--gold)' : ''; for (const k in guests) guests[k].visible = save.team.includes(k); placeSpots();
 }
 function placeSpots() { for (const k of BUILDS) { const e = $('at-' + k); if (!e) continue; const [x, , z] = LOTS[k]; V.set(x, 0, z + 2.35).project(townCam); e.style.transform = `translate(${clamp((V.x * .5 + .5) * W, 48, W - 48)}px,${(-V.y * .5 + .5) * H}px) translate(-50%,-50%)` } }
 const canBuild = k => save.b[k] < buildCap(k) && save.gold >= buildCost(k), canHero = id => { const h = save.heroes[id]; return h.lv > 0 && h.lv < heroCap() && h.sh >= heroShards(h.lv) && save.gold >= heroCost(h.lv) };
@@ -1094,22 +1086,6 @@ function house(k) {
   $('bX').onclick = close; if ($('bTake')) $('bTake').onclick = () => { snd.wake(); collect(); snd.play('jackpot'); refresh(); house(k) }; if ($('bUp')) $('bUp').onclick = () => { snd.wake(); if (build1(k)) { snd.play('weapon'); raise(k); refresh(); house(k) } };
 }
 const plate1 = id => `${SIDES[HEROES[id].side][0]} · ${ROLES[HEROES[id].role]}`;
-function questCard() {
-  const l = quests(), all = l.every(q => q.got), end = save.got.includes('all'), gold = questGold();
-  open(`<h2>오늘의 의뢰</h2><p style="color:var(--soft)">날마다 새 의뢰 셋이 와요</p><div class="list">${l.map(q => `<div class="item ${q.got ? 'off' : ''}"><div>${q.text} ${won(q.now)}/${won(q.goal)}<small>금화 ${won(gold)} · ${HEROES[q.hero].name} 조각 ${S.quest.shard}</small></div><button class="go" data-q="${q.k}" ${!q.got && q.now >= q.goal ? '' : 'disabled'}>${q.got ? '완료' : '받기'}</button><div class="meter"><i style="width:${q.now / q.goal * 100}%"></i></div></div>`).join('')}<div class="item ${end ? 'off' : ''}"><div>셋 모두 끝내기<small>유물 하나</small></div><button class="go" data-q="all" ${all && !end ? '' : 'disabled'}>${end ? '완료' : '받기'}</button></div></div><button class="sub" id="bX">닫기</button>`);
-  $('bX').onclick = close; $('card').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { snd.wake(); const k = takeQuest(b.dataset.q); snd.play('jackpot'); refresh(); if (k in RELICS) relicCard(k); else questCard() });
-}
-function takeQuest(k) {
-  const l = quests(), q = l.find(q => q.k === k); if (save.got.includes(k)) return null;
-  if (k === 'all') { if (!l.every(q => q.got)) return null; save.got.push(k); const r = giveRelic(); if (!r) save.gold += questGold() * 2; keep(); return r }
-  if (!q || q.now < q.goal) return null; save.got.push(k); save.gold += questGold(); giveShard(q.hero, S.quest.shard); keep(); return k;
-}
-function relicCard(fresh) {
-  open(`<h2>${fresh ? '유물을 얻었어요' : '유물'}</h2><p style="color:var(--soft)">사수전 ${S.siege.relic}파도마다, 의뢰를 모두 끝내면 하나씩 얻어요</p><div class="list">${Object.entries(RELICS).map(([k, o]) => { const l = save.relic[k] || 0; return `<div class="item ${l ? '' : 'off'}" ${k === fresh ? 'style="outline:3px solid var(--gold)"' : ''}><div>${o.name}<small>${o.text(+(o.k * Math.max(1, l)).toFixed(2))}</small></div><span class="stars" role="img" aria-label="${S.relicMax}단계 중 ${l}단계">${'★'.repeat(l)}${'☆'.repeat(S.relicMax - l)}</span></div>` }).join('')}</div><button class="sub" id="bX">닫기</button>`); $('bX').onclick = close;
-}
-function siegeCard() {
-  open(`<h2>망루 사수전</h2><p>거인이 쉬지 않고 찾아와요. 몇 번째 파도까지 버틸 수 있을까요?</p><div class="two"><div class="note">최고 기록<small>${save.wave ? '파도 ' + save.wave : '아직 없어요'}</small></div><div class="note">보상<small>파도마다 금화, ${S.siege.relic}파도마다 유물</small></div></div><button class="go" id="bGo">시작하기</button><button class="sub" id="bX">닫기</button>`); $('bX').onclick = close; $('bGo').onclick = () => play(stageNo, true);
-}
 function roster() {
   const team = save.team, same = allied(team);
   open(`<h2>영웅</h2><div class="team">${[0, 1, 2].map(i => team[i] ? `<div class="f"><img src="${face3[team[i]]}" alt="${HEROES[team[i]].name}"></div>` : '<div>빈자리</div>').join('')}<p class="${same ? 'on' : ''}">${same ? SIDES[HEROES[team[0]].side][0] + ' 진영 결속 · 능력치 +20%' : '같은 진영 3명이면 능력치 +20%'}</p></div><div class="cards">${Object.keys(SIDES).flatMap(s => IDS.filter(k => HEROES[k].side === s)).map(k => { const h = save.heroes[k]; return `<button id="h-${k}" class="${team.includes(k) ? 'in' : ''} ${h.lv ? '' : 'no'}"><img src="${face3[k]}" alt="">${HEROES[k].name}<small>${h.lv ? plate1(k) : '조각 ' + h.sh + '/' + S.hero.unlock}</small>${h.lv ? `<em ${canHero(k) ? 'style="background:var(--gold);color:var(--ink)"' : ''}>${h.lv}</em>` : ''}</button>` }).join('')}</div><button class="sub" id="bX">닫기</button>`);
@@ -1122,32 +1098,26 @@ function hero(id) {
   $('bX').onclick = roster; if ($('bTeam')) $('bTeam').onclick = () => { save.team = inTeam ? save.team.filter(k => k !== id) : [...save.team, id]; keep(); refresh(); roster() }; if ($('bLv')) $('bLv').onclick = () => { snd.wake(); if (heroUp(id)) { snd.play('weapon'); refresh(); hero(id) } };
 }
 function heroUp(id) { if (!canHero(id)) return false; const h = save.heroes[id]; save.gold -= heroCost(h.lv); h.sh -= heroShards(h.lv); h.lv++; keep(); return true }
-const LINKS = '<div class="two"><a class="sub link" href="games.html">게임 목록</a><a class="sub link" href="./">사이트 홈</a></div>';
 function toggles() { const e = $('card').querySelector('.togs'); if (!e) return; e.innerHTML = [['music', '배경음악'], ['sound', '효과음']].map(([k, n]) => `<button data-k="${k}" role="switch" aria-checked="${snd.on[k]}">${n}<i></i></button>`).join(''); e.querySelectorAll('button').forEach(b => b.onclick = () => { snd.wake(); snd.set(b.dataset.k, !snd.on[b.dataset.k]); toggles() }) }
 
 /* ---------------------------------------------------------------- 진행 */
-function play(n, siege = false) {
-  snd.wake(); mode = 'play'; if (!siege) stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n, siege); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<div><img src="${face3[h.id]}" alt="${h.name}"></div>`).join(''); banner(siege ? '망루 사수전' : '스테이지 ' + n); if (G.cf.gate) setTimeout(() => { if (mode === 'play') tell('gate') }, 1800);
+function play(n) {
+  snd.wake(); mode = 'play'; stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = comboAt = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<div><img src="${face3[h.id]}" alt="${h.name}"></div>`).join(''); banner('스테이지 ' + n); if (G.cf.gate) setTimeout(() => { if (mode === 'play') tell('gate') }, 1800);
 }
 function settle(n, win, part, loot = 0) { // 보상: 금화와 영웅 조각
-  const R = S.reward, first = win && n === save.open, base = R.gold * R.grow ** (n - 1), gold = Math.round(win ? base * (first ? R.first : 1) : base * R.lose * part), id = win || part >= .5 ? prize(n) : null, got = R.shard[win ? first ? 0 : 1 : 2]; let fresh = null; if (win) did('win'); save.gold += gold + loot;
+  const R = S.reward, first = win && n === save.open, base = R.gold * R.grow ** (n - 1), gold = Math.round(win ? base * (first ? R.first : 1) : base * R.lose * part), id = win || part >= .5 ? prize(n) : null, got = R.shard[win ? first ? 0 : 1 : 2]; let fresh = null; save.gold += gold + loot;
   if (id) { const h = save.heroes[id]; h.sh += got; if (!h.lv && h.sh >= S.hero.unlock) { h.sh -= S.hero.unlock; h.lv = 1; fresh = id; if (save.team.length < 3) save.team.push(id) } } if (first) save.open++; keep(); return { gold, id, got, fresh, first };
 }
 const share = () => clamp(Math.min(1, G.t / G.cf.time) * .7 + (G.boss ? .3 * (1 - Math.max(0, G.boss.hp) / G.boss.max) : 0), 0, 1);
 const offer = () => { const l = deal(); takePerk(l[Math.random() * l.length | 0]) }; // 전투를 멈추지 않고 강화 하나가 자동으로 붙는다
-function endSiege() { const best = G.wave + 1 > save.wave, gold = Math.round((G.prize + G.loot) * (1 + relic('pouch'))); did('combo', G.best); save.gold += gold; if (best) save.wave = G.wave + 1; keep(); return { best, gold } }
-function siegeResult() {
-  const r = endSiege(); open(`<h2>파도 ${G.wave + 1}</h2><p>${r.best ? '새 최고 기록이에요!' : '최고 기록은 파도 ' + save.wave + '이에요.'}</p><dl><div><dt>쓰러뜨린 거인</dt><dd>${G.wave}</dd></div><div><dt>처치</dt><dd>${G.kills}</dd></div><div><dt>최고 콤보</dt><dd>${G.best}</dd></div></dl><div id="loot"><span class="cost">${won(r.gold)}</span>${G.relics.map(k => `<span style="padding-left:13px">유물 · ${RELICS[k].name}</span>`).join('')}</div><button class="go" id="bHome">성으로</button><button class="sub" id="bAgain">다시 도전</button>`);
-  $('card').className = 'card win'; $('bHome').onclick = castle; $('bAgain').onclick = () => play(stageNo, true);
-}
 function finish() {
-  if (mode === 'test') { mode = 'tested'; return } mode = 'end'; snd.tense(false); $('tip').hidden = $('skills').hidden = $('ult').hidden = $('combo').hidden = true; if (G.siege) return siegeResult(); did('combo', G.best); G.loot = Math.round(G.loot * (1 + relic('pouch'))); const n = G.n, extra = Math.round(relic('pouch') * (G.won ? S.reward.gold * S.reward.grow ** (n - 1) : 0)) + (G.won ? Math.round(S.reward.gold * S.reward.grow ** (n - 1) * Math.min(S.combo.max, G.best * S.combo.bonus)) : 0), r = settle(n, G.won, share(), G.loot + extra), sec = Math.round(G.t);
+  if (mode === 'test') { mode = 'tested'; return } mode = 'end'; snd.tense(false); $('tip').hidden = $('skills').hidden = $('ult').hidden = $('combo').hidden = true; const n = G.n, extra = G.won ? Math.round(S.reward.gold * S.reward.grow ** (n - 1) * Math.min(S.combo.max, G.best * S.combo.bonus)) : 0, r = settle(n, G.won, share(), G.loot + extra), sec = Math.round(G.t);
   const last = r.first && n === S.stages, text = !G.won ? '성과 영웅을 키워서 다시 도전해 보세요.' : last ? '세 지역의 거인왕을 모두 물리쳤어요. 망루에 평화가 돌아왔어요!' : r.fresh ? HEROES[r.fresh].name + ' 영웅이 부대에 합류했어요!' : r.first && n % 10 === 0 ? '새 지역 ' + AREAS[n / 10].name + '의 길이 열렸어요.' : eul(G.cf.boss) + ' 물리쳤어요.';
   open(`<h2>${G.won ? '승리' : '패배'}</h2><p>${text}</p><dl><div><dt>남은 병사</dt><dd>${G.men}</dd></div><div><dt>처치</dt><dd>${G.kills}</dd></div><div><dt>최고 콤보</dt><dd>${G.best}</dd></div></dl><div id="loot"><span class="cost">${won(r.gold + G.loot + extra)}</span>${r.id ? `<span><img src="${face3[r.id]}" alt="${HEROES[r.id].name} 조각">조각 +${r.got}</span>` : ''}</div><button class="go" id="bHome">성으로</button><button class="sub" id="bAgain">${G.won && n < S.stages ? '다음 스테이지' : '다시 도전'}</button>`);
   $('card').className = 'card ' + (G.won ? 'win' : 'lose'); $('bHome').onclick = castle; $('bAgain').onclick = () => play(G.won && n < S.stages ? n + 1 : n);
 }
 function pause() {
-  if (mode !== 'play' || G.over) return; mode = 'pause'; open(`<h2>잠깐 멈춤</h2><p style="color:var(--soft)">초당 ${Math.round(1000 / avg)}프레임 · 화질 ${4 - level}/4</p><div class="togs"></div><button class="go" id="bGo">계속하기</button><button class="sub" id="bHome">성으로 돌아가기</button>${LINKS}`); toggles(); $('bGo').onclick = () => { snd.wake(); mode = 'play'; close() }; $('bHome').onclick = () => { did('combo', G.best); if (G.siege) endSiege(); else settle(G.n, false, share() * .5); castle() };
+  if (mode !== 'play' || G.over) return; mode = 'pause'; open(`<h2>잠깐 멈춤</h2><p style="color:var(--soft)">초당 ${Math.round(1000 / avg)}프레임 · 화질 ${4 - level}/4</p><div class="togs"></div><button class="go" id="bGo">계속하기</button><button class="sub" id="bHome">성으로 돌아가기</button>`); toggles(); $('bGo').onclick = () => { snd.wake(); mode = 'play'; close() }; $('bHome').onclick = () => { settle(G.n, false, share() * .5); castle() };
 }
 function welcome() { // 자리를 비운 동안 금광에 쌓인 금화
   if (mode !== 'castle' || Date.now() - save.mineAt < 5 * 60e3 || !mineGold()) return; const h = Math.min(S.mineHours, (Date.now() - save.mineAt) / HOUR), t = h >= 1 ? Math.floor(h) + '시간' : Math.floor(h * 60) + '분';
@@ -1173,20 +1143,26 @@ $('ult').onclick = () => { if (mode === 'play') ult() };
 addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ' && mode === 'play') { e.preventDefault(); ult() } if (e.key.startsWith('Arrow') && mode === 'play') e.preventDefault(); if (e.key === 'Escape' || e.key === 'p') mode === 'pause' ? $('bGo').click() : pause() });
 addEventListener('keyup', e => keys[e.key] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (mode === 'castle' && $('sheet').hidden) { refresh(); welcome() } });
-let spd = [1, 1.5, 2].includes(+store.get('spd', 1)) ? +store.get('spd', 1) : 1; $('spd').textContent = spd + '배'; $('spd').onclick = () => { spd = spd === 1 ? 1.5 : spd === 1.5 ? 2 : 1; store.set('spd', spd); $('spd').textContent = spd + '배' };
-$('bSiege').onclick = siegeCard; $('bQuest').onclick = questCard; $('bRelic').onclick = () => relicCard();
 $('bPause').onclick = pause; $('bStart').onclick = () => play(stageNo); $('bHero').onclick = roster; $('bPrev').onclick = () => { stageNo--; refresh() }; $('bNext').onclick = () => { stageNo++; refresh() };
-$('bSet').onclick = () => { open('<h2>설정</h2><div class="togs"></div><button class="sub" id="bX">닫기</button>' + LINKS); toggles(); $('bX').onclick = close };
+$('bSet').onclick = () => { open('<h2>설정</h2><div class="togs"></div><button class="sub" id="bX">닫기</button>'); toggles(); $('bX').onclick = close };
 
 /* ---------------------------------------------------------------- 반복 */
-let prev = 0, avg = 16, sm = 16.7, seen = 0, odd = 0; const DT = 1 / 60;
+const pace = { n: 0, sum: 0, sq: 0, was: 0, half: false, stuck: false };
+const keepPace = () => store.set('pace', level + ',' + Math.floor(Date.now() / 864e5));
+function measure(raw) { // 45프레임씩 재서 느리면 화질을 낮춘다
+  if (raw > 120) return; if (pace.n < 0) { pace.n++; return } pace.n++; pace.sum += raw; pace.sq += raw * raw; if (pace.n < 45) return;
+  const a = pace.sum / pace.n, wob = Math.sqrt(Math.max(0, pace.sq / pace.n - a * a)); pace.n = pace.sum = pace.sq = 0; avg = a; if (pace.half || pace.stuck) return;
+  if (a > 30 && a < 36 && wob < 2.5 && pace.was > 30 && pace.was < 36) { pace.stuck = true; level = Math.max(0, level - pace.fell); keepPace(); resize(); return } // 절전 모드처럼 기기가 30으로 묶은 것이면 화질을 되돌린다
+  if (a > 18.6) { const d = Math.min(3 - level, a > 26 ? 2 : 1); if (d) { pace.was = a; pace.fell = d; level += d; keepPace(); resize(); pace.n = -12 } else if (a > 21) pace.half = true } else pace.was = 0;
+}
+let prev = 0, avg = 16, sm = 16.7, odd = 0; const DT = 1 / 60;
 function loop(now) {
   requestAnimationFrame(loop); const raw = now - prev;
   if (mode === 'castle') { if (raw < 30) return; prev = now; const dt = Math.min(raw, 60) / 1000; time += dt; drawTown(time, dt); if (++odd % 60 === 0 && $('sheet').hidden) refresh(); else placeSpots(); snd.music(); return } // 성 화면은 초당 30번이면 충분하다
-  prev = now; if (mode === 'pause' || mode === 'test' || mode === 'tested') return;
-  if (raw < 250) { avg += (raw - avg) * .04; if (++seen > 75 && avg > 20 && level < 3) { level++; store.set('level', level); seen = 0; avg = 16; resize() } }
+  if (raw < (pace.half ? 29 : 10.4)) return; prev = now; if (mode === 'pause' || mode === 'test' || mode === 'tested') return;
+  measure(raw);
   sm += (Math.min(raw, 60) - sm) * (Math.abs(raw - sm) > 12 ? .5 : .15); let dt = sm / 1000; if (slow > 0) { slow -= dt; dt *= .2 } time += dt;
-  if (mode === 'play') { if (keys.ArrowLeft || keys.a) dragX -= 9 * dt; if (keys.ArrowRight || keys.d) dragX += 9 * dt; G.tx = dragX = clamp(dragX, -LANE - .2, LANE + .2); snd.music(); dt *= spd }
+  if (mode === 'play') { if (keys.ArrowLeft || keys.a) dragX -= 9 * dt; if (keys.ArrowRight || keys.d) dragX += 9 * dt; G.tx = dragX = clamp(dragX, -LANE - .2, LANE + .2); snd.music() }
   const cut = Math.ceil(dt / .02), part = dt / cut; for (let i = 0; i < cut; i++) if (mode !== 'end') step(part); parts(dt);
   shake = Math.max(0, shake - dt * 2.4); if (hurtGlow > 0) { hurtGlow = Math.max(0, hurtGlow - dt * 2.5); $('hurt').style.opacity = hurtGlow * .8 } if (flash > 0) { flash = Math.max(0, flash - dt * 2.2); $('flash').style.opacity = flash * .85 }
   draw(time); if (mode === 'play') bars();
@@ -1213,10 +1189,9 @@ function spend() { // 자동 성장: 살 수 있는 것 중 값이 싼 것부터
 }
 let runs = 0;
 window.tower = {
-  siege: (skill = 4) => { simulating = true; mode = 'test'; newGame(1, true); let T = 0; while (mode === 'test' && T < 900) { T += DT; const x = bot(skill), v = (skill === 4 ? 6 : 9) * DT; if (G.rage >= 1 && (G.boss ? G.boss.z > -26 : near(-12).length > 14)) ult(); G.tx += clamp(x - G.tx, -v, v); step(DT); parts(DT) } return { wave: G.wave + 1, t: Math.round(T), men: G.men, gold: G.prize, loot: G.loot, power: +G.power.toFixed(1) } },
   test: (n, skill = 1, up = null) => { simulating = true; const old = save; if (up) { save = fresh(); for (const k of BUILDS) save.b[k] = up } const r = trial(n, skill); save = old; return r },
   run: (k = 5, skill = 4, reset = false) => { simulating = true; if (reset) { save = fresh(); runs = 0 } const out = []; for (let i = 0; i < k && save.open <= S.stages; i++) { spend(); const n = save.open, r = trial(n, skill); runs++; settle(n, r.won, r.part, r.loot); out.push(`${n}${r.won ? 'O' : 'X'} t${r.t} m${r.men} L${r.L} R${r.R} g${r.gun} k${r.kills}${r.won ? '' : ' b' + r.boss} [${Object.values(save.b).join('/')}] h${save.team.map(k => save.heroes[k].lv).join('/')} $${save.gold}`) } return { runs, open: save.open, out } },
-  state: () => ({ mode, n: G?.n, t: G?.t, men: G?.men, x: G?.x, gun: G?.gun, foes: G?.foes.length, zones: zones.filter(o => o.on).map(o => o.kind), gate: G?.gate && { z: G.gate.z, kinds: G.gate.kinds }, boss: G?.boss && { z: G.boss.z, hp: G.boss.hp, dead: G.boss.dead }, rage: G?.rage, combo: G?.combo, perks: G?.perks, team: G?.team.map(h => [h.id, +h.cool.toFixed(1)]), calls: gl.info.render.calls, tris: gl.info.render.triangles, avg, level })
+  state: () => ({ mode, n: G?.n, t: G?.t, men: G?.men, x: G?.x, gun: G?.gun, foes: G?.foes.length, zones: zones.filter(o => o.on).map(o => o.kind), gate: G?.gate && { z: G.gate.z, kinds: G.gate.kinds }, boss: G?.boss && { z: G.boss.z, hp: G.boss.hp, dead: G.boss.dead }, rage: G?.rage, combo: G?.combo, perks: G?.perks, team: G?.team.map(h => [h.id, +h.cool.toFixed(1)]), calls: gl.info.render.calls, tris: gl.info.render.triangles, avg, level, half: pace.half })
 };
 }
 </script>

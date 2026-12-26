@@ -177,6 +177,16 @@ def main() -> int:
             stale.append(page)
             if not check:
                 path.write_text(new, encoding="utf-8")
+    # 목록에 없는 화면(생활 통계·SCM 등)은 바닥글·공유 정보는 그대로 두고 머리글만 맞춘다
+    for path in sorted(SITE.glob("*.html")):
+        if path.name in PAGES:
+            continue
+        html = path.read_text(encoding="utf-8")
+        new = HEADER.sub(lambda _m: for_page(template, path.name), html, count=1)
+        if new != html:
+            stale.append(path.name)
+            if not check:
+                path.write_text(new, encoding="utf-8")
     if check and stale:
         print("머리글이 홈과 다른 화면:", ", ".join(stale))
         return 1
