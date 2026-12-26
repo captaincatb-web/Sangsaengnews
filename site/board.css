@@ -1,0 +1,48 @@
+/* 의견 게시판(board.html). 색·모양은 theme.page.css 의 토큰을 따른다. */
+.bd-main{width:min(100% - 32px,var(--home-width,1180px));margin:0 auto;padding:clamp(20px,3vw,40px) 0 clamp(40px,6vw,80px)}
+.bd-main h1{margin:clamp(20px,3vw,36px) 0 8px;font-size:clamp(30px,4vw,46px);letter-spacing:-.05em;line-height:1.15}
+.bd-main h2{margin:0;font-size:20px;color:var(--text-strong)}
+.bd-lead{margin:0 0 24px;max-width:46em;color:var(--text-2)}
+.bd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px 24px;align-items:start}
+.bd-card{min-width:0;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--card-shadow)}
+.bd-card+.bd-card{margin-top:16px}
+.bd-form{display:grid;gap:16px;margin:14px 0 0}
+.bd-form label,.bd-form legend{display:block;margin:0 0 6px;padding:0;font-size:15px;font-weight:700;color:var(--text)}
+.bd-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.bd-kinds{display:flex;flex-wrap:wrap;gap:8px}
+.bd-kinds label{position:relative;margin:0;font-weight:500;cursor:pointer}
+.bd-kinds input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.bd-kinds span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--input-line);border-radius:12px;background:var(--surface)}
+.bd-kinds input:checked+span{border-color:var(--brand);background:var(--brand);color:var(--brand-ink);font-weight:700}
+.bd-kinds input:focus-visible+span,.bd-main :is(input,textarea,button,summary):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.bd-main :is(input[type=text],input[type=password],textarea){box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--input-line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.bd-main [hidden]{display:none!important}
+.bd-form textarea[name=text]{min-height:150px}
+.bd-main textarea{min-height:150px;resize:vertical;line-height:1.6}
+.bd-count{margin:4px 0 0;font-size:14px;color:var(--text-3);text-align:right;font-variant-numeric:tabular-nums}
+.bd-trap{position:absolute;left:-9999px}
+.bd-btn{min-height:46px;padding:0 18px;border:1px solid var(--input-line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.bd-btn:hover{background:var(--nav-hover)}
+.bd-btn.main{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.bd-btn.main:hover{background:var(--primary-hover)}
+.bd-btn.small{min-height:44px;padding:0 14px;font-size:15px}
+.bd-btn:disabled{opacity:.55;cursor:default}
+.bd-msg{margin:0;font-size:15px;color:var(--text-2)}
+.bd-msg:empty{display:none}
+.bd-msg.bad{color:var(--text-strong);font-weight:700}
+.bd-notes{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.7;color:var(--text-2)}
+.bd-list{list-style:none;margin:14px 0 0;padding:0}
+.bd-post{padding:16px 0;border-top:1px solid var(--line)}
+.bd-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0;font-size:14px;color:var(--text-3)}
+.bd-meta b{color:var(--text)}
+.bd-tag{padding:2px 9px;border-radius:999px;background:var(--brand-soft);color:var(--primary-text);font-weight:700}
+.bd-text{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:var(--text)}
+.bd-reply{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--subtle);color:var(--text)}
+.bd-reply p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.bd-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.bd-acts textarea{min-height:80px}
+.bd-more{margin-top:12px}
+.bd-adminlink{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--text-3);font-size:14px}
+@media(max-width:860px){.bd-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.bd-card{padding:18px 16px}}
+@media(forced-colors:active){.bd-kinds input:checked+span{outline:2px solid Highlight}}

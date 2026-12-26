@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>의견 게시판 | 소부장 분석</title>
+  <!-- site-meta -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/board.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="소부장 분석">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="의견 게시판 | 소부장 분석">
+  <meta property="og:description" content="소부장 정보와 주간 뉴스레터에 대한 의견, 오류 신고, 기능 요청을 남기는 게시판입니다.">
+  <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/board.html">
+  <meta name="twitter:card" content="summary">
+  <!-- /site-meta -->
+  <meta name="description" content="소부장 정보와 주간 뉴스레터에 대한 의견, 오류 신고, 기능 요청을 남기는 게시판입니다.">
+  <link rel="stylesheet" href="vendor/phosphor/style.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.page.css">
+  <script src="theme.page.js?v=20261129"></script>
+  <link rel="stylesheet" href="navigation.shared.css?v=20261226">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="board.css">
+</head>
+<body class="home-page board-page">
+  <a class="skip" href="#content">본문 바로가기</a>
+  <header class="krds-header">
+    <div class="head-inner">
+      <a class="brand" href="./" aria-label="소부장 정보 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg></span><span class="brand-name">소부장 정보</span></a>
+      <div class="head-actions"><button class="th-btn" type="button" id="theme-btn" aria-label="색상 모드 전환"></button><a class="btn-navi site-search-link" href="search.html" aria-keyshortcuts="Control+K Meta+K" aria-label="통합 검색"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>통합 검색</span></a></div>
+    </div>
+    <nav class="gnb site-grouped" aria-label="주 메뉴">
+      <ul class="site-primary">
+        <li class="site-menu-section">
+          <details>
+            <summary>프로필 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="companies.html">기업 프로필 목록</a></li>
+              <li><a href="moafab.html">8그룹 · 모아팹 기관</a></li>
+              <li><a href="https://dart.fss.or.kr/">OpenDART 기업 공시</a></li>
+              <li><a href="companies.html#guide">프로필 보는 법</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>경영분석 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="dashboard.html">소부장 경영 정보</a></li>
+              <li><a href="management.html">경영분석(구분별 비교)</a></li>
+              <li><a href="management-quarters.html">연도·분기 실적(국내업체)</a></li>
+              <li><a href="growth-comparison.html">성장 분석</a></li>
+              <li><a href="domestic.html">국내 소부장</a></li>
+              <li><a href="compare.html">해외 비교</a></li>
+              <li><a href="pair-compare.html">업체 비교</a></li>
+              <li><a href="stock-report.html">종목 리포트</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>지도 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="semiconductor-map.html">반도체 산업지도</a></li>
+              <li><a href="semiconductor-map.html?country=KR">한국 산업지도</a></li>
+              <li><a href="supply-chain.html">반도체 공급망 지도</a></li>
+              <li><a href="semi-atlas/">SEMI ATLAS</a></li>
+              <li><a href="workforce.html">인력 이동 흐름</a></li>
+              <li><a href="dashboard.html#industry">지역별 기업 본사 지도</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>뉴스레터 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/latest.html">이번 주 소식</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/">전체 주차</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/dashboard.html">올해 대시보드</a></li>
+              <li><a href="https://captaincatb-web.github.io/sobujang-news/quality.html">수집 품질</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>반도체 자료 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#map">반도체 공정 지도</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#tech">기술 백과</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn">학습 경로·용어집</a></li>
+              <li><a href="videos.html">반도체 영상</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details>
+            <summary>책장 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/">실리콘 서재</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#profiles">기업 서가</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbooks">교과서 책장</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#explore">통합 탐색</a></li>
+              <li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#updates">주간 자료</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="life.html">생활 통계</a></li>
+        <li class="site-menu-section">
+          <details>
+            <summary>게임 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="games.html">게임 목록</a></li>
+              <li><a href="moon-rabbit.html">달토끼 떡 대작전</a></li>
+              <li><a href="silver-moon.html">은월 수비대</a></li>
+              <li><a href="blue-watch.html">푸른 망루</a></li>
+              <li><a href="blue-barrel.html">푸른 배럴</a></li>
+              <li><a href="ride/">세계 도시 라이딩</a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="site-menu-section">
+          <details class="site-section-active">
+            <summary>안내 <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <ul class="site-subnav">
+              <li><a href="guide.html">이용안내</a></li>
+              <li><a href="board.html" aria-current="page">의견 게시판</a></li>
+              <li><a href="visitors.html">방문자 현황</a></li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </nav>
+  </header>
+  <main class="bd-main" id="content">
+    <h1>의견 게시판</h1>
+    <p class="bd-lead">고칠 곳, 필요한 자료, 궁금한 점을 남겨 주세요. 가입 없이 쓸 수 있습니다. <span id="bd-review">올린 글은 운영자가 확인한 뒤 공개합니다.</span></p>
+    <section class="bd-card" id="bd-admin" aria-labelledby="bd-admin-title" hidden>
+      <h2 id="bd-admin-title">게시판 관리</h2>
+      <form class="bd-form" id="bd-login"><div><label for="bd-key">관리자 키</label><input type="password" id="bd-key" autocomplete="current-password" required></div><div><button class="bd-btn main" type="submit">관리 화면 열기</button></div></form>
+      <p class="bd-msg" id="bd-admin-msg" role="status"></p>
+      <div id="bd-admin-body" hidden>
+        <ul class="bd-list" id="bd-admin-list"></ul>
+        <div class="bd-acts"><button class="bd-btn small" type="button" id="bd-admin-more" hidden>이전 글 더 보기</button><button class="bd-btn small" type="button" id="bd-logout">관리 끝내기</button></div>
+      </div>
+    </section>
+    <div class="bd-grid" style="margin-top:16px">
+      <div>
+        <section class="bd-card" aria-labelledby="bd-write-title">
+          <h2 id="bd-write-title">의견 남기기</h2>
+          <form class="bd-form" id="bd-form">
+            <fieldset><legend>분류</legend><div class="bd-kinds">
+              <label><input type="radio" name="kind" value="의견" checked><span>의견</span></label>
+              <label><input type="radio" name="kind" value="오류 신고"><span>오류 신고</span></label>
+              <label><input type="radio" name="kind" value="기능 요청"><span>기능 요청</span></label>
+              <label><input type="radio" name="kind" value="질문"><span>질문</span></label>
+            </div></fieldset>
+            <div><label for="bd-name">별명 (비우면 익명)</label><input type="text" id="bd-name" name="name" maxlength="20" autocomplete="off"></div>
+            <div><label for="bd-text">내용</label><textarea id="bd-text" name="text" maxlength="1000" required aria-describedby="bd-count bd-rules"></textarea><p class="bd-count" id="bd-count"></p></div>
+            <div class="bd-trap" aria-hidden="true"><label for="bd-site">비워 두세요</label><input type="text" id="bd-site" name="site" tabindex="-1" autocomplete="off"></div>
+            <div><button class="bd-btn main" type="submit" id="bd-submit">의견 올리기</button></div>
+            <p class="bd-msg" id="bd-form-msg" role="status"></p>
+          </form>
+          <ul class="bd-notes" id="bd-rules">
+            <li>거래 금액, 거래처, 사내 자료처럼 공개되지 않은 정보는 적지 마세요.</li>
+            <li>연락처, 이메일, 사업자번호, 링크가 있으면 올라가지 않습니다.</li>
+            <li>별명과 내용, 올린 시각만 저장합니다. IP 주소와 기기 정보는 저장하지 않습니다.</li>
+          </ul>
+        </section>
+        <section class="bd-card" id="bd-mine-card" aria-labelledby="bd-mine-title" hidden>
+          <h2 id="bd-mine-title">내가 쓴 글</h2>
+          <p class="bd-msg">이 브라우저에서 쓴 글입니다. 방문 기록을 지우면 여기서 지울 수 없습니다.</p>
+          <p class="bd-msg" id="bd-mine-msg" role="status"></p>
+          <ul class="bd-list" id="bd-mine"></ul>
+        </section>
+      </div>
+      <section class="bd-card" aria-labelledby="bd-list-title">
+        <h2 id="bd-list-title">공개된 의견</h2>
+        <p class="bd-msg" id="bd-status" role="status">글을 불러오는 중입니다.</p>
+        <ul class="bd-list" id="bd-list"></ul>
+        <button class="bd-btn small bd-more" type="button" id="bd-more" hidden>이전 글 더 보기</button>
+      </section>
+    </div>
+    <a class="bd-adminlink" href="#admin">관리자</a>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div><strong>소부장 분석</strong><br>자료: 금융감독원 전자공시(DART) · 평일 자동 갱신 · 정보 제공 목적이며 투자 권유가 아닙니다.</div>
+      <nav aria-label="바닥글 링크"><a href="guide.html">이용안내</a><a href="guide.html#notice">중요 안내사항</a><a href="https://dart.fss.or.kr" rel="noopener">DART 전자공시</a><a href="https://captaincatb-web.github.io/sobujang-news/">뉴스레터</a></nav>
+    </div>
+  </footer>
+  <script src="site-menu.js?v=20261202"></script>
+  <script src="visit.js?v=20261226" defer></script>
+  <script src="board.js?v=20261226" defer></script>
+</body>
+</html>
