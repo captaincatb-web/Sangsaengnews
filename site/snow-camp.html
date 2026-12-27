@@ -769,7 +769,7 @@ $('go').onclick=()=>{audio();setMode('play');if(awayPay){S.cash+=awayPay;sfx.buy
 
 /* ---------------------------------------------------------------- 시작 */
 {let old=null;try{muted=!!JSON.parse(localStorage.getItem(PREF))?.muted;old=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
- const boot=()=>{makeIcons();ratio=Math.min(devicePixelRatio||1,2);resize();if(old&&old.ts&&old.own.seller&&old.own.carrier&&old.own.hunter){const t=(Date.now()-old.ts)/1000;if(t>180)awayPay=Math.floor(Math.min(CFG.away[0],t)*old.stat.earn/Math.max(300,old.stat.time)*CFG.away[1])}start(old||blank());showMute();
+ const boot=()=>{makeIcons();ratio=Math.min(devicePixelRatio||1,2);resize();if(old&&old.ts&&old.own.seller&&old.own.carrier&&old.own.hunter){const t=(Date.now()-old.ts)/1000;if(t>180)awayPay=Math.floor(Math.min(old.stat.earn*.15,Math.min(CFG.away[0],t)*old.stat.earn/Math.max(300,old.stat.time)*CFG.away[1]))}start(old||blank());showMute();
   for(const[k,t]of[['axe0','다가가면 자동으로 사냥'],['meat','석쇠에 굽기'],['bill','팔아서 기지 확장']]){const li=document.createElement('li');li.append(icon(k),t);$('how').append(li)}
   if(old&&old.stat.time>5)$('lead').textContent=`모은 돈 ${won(old.cash+old.pile)} · 목표 ${Math.min(old.goal+1,GOALS.length)}/${GOALS.length}`;
   $('go').textContent=old&&old.stat.time>5?'이어하기':'시작하기';$('go').disabled=false;R.compile(scene,cam);prev=performance.now();if(!TEST)raf=requestAnimationFrame(frame);
