@@ -1,16 +1,17 @@
 {
  "groups": [
   {
+   "id": "zhbm",
+   "title": "HBM에서 zHBM까지",
+   "lead": "차례대로 보면 구조, 원리, 기술, 숙제가 이어집니다."
+  },
+  {
    "id": "make",
    "title": "칩은 이렇게 만든다"
   },
   {
    "id": "inside",
    "title": "칩 속을 들여다보면"
-  },
-  {
-   "id": "ai",
-   "title": "AI와 메모리"
   }
  ],
  "videos": [
@@ -40,6 +41,221 @@
     [
      "https://aiweekly.co/alerts/openai-resumes-eim-1-after-employee-not-model-cut-monitoring",
      "안전 감시를 끈 경위, AI Weekly"
+    ]
+   ]
+  },
+  {
+   "id": "hbm",
+   "group": "zhbm",
+   "title": "HBM: AI 칩 옆의 그 메모리",
+   "lead": "D램을 위로 쌓아 AI 칩 바로 옆에 붙인 고대역폭 메모리입니다.",
+   "points": [
+    "AI 칩은 빠르지만 데이터가 늦게 오면 기다려야 합니다.",
+    "D램 여러 장을 쌓고 실리콘 관통 전극(TSV)으로 위아래를 연결합니다.",
+    "HBM4 표준은 스택 1개에 통로 2,048개, 1초에 최대 2TB를 보냅니다."
+   ],
+   "note": "그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율, 층수와 다릅니다.",
+   "seconds": 35,
+   "script": "AI 칩 옆에는, 왜 늘 이 메모리가 붙어 있을까요? AI 칩은, 계산이 정말 빨라요. 문제는, 데이터가 제때 안 온다는 거예요. 그래서 빠른 칩이, 그냥 기다리고 있죠. 해결책은, 메모리를 위로 쌓는 거였어요. D램 여러 장을 쌓고, 구멍을 뚫어 위아래로 연결해요. 이 수직 통로를, TSV라고 불러요. 그리고 AI 칩 바로 옆에, 딱 붙여 놓죠. 데이터가 오가는 길만, 2,048개예요. HBM4는, 1초에, 최대 2TB를 보내요. 그런데 옆에 붙이는 방식도, 이제는 한계가 보여요. 그럼 메모리를, 칩 위에 올리면 어떨까요? 그게 바로, zHBM이에요. 다음 영상에서 이어집니다.",
+   "sources": [
+    [
+     "https://www.hpcwire.com/?p=179974",
+     "JEDEC HBM4 표준(JESD270-4) 발표 보도, HPCwire"
+    ],
+    [
+     "https://www.allaboutcircuits.com/news/jedec-officially-releases-hbm4-memory-standard",
+     "HBM4 대역폭과 통로 수, All About Circuits"
+    ]
+   ]
+  },
+  {
+   "id": "zhbm",
+   "group": "zhbm",
+   "title": "zHBM 한눈에 보기",
+   "lead": "HBM을 AI 칩 옆이 아니라 위에 쌓는, 삼성전자가 개발 중인 구조입니다.",
+   "points": [
+    "z는 높이 방향인 Z축을 뜻합니다.",
+    "길이 짧아지고, 구리끼리 직접 붙이는 하이브리드 본딩으로 통로가 촘촘해집니다.",
+    "발표 목표는 HBM5 대비 GPU당 성능 최대 8배, 전력당 성능 최대 3배입니다.",
+    "칩의 열이 메모리를 지나 빠져나가야 해서 열이 가장 큰 숙제입니다."
+   ],
+   "note": "수치는 삼성전자가 2026년 8월 FMS에서 밝힌 목표이며 양산 제품의 실측값이 아닙니다. 그림은 3D 재현입니다.",
+   "seconds": 39,
+   "script": "메모리를 AI 칩 위에, 그대로 올린다면 어떨까요? 지금 HBM은, AI 칩 바로 옆에 있어요. 가깝지만, 데이터는 옆으로 돌아가야 하죠. zHBM은, 메모리를 칩 위에 바로 쌓아요. z는, 높이를 뜻하는 Z축에서 왔어요. 길은 짧아지고, 통로는 훨씬 촘촘해져요. 비결은, 구리와 구리를 직접 맞붙이는 기술이에요. 삼성전자가 밝힌 목표 성능은, HBM5의 최대 8배예요. 같은 전력으로 비교하면, 최대 3배고요. 가장 큰 숙제는, 열이에요. 뜨거운 칩의 열이, 메모리를 지나서 빠져나가야 하거든요. 그래서 쌓는 높이와 열을, 처음부터 함께 설계해요. 아직은 개발 중인 기술이에요. 여러분은, 언제쯤 쓰일 것 같으세요?",
+   "sources": [
+    [
+     "https://news.samsungsemiconductor.com/kr/?p=37880",
+     "zHBM 구조와 하이브리드 구리 본딩, 삼성전자 반도체 뉴스룸"
+    ],
+    [
+     "https://biz.sbs.co.kr/amp/article/20000326705",
+     "FMS 2026 zHBM 공개와 목표 수치, SBS Biz"
+    ],
+    [
+     "https://mbiz.heraldcorp.com/article/10887756",
+     "zHBM 과제와 공동 설계, 헤럴드비즈니스포럼 2026 보도"
+    ]
+   ]
+  },
+  {
+   "id": "zhbm-structure",
+   "group": "zhbm",
+   "title": "구조: 옆집에서 윗집으로",
+   "lead": "2.5D와 3D가 어떻게 다른지, 데이터가 지나는 길로 보여 줍니다.",
+   "points": [
+    "지금 HBM은 인터포저라는 판 위에 AI 칩과 나란히 놓입니다. 이 방식이 2.5D입니다.",
+    "데이터는 판을 거쳐 내려갔다 옆으로 갔다 다시 올라갑니다.",
+    "zHBM은 판을 없애고 메모리를 칩 바로 위에 올려 데이터가 위아래로만 오갑니다. 이것이 3D입니다."
+   ],
+   "note": "그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 층수와 다릅니다.",
+   "seconds": 24,
+   "script": "지금 HBM은 옆집, zHBM은 윗집이에요. 지금은, AI 칩과 메모리가 나란히 앉아 있어요. 둘 사이는, 인터포저라는 판이 이어 줘요. 데이터는 내려갔다가, 옆으로 갔다가, 다시 올라가죠. 이런 방식을, 2.5D라고 불러요. zHBM은, 이 판을 건너뛰어요. 메모리를, 칩 바로 위에 올리거든요. 그러면 데이터는, 위아래로만 오가면 돼요. 옆집에서 윗집으로. 이게, 진짜 3D예요.",
+   "sources": [
+    [
+     "https://www.greened.kr/news/articleView.html?idxno=336913",
+     "세미콘코리아 2026 zHBM 발표, 녹색경제신문"
+    ],
+    [
+     "https://news.samsungsemiconductor.com/global/memory-innovation-powering-a-new-ai-infrastructure-cycle-part-2/",
+     "zHBM 구조와 분산 I/O, 삼성전자 반도체 뉴스룸(영문)"
+    ]
+   ]
+  },
+  {
+   "id": "zhbm-io",
+   "group": "zhbm",
+   "title": "원리: 속도보다 길의 개수",
+   "lead": "한 길을 빠르게 하는 대신 길을 수만 개로 늘리는 방식입니다.",
+   "points": [
+    "옆에 붙인 메모리는 칩의 가장자리로만 연결되고, HBM4는 메모리 하나에 길이 2,048개입니다.",
+    "위에 올리면 바닥 전면을 연결에 쓸 수 있어 삼성전자는 길 수만 개를 목표로 합니다.",
+    "길이 많으면 한 길의 속도를 크게 올리지 않아도 돼 전기를 아낄 수 있습니다."
+   ],
+   "note": "수만 개는 삼성전자가 밝힌 목표입니다. 막대그래프는 방향만 나타낸 그림이며 실제 비율이 아닙니다.",
+   "seconds": 25,
+   "script": "데이터를 많이 보내려면, 속도만 올리면 될까요? 다른 방법이 있어요. 길을, 아주 많이 만드는 거예요. 옆에 붙인 메모리는, 칩의 가장자리로만 드나들어요. HBM4의 길은, 2,048개예요. 가장자리는 짧아서, 길을 더 내기가 어려워요. 그런데 위에 올리면, 바닥 전체가 문이 돼요. 삼성전자는, 길을 수만 개까지 늘리려고 해요. 길이 많으면, 하나하나는 서두르지 않아도 돼요. 그래서 더 많이 보내면서, 전기는 아낄 수 있죠.",
+   "sources": [
+    [
+     "https://www.greened.kr/news/articleView.html?idxno=336913",
+     "세미콘코리아 2026 zHBM 발표, 녹색경제신문"
+    ],
+    [
+     "https://news.samsungsemiconductor.com/global/memory-innovation-powering-a-new-ai-infrastructure-cycle-part-2/",
+     "zHBM 구조와 분산 I/O, 삼성전자 반도체 뉴스룸(영문)"
+    ],
+    [
+     "https://www.inews24.com/view/1938755",
+     "HBM4의 I/O 2,048개, 아이뉴스24"
+    ]
+   ]
+  },
+  {
+   "id": "zhbm-bonding",
+   "group": "zhbm",
+   "title": "기술 1: 납땜 없이 붙이기",
+   "lead": "구리와 구리를 바로 잇는 하이브리드 본딩을 순서대로 봅니다.",
+   "points": [
+    "지금은 칩 사이에 작은 납땜 알갱이(마이크로 범프)를 넣어 틈이 생깁니다.",
+    "하이브리드 본딩은 표면을 매끈하게 갈아 맞대면 절연층이 먼저 붙습니다.",
+    "보통 200~300℃로 데우면 구리가 부풀어 위아래가 이어집니다.",
+    "틈이 없어 더 촘촘하게 연결하고 열도 잘 내보냅니다."
+   ],
+   "note": "그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 층수와 다릅니다.",
+   "seconds": 25,
+   "script": "칩 두 장을, 풀도 납땜도 없이 붙일 수 있을까요? 지금은 칩 사이에, 작은 납땜 알갱이를 넣어요. 알갱이 때문에 틈이 생기고, 촘촘하게 놓기도 어려워요. 그래서 나온 기술이, 하이브리드 본딩이에요. 먼저, 표면을 거울처럼 매끈하게 갈아요. 딱 맞대는 순간, 절연층이 먼저 달라붙어요. 그다음 열을 주면, 구리가 살짝 부풀어요. 위아래 구리가 만나서, 하나로 이어지죠. 틈이 사라지니, 더 촘촘하고 열도 잘 빠져요.",
+   "sources": [
+    [
+     "https://tomshardware.com/tech-industry/semiconductors/hybrid-bonding-roadmap-examined",
+     "하이브리드 본딩 현황(2026), Tom's Hardware"
+    ],
+    [
+     "https://semiengineering.com/gearing-up-for-hybrid-bonding",
+     "하이브리드 본딩 공정 순서, Semiconductor Engineering"
+    ],
+    [
+     "https://chipscalereview.com/wp-content/uploads/flipbook/38/files/basic-html/page47.html",
+     "16단 HBM 열저항 비교, Chip Scale Review"
+    ]
+   ]
+  },
+  {
+   "id": "zhbm-wafer",
+   "group": "zhbm",
+   "title": "기술 2: 웨이퍼째 쌓기",
+   "lead": "칩을 하나씩 올리지 않고 웨이퍼를 통째로 붙이는 방식입니다.",
+   "points": [
+    "칩을 하나씩 올리면 좋은 칩만 고를 수 있지만 하나씩 맞추느라 느립니다.",
+    "웨이퍼째 붙이면 위치를 웨이퍼 단위로 한 번에 맞춰 빠르고 촘촘합니다.",
+    "대신 불량 칩도 함께 붙으므로 웨이퍼 전체의 품질이 아주 좋아야 합니다."
+   ],
+   "note": "그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 층수와 다릅니다. 여러 장을 쌓을 때는 한 장을 붙일 때마다 위치를 맞춥니다.",
+   "seconds": 24,
+   "script": "칩 수백 개를, 한 번에 쌓는 방법이 있어요. 보통은, 칩을 하나씩 잘라서 올려요. 좋은 칩만 고를 수 있지만, 하나씩 맞추느라 오래 걸리죠. 웨이퍼 본딩은, 자르지 않고 통째로 붙여요. 위치는, 딱 한 번만 맞추면 돼요. 여러 장을 겹치면, 멀티 웨이퍼 본딩이에요. 단점도 있어요. 불량 칩도, 함께 붙어 버려요. 그래서 웨이퍼 전체가, 거의 완벽해야 해요. 다 붙이고 나서 자르면, 쌓인 칩이 한꺼번에 나와요.",
+   "sources": [
+    [
+     "https://tomshardware.com/tech-industry/semiconductors/hybrid-bonding-roadmap-examined",
+     "하이브리드 본딩 현황(2026), Tom's Hardware"
+    ],
+    [
+     "https://www.thelec.kr/news/articleView.html?idxno=52303",
+     "다중 웨이퍼 본딩 준비, 디일렉"
+    ],
+    [
+     "https://www.greened.kr/news/articleView.html?idxno=336913",
+     "세미콘코리아 2026 zHBM 발표, 녹색경제신문"
+    ]
+   ]
+  },
+  {
+   "id": "zhbm-heat",
+   "group": "zhbm",
+   "title": "숙제: 뜨거운 칩 위의 메모리",
+   "lead": "메모리를 위에 올리면 온도가 얼마나 오르는지 연구 결과로 봅니다.",
+   "points": [
+    "imec의 모의 계산에서 대책이 없으면 GPU가 약 141℃까지 올랐습니다.",
+    "열이 지나갈 길을 만들고 위아래로 식히며 속도를 낮추자 70.8℃까지 내려갔습니다.",
+    "옆에 놓는 지금 방식은 같은 조건에서 69.1℃입니다.",
+    "칩 속도를 절반으로 낮추면 AI 학습은 28% 느려집니다."
+   ],
+   "note": "벨기에 연구소 imec의 2025년 모의 계산이며 삼성전자 zHBM의 측정값이 아닙니다. 그림은 3D 재현입니다.",
+   "seconds": 27,
+   "script": "메모리를 칩 위에 올리면, 몇 도까지 뜨거워질까요? 연구소가 계산해 보니, 무려 141도였어요. 열은 맨 아래 칩에서 나오는데, 냉각판은 맨 위에 있거든요. 메모리가, 뜨거운 칩을 덮은 이불이 되는 거죠. 그래서 연구진은, 열이 지나갈 길을 더 만들었어요. 위아래에서 함께 식히고, 칩 속도도 절반으로 낮췄죠. 그랬더니, 71도까지 내려갔어요. 대신 AI 학습은, 28% 느려졌고요. 시원하면서도 빠르게. 이게, 가장 큰 숙제예요.",
+   "sources": [
+    [
+     "https://iconnect007.com/article/148033/imec-advances-3d-hbmongpu-thermals-through-systemtech-cooptimization/148030/ein",
+     "GPU 위 HBM 열 연구, imec(I-Connect007)"
+    ],
+    [
+     "https://www.yolegroup.com/industry-news/imec-mitigates-thermal-bottleneck-in-3d-hbm-on-gpu-architectures-using-a-system-technology-co-optimization-approach/",
+     "imec 열 연구 발표, Yole Group"
+    ],
+    [
+     "https://news.samsungsemiconductor.com/global/memory-innovation-powering-a-new-ai-infrastructure-cycle-part-2/",
+     "zHBM 구조와 분산 I/O, 삼성전자 반도체 뉴스룸(영문)"
+    ]
+   ]
+  },
+  {
+   "id": "zhbm-roadmap",
+   "group": "zhbm",
+   "title": "순서: zHBM까지 세 걸음",
+   "lead": "삼성전자가 2026년 8월 핫칩스에서 밝힌 3단계 계획입니다.",
+   "points": [
+    "1단계는 AI 칩의 메모리 관리 기능을 메모리 쪽으로 옮겨 칩 면적의 5~10%를 되찾습니다.",
+    "2단계는 메모리에 상태 검사와 일부 계산 기능을 더합니다.",
+    "3단계는 인터포저를 없애고 메모리를 칩 위에 올리는 zHBM입니다. D램 전기를 약 70% 줄이는 것이 목표입니다."
+   ],
+   "note": "수치는 모두 발표 목표이며 양산 제품의 측정값이 아닙니다. 그림은 3D 재현입니다.",
+   "seconds": 28,
+   "script": "zHBM은, 하루아침에 나오지 않아요. 삼성전자가 그린 길은, 세 단계예요. 첫 번째. AI 칩이 하던 메모리 관리를, 메모리가 맡아요. 덕분에 칩에는, 계산할 자리가 더 생기죠. 두 번째. 메모리가, 스스로 검사하고 계산도 도와요. 세 번째. 드디어, 메모리가 AI 칩 위로 올라가요. 이때 D램이 쓰는 전기를, 70%쯤 줄이는 게 목표예요. 아낀 전기는, AI 칩이 계산에 쓸 수 있고요. 저장만 하던 D램이, AI 칩과 한 몸이 되는 거예요.",
+   "sources": [
+    [
+     "https://wccftech.com/samsung-leverages-advanced-logic-processes-to-advance-hbm-works-on-3d-stacked-zhbm/",
+     "핫칩스 2026 삼성전자 발표 정리, Wccftech"
+    ],
+    [
+     "https://www.bitget.com/news/detail/12560605718343",
+     "삼성전자 HBM 3단계 로드맵 보도, Bitget News"
     ]
    ]
   },
@@ -277,59 +493,6 @@
     [
      "https://www.tomshardware.com/reviews/glossary-binning-definition,5892.html",
      "비닝 용어 풀이, Tom's Hardware"
-    ]
-   ]
-  },
-  {
-   "id": "hbm",
-   "group": "ai",
-   "title": "HBM: AI 칩 옆의 그 메모리",
-   "lead": "D램을 위로 쌓아 AI 칩 바로 옆에 붙인 고대역폭 메모리입니다.",
-   "points": [
-    "AI 칩은 빠르지만 데이터가 늦게 오면 기다려야 합니다.",
-    "D램 여러 장을 쌓고 실리콘 관통 전극(TSV)으로 위아래를 연결합니다.",
-    "HBM4 표준은 스택 1개에 통로 2,048개, 1초에 최대 2TB를 보냅니다."
-   ],
-   "note": "그림은 이해를 돕기 위한 3D 재현이며 실제 크기, 비율, 층수와 다릅니다.",
-   "seconds": 35,
-   "script": "AI 칩 옆에는, 왜 늘 이 메모리가 붙어 있을까요? AI 칩은, 계산이 정말 빨라요. 문제는, 데이터가 제때 안 온다는 거예요. 그래서 빠른 칩이, 그냥 기다리고 있죠. 해결책은, 메모리를 위로 쌓는 거였어요. D램 여러 장을 쌓고, 구멍을 뚫어 위아래로 연결해요. 이 수직 통로를, TSV라고 불러요. 그리고 AI 칩 바로 옆에, 딱 붙여 놓죠. 데이터가 오가는 길만, 2,048개예요. HBM4는, 1초에, 최대 2TB를 보내요. 그런데 옆에 붙이는 방식도, 이제는 한계가 보여요. 그럼 메모리를, 칩 위에 올리면 어떨까요? 그게 바로, zHBM이에요. 다음 영상에서 이어집니다.",
-   "sources": [
-    [
-     "https://www.hpcwire.com/?p=179974",
-     "JEDEC HBM4 표준(JESD270-4) 발표 보도, HPCwire"
-    ],
-    [
-     "https://www.allaboutcircuits.com/news/jedec-officially-releases-hbm4-memory-standard",
-     "HBM4 대역폭과 통로 수, All About Circuits"
-    ]
-   ]
-  },
-  {
-   "id": "zhbm",
-   "group": "ai",
-   "title": "zHBM: 메모리를 칩 위에 올린다면",
-   "lead": "HBM을 AI 칩 옆이 아니라 위에 쌓는, 삼성전자가 개발 중인 구조입니다.",
-   "points": [
-    "z는 높이 방향인 Z축을 뜻합니다.",
-    "길이 짧아지고, 구리끼리 직접 붙이는 하이브리드 본딩으로 통로가 촘촘해집니다.",
-    "발표 목표는 HBM5 대비 GPU당 성능 최대 8배, 전력당 성능 최대 3배입니다.",
-    "칩의 열이 메모리를 지나 빠져나가야 해서 열이 가장 큰 숙제입니다."
-   ],
-   "note": "수치는 삼성전자가 2026년 8월 FMS에서 밝힌 목표이며 양산 제품의 실측값이 아닙니다. 그림은 3D 재현입니다.",
-   "seconds": 39,
-   "script": "메모리를 AI 칩 위에, 그대로 올린다면 어떨까요? 지금 HBM은, AI 칩 바로 옆에 있어요. 가깝지만, 데이터는 옆으로 돌아가야 하죠. zHBM은, 메모리를 칩 위에 바로 쌓아요. z는, 높이를 뜻하는 Z축에서 왔어요. 길은 짧아지고, 통로는 훨씬 촘촘해져요. 비결은, 구리와 구리를 직접 맞붙이는 기술이에요. 삼성전자가 밝힌 목표 성능은, HBM5의 최대 8배예요. 같은 전력으로 비교하면, 최대 3배고요. 가장 큰 숙제는, 열이에요. 뜨거운 칩의 열이, 메모리를 지나서 빠져나가야 하거든요. 그래서 쌓는 높이와 열을, 처음부터 함께 설계해요. 아직은 개발 중인 기술이에요. 여러분은, 언제쯤 쓰일 것 같으세요?",
-   "sources": [
-    [
-     "https://news.samsungsemiconductor.com/kr/?p=37880",
-     "zHBM 구조와 하이브리드 구리 본딩, 삼성전자 반도체 뉴스룸"
-    ],
-    [
-     "https://biz.sbs.co.kr/amp/article/20000326705",
-     "FMS 2026 zHBM 공개와 목표 수치, SBS Biz"
-    ],
-    [
-     "https://mbiz.heraldcorp.com/article/10887756",
-     "zHBM 과제와 공동 설계, 헤럴드비즈니스포럼 2026 보도"
     ]
    ]
   }

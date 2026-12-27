@@ -65,8 +65,9 @@ def body() -> str:
     <div class="v-groups">"""]
     for g in DATA["groups"]:
         cards = [v for v in videos if v["group"] == g["id"]]
+        lead = f'<p class="v-group-lead">{escape(g["lead"])}</p>' if g.get("lead") else ""
         out.append(f"""      <section class="v-group" data-count="{len(cards)}" aria-labelledby="g-{g['id']}">
-        <h2 id="g-{g['id']}">{escape(g['title'])}</h2>
+        <h2 id="g-{g['id']}">{escape(g['title'])}</h2>{lead}
         <ul class="v-grid">
 """ + "\n".join(card(v) for v in cards) + "\n        </ul>\n      </section>")
     out.append("    </div>")
