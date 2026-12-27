@@ -145,6 +145,11 @@ assert "autoplay" not in videos_html and 'preload="none"' in videos_html, "video
 import build_videos  # noqa: E402  (같은 scripts 폴더)
 assert f"<!-- videos -->\n{build_videos.body()}\n    <!-- /videos -->" in videos_html, "videos.html: run python3 scripts/build_videos.py"
 video_ids = [v["id"] for v in build_videos.DATA["videos"]]
+for v in build_videos.DATA["videos"]:
+    marks = [t for t, _ in v.get("chapters", [])]
+    assert marks == sorted(set(marks)) and all(t < v["seconds"] for t in marks), f"videos.html: bad chapter times in {v['id']}"
+study_links = [i[0] for _, items in build_videos.DATA["study"]["steps"] for i in items]
+assert len(study_links) == len(set(study_links)) and all(u.startswith("https://") for u in study_links), "videos.html: bad study links"
 assert len(video_ids) == len(set(video_ids)) and all(f'id="{i}-view"' in videos_html for i in video_ids), "videos.html: duplicate or missing video"
 
 print("PASS: six primary pages, auxiliary GNB, HTML body structure, growth tabs, mobile scrolling and data status")

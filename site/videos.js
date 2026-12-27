@@ -36,6 +36,12 @@
       view.close();
     });
   });
+  document.querySelectorAll(".v-chapters button").forEach(button => button.addEventListener("click", () => {
+    const video = button.closest(".v-view").querySelector("video");
+    const go = () => { video.currentTime = Number(button.dataset.t); video.play().catch(() => {}); };
+    if (video.readyState) go();
+    else { video.addEventListener("loadedmetadata", go, { once: true }); video.preload = "metadata"; video.load(); }
+  }));
   const fromHash = () => { const id = location.hash.slice(1); if (ids.includes(id)) open(id, false); };
   addEventListener("hashchange", fromHash);
 

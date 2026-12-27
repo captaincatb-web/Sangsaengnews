@@ -24,7 +24,7 @@
   <script src="theme.page.js?v=20261129"></script>
   <link rel="stylesheet" href="navigation.shared.css?v=20261226">
   <link rel="stylesheet" href="home.css">
-  <link rel="stylesheet" href="videos.css?v=20261227d">
+  <link rel="stylesheet" href="videos.css?v=20261227e">
 </head>
 <body class="home-page videos-page">
   <a class="skip" href="#content">본문 바로가기</a>
@@ -137,7 +137,7 @@
   </header>
   <main class="videos-main" id="content">
     <h1>반도체 영상</h1>
-    <p class="videos-lead">반도체의 궁금한 점을 20~40초 영상으로 풀었습니다. 보고 싶은 그림을 누르면 바로 재생됩니다.</p>
+    <p class="videos-lead">반도체의 궁금한 점을 짧은 영상으로 풀고, 더 알고 싶은 분을 위해 2분대 심화 강의와 읽을거리를 더했습니다.</p>
     <!-- videos -->
     <section class="v-hero" aria-roledescription="넘김 화면" aria-label="추천 영상">
       <div class="v-hero-in">
@@ -243,6 +243,29 @@
         </a></li>
       </ul>
     </section>
+    <section class="v-group is-wide" aria-labelledby="g-deep">
+      <div class="v-group-head">
+        <div><h2 id="g-deep">심화 과정</h2><p class="v-group-lead">식과 수치로 따져 보는 2분대 강의입니다. 위의 zHBM 영상을 본 다음에 보면 좋습니다.</p><p class="v-more"><a href="#study">책과 논문 목록 <i class="ph ph-arrow-right" aria-hidden="true"></i></a></p></div>
+        <div class="v-rail-ctrl" hidden><button type="button" class="v-arrow" data-go="-1" aria-label="심화 과정: 왼쪽으로"><i class="ph ph-caret-left" aria-hidden="true"></i></button><button type="button" class="v-arrow" data-go="1" aria-label="심화 과정: 오른쪽으로"><i class="ph ph-caret-right" aria-hidden="true"></i></button></div>
+      </div>
+      <ul class="v-rail">
+        <li><a class="v-card" id="deep-bandwidth" href="videos/deep-bandwidth.mp4" data-view="deep-bandwidth">
+          <span class="v-poster" data-clip="videos/clip/deep-bandwidth.mp4"><img src="videos/deep-bandwidth.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>2분 14초</span></span>
+          <strong>1강 대역폭과 전력</strong>
+          <span class="v-sub">2TB/s를 보내는 데 드는 전기를 계산하고, zHBM이 출입구 배치까지 바꾸려는 이유를 찾습니다.</span>
+        </a></li>
+        <li><a class="v-card" id="deep-bonding" href="videos/deep-bonding.mp4" data-view="deep-bonding">
+          <span class="v-poster" data-clip="videos/clip/deep-bonding.mp4"><img src="videos/deep-bonding.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>2분 10초</span></span>
+          <strong>2강 하이브리드 본딩</strong>
+          <span class="v-sub">구리가 파인 깊이, 온도, 위치 오차, 수율을 숫자로 따져 봅니다.</span>
+        </a></li>
+        <li><a class="v-card" id="deep-thermal" href="videos/deep-thermal.mp4" data-view="deep-thermal">
+          <span class="v-poster" data-clip="videos/clip/deep-thermal.mp4"><img src="videos/deep-thermal.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="v-time"><i class="ph ph-play" aria-hidden="true"></i>2분 27초</span></span>
+          <strong>3강 열저항</strong>
+          <span class="v-sub">같은 냉각인데 141℃와 69℃로 갈리는 이유를 열저항으로 풀어 봅니다.</span>
+        </a></li>
+      </ul>
+    </section>
     <section class="v-group" aria-labelledby="g-make">
       <div class="v-group-head">
         <div><h2 id="g-make">칩은 이렇게 만든다</h2></div>
@@ -308,6 +331,15 @@
           <span class="v-sub">고장 난 코어를 끄고 한 단계 아래 제품으로 파는 비닝 이야기입니다.</span>
         </a></li>
       </ul>
+    </section>
+    <section class="v-study" id="study" aria-labelledby="study-title">
+      <h2 id="study-title">더 깊이 공부하기</h2>
+      <p class="v-group-lead">쉬운 것부터 차례로 골랐습니다. 가격과 공개 여부는 바뀔 수 있습니다.</p>
+      <ol class="v-steps">
+        <li><h3>이 사이트에서 기초 다지기</h3><ul><li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#n-zhbm">zHBM 책</a><span class="v-from">기술 백과 · 8개 장</span><p>그림과 질문으로 구조, 원리, 한계를 정리합니다.</p></li><li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#t-hbm">범핑·TSV·HBM</a><span class="v-from">기술 백과 · 입문에서 심화까지</span><p>칩을 뚫고 쌓는 공정을 단계별로 읽습니다.</p></li><li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#textbook?book=MEM">메모리의 구조</a><span class="v-from">실리콘 서재 교과서</span><p>D램 셀과 읽고 쓰는 동작부터 시작합니다.</p></li><li><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#labs">학습 랩</a><span class="v-from">직접 바꿔 보는 계산</span><p>값을 바꾸면 결과가 어떻게 달라지는지 확인합니다.</p></li></ul></li>
+        <li><h3>한국어 책과 글로 넓히기</h3><ul><li><a href="https://news.skhynix.co.kr/seominsuk-column-types-of-packages-5/">반도체 후공정 연재 5편, 패키지 설계와 해석</a><span class="v-from">서민석 · SK하이닉스 뉴스룸 · 무료</span><p>열, 전기, 구조 해석을 짧게 훑는 글입니다. 연재는 모두 11편입니다.</p></li><li><a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000009357440">AI시대에 대응하는 반도체 패키지와 테스트</a><span class="v-from">서민석 · 한올출판사 · 2024 · 책</span><p>패키지 공정과 HBM 테스트까지 다룹니다. 2강과 이어집니다.</p></li><li><a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002957002">반도체 제조기술의 이해 2판</a><span class="v-from">곽노열 외 · 한올출판사 · 책</span><p>D램 동작과 전공정을 현장 엔지니어가 설명합니다.</p></li></ul></li>
+        <li><h3>논문과 로드맵으로 깊이 더하기</h3><ul><li><a href="https://www.cs.utexas.edu/users/skeckler/pubs/MICRO_2017_Fine_Grained_DRAM.pdf">Fine-Grained DRAM</a><span class="v-from">O’Connor 외 · MICRO 2017 · 영문 · 무료 PDF</span><p>D램 에너지를 나눠 본 논문입니다. 1강의 근거입니다.</p></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11596146">하이브리드 본딩 계면의 균열 위험 해석</a><span class="v-from">Le·Choa · Micromachines 2024 · 영문 · 무료</span><p>파인 깊이와 온도 조건을 계산합니다. 2강의 근거입니다.</p></li><li><a href="https://link.springer.com/article/10.1007/s44275-025-00036-1">Cu–Cu 하이브리드 본딩 리뷰</a><span class="v-from">Springer · 2025 · 영문</span><p>이론과 공정, 응용을 한 번에 정리한 리뷰 논문입니다.</p></li><li><a href="https://eps.ieee.org/images/files/HIR_2023/ch20_thermalfinal.pdf">이종 집적 로드맵 20장, 열</a><span class="v-from">IEEE EPS · 2023 · 영문 · 무료 PDF</span><p>3D로 쌓은 칩의 냉각 문제를 정리합니다. 3강과 이어집니다.</p></li><li><a href="https://link.springer.com/10.1007/978-981-97-2140-5">Flip Chip, Hybrid Bonding, Fan-In, and Fan-Out Technology</a><span class="v-from">John H. Lau · Springer · 2024 · 영문 책</span><p>설계, 재료, 공정, 신뢰성을 다룬 전문서입니다.</p></li><li><a href="https://www.youtube.com/OnurMutluLectures">컴퓨터 구조와 메모리 강의</a><span class="v-from">Onur Mutlu · ETH 취리히 · 영어 · 무료 영상</span><p>메모리 시스템을 대학원 수준까지 배웁니다.</p></li></ul></li>
+      </ol>
     </section>
     <dialog class="v-view" id="eim1-view" aria-labelledby="eim1-title">
       <div class="v-stage">
@@ -670,6 +702,63 @@
       </div>
       <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
     </dialog>
+    <dialog class="v-view is-wide" id="deep-bandwidth-view" aria-labelledby="deep-bandwidth-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="1280" height="720" poster="videos/deep-bandwidth.webp" aria-label="1강 대역폭과 전력">
+          <source src="videos/deep-bandwidth.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="deep-bandwidth-title">1강 대역폭과 전력</h2>
+        <p class="v-lead">2TB/s를 보내는 데 드는 전기를 계산하고, zHBM이 출입구 배치까지 바꾸려는 이유를 찾습니다.</p>
+        <h3>장면 골라 보기</h3><ol class="v-chapters"><li><button type="button" data-t="0"><span>0:00</span>들어가며</button></li><li><button type="button" data-t="9"><span>0:09</span>대역폭은 길의 수와 속도를 곱한 값이다</button></li><li><button type="button" data-t="25"><span>0:25</span>전력은 보낸 비트 수에 비트당 에너지를 곱한 값이다</button></li><li><button type="button" data-t="49"><span>0:49</span>가장 큰 몫은 D램 안에서 옮기는 데 쓴다</button></li><li><button type="button" data-t="69"><span>1:09</span>출입구를 나누면 D램 안의 이동이 짧아진다</button></li><li><button type="button" data-t="84"><span>1:24</span>가장자리는 길이만큼, 바닥은 넓이만큼 늘어난다</button></li><li><button type="button" data-t="103"><span>1:43</span>길이 많으면 천천히 보내도 된다</button></li><li><button type="button" data-t="118"><span>1:58</span>정리</button></li></ol><h3>핵심 정리</h3><ul class="v-points"><li>대역폭 = 길의 수 × 길 하나의 속도 ÷ 8. HBM4는 2,048 × 8Gb/s ÷ 8로 약 2TB/s입니다.</li><li>전력 = 1초에 보낸 비트 × 비트당 에너지. HBM2 값 3.9pJ/bit로 2TB/s를 보내면 약 64W입니다.</li><li>가장 큰 몫은 D램 안에서 데이터를 옮기는 2.24pJ입니다. 칩 사이를 0으로 만들어도 92%가 남습니다.</li><li>바닥 출입구 수는 간격의 제곱에 반비례합니다. 간격이 절반이면 4배입니다.</li></ul>
+        <p class="v-book"><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#n-zhbm"><i class="ph ph-book-open" aria-hidden="true"></i> 책으로 자세히 읽기</a></p>
+        <p class="v-note">비트당 에너지는 2017년 논문의 HBM2 값이며 최신 제품은 다를 수 있습니다. 길의 수와 간격 계산은 예시입니다.</p>
+        <details><summary>영상 대본</summary><p>메모리 하나가 1초에 2테라바이트를 보내면, 전기는 얼마나 들까요? 오늘은 식 두 개로, 메모리를 칩 위로 올리려는 이유를 계산해 봅니다. 첫 번째 식은 대역폭입니다. 길의 수에, 길 하나의 속도를 곱합니다. 비트를 바이트로 바꾸려고, 8로 나눕니다. HBM4 규격은 길이 2,048개이고, 길마다 1초에 8기가비트를 보냅니다. 계산하면, 1초에 약 2테라바이트입니다. 두 번째 식은 전력입니다. 1초에 보낸 비트 수에, 비트당 에너지를 곱합니다. 2017년 엔비디아 논문은, HBM2의 비트당 에너지를 약 3.9피코줄로 보았습니다. 이 값으로 2테라바이트를 보내면, 약 64와트가 듭니다. 같은 논문은, 그래픽카드에서 메모리가 쓸 전기를 60와트쯤으로 잡았습니다. 그래서 대역폭을 계속 늘리려면, 비트당 에너지를 낮춰야 합니다. 그 에너지는 어디에 쓰일까요? 같은 논문의 값을 나눠 보겠습니다. 메모리의 줄을 여는 데 1.21, 칩과 칩 사이를 건너는 데 0.3피코줄이 듭니다. 가장 큰 몫은 2.24피코줄로, D램 안에서 데이터를 옮기는 데 쓰입니다. 즉, 칩 사이 거리만 줄여서는 큰 몫이 그대로 남습니다. 지금의 D램은 데이터를 가운데 통로까지 끌고 온 뒤, 아래로 내려보냅니다. 분산 I/O는 출입구를 바닥 곳곳에 두어서, 가까운 곳에서 바로 내려가게 합니다. zHBM이 위치와 함께, 출입구 배치까지 바꾸려는 이유입니다. 출입구의 수도 달라집니다. 가장자리는 길이에 비례하고, 바닥은 넓이에 비례합니다. 간격을 절반으로 줄이면, 가장자리에서는 두 배, 바닥에서는 네 배가 됩니다. 가로세로 10밀리미터 바닥에, 55마이크로미터 간격이면 약 3만 3천 개가 들어갑니다. 10마이크로미터 간격이면, 100만 개입니다. 길이 많으면 천천히 보내도 됩니다. 1초에 8테라바이트를 보낸다고 해 보겠습니다. 길이 2,048개면 길마다 31기가비트, 약 3만 3천 개면 2기가비트면 됩니다. 느린 신호는 회로가 단순해서, 전기를 덜 쓸 수 있습니다. 정리하겠습니다. 전력은 대역폭에, 비트당 에너지를 곱한 값입니다. 그래서 zHBM의 핵심은 거리뿐 아니라, 넓게 나눈 출입구에 있습니다. 다음 강의에서는, 그 출입구를 실제로 붙이는 하이브리드 본딩을 계산합니다.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://www.jedec.org/news/pressreleases/jedec%C2%AE-and-industry-leaders-collaborate-release-jesd270-4-hbm4-standard-advancing" rel="noopener">HBM4 표준 발표, JEDEC (2025.04)</a></li><li><a href="https://www.cs.utexas.edu/users/skeckler/pubs/MICRO_2017_Fine_Grained_DRAM.pdf" rel="noopener">Fine-Grained DRAM, O’Connor 외, MICRO 2017 (PDF)</a></li><li><a href="https://news.samsungsemiconductor.com/global/memory-innovation-powering-a-new-ai-infrastructure-cycle-part-2/" rel="noopener">zHBM과 분산 I/O 설명, 삼성전자 반도체 뉴스룸</a></li><li><a href="https://eps.ieee.org/images/files/HIR_2019/HIR_ch22_2D-3D.pdf" rel="noopener">이종 집적 로드맵 22장 2D·3D 연결, IEEE EPS 2019 (PDF)</a></li></ul></details>
+        <p class="v-note">2분 14초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view is-wide" id="deep-bonding-view" aria-labelledby="deep-bonding-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="1280" height="720" poster="videos/deep-bonding.webp" aria-label="2강 하이브리드 본딩">
+          <source src="videos/deep-bonding.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="deep-bonding-title">2강 하이브리드 본딩</h2>
+        <p class="v-lead">구리가 파인 깊이, 온도, 위치 오차, 수율을 숫자로 따져 봅니다.</p>
+        <h3>장면 골라 보기</h3><ol class="v-chapters"><li><button type="button" data-t="0"><span>0:00</span>들어가며</button></li><li><button type="button" data-t="9"><span>0:09</span>갈고, 맞대고, 데운다</button></li><li><button type="button" data-t="21"><span>0:21</span>구리는 데운 만큼 부풀어 틈을 메운다</button></li><li><button type="button" data-t="41"><span>0:41</span>너무 낮으면 안 붙고, 너무 높으면 갈라진다</button></li><li><button type="button" data-t="70"><span>1:10</span>간격이 좁을수록 위치 오차가 치명적이다</button></li><li><button type="button" data-t="82"><span>1:22</span>연결이 백만 개면 백만분의 일도 크다</button></li><li><button type="button" data-t="97"><span>1:37</span>통째로 쌓으면 수율이 층수만큼 곱해진다</button></li><li><button type="button" data-t="115"><span>1:55</span>정리</button></li></ol><h3>핵심 정리</h3><ul class="v-points"><li>늘어난 길이 = 열팽창 계수 × 두께 × 온도 차이. 구리 2µm를 25℃에서 250℃로 올리면 약 8nm입니다.</li><li>해석 논문이 권한 조건은 깊이 3nm, 250℃입니다. 200℃는 덜 붙고 350℃는 갈라질 위험이 큽니다.</li><li>간격 400nm에서 오차를 150nm 아래로 맞췄고, 대량 생산에는 100nm 아래가 필요합니다.</li><li>연결 100만 개가 각각 백만분의 1로 실패하면, 전부 성공할 확률은 37%입니다.</li><li>수율 90% 웨이퍼 12장을 통째로 쌓으면 28%, 99%면 89%가 남습니다.</li></ul>
+        <p class="v-book"><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#n-zhbm"><i class="ph ph-book-open" aria-hidden="true"></i> 책으로 자세히 읽기</a></p>
+        <p class="v-note">확률과 수율은 서로 무관하다고 본 단순 계산이며 수리 회로는 넣지 않았습니다. 온도와 깊이 조건은 수치 해석 결과입니다.</p>
+        <details><summary>영상 대본</summary><p>구리 표면이 몇 나노미터 들어갔느냐에 따라, 칩이 붙기도 하고 안 붙기도 합니다. 이번 강의에서는, 하이브리드 본딩이 어려운 이유를 숫자로 따져 봅니다. 먼저 순서입니다. 표면을 갈아서, 구리를 절연층보다 몇 나노미터 낮게 만듭니다. 실온에서 두 면을 맞대면, 절연층끼리 먼저 붙습니다. 그다음 열을 주면, 구리가 부풀어 틈을 메웁니다. 얼마나 부풀까요? 늘어난 길이는, 열팽창 계수에 두께와 온도 차이를 곱한 값입니다. 구리의 계수는 백만분의 17.6, 두께는 2마이크로미터로 두겠습니다. 25도에서 200도로 올리면 약 6나노미터, 250도면 약 8나노미터 늘어납니다. 구리가 파인 깊이가 이보다 크면, 틈이 남습니다. 2024년의 한 해석 논문도, 비슷한 답을 냈습니다. 200도에서는 파인 깊이가 5나노미터 이하여야, 안 붙은 면적이 10%를 넘지 않았습니다. 300도 이상이면, 시험한 깊이에서 모두 잘 붙었습니다. 그렇다고 온도를 마냥 올릴 수는 없습니다. 350도에서는 경계면을 떼어 내는 힘이 1,340메가파스칼로, 기준으로 삼은 550을 크게 넘었습니다. 그래서 이 논문이 권한 조건은, 깊이 3나노미터에 250도입니다. 다음은 위치 맞추기입니다. 연구소 imec은 구리 간격 400나노미터에서, 오차를 150나노미터 아래로 맞췄습니다. 대량 생산을 하려면, 100나노미터 아래로 줄여야 한다고 했습니다. 연결이 많아지면, 확률도 문제입니다. 구리 연결이 100만 개 있다고 해 보겠습니다. 하나가 실패할 확률이 100만분의 1이어도, 전부 성공할 확률은 37%뿐입니다. 그래서 실제 설계에는, 여분의 길과 수리 회로가 필요합니다. 쌓는 층수도 곱셈입니다. 웨이퍼마다 좋은 칩이 90%이고, 12장을 통째로 쌓으면 28%만 남습니다. 99%라면, 89%가 남습니다. 작은 차이가 세 배로 벌어집니다. 검사한 칩만 골라 하나씩 쌓으면 이 곱셈을 피하지만, 시간이 오래 걸립니다. 정리하겠습니다. 깊이와 온도가 붙는 조건을 정하고, 위치 오차가 간격을 정합니다. 그리고 수율의 곱셈이, 웨이퍼째 붙일지 하나씩 붙일지를 정합니다. 다음 강의에서는, 이렇게 쌓은 메모리의 열을 계산합니다.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11596146" rel="noopener">하이브리드 본딩 계면의 균열 위험 해석, Le·Choa, Micromachines 2024 (무료 공개)</a></li><li><a href="https://www.imec-int.com/en/articles/wafer-wafer-hybrid-bonding-pushing-boundaries-400nm-interconnect-pitch" rel="noopener">간격 400nm 웨이퍼 하이브리드 본딩, imec</a></li><li><a href="https://news.samsungsemiconductor.com/global/memory-innovation-powering-a-new-ai-infrastructure-cycle-part-2/" rel="noopener">zHBM과 분산 I/O 설명, 삼성전자 반도체 뉴스룸</a></li></ul></details>
+        <p class="v-note">2분 10초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
+    <dialog class="v-view is-wide" id="deep-thermal-view" aria-labelledby="deep-thermal-title">
+      <div class="v-stage">
+        <video controls playsinline preload="none" width="1280" height="720" poster="videos/deep-thermal.webp" aria-label="3강 열저항">
+          <source src="videos/deep-thermal.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="v-text">
+        <h2 id="deep-thermal-title">3강 열저항</h2>
+        <p class="v-lead">같은 냉각인데 141℃와 69℃로 갈리는 이유를 열저항으로 풀어 봅니다.</p>
+        <h3>장면 골라 보기</h3><ol class="v-chapters"><li><button type="button" data-t="0"><span>0:00</span>들어가며</button></li><li><button type="button" data-t="10"><span>0:10</span>온도 차이는 발열량에 열저항을 곱한 값이다</button></li><li><button type="button" data-t="25"><span>0:25</span>열을 막는 것은 층 사이의 얇은 막이다</button></li><li><button type="button" data-t="41"><span>0:41</span>층마다 5℃만 막혀도 12층이면 60℃가 된다</button></li><li><button type="button" data-t="65"><span>1:05</span>imec 계산: 대책을 모두 합쳐 70.8℃</button></li><li><button type="button" data-t="93"><span>1:33</span>뜨거워지면 다시 채우느라 대역폭이 준다</button></li><li><button type="button" data-t="110"><span>1:50</span>속도를 절반으로 낮춰도 학습은 28%만 느려졌다</button></li><li><button type="button" data-t="128"><span>2:08</span>정리</button></li></ol><h3>핵심 정리</h3><ul class="v-points"><li>온도 차이 = 발열량 × 열저항, 열저항 = 두께 ÷ (열전도율 × 넓이)입니다.</li><li>산화막 1µm는 실리콘 약 100µm만큼 열을 막습니다.</li><li>imec 계산에서 대책이 없으면 141.7℃, 모두 합치면 70.8℃, 옆에 두면 69.1℃입니다.</li><li>HBM2는 85℃부터 2배, 95℃부터 4배 자주 다시 채웁니다. 그만큼 데이터를 보낼 시간이 줄어듭니다.</li><li>GPU 속도를 절반으로 낮추면 AI 학습은 28% 느려집니다.</li></ul>
+        <p class="v-book"><a href="https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#n-zhbm"><i class="ph ph-book-open" aria-hidden="true"></i> 책으로 자세히 읽기</a></p>
+        <p class="v-note">층마다 5℃, 0.7℃는 두께와 열전도율을 가정한 예시입니다. imec 값은 컴퓨터 계산이며 삼성전자 제품의 측정값이 아닙니다.</p>
+        <details><summary>영상 대본</summary><p>메모리를 GPU 위에 올리면 141도, 옆에 두면 69도입니다. 왜 이렇게 다를까요? 이번 강의에서는, 열이 빠져나가는 길을 식으로 따라가 봅니다. 온도 차이는, 발열량에 열저항을 곱한 값입니다. 전압이 전류 곱하기 저항인 것과 같습니다. 열저항은 층의 두께를, 열전도율로 나누고, 다시 넓이로 나눈 값입니다. 두껍거나 열이 잘 안 통하는 층이 있으면, 온도가 그만큼 더 벌어집니다. 실리콘의 열전도율은 약 148, 산화막은 약 1.4입니다. 백 배쯤 차이가 납니다. 그래서 산화막 1마이크로미터는, 실리콘 100마이크로미터만큼 열을 막습니다. 열을 많이 막는 것은 두꺼운 실리콘보다, 층 사이의 얇은 막입니다. 예를 들어 보겠습니다. 1제곱센티미터에서 100와트가 나온다고 하겠습니다. 칩 사이에 두께 10마이크로미터, 열전도율 2인 층이 있으면, 한 층에 5도가 벌어집니다. 12층이면, 60도입니다. 이 층을 1마이크로미터 산화막으로 바꾸면, 12층을 합쳐도 9도가 안 됩니다. 단순하게 잡은 계산이지만, 납땜 없이 붙이는 방식이 열에도 유리한 이유입니다. 이제 연구소 imec의 계산을 보겠습니다. GPU 위에 12층 메모리 네 묶음을 올리고, 위에서만 식혔습니다. GPU는 141.7도까지 올랐습니다. 열이 메모리를 모두 지나야 하기 때문입니다. 연구진은 메모리 묶음을 합치고, 열이 지나갈 실리콘을 다듬고, 아래쪽에서도 식혔습니다. GPU 속도를 절반으로 낮추는 것으로도, 120도가 100도 아래로 내려갔습니다. 모두 합친 결과는 70.8도로, 옆에 두는 방식과 비슷해졌습니다. 왜 온도가 중요할까요? D램은 뜨거울수록, 저장한 전하가 빨리 새기 때문입니다. 인텔 자료를 보면, HBM2는 85도부터 두 배, 95도부터 네 배 자주 다시 채웁니다. 다시 채우는 동안에는 데이터를 보낼 수 없으니, 온도가 대역폭을 깎는 셈입니다. 속도를 절반으로 낮춘 대가는 있습니다. AI 학습은 28% 느려졌습니다. 그런데 50%가 아닙니다. 계산 말고도, 메모리를 기다리는 시간이 있었다고 볼 수 있습니다. imec은 그래도, 같은 면적에서 처리하는 양은 옆에 두는 방식보다 많다고 설명했습니다. 정리하겠습니다. 온도 차이는 발열량과 열저항의 곱이고, 저항은 층 사이 얇은 막에 몰려 있습니다. 그래서 zHBM은 메모리만의 기술이 아니라, 칩과 냉각을 함께 설계하는 기술입니다. 더 공부하고 싶다면, 함께 정리한 책과 논문을 이어서 읽어 보세요.</p></details>
+        <details><summary>자료 출처</summary><ul><li><a href="https://iconnect007.com/article/148033/imec-advances-3d-hbmongpu-thermals-through-systemtech-cooptimization/148030/ein" rel="noopener">GPU 위 HBM 열 연구, imec 발표 (2025.12)</a></li><li><a href="https://www.intel.com/content/www/us/en/support/programmable/articles/000076386.html" rel="noopener">HBM2 온도와 다시 채우기 주기, Intel 지원 문서</a></li><li><a href="https://eps.ieee.org/images/files/HIR_2023/ch20_thermalfinal.pdf" rel="noopener">이종 집적 로드맵 20장 열, IEEE EPS 2023 (PDF)</a></li></ul></details>
+        <p class="v-note">2분 27초 · 자막 포함 · 합성 음성</p>
+        <button class="v-next" type="button">다음 영상<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <button class="v-close" type="button" aria-label="닫기"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </dialog>
     <!-- /videos -->
   </main>
   <footer class="site-footer">
@@ -679,7 +768,7 @@
     </div>
   </footer>
   <script src="site-menu.js?v=20261202"></script>
-  <script src="videos.js?v=20261227c" defer></script>
+  <script src="videos.js?v=20261227e" defer></script>
   <script src="visit.js?v=20261226" defer></script>
 </body>
 </html>
