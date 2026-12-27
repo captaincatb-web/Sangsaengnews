@@ -21,7 +21,7 @@ export default function App() {
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { loadAtlas().then(setAtlas).catch((e) => setErr(String(e))); }, []);
   if (err) return <div className="p-8 text-red-700">데이터를 불러오지 못했습니다: {err}. <code>npm run data</code> 실행 여부를 확인하세요.</div>;
-  if (!atlas) return <div className="grid h-full place-items-center text-slate-500" aria-busy="true">SEMI ATLAS 데이터 불러오는 중…</div>;
+  if (!atlas) return <div className="grid min-h-[60vh] place-items-center text-slate-500" aria-busy="true">SEMI ATLAS 데이터 불러오는 중…</div>;
   return (
     <AtlasContext.Provider value={atlas}>
       <Routes>

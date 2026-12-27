@@ -24,6 +24,16 @@
     }
     openLegacyCompanyLink();
     addEventListener("hashchange", openLegacyCompanyLink);
+    // 시작 화면은 이 브라우저에서 처음 한 번만 보인다(?intro 를 붙이면 다시 볼 수 있다). 저장할 수 없으면 띄우지 않는다.
+    (function () {
+      try {
+        var again = /[?&]intro\b/.test(location.search), key = "sobujang:intro";
+        if (!again && (localStorage.getItem(key) || location.hash || navigator.webdriver)) return;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        localStorage.setItem(key, "1");
+        if (localStorage.getItem(key)) document.documentElement.classList.add("intro-on");
+      } catch (error) { /* 바로 홈을 보여 준다 */ }
+    })();
   </script>
   <link rel="preload" href="vendor/pretendard-gov/PretendardGOV-Bold.subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/phosphor/style.css">
@@ -33,7 +43,9 @@
   <link rel="stylesheet" href="navigation.shared.css?v=20261226">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="home-motion.css">
+  <link rel="stylesheet" href="home-intro.css">
   <script src="home-motion.js" defer></script>
+  <script src="home-intro.js" defer></script>
   <link rel="stylesheet" href="search.css">
 </head>
 <body class="home-page">

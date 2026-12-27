@@ -3,14 +3,16 @@ import { useSearchParams } from "react-router-dom";
 import * as echarts from "echarts";
 import { useAtlas } from "../hooks/useAtlas";
 import { Card, PageHead, Seg, fmt } from "../components/ui";
+import { token, useTheme } from "../hooks/useTheme";
 import { Chart } from "../components/Chart";
 import { LINK_LABEL, companyName, countryName } from "../services/db";
 
 const TYPE_LABEL: Record<string, string> = { fab: "팹", equipment: "장비", packaging: "패키징", materials: "소재", research: "연구", hq: "본사", other: "기타" };
-const TYPE_COLOR: Record<string, string> = { fab: "#2563eb", equipment: "#0f766e", packaging: "#7c3aed", materials: "#15803d", research: "#b45309", hq: "#0b1f3a", other: "#6b7280" };
+const TYPE_COLOR: Record<string, string> = { fab: "#2563eb", equipment: "#0f766e", packaging: "#7c3aed", materials: "#15803d", research: "#b45309", hq: "#be185d", other: "#6b7280" };
 
 export default function GlobalMap() {
   const a = useAtlas();
+  const theme = useTheme();
   const [sp] = useSearchParams();
   const company = sp.get("company");
   const [ready, setReady] = useState(false);
@@ -27,14 +29,14 @@ export default function GlobalMap() {
     return Object.entries(m).sort((x, y) => y[1] - x[1]);
   }, [sites]);
   const option = useMemo(() => ({
-    tooltip: { trigger: "item", formatter: (p: any) => p.data?.f ? `<b>${p.data.f.name ?? ""}</b><br/>${p.data.f.owner ?? ""}<br/>${TYPE_LABEL[p.data.f.type]} · ${p.data.f.country ?? ""}<br/><span style="color:#64748b">${p.data.f.src ?? ""}${p.data.f.link ? " · 기업 연결: " + p.data.f.link : ""}</span>` : p.name },
-    geo: { map: "world", roam: true, zoom: 1.15, itemStyle: { areaColor: "#e2e8f0", borderColor: "#fff" }, emphasis: { disabled: true }, label: { show: false } },
+    tooltip: { trigger: "item", formatter: (p: any) => p.data?.f ? `<b>${p.data.f.name ?? ""}</b><br/>${p.data.f.owner ?? ""}<br/>${TYPE_LABEL[p.data.f.type]} · ${p.data.f.country ?? ""}<br/><span style="color:${token("text-3")}">${p.data.f.src ?? ""}${p.data.f.link ? " · 기업 연결: " + p.data.f.link : ""}</span>` : p.name },
+    geo: { map: "world", roam: true, zoom: 1.15, itemStyle: { areaColor: token("subtle-2"), borderColor: token("surface") }, emphasis: { disabled: true }, label: { show: false } },
     legend: { bottom: 0, data: Object.keys(TYPE_LABEL).filter((t) => types.includes(t)).map((t) => TYPE_LABEL[t]) },
     series: Object.keys(TYPE_LABEL).filter((t) => types.includes(t)).map((t) => ({
       name: TYPE_LABEL[t], type: "scatter", coordinateSystem: "geo", symbolSize: 5, itemStyle: { color: TYPE_COLOR[t], opacity: 0.75 },
       data: sites.filter((f) => f.type === t).map((f) => ({ value: [f.lng, f.lat], f: { name: f.name, owner: f.company_id ? companyName(a.db.companies.find((c) => c.id === f.company_id)!) : f.owner_name, type: f.type, country: f.country, src: f.source_label, link: f.link_type ? LINK_LABEL[f.link_type] : "" } })),
     })),
-  }) as any, [a, sites, types]);
+  }) as any, [a, sites, types, theme]);
   // 국가별 점유율(CSET) — 선택한 품목의 국가 점유율을 지도 색으로
   const [item, setItem] = useState("N55");
   const shareOption = useMemo(() => {
@@ -45,14 +47,14 @@ export default function GlobalMap() {
     return {
       title: { text: `${a.db.cset_items.find((i) => i.id === item)?.name} · 국가별 점유율 ${year || ""}`, left: 8, top: 4, textStyle: { fontSize: 13 } },
       tooltip: { formatter: (p: any) => `${p.name}: ${p.value == null || isNaN(p.value) ? "자료 없음" : p.value + "%"}` },
-      visualMap: { min: 0, max: 100, left: 8, bottom: 8, text: ["100%", "0"], inRange: { color: ["#dbeafe", "#1e3a8a"] }, calculable: true },
-      series: [{ type: "map", map: "world", roam: true, zoom: 1.15, data, itemStyle: { areaColor: "#f1f5f9", borderColor: "#fff" }, emphasis: { label: { show: false } } }],
+      visualMap: { min: 0, max: 100, left: 8, bottom: 8, text: ["100%", "0"], inRange: { color: [token("primary-20"), token("primary-text")] }, calculable: true },
+      series: [{ type: "map", map: "world", roam: true, zoom: 1.15, data, itemStyle: { areaColor: token("subtle-2"), borderColor: token("surface") }, emphasis: { label: { show: false } } }],
     } as any;
-  }, [a, item]);
+  }, [a, item, theme]);
   const items = a.db.cset_items.filter((i) => a.db.market_statistics.some((m) => m.cset_id === i.id && m.holder_type === "country"));
   return (
     <div>
-      <PageHead no="06 GLOBAL MAP" title="글로벌 공급망 지도"
+      <PageHead title="글로벌 공급망 지도"
         desc="시설 위치(공개 등록 자료)와 품목별 국가 점유율(CSET)을 지도에 표시합니다. 시설은 좌표가 있는 자료만, 기업 연결은 이름이 일치한 경우만 표시합니다."
         right={<Seg label="지도 종류" value={mode} onChange={setMode} options={[["sites", "시설 위치"], ["share", "국가 점유율"]]} />} />
       {mode === "sites" ? (
