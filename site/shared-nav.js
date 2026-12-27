@@ -178,8 +178,8 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/moon-rabbit.html"
    },
    {
-    "label": "은월 수비대",
-    "href": "https://captaincatb-web.github.io/Sangsaengnews/silver-moon.html"
+    "label": "눈보라 기지",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/snow-camp.html"
    },
    {
     "label": "푸른 망루",
