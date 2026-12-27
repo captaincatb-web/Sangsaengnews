@@ -17,7 +17,7 @@ export default function DataSources() {
   const sum = (s: string) => Object.values(relBy).reduce((t, v) => t + (v[s] ?? 0), 0);
   return (
     <div>
-      <PageHead no="09 DATA SOURCES" title="출처·수집·품질" desc={`데이터 기준일 ${a.db.meta.built} · 빌드 ${a.db.meta.profile === "public" ? "공개용(비상업·내부 자료 제외)" : "내부 검토용(전체)"}. 확보한 수와 검증된 수를 나눠 표시합니다.`} />
+      <PageHead title="출처·수집·품질" desc={`데이터 기준일 ${a.db.meta.built} · 빌드 ${a.db.meta.profile === "public" ? "공개용(비상업·내부 자료 제외)" : "내부 검토용(전체)"}. 확보한 수와 검증된 수를 나눠 표시합니다.`} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="확보 vs 검증">
           <div className="overflow-x-auto"><table className="w-full text-sm">

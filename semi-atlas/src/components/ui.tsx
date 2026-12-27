@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Kind, Status } from "../types/db";
 import { STATUS_INFO, kindOf } from "../services/db";
 import { useAtlas } from "../hooks/useAtlas";
@@ -11,7 +11,7 @@ export const KIND_COLOR: Record<Kind, string> = {
   process: "#334155", equipment: "#2563eb", module: "#6366f1", part: "#0f766e", material: "#15803d", raw: "#b45309", technology: "#7c3aed", company: "#475569", facility: "#0e7490", country: "#64748b",
 };
 const STATUS_CLS: Record<string, string> = {
-  VERIFIED: "bg-blue-50 text-blue-800 border-blue-200",
+  VERIFIED: "bg-indigo-50 text-indigo-800 border-indigo-200",
   REPORTED: "bg-teal-50 text-teal-800 border-teal-200",
   GENERAL: "bg-slate-100 text-slate-700 border-slate-300",
   CANDIDATE: "bg-amber-50 text-amber-900 border-amber-300",
@@ -21,7 +21,7 @@ const STATUS_CLS: Record<string, string> = {
 
 export function StatusBadge({ s }: { s: Status | "SAMPLE" }) {
   return (
-    <span title={STATUS_INFO[s]?.desc} className={`inline-flex items-center rounded border px-1.5 py-px text-[11px] font-semibold ${STATUS_CLS[s]}`}>
+    <span title={STATUS_INFO[s]?.desc} className={`inline-flex items-center whitespace-nowrap rounded border px-1.5 py-px text-[11px] font-semibold ${STATUS_CLS[s]}`}>
       {s} · {STATUS_INFO[s]?.label}
     </span>
   );
@@ -77,8 +77,8 @@ export function Stat({ label, value, sub, color }: { label: string; value: React
   return (
     <div className="card px-4 py-3">
       <div className="text-xs muted">{label}</div>
-      <div className="mt-1 text-2xl font-bold tabular-nums" style={{ color }}>{value}</div>
-      {sub && <div className="mt-0.5 text-[11px] muted">{sub}</div>}
+      <div className={`mt-1 text-2xl font-bold tabular-nums ${color ? "tone" : ""}`} style={{ "--tone": color } as CSSProperties}>{value}</div>
+      {sub && <div className="mt-0.5 text-xs muted">{sub}</div>}
     </div>
   );
 }
@@ -96,13 +96,12 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="px-3 py-6 text-center text-sm muted">{children}</div>;
 }
 
-export function PageHead({ no, title, desc, right }: { no?: string; title: string; desc?: ReactNode; right?: ReactNode }) {
+export function PageHead({ title, desc, right }: { title: string; desc?: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {no && <div className="text-[11px] font-semibold tracking-widest text-blue-700">{no}</div>}
         <h1 className="h1">{title}</h1>
-        {desc && <p className="mt-1 max-w-3xl text-sm muted">{desc}</p>}
+        {desc && <p className="mt-1 max-w-3xl text-[15px] muted">{desc}</p>}
       </div>
       {right}
     </div>
@@ -114,7 +113,7 @@ export function Seg<T extends string>({ value, options, onChange, label }: { val
     <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-md border border-slate-300">
       {options.map(([v, l]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={`px-2.5 py-1.5 text-xs font-medium ${value === v ? "bg-navy-900 text-white" : "bg-white text-slate-700 hover:bg-slate-100"}`}>
+          className={`px-2.5 py-1.5 text-xs font-medium ${value === v ? "bg-brand text-brand-ink" : "bg-surface text-slate-700 hover:bg-slate-100"}`}>
           {l}
         </button>
       ))}

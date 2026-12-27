@@ -1,21 +1,53 @@
+@font-face { font-family: "Pretendard GOV"; font-weight: 400; font-display: swap; src: local("Pretendard GOV Regular"), url("../../../site/vendor/pretendard-gov/PretendardGOV-Regular.subset.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard GOV"; font-weight: 700; font-display: swap; src: local("Pretendard GOV Bold"), url("../../../site/vendor/pretendard-gov/PretendardGOV-Bold.subset.woff2") format("woff2"); }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* 바탕·머리글·왼쪽 메뉴의 모양은 본 사이트 CSS 가 정한다(vite.config.ts 의 siteShell). 여기에는 SEMI ATLAS 본문만 둔다. */
 :root { color-scheme: light; }
-html, body, #root { height: 100%; }
-body { @apply bg-slate-50 text-slate-800 antialiased; font-size: 14px; }
-a { @apply text-blue-700; }
-a:hover { @apply underline; }
-main a:not(.btn) { text-decoration: underline; text-decoration-color: rgb(29 78 216 / 0.35); text-underline-offset: 2px; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
+body { @apply text-slate-800 antialiased; margin: 0; font-size: 14px; }
+#root a { @apply text-blue-700; }
+main a:not(.btn) { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 2px; }
 main a:not(.btn):hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.card { @apply bg-white border border-slate-200 rounded-lg min-w-0; }
-.btn { @apply inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100; }
-.btn-on { @apply bg-navy-900 text-white border-navy-900 hover:bg-navy-800; }
-.input { @apply rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-500; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.card { @apply bg-surface border border-slate-200 min-w-0; border-radius: var(--r-card); box-shadow: var(--card-shadow); }
+.btn { @apply inline-flex items-center gap-1.5 border border-slate-300 bg-surface px-3 py-1.5 text-[13px] font-medium text-slate-700 hover:bg-slate-100; border-radius: 10px; }
+.btn-on { @apply bg-brand text-brand-ink border-brand hover:bg-brand-hover; }
+.input { @apply border border-slate-300 bg-surface px-3 py-1.5 text-sm text-slate-800 focus:border-blue-500; border-radius: 10px; }
+.input::placeholder { color: var(--text-3); opacity: 1; }
 .th { @apply px-3 py-2 text-left text-xs font-semibold text-slate-600 bg-slate-100 border-b border-slate-200 whitespace-nowrap; }
-.td { @apply px-3 py-1.5 border-b border-slate-100 align-top; }
-.h1 { @apply text-xl font-bold text-slate-900; }
-.h2 { @apply text-sm font-semibold text-slate-900; }
+.td { @apply px-3 py-1.5 border-b border-slate-200 align-top; overflow-wrap: break-word; }
+.h1 { @apply font-bold text-slate-900; font-size: 30px; line-height: 1.25; letter-spacing: -.02em; }
+.h2 { @apply font-bold text-slate-900; font-size: 16px; }
 .muted { @apply text-slate-600; }
+/* 분류 색 글자: 어두운 화면에서는 밝게 */
+.tone { color: var(--tone); }
+:root[data-theme="dark"] .tone { color: color-mix(in srgb, var(--tone) 45%, white); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tone { color: color-mix(in srgb, var(--tone) 45%, white); } }
+
+/* 왼쪽 메뉴: 본 사이트의 .site-side 모양 + 이 화면의 배치 */
+.atlas { display: flex; align-items: stretch; min-height: calc(100vh - 68px); }
+.atlas .atlas-side { box-sizing: border-box; display: flex; flex-direction: column; flex: 0 0 240px; width: 240px; padding: 16px 12px; background: color-mix(in srgb, var(--surface) 96%, transparent); border-right: 1px solid var(--line); }
+#root .atlas-side .db-nav a { color: var(--text-2); }
+#root .atlas-side .db-nav a[aria-current="page"] { color: var(--brand); }
+.atlas-side .db-nav svg { flex: none; }
+.atlas-name { margin: 0 14px 12px; font-size: 13px; font-weight: 700; color: var(--text-strong); }
+@media (min-width: 861px) {
+  .atlas .atlas-side { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; scrollbar-width: thin; }
+  .atlas.folded .atlas-side { flex-basis: 68px; width: 68px; }
+  .atlas-open { display: none !important; }
+}
+@media (max-width: 860px) {
+  .atlas .atlas-side { display: none; position: fixed; inset: 0 auto 0 0; z-index: 60; width: 270px; overflow-y: auto; }
+  .atlas.open .atlas-side { display: flex; }
+  .atlas .atlas-side { background: var(--surface); }
+  /* 본 사이트의 휴대폰용 가로 목차 대신 세로 목록으로 펼친다 */
+  #root .atlas-side .db-nav { display: flex; flex-flow: column nowrap; gap: 4px; margin: 0; padding: 0; overflow: visible; }
+  #root .atlas-side .db-nav li { width: 100%; flex: none; }
+  #root .atlas-side .db-nav a { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; box-sizing: border-box; width: 100%; max-width: none; height: auto; min-height: 44px; padding: 0 14px; border-radius: 12px; box-shadow: none; font-size: 15px; text-align: left; }
+  #root .atlas-side .db-nav a::before { display: none; }
+  .h1 { font-size: 24px; }
+}

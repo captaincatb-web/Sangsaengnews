@@ -27,14 +27,14 @@ export default function SupplyNetwork() {
   const onSelect = useCallback((id: string) => setFocus(id), []);
   return (
     <div>
-      <PageHead no="05 SUPPLY NETWORK" title="공급망 네트워크"
+      <PageHead title="공급망 네트워크"
         desc="아무 항목(기업·설비·부품·소재·원자재·기술)을 중심에 두고 연결된 관계를 펼쳐 봅니다. 노드를 누르면 오른쪽에 상세가 나오고, '중심으로'를 누르면 그 항목으로 옮겨 갑니다." />
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <input className="input w-72" placeholder="중심 항목 검색 (예: Lam Research, NF3)" aria-label="네트워크 중심 항목 검색" value={q} onChange={(e) => setQ(e.target.value)} />
             {hits.length > 0 && (
-              <ul className="absolute z-10 mt-1 w-80 rounded-md border border-slate-200 bg-white shadow-lg">
+              <ul className="absolute z-10 mt-1 w-80 rounded-md border border-slate-200 bg-surface shadow-lg">
                 {hits.map((h) => <li key={h.id}><button type="button" className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-slate-100" onClick={() => go(h.id)}><KindTag k={h.kind} />{h.name}<span className="text-xs muted">{h.sub}</span></button></li>)}
               </ul>
             )}

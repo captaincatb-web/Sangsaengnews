@@ -49,7 +49,7 @@ export default function Overview() {
   const kr = a.db.companies.filter((x) => x.country === "KR");
   return (
     <div>
-      <PageHead no="01 OVERVIEW" title="반도체 공급망 한눈에 보기"
+      <PageHead title="반도체 공급망 한눈에 보기"
         desc="공정 → 설비 → 모듈 → 부품 → 기업(TRACK 01)과 공정 → 소재 → 원재료 → 원산지(TRACK 02)를 하나의 지식 그래프로 연결했습니다. 모든 관계에는 상태(status)와 출처가 붙어 있습니다." />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
         <Stat label="공정 분류(5단계)" value={fmt(c.processes)} />

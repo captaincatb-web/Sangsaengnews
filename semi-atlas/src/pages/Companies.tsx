@@ -75,7 +75,7 @@ export default function Companies() {
   );
   return (
     <div>
-      <PageHead no="04 COMPANY EXPLORER" title="기업 탐색"
+      <PageHead title="기업 탐색"
         desc="설비·부품·소재 기업을 하나의 기업 마스터로 관리합니다. 한 기업이 여러 분야에 걸칠 수 있습니다. 식별 상태: VERIFIED = DART 고유번호로 법인 확인, REPORTED = CSET 데이터셋 등재, CANDIDATE = 조사 후보." />
       <div className="mb-4 grid gap-4 md:grid-cols-3">
         <BarFilter title="국가" items={byCountry.slice(0, 10)} value={country} onChange={setCountry} label={(k) => cn(k)} />

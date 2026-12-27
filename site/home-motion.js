@@ -49,6 +49,8 @@
     return { x: radius * Math.sin(i * goldenAngle), y, z: radius * Math.cos(i * goldenAngle), land: false };
   });
 
+  window.HOME_GLOBE_DOTS = dots; // 시작 화면(home-intro.js)도 같은 점을 쓴다
+
   function coordinate(latitude, longitude) {
     const angle = longitude * degrees;
     const pitch = latitude * degrees;

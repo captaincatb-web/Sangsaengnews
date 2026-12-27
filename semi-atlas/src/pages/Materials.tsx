@@ -34,7 +34,7 @@ export default function Materials() {
   const onSelect = useCallback((id: string) => { if (!id.startsWith("__")) select(id); }, [select]);
   return (
     <div>
-      <PageHead no="03 MATERIALS & RAW MATERIALS" title="소재·원자재 공급망"
+      <PageHead title="소재·원자재 공급망"
         desc="공정에 투입되는 소재와, 그 소재를 만드는 원재료(정제·합성·가공)를 연결합니다. 설비 부품과 섞지 않도록 별도 Track으로 관리하고, CMP 패드·쿼츠처럼 경계 품목은 교차 참조로 잇습니다."
         right={<Seg label="보기 방식" value={view} onChange={(v) => set("view", v)} options={[["tree", "트리"], ["graph", "그래프"], ["table", "표"]]} />} />
       {view === "table" ? <MatTables /> : (

@@ -38,7 +38,7 @@ export default function CompanyDetail() {
   const field = (l: string, v: React.ReactNode) => <div className="flex gap-2 border-b border-slate-100 py-1.5 text-sm"><dt className="w-28 shrink-0 muted">{l}</dt><dd>{v ?? <span className="muted">미확인</span>}</dd></div>;
   return (
     <div>
-      <PageHead no="04 COMPANY DETAIL" title={companyName(c)} right={<div className="flex flex-wrap gap-2">{c.dart_corp && profileCodes.has(c.dart_corp) && <a className="btn no-underline hover:no-underline" href={`../profile.html#${c.dart_corp}`}>기업 프로필 보기 →</a>}<Link className="btn" to="/companies">← 기업 목록</Link></div>} />
+      <PageHead title={companyName(c)} right={<div className="flex flex-wrap gap-2">{c.dart_corp && profileCodes.has(c.dart_corp) && <a className="btn no-underline hover:no-underline" href={`../profile.html#${c.dart_corp}`}>기업 프로필 보기 →</a>}<Link className="btn" to="/companies">← 기업 목록</Link></div>} />
       <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
         <Card title="기업 정보">
           <CompanyHeader id={id} />

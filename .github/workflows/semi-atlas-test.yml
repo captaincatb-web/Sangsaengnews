@@ -2,7 +2,7 @@ name: SEMI ATLAS checks
 
 on:
   pull_request:
-    paths: ["semi-atlas/**", ".github/workflows/semi-atlas-test.yml"]
+    paths: ["semi-atlas/**", "site/index.html", ".github/workflows/semi-atlas-test.yml"]
 
 permissions:
   contents: read
