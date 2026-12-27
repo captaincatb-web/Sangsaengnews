@@ -186,7 +186,7 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/blue-watch.html"
    },
    {
-    "label": "푸른 배럴",
+    "label": "서핑 게임",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/blue-barrel.html"
    },
    {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>푸른 배럴 | 소부장 분석</title>
+<title>서핑 게임 | 소부장 분석</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f66'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0d2438">
 <link rel="canonical" href="https://captaincatb-web.github.io/Sangsaengnews/blue-barrel.html">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="소부장 분석">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="푸른 배럴 | 소부장 분석">
+<meta property="og:title" content="서핑 게임 | 소부장 분석">
 <meta property="og:description" content="손가락 하나로 큰 파도를 타며 빛을 모으고 부표와 상어를 피하는 3D 서핑 게임입니다. 휴대폰과 PC에서 바로 할 수 있습니다.">
 <meta property="og:url" content="https://captaincatb-web.github.io/Sangsaengnews/blue-barrel.html">
 <meta property="og:image" content="https://captaincatb-web.github.io/Sangsaengnews/images/game-blue-barrel.webp">
@@ -92,7 +92,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="edge"></div>
 <nav id="back" aria-label="사이트로 이동"><a href="games.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>게임 목록</a></nav>
 <div id="panel"><div>
-  <h1 id="ttl">푸른 배럴</h1>
+  <h1 id="ttl">서핑 게임</h1>
   <p id="msg">손가락을 위아래로 밀어 노란 빛을 모으세요.
 빨간 부표는 피하고, 꼭대기까지 밀면 점프!</p>
   <ul id="mis"></ul>
@@ -385,12 +385,12 @@ void main(){vec3 N=normalize(vN),L=normalize(vec3(-.55,.75,.35)),V=normalize(uE-
  o=vec4(tone(r*tint()+c*uTh.y*vec3(.10,.14,.20)),0.);}`);
 
 /* 서퍼의 몸: 굵기가 변하는 뼈대들을 매끄럽게 이어 붙인 거리 함수를 광선으로 찾아 그린다 */
-const NB=66;
+const NB=84;
 const manP=prog(`layout(location=0) in vec4 aN;uniform mat4 uVP;uniform vec3 uO;uniform float uR;out vec3 vP;void main(){vP=uO+aN.xyz*uR*1.08;gl_Position=uVP*vec4(vP,1.);}`,
 SKY+`in vec3 vP;out vec4 o;uniform vec3 uE,uO;uniform float uR,uTube,uPix;uniform mat4 uVP;uniform vec4 uA[${NB}],uB[${NB}];uniform int uN0,uN1,uN2;uniform vec4 uS0,uS1;uniform vec3 uX,uU,uZ,uAc;
 float bone(vec3 p,vec4 a,vec4 b){vec3 q=p-a.xyz,d=b.xyz-a.xyz;float h=clamp(dot(q,d)/max(dot(d,d),1e-6),0.,1.);return length(q-d*h)-mix(a.w,b.w,h);}
 float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
-vec3 parts(vec3 p){float s=9.,t=9.,h=9.;for(int i=0;i<uN2;i++){float d=bone(p,uA[i],uB[i]),k=clamp(uB[i].w*.95,.012,.072);if(i<uN0)s=sm(s,d,k);else if(i<uN1)t=sm(t,d,.05);else h=sm(h,d,.045);}
+vec3 parts(vec3 p){float s=9.,t=9.,h=9.;for(int i=0;i<uN2;i++){float d=bone(p,uA[i],uB[i]),k=clamp(uB[i].w*.95,.006,.066)*(uB[i].w<.0112?.55:1.);if(i<uN0)s=sm(s,d,k);else if(i<uN1)t=sm(t,d,.05);else h=sm(h,d,.045);}
  float g=bone(p,uS0,uS1);s+=.011*exp(-g*g*900.);return vec3(s,t,h);}
 float map(vec3 p){vec3 d=parts(p);return min(d.x,min(d.y,d.z));}
 void main(){vec3 rd=normalize(vP-uE),oc=uE-uO;float b=dot(oc,rd),q=b*b-dot(oc,oc)+uR*uR;if(q<0.)discard;q=sqrt(q);
@@ -750,6 +750,7 @@ function step(dt){
   }
   ents=ents.filter(e=>e.s>-9&&!e.hit&&!e.dead);
   for(const q of sparks){q.l-=dt;q.v[1]-=6*dt;q.p[0]+=(q.v[0]-peel*.35)*dt;q.p[1]+=q.v[1]*dt;q.p[2]+=q.v[2]*dt}sparks=sparks.filter(q=>q.l>0);
+  if(!window.__nopose)pose(dt);
   const f0=par(o.s).A;
   o.crouch+=((o.air?.85:play&&o.ride<.7?1:f0>3?.9:.35+abs(o.th)*.45)-o.crouch)*min(1,dt*7);
   o.lean+=(clamp(o.th*.75,-.7,.7)-o.lean)*min(1,dt*9);
@@ -790,6 +791,33 @@ function camera(dt){
 
 /* ───────── 그리기 ───────── */
 function use(P){gl.useProgram(P.p);const u=P.u;if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,VP);if(u.uT)gl.uniform1f(u.uT,time%400);if(u.uTh)gl.uniform3fv(u.uTh,theme);if(u.uFg)gl.uniform1f(u.uFg,fog);if(u.uCurl)gl.uniform1f(u.uCurl,curlX);if(u.uSec)gl.uniform1f(u.uSec,secX);if(u['uSP[0]'])gl.uniform4fv(u['uSP[0]'],secP.flat());if(u.uE)gl.uniform3fv(u.uE,E);return u}
+/* 자세: 상황마다 목표 자세를 정하고, 손은 용수철처럼 늦게 따라가며 출렁인다.
+   몸 좌표: x 보드 앞, y 위, z 등 쪽(파도를 마주 보면 -z) */
+function pose(dt){
+  const o=S0,p=o.po||(o.po={c:1,L:0,air:0,grab:0,win:0,tube:0,hit:0,up:1,tw:.7,ph:.6,hx:0,look:0,vq:0,a:0,H:[[.4,.5,-.3],[-.4,.5,-.3]],V:[[0,0,0],[0,0,0]]});
+  dt=min(dt,.05);const go=(k,t,w)=>{p[k]+=(t-p[k])*(1-exp(-dt*w))},play=mode==='play',A=o.air?1:0;
+  const acc=clamp((o.vq-p.vq)/max(dt,.004),-120,120);p.vq=o.vq;p.a+=(acc-p.a)*(1-exp(-dt*14));
+  go('L',o.lean,9);go('air',A&&!o.yT?1:0,8);go('grab',A&&o.yT>0?1:0,11);go('win',o.fever>4.6&&!A?1:0,7);
+  go('tube',!A&&par(o.s).A>3.3?1:0,5);go('hit',o.fall||(play&&o.inv>1.25)?1:0,12);go('up',play&&o.ride<.42?1:0,7);
+  // 무릎이 물결과 속도 변화를 받아 준다
+  const chop=.05*sin(time*6.1)+.035*sin(time*9.7+1)+.02*sin(time*15.3);
+  go('c',clamp(o.crouch*.92+chop+abs(p.a)*.0022+p.grab*.3+p.up*.5+p.tube*.1,.12,1.02),13);
+  go('ph',.16+.42*p.c+.16*abs(p.L)+.55*p.grab+.35*p.up-.10*p.win,10);     // 허리를 숙이는 각도
+  go('tw',.78-.75*p.L+.12*sin(time*1.1)-.35*p.grab-.25*p.tube,7);          // 가슴을 앞으로 여는 각도
+  go('hx',-.10*p.L+.03*sin(time*1.7),6);
+  const n=ents.find(e=>e.k!=='b'&&e.s>o.s+3);go('look',n&&!A?clamp((n.q+(n.h||0)-o.q)*.12,-.5,.6):o.air?-.35:0,5);
+  // 손의 목표(어깨 가운데 기준: 바깥, 위, 앞)
+  const w=(a,b,c)=>.5*sin(time*a+b)+.5*sin(time*a*1.63+c),L=p.L,T=[
+    [.58+.03*w(1.3,0,1),-.14+.05*w(1.7,2,0)+.30*L,.20+.06*w(1.1,1,2)-.08*L],
+    [-.58+.03*w(1.2,3,1),-.06+.05*w(1.9,0,3)-.24*L,.12+.06*w(1.4,2,4)+.12*L]];
+  const to=(k,F,B)=>{if(k>.001){T[0]=mix3(T[0],F,k);T[1]=mix3(T[1],B,k)}};
+  to(p.tube,[.44,-.18+.05*w(2.3,0,1),.36],[-.61,.03+.07*w(2.9,1,2),.14]);   // 배럴: 앞손은 앞으로, 뒷손은 물벽에
+  to(p.air,[.62,.12+.05*w(2.6,0,1),.10],[-.61,.19+.05*w(2.2,2,1),.04]);      // 공중: 두 팔을 벌려 균형
+  to(p.win,[.27,.56+.05*sin(time*13),.06],[-.50,-.22,.18]);                  // 피버: 한 손을 치켜들기
+  if(p.hit>.01){const a=time*13;to(p.hit*.9,[.42+.1*cos(a),.12+.34*sin(a),.12+.2*cos(a)],[-.42-.1*cos(a+2),.12+.34*sin(a+2.2),.12+.2*cos(a+2.2)])}
+  const sub2=2;for(let q=0;q<sub2;q++)for(let i=0;i<2;i++){const h=dt/sub2,P=p.H[i],V=p.V[i],k=p.hit>.3?190:95+40*i*0,d=p.hit>.3?15:11.5-1.5*i;
+    for(let j=0;j<3;j++){V[j]+=((T[i][j]-P[j])*k-V[j]*d-(j===1&&!o.air?clamp(p.a*.05,-2.6,2.6):0))*h;P[j]+=V[j]*h}}
+}
 function drawSurfer(){
   const o=S0;if(!o.pos)return;const f=o.f||frameAt(o.s,o.q),u=use(bodyP);
   let F=norm(add(mul(f.Ts,cos(o.th)),mul(f.Tv,sin(o.th)))),N=f.N;
@@ -804,54 +832,66 @@ function drawSurfer(){
   gl.drawElements(gl.TRIANGLES,cap.n,gl.UNSIGNED_INT,0);gl.uniform1f(u.uM,0);
   const W=(x,y,z)=>add(base,mul(add(add(mul(X,x),mul(U,y)),mul(Z,z)),sc));
   // 뼈대: 피부 → 반바지 → 머리카락 순서
-  const G=[[],[],[]],bone=(g,a,b,r1,r2)=>G[g].push([a,b,r1,r2??r1]);
-  const M=(a,b,t,d=[0,0,0])=>add(mix3(a,b,t),d),ez=(k,v,sp)=>(o[k]=(o[k]??v)+(v-(o[k]??v))*min(1,sp));
-  const bob=.018*sin(time*7.3)+.012*sin(time*11.9),c=clamp(o.crouch+bob*1.4,0,1.1),sw=o.lean*.28;
-  const spinning=o.air&&o.yT>0,win=o.fever>4.5&&!o.air;
-  const G1=ez('pg',spinning?1:0,.14),G2=ez('pw',win?1:0,.09),G3=ez('pa',o.air&&!spinning?1:0,.12),tw=ez('pt',clamp(-o.lean*.55+G1*.35,-.7,.7),.10);
-  const hy=.88-.37*c+bob*.5,hip=[-.05,hy,.17+.12*c],wa=[.0,hy+.17-.02*c,.11-.02*c],ch=[.05,hy+.39-.09*c,.01-.17*c];
-  const T=(x,y,z)=>{const a=cos(tw),b=sin(tw);return[ch[0]+x*a+z*b,ch[1]+y,ch[2]-x*b+z*a]}; // 어깨는 도는 쪽으로 먼저 돌아간다
+  if(!o.po)pose(0);
+  const G=[[],[],[]],bone=(g,a,b,r1,r2)=>G[g].push([a,b,r1,r2??r1]),M=(a,b,t,d=[0,0,0])=>add(mix3(a,b,t),d);
+  const p=o.po,c=p.c,hy=.90-.40*c,hip=[-.05+p.hx,hy,.14+.10*c];
+  const cu=norm([.10-.10*p.L,cos(p.ph),-sin(p.ph)]),ch=add(hip,mul(cu,.40)),wa=add(M(hip,ch,.43),[0,.012,.022+.03*p.ph]);
+  // 가슴 좌표계: 오른쪽·위·뒤. 가슴은 나아가는 쪽으로 열린다
+  const r0=norm(sub([1,0,0],mul(cu,cu[0]))),b0=cross(r0,cu),ct=cos(p.tw),st=sin(p.tw),rx=add(mul(r0,ct),mul(b0,st)),bk=sub(mul(b0,ct),mul(r0,st));
+  const T=(x,y,z)=>add(ch,add(mul(rx,x),add(mul(cu,y),mul(bk,z))));
   // 다리
-  const fF=[.46,.075,.0],fB=[-.48,.075,.02],kF=[.40,.48-.11*c,-.19-.07*c],kB=[-.26,.43-.12*c,-.19-.08*c];
-  for(const [f0,k,sg] of[[fF,kF,1],[fB,kB,-1]]){
-    const h=add(hip,[.092*sg,-.01,0]),cf=M(f0,k,.66,[0,0,.034]);
+  const fF=[.46,.075,.0],fB=[-.48,.075,.02];
+  for(const [f0,sg,pole] of[[fF,1,[.18,.25,-1]],[fB,-1,[.62,.18,-1]]]){
+    const h=add(hip,[.092*sg,-.01,0]),an=add(f0,[0,.02,.02]);
+    // 허벅지와 종아리 길이를 지키며 무릎 위치를 구한다
+    const v=sub(h,an),d0=sqrt(dot(v,v)),l1=.43,l2=.43,d=min(d0,.852),x=(l1*l1-l2*l2+d*d)/(2*d),y=sqrt(max(0,l1*l1-x*x)),dir=mul(v,1/d0),pl=norm(sub(pole,mul(dir,dot(pole,dir)))),k=add(an,add(mul(dir,x*d0/d),mul(pl,y))),cf=M(an,k,.64,[0,0,.034]);
     bone(0,add(f0,[0,-.028,.075]),add(f0,[.02*sg,-.028,-.09]),.037,.033);bone(0,add(f0,[-.022,-.040,-.10]),add(f0,[-.012,-.044,-.155]),.020,.014);bone(0,add(f0,[.030,-.040,-.09]),add(f0,[.040,-.044,-.140]),.022,.013);
-    bone(0,add(f0,[0,.01,.02]),cf,.033,.056);bone(0,cf,add(k,[0,-.02,.012]),.056,.046);bone(0,add(k,[0,0,-.012]),k,.046);
-    bone(0,k,M(k,h,.5,[0,.012,-.012]),.050,.076);bone(1,M(k,h,.36),h,.098,.116);
+    bone(0,an,cf,.033,.055);bone(0,cf,add(k,[0,-.02,.012]),.055,.046);bone(0,add(k,[0,0,-.010]),k,.046);
+    bone(0,k,M(k,h,.5,[0,.012,-.012]),.050,.076);bone(1,M(k,h,.36),h,.096,.114);
   }
   bone(1,add(hip,[.070,-.02,.050]),add(hip,[.055,.05,.035]),.098,.086);bone(1,add(hip,[-.070,-.02,.050]),add(hip,[-.055,.05,.035]),.098,.086);bone(1,hip,M(hip,wa,.42),.108,.098);
-  // 몸통: 허리 → 갈비뼈 → 가슴, 등근육, 날개뼈
+  // 몸통: 허리 → 갈비뼈 → 가슴, 가슴근, 날개뼈, 등세모근
   bone(0,hip,wa,.098,.084);
-  for(const sg of[1,-1]){bone(0,add(wa,[.040*sg,-.02,0]),T(.082*sg,-.02,.005),.076,.104);bone(0,T(.07*sg,.035,-.060),T(.10*sg,.05,-.045),.062,.056);
-    bone(0,T(.075*sg,.0,.070),T(.105*sg,.075,.062),.044,.040);bone(0,T(.0,.165,.012),T(.150*sg,.112,.012),.050,.042)}
-  const sF=T(.182,.095,.0),sB=T(-.182,.095,.0);bone(0,sF,sB,.050);
-  // 팔: 균형 잡기, 공중에서 보드 잡기, 피버 때 만세
-  const wv=o.barrel>0?.08:.035;
-  let hnF=T(.36,.0+sw,-.56),hnB=T(-.46,.10-sw,.34);
-  hnF=mix3(hnF,T(.62,.16,-.30),G3);hnB=mix3(hnB,T(-.60,.22,.22),G3);
-  hnF=mix3(hnF,[.30,.16,-.34],G1);hnB=mix3(hnB,T(-.42,.52,.14),G1);
-  hnF=mix3(hnF,T(.34,.60,-.12),G2);hnB=mix3(hnB,T(-.34,.62,.06),G2);
-  hnF=add(hnF,[wv*sin(time*2.9),wv*sin(time*4.1),wv*sin(time*3.3)]);hnB=add(hnB,[wv*sin(time*2.3),wv*sin(time*3.7+2),wv*sin(time*2.7)]);
-  for(const [a,h0,sg] of[[sF,hnF,1],[sB,hnB,-1]]){
-    let dv=sub(h0,a),L0=sqrt(dot(dv,dv)),mx=.56;const h=L0>mx?add(a,mul(dv,mx/L0)):h0;dv=sub(h,a);L0=min(mx,L0); // 팔 길이를 지킨다
-    const bend=sqrt(max(.0009,.0800-L0*L0/4)),pl=norm(cross(cross(dv,[0,-1,.35]),dv)),e=add(M(a,h,.5),mul(pl,bend)),d=norm(sub(h,e)),sd=norm(cross(d,[0,1,.2]));
-    bone(0,a,M(a,e,.30),.060,.053);bone(0,M(a,e,.30),e,.050,.034);bone(0,e,M(e,h,.30),.036,.041);bone(0,M(e,h,.30),h,.041,.023);
-    bone(0,h,add(h,mul(d,.055)),.024,.029);
-    for(const j of[-1,0,1])bone(0,add(h,add(mul(d,.062),mul(sd,j*.021))),add(h,add(mul(d,.145-.012*abs(j)),mul(sd,j*.034))),.0125,.0090);
-    bone(0,add(h,mul(sd,sg*.018)),add(h,add(mul(d,.060),mul(sd,sg*.056))),.013,.010);
+  const lift=[0,1].map(i=>clamp(p.H[i][1]*.10+.012,-.02,.055)),sF=T(.180,.092+lift[0],-.004-.02*p.H[0][2]),sB=T(-.180,.092+lift[1],-.004-.02*p.H[1][2]);
+  for(const [sg,sh] of[[1,sF],[-1,sB]]){bone(0,add(wa,mul(rx,.040*sg)),T(.080*sg,-.02,.004),.077,.102);bone(0,T(.07*sg,.030,-.058),M(T(.10*sg,.05,-.045),sh,.25),.061,.054);
+    bone(0,T(.075*sg,.0,.066),M(T(.110*sg,.07,.056),sh,.25),.045,.042);bone(0,T(.030*sg,.135,-.004),M(T(.135*sg,.108,.006),sh,.45),.046,.042);
+    bone(0,T(.105*sg,-.05,.015),M(T(.125*sg,.03,.01),sh,.35),.056,.052)} // 겨드랑이로 이어지는 넓은 등
+  // 팔: 위팔 .285, 아래팔 .255. 팔꿈치는 늘 아래·뒤·바깥으로 접힌다
+  for(let i=0;i<2;i++){
+    const a=i?sB:sF,sg=i?-1:1,P=p.H[i];let h=T(P[0],P[1],-P[2]);
+    if(p.grab>.01&&!i)h=mix3(h,[.06,.13,-.27],p.grab);                                     // 앞손으로 보드 옆을 잡는다
+    if(p.grab>.01&&i)h=mix3(h,T(-.44,.26,.10),p.grab);
+    if(p.up>.01)h=mix3(h,i?[-.12,.13,-.20]:[.22,.13,-.22],p.up);                            // 출발: 보드를 짚고 일어난다
+    const v=sub(h,a),d0=max(.12,sqrt(dot(v,v))),l1=.285,l2=.255,d=clamp(d0,.17,.528),dir=mul(v,1/d0);h=add(a,mul(dir,d));
+    const po=add(add(mul(rx,sg*.45),mul(cu,-.80)),mul(bk,.55)),pl=norm(sub(po,mul(dir,dot(po,dir)))),x=(l1*l1-l2*l2+d*d)/(2*d),y=sqrt(max(0,l1*l1-x*x)),e=add(a,add(mul(dir,x),mul(pl,y)));
+    const ua=norm(sub(e,a)),fa=norm(sub(h,e)),inn=mul(pl,-1);
+    bone(0,add(a,mul(ua,-.012)),M(a,e,.26),.058,.053);                                      // 어깨
+    bone(0,M(a,e,.24,mul(inn,.010)),M(a,e,.68,mul(inn,.012)),.047,.043);bone(0,M(a,e,.40,mul(inn,-.012)),M(a,e,.80,mul(inn,-.008)),.040,.035); // 이두·삼두
+    bone(0,M(a,e,.70),e,.040,.0345);
+    bone(0,M(e,h,.04),M(e,h,.30,mul(pl,.004)),.036,.0405);bone(0,M(e,h,.30,mul(pl,.004)),M(e,h,.72),.0405,.029);bone(0,M(e,h,.72),h,.029,.0225);
+    // 손: 힘을 뺀 채 손목이 살짝 꺾이고, 손가락은 모여서 조금 굽는다
+    const V=p.V[i],lag=add(add(mul(rx,V[0]),mul(cu,V[1])),mul(bk,-V[2])),free=1-max(p.up,i?0:p.grab);
+    const hd=norm(add(fa,add([.10*free,(.10-.22*(1-free))*1,0],mul(lag,-.10*free)))),sd=norm(cross(hd,add([0,1,0],mul(rx,sg*.25)))),dn=mul(cross(sd,hd),-1),cl=i===0&&p.win>.5?1:.0;
+    const K=(f,l,n)=>add(h,add(mul(hd,f),add(mul(sd,l),mul(dn,n))));
+    bone(0,K(.006,.010,0),K(.068,.017,.002),.0195,.0175);bone(0,K(.006,-.010,0),K(.066,-.017,.002),.0195,.0170);
+    for(let j=0;j<4;j++){const l=(j-1.5)*.0170,ln=[.066,.078,.074,.058][j],cu2=.012+.006*abs(j-1);
+      if(cl){bone(0,K(.074,l,.004),K(.086,l,.030),.0105,.0105);bone(0,K(.086,l,.030),K(.050,l,.040),.0100,.0095)} // 주먹
+      else{bone(0,K(.074,l,.002),K(.074+ln*.55,l*1.12,cu2*.6),.0100,.0090);bone(0,K(.074+ln*.55,l*1.12,cu2*.6),K(.074+ln*.98,l*1.10,cu2*2.3),.0090,.0070)}}
+    bone(0,K(.014,-sg*.018,.006),K(.050,-sg*.043,.014),.0130,.0105);bone(0,K(.050,-sg*.043,.014),K(.076,-sg*.046,.020),.0105,.0080);
   }
-  // 머리: 나아가는 쪽을 본다
-  const hd=[ch[0]+.075,ch[1]+.275-.05*c,ch[2]-.045-.05*c],fd=norm([.88,-.05+o.th*.22,-.42]),sd=norm(cross(fd,[0,1,0])),up=cross(sd,fd),H=(a,b,c=0)=>add(hd,add(add(mul(fd,a),mul(up,b)),mul(sd,c)));
-  bone(0,T(.0,.13,.012),H(-.022,-.01),.056,.050);
+  // 머리: 몸이 흔들려도 수평을 지키며 다음 빛을 바라본다
+  const hd=add(add(ch,mul(cu,.215)),add([.030,.062,0],mul(bk,-.040))),fd=norm([.92,-.06+p.look+o.th*.10,-.36+.25*p.L]),sd=norm(cross(fd,[.10*p.L,1,0])),up=cross(sd,fd),H=(a,b,c=0)=>add(hd,add(add(mul(fd,a),mul(up,b)),mul(sd,c)));
+  bone(0,T(.0,.085,-.012),H(-.018,.0),.060,.049);
   bone(0,H(-.012,.070),H(.018,.075),.080,.074);bone(0,H(.030,.045),H(.046,-.030),.058,.036);bone(0,H(.050,-.040),H(.060,-.040),.024,.020);
   bone(0,H(.090,.048),H(.112,.018),.011,.015);bone(0,H(.076,-.012),H(.084,-.012),.016,.012);bone(0,H(.070,.062,.024),H(.070,.062,-.024),.018);
   for(const j of[-1,1]){bone(0,H(-.004,.050,j*.078),H(-.012,.022,j*.076),.0165,.012);bone(2,H(-.010,.080,j*.050),H(-.030,.045,j*.050),.040,.030)}
   bone(2,H(.030,.128),H(-.030,.112),.046,.072);bone(2,H(-.036,.080),H(-.052,.005),.068,.040);bone(2,H(.058,.122,.025),H(.040,.132,-.02),.024,.030);
+  if(window.__test)window.NBONE=G[0].length+G[1].length+G[2].length;
   const all=[...G[0],...G[1],...G[2]],a4=new Float32Array(NB*4),b4=new Float32Array(NB*4);
   all.forEach(([a,b,r1,r2],i)=>{a4.set([...W(...a),r1*sc],i*4);b4.set([...W(...b),r2*sc],i*4)});
-  const m=use(manP);gl.uniform4fv(m.uS0,[...W(...M(hip,wa,.5,[0,0,.115])),0]);gl.uniform4fv(m.uS1,[...W(...T(0,.10,.118)),0]);gl.uniform3fv(m.uX,X);gl.uniform3fv(m.uU,U);gl.uniform3fv(m.uZ,Z);gl.uniform3fv(m.uAc,BOARDS[board][1]);gl.uniform4fv(m['uA[0]'],a4);gl.uniform4fv(m['uB[0]'],b4);
+  const m=use(manP);gl.uniform4fv(m.uS0,[...W(...add(M(hip,wa,.55),mul(b0,.112))),0]);gl.uniform4fv(m.uS1,[...W(...T(0,.10,.118)),0]);gl.uniform3fv(m.uX,X);gl.uniform3fv(m.uU,U);gl.uniform3fv(m.uZ,Z);gl.uniform3fv(m.uAc,BOARDS[board][1]);gl.uniform4fv(m['uA[0]'],a4);gl.uniform4fv(m['uB[0]'],b4);
   gl.uniform1i(m.uN0,G[0].length);gl.uniform1i(m.uN1,G[0].length+G[1].length);gl.uniform1i(m.uN2,all.length);
-  gl.uniform3fv(m.uO,W(0,hy*.95+.12,-.05));gl.uniform1f(m.uR,1.0*sc);gl.uniform1f(m.uPix,2*tan[1]/cv.height);gl.uniform1f(m.uTube,ss(2.6,4.4,par(o.s).A));
+  gl.uniform3fv(m.uO,W(0,hy*.9+.14,-.05));gl.uniform1f(m.uR,1.06*sc);gl.uniform1f(m.uPix,2*tan[1]/cv.height);gl.uniform1f(m.uTube,ss(2.6,4.4,par(o.s).A));
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);
   gl.drawElements(gl.TRIANGLES,cap.n,gl.UNSIGNED_INT,0);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
 }
