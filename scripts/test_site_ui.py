@@ -139,7 +139,7 @@ assert "--pg-gutter: clamp(20px, 2.2vw, 36px)" in side_css and "1600px - 2 * var
 # 반도체 영상: 화면에 적힌 영상·첫 화면 이미지 파일이 실제로 있고 자동 재생하지 않는다
 inspect_page("videos.html", require_sidebar=False)
 videos_html = (SITE / "videos.html").read_text(encoding="utf-8")
-video_files = re.findall(r'(?:src|poster)="(videos/[^"]+)"', videos_html)
+video_files = re.findall(r'(?:src|poster|data-clip)="(videos/[^"]+)"', videos_html)
 assert len(video_files) >= 4 and all((SITE / f).is_file() for f in video_files), f"videos.html: missing video files: {video_files}"
 assert "autoplay" not in videos_html and 'preload="none"' in videos_html, "videos.html: videos must not load or play before the user asks"
 import build_videos  # noqa: E402  (같은 scripts 폴더)
