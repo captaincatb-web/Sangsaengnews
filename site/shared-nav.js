@@ -130,12 +130,12 @@
    {
     "label": "학습 경로·용어집",
     "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn"
-   },
-   {
-    "label": "반도체 영상",
-    "href": "https://captaincatb-web.github.io/Sangsaengnews/videos.html"
    }
   ]
+ },
+ {
+  "label": "반도체 영상",
+  "href": "https://captaincatb-web.github.io/Sangsaengnews/videos.html"
  },
  {
   "label": "책장",
