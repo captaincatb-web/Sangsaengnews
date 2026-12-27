@@ -134,6 +134,8 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "목차" }).click();
+  const boxes = await page.locator(".atlas-side .db-nav a").evaluateAll((e) => e.map((x) => x.getBoundingClientRect()).map((r) => [r.left, r.top, r.right]));
+  check("mobile-menu-list", boxes.length === 9 && boxes.every((b, i) => b[2] <= 270 && b[0] === boxes[0][0] && (!i || b[1] > boxes[i - 1][1])), { boxes });
   await page.getByRole("navigation", { name: "SEMI ATLAS 메뉴" }).getByRole("link", { name: "글로벌 지도" }).click();
   check("mobile-menu", page.url().endsWith("#/map") && !(await page.getByRole("navigation", { name: "SEMI ATLAS 메뉴" }).isVisible()));
   await ctx.close();

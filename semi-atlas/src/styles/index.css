@@ -43,5 +43,11 @@ main a:not(.btn):hover { text-decoration-color: currentColor; }
 @media (max-width: 860px) {
   .atlas .atlas-side { display: none; position: fixed; inset: 0 auto 0 0; z-index: 60; width: 270px; overflow-y: auto; }
   .atlas.open .atlas-side { display: flex; }
+  .atlas .atlas-side { background: var(--surface); }
+  /* 본 사이트의 휴대폰용 가로 목차 대신 세로 목록으로 펼친다 */
+  #root .atlas-side .db-nav { display: flex; flex-flow: column nowrap; gap: 4px; margin: 0; padding: 0; overflow: visible; }
+  #root .atlas-side .db-nav li { width: 100%; flex: none; }
+  #root .atlas-side .db-nav a { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; box-sizing: border-box; width: 100%; max-width: none; height: auto; min-height: 44px; padding: 0 14px; border-radius: 12px; box-shadow: none; font-size: 15px; text-align: left; }
+  #root .atlas-side .db-nav a::before { display: none; }
   .h1 { font-size: 24px; }
 }
