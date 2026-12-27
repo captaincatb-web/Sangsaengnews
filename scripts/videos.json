@@ -1,4 +1,12 @@
 {
+ "hero": [
+  "eim1",
+  "zhbm-structure",
+  "zhbm-heat",
+  "euv",
+  "sand",
+  "nand"
+ ],
  "groups": [
   {
    "id": "zhbm",
