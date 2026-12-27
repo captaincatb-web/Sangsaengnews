@@ -71,6 +71,7 @@
 .v-text .v-lead{font-size:17px;color:var(--text-2)}
 .v-points{display:grid;gap:9px;margin:20px 0;padding-left:1.15em;line-height:1.6;word-break:keep-all}
 .v-points li::marker{color:var(--primary-text)}
+.v-text .v-book a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--primary-text);font-weight:700}
 .v-text .v-note{margin:14px 0;color:var(--text-2);font-size:14px}
 .v-text details{border-top:1px solid var(--line)}
 .v-text details:last-of-type{border-bottom:1px solid var(--line)}

@@ -69,6 +69,7 @@ def view(v: dict) -> str:
     points = "".join(f"<li>{escape(p)}</li>" for p in v["points"])
     sources = "".join(f'<li><a href="{escape(u)}" rel="noopener">{escape(t)}</a></li>' for u, t in v["sources"])
     title = escape(v["title"])
+    book = f'<p class="v-book"><a href="{escape(v["book"])}"><i class="ph ph-book-open" aria-hidden="true"></i> 책으로 자세히 읽기</a></p>' if v.get("book") else ""
     return f"""    <dialog class="v-view" id="{v['id']}-view" aria-labelledby="{v['id']}-title">
       <div class="v-stage">
         <video controls playsinline preload="none" width="720" height="1280" poster="videos/{v['id']}.webp" aria-label="{title}">
@@ -79,6 +80,7 @@ def view(v: dict) -> str:
         <h2 id="{v['id']}-title">{title}</h2>
         <p class="v-lead">{escape(v['lead'])}</p>
         <ul class="v-points">{points}</ul>
+        {book}
         <p class="v-note">{escape(v['note'])}</p>
         <details><summary>영상 대본</summary><p>{escape(v['script'])}</p></details>
         <details><summary>자료 출처</summary><ul>{sources}</ul></details>
