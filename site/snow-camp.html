@@ -35,20 +35,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--fire);outline-offse
 
 #hud{position:fixed;inset:0;pointer-events:none;max-width:1100px;margin:auto;padding:calc(10px + var(--st)) 12px 0}
 #bar{display:flex;gap:8px;align-items:center}
-.chip{background:var(--paper);border-radius:14px;min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:20px;box-shadow:0 2px 8px #23304a26;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{background:var(--paper);border-radius:14px;min-height:40px;display:flex;align-items:center;padding:0 12px;font-weight:800;font-size:18px;box-shadow:0 2px 8px #23304a26;font-variant-numeric:tabular-nums;white-space:nowrap}
 #cash{color:var(--cash)}
 #bagc{font-size:16px;gap:6px}#bagc svg{width:20px;height:20px}#bagc.full{background:#ffe1d3;color:#9b300b}
-.ic{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:var(--paper);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px #23304a26;flex:none}
+.ic{pointer-events:auto;position:relative;width:44px;height:40px;border-radius:14px;background:var(--paper);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px #23304a26;flex:none}
 svg{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.ic svg{width:23px;height:23px}
 #sbtn{width:auto;min-width:44px;padding:0 10px;display:flex;align-items:center;gap:5px;color:#9a6200;position:relative}#sbtn svg{fill:#ffcf4a}#sbtn b{font-size:17px}#sbtn.dot::after{content:'';position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--fire);border:2px solid #fff}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{padding:6px;font-size:16px;background:#e6eef8}
-#goal{margin-top:8px;width:min(330px,100%);background:var(--paper);border-radius:14px;padding:7px 12px 9px;box-shadow:0 2px 8px #23304a26}
-#goal b{white-space:normal;font-size:16px;line-height:1.3;color:var(--ink)}#goal .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;white-space:nowrap;color:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}
-#goal.done{animation:done .6s}@keyframes done{40%{transform:scale(1.05);background:#d8f3df}}
+#goal{margin-top:6px;width:min(330px,100%);background:var(--paper);border-radius:14px;padding:5px 12px 7px;box-shadow:0 2px 8px #23304a26}
+#goal b{white-space:normal;font-size:15px;line-height:1.3;color:var(--ink)}#goal .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;white-space:nowrap;color:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}
+#goal .gauge{height:5px;margin-top:3px}#goal.done{animation:done .6s}@keyframes done{40%{transform:scale(1.05);background:#d8f3df}}
 .gauge{height:8px;border-radius:9px;background:#dde6f1;overflow:hidden;margin-top:5px}.gauge i{display:block;height:100%;width:100%;border-radius:9px;background:var(--ice);transform-origin:0 50%}
-#body{margin-top:5px;display:flex;gap:9px;width:min(330px,100%);background:var(--paper);border-radius:12px;padding:5px 11px 7px;box-shadow:0 2px 8px #23304a26}#body>div{flex:1;font-size:12.5px;line-height:1.15;font-weight:700;white-space:nowrap}#body .gauge{margin-top:3px;height:7px}#hpg i{background:#d23b3b}#wmg i{background:#ec8a1c}#rgg i{background:#8a4fc7}#xpg i{background:#2f9e6b}#rgg.hot{color:#b0400d}
+#body{margin-top:5px;display:flex;gap:9px;width:min(330px,100%);background:var(--paper);border-radius:12px;padding:4px 11px 6px;box-shadow:0 2px 8px #23304a26}#body>div{flex:1;font-size:12.5px;line-height:1.15;font-weight:700;white-space:nowrap}#body .gauge{margin-top:3px;height:7px}#hpg i{background:#d23b3b}#wmg i{background:#ec8a1c}#rgg i{background:#8a4fc7}#xpg i{background:#2f9e6b}#rgg.hot{color:#b0400d}
 #body .low{animation:low .6s infinite}@keyframes low{50%{opacity:.35}}
-#boss{position:fixed;left:50%;transform:translateX(-50%);top:calc(168px + var(--st));width:min(420px,86vw);text-align:center;font-weight:800;font-size:18px;text-shadow:0 0 6px #fff,0 0 6px #fff}#boss .gauge{height:16px;background:#23304a88}#boss .gauge i{background:#c42f45}
-#toast{position:fixed;left:50%;top:calc(226px + var(--st));transform:translate(-50%,-8px);background:var(--ink);color:#fff;border-radius:14px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;width:max-content;max-width:88vw;text-align:center;z-index:4}#toast.on{opacity:1;transform:translate(-50%,0)}
+#boss{position:fixed;left:50%;transform:translateX(-50%);top:calc(142px + var(--st));width:min(420px,86vw);text-align:center;font-weight:800;font-size:18px;text-shadow:0 0 6px #fff,0 0 6px #fff}#boss .gauge{height:16px;background:#23304a88}#boss .gauge i{background:#c42f45}
+#toast{position:fixed;left:50%;top:calc(142px + var(--st));transform:translate(-50%,-8px);background:#23304ae0;color:#fff;border-radius:12px;padding:6px 14px;font-weight:700;font-size:14px;line-height:1.35;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;width:max-content;max-width:88vw;text-align:center;z-index:4}#toast.low{margin-top:52px}#toast.on{opacity:1;transform:translate(-50%,0)}
 #pops span{position:fixed;left:0;top:0;font-weight:900;font-size:19px;pointer-events:none;opacity:0;white-space:nowrap;-webkit-text-stroke:4px #fff;paint-order:stroke fill;will-change:transform}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:#ffffff80;border:3px solid #ffffffd0;pointer-events:none;box-shadow:0 2px 12px #23304a30}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #23304a55}
 #hint{position:fixed;left:50%;bottom:calc(9vh + var(--sb));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:12px 20px;text-align:center;pointer-events:none;width:max-content;max-width:90vw;font-weight:700}
@@ -734,7 +734,7 @@ function updateCamp(dt){
   sellT-=dt;if(sellT<=0&&(S.own.seller||atCounter(me)&&!me.down)){const c=custs.find(c=>c.st==='wait'&&S.stock[c.want]>0);if(c){sellT=.2/(1+.1*S.lv.price);S.stock[c.want]--;c.got++;const t=c.want;fly(t,...sellPile(t,S.stock[t]),()=>[c.x,1.1,c.z],.26,()=>{c.sq=.16;sfx.put()});
       if(c.got>=c.n){const v=Math.round(CFG.price[t]*c.n*priceK()*(c.wait<8?1.15:1)*(c.vip?2:1));if(c.vip)S.stat.vip++;c.st='go';c.off=rnd(1.2);c.mood='ok';c.holds=t;S.stat.cust++;S.stat[t]+=c.n;gain(c.vip?4:1);S.stat.earn+=v;const n=billsIn(S.pile);S.pile+=v;for(let k=0;k<Math.min(6,billsIn(v));k++)fly('bill',c.x,1.3,c.z,()=>billPile(n+k),.3+k*.05,k?null:()=>sfx.cash());soldSum+=v;if(every('sale',.7)){pop(c.x,2.4,c.z,'+'+won(soldSum),'#1b6b41');soldSum=0}}}else sellT=.15}
   /* 눈보라 */
-  if(S.goal>=9){storm.t-=dt;if(storm.t<=0){storm.on=!storm.on;storm.t=storm.on?CFG.storm.last:CFG.storm.every;toast(storm.on?'눈보라가 몰아칩니다. 음식값 1.5배, 밖은 훨씬 춥습니다':'눈보라가 잦아들었습니다');if(storm.on&&S.own.bench&&!raid)raidT=5}
+  if(S.goal>=9){storm.t-=dt;if(storm.t<=0){storm.on=!storm.on;storm.t=storm.on?CFG.storm.last:CFG.storm.every;toast(storm.on?'눈보라! 음식값 1.5배, 밖은 더 춥습니다':'눈보라가 잦아들었습니다');if(storm.on&&S.own.bench&&!raid)raidT=5}
     if(raidT>0&&(raidT-=dt)<=0)startRaid();if(!raid&&!storm.on&&goal().key==='raid')storm.t=Math.min(storm.t,14)}
   storm.k=lerp(storm.k,storm.on?1:0,dt*1.2)}
 let sellT=0,raidT=0,soldSum=0;
@@ -797,8 +797,8 @@ function moveLand(){if(!S.stat.boss)return;const o=S,n=blank();n.meta=o.meta;n.m
 function openBoard(){if(mode!=='play')return;dropStick();btab=claimDay()?'day':claimAch()?'ach':btab;setMode('board');drawBoard()}
 
 /* ---------------------------------------------------------------- 그리기 */
-const camAt=new T.Vector3(0,0,1),camT=new T.Vector3;let W=0,H=0,ratio=1,view=1;
-function resize(){W=innerWidth;H=innerHeight;R.setPixelRatio(ratio);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();const vw=CFG.view[view];camD=clamp(vw/(.268*cam.aspect),30+view*8,96);const sp=clamp(camD/42,1,1.45);for(const q of sprites)q.scale.set(1.75*sp,1.375*sp,1);ordS.scale.set(3.9*sp,1.76*sp,1);{const c=sun.shadow.camera,k=clamp(camD/42,.95,1.6);c.left=-19*k;c.right=19*k;c.top=23*k;c.bottom=-23*k;c.updateProjectionMatrix()}scene.fog.near=camD+16;scene.fog.far=camD+52;snowU.px.value=R.getPixelRatio()*Math.min(H,900)/700*(camD/30)}
+const camAt=new T.Vector3(0,0,1),camT=new T.Vector3;let W=0,H=0,ratio=1,view=1,low=0,lowSet=0;const aim=[0,0];
+function resize(){W=innerWidth;H=innerHeight;R.setPixelRatio(ratio);R.setSize(W,H,false);cam.aspect=W/H;cam.setViewOffset(W,H,0,-low*H,W,H);lowSet=low;const vw=CFG.view[view];camD=clamp(vw/(.268*cam.aspect),30+view*8,96);const sp=clamp(camD/42,1,1.45);for(const q of sprites)q.scale.set(1.75*sp,1.375*sp,1);ordS.scale.set(3.9*sp,1.76*sp,1);{const c=sun.shadow.camera,k=clamp(camD/42,.95,1.6);c.left=-19*k;c.right=19*k;c.top=23*k;c.bottom=-23*k;c.updateProjectionMatrix()}scene.fog.near=camD+16;scene.fog.far=camD+52;snowU.px.value=R.getPixelRatio()*Math.min(H,900)/700*(camD/30)}
 const hide=o=>o.x<camAt.x-40||o.x>camAt.x+40||o.z<camAt.z-40||o.z>camAt.z+40;
 const sprites=[...Array(10)].map(()=>{const s=new T.Sprite;s.scale.set(1.75,1.375,1);s.center.set(.5,0);s.renderOrder=10;s.visible=false;scene.add(s);return s});
 const ring=new T.Mesh(new T.RingGeometry(.52,.64,36).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.9,depthWrite:false}));ring.position.y=.045;ring.renderOrder=-1;scene.add(ring);
@@ -844,7 +844,9 @@ function draw(dt){
   arrow.visible=!!tg&&dd>5.5&&!me.down&&mode==='play';if(arrow.visible){let h=[(tg.x-me.x)/dd,(tg.z-me.z)/dd];if(zoneOf(me.x,me.z)!==zoneOf(tg.x,tg.z))h=heading(me,tg.x,tg.z);const b=1.75+Math.sin(time*6)*.12;arrow.position.set(me.x+h[0]*b,.25,me.z+h[1]*b);arrow.rotation.y=Math.atan2(h[0],h[1])}
   for(const p of Pool.all)p.flush();
   /* 카메라와 빛 */
-  const look=mode==='title'?camT.set(-1.5,0,2.2):camT.set(me.x+me.lean[0]*1.1,0,me.z+me.lean[1]*1.1);if(shopOn){const k=W<900?camD*.13:camD*.11;camT.x-=UP[0]*k;camT.z-=UP[1]*k}camAt.lerp(look,1-Math.exp(-dt*6));const Dm=camD*(mode==='title'?1.12:1);
+  const tall=W<H,lead=tall?2.6:2;aim[0]=lerp(aim[0],me.lean[0]*lead,Math.min(1,dt*2.2));aim[1]=lerp(aim[1],me.lean[1]*lead,Math.min(1,dt*2.2));
+  const want=mode==='title'||shopOn||!tall?0:.13;low=lerp(low,want,Math.min(1,dt*5));if(Math.abs(low-lowSet)>.0005){lowSet=low;cam.setViewOffset(W,H,0,-low*H,W,H)}
+  const look=mode==='title'?camT.set(-1.5,0,2.2):camT.set(me.x+aim[0],0,me.z+aim[1]);if(shopOn){const k=W<900?camD*.13:camD*.11;camT.x-=UP[0]*k;camT.z-=UP[1]*k}camAt.lerp(look,1-Math.exp(-dt*6));const Dm=camD*(mode==='title'?1.12:1);
   const sx=calm?0:shake*rnd(-1,1)*.35,sz=calm?0:shake*rnd(-1,1)*.35;shake=Math.max(0,shake-dt*1.6);cam.position.set(camAt.x+Math.sin(camYaw)*Math.cos(camPitch)*Dm+sx,Math.sin(camPitch)*Dm+.6,camAt.z+Math.cos(camYaw)*Math.cos(camPitch)*Dm+sz);cam.lookAt(camAt.x+sx,.6,camAt.z+sz);
   const gx=Math.round(camAt.x*2)/2,gz=Math.round(camAt.z*2)/2;sun.position.set(gx+17,34,gz+9);sun.target.position.set(gx,0,gz);
   night=mode==='title'?0:clamp(Math.sin((S.stat.time/CFG.day-.42)*2*PI)*2.4-1,0,1);const k=storm.k,nt=night*(1-k*.3);scene.background.copy(SKY).lerp(SKY2,k).lerp(SKYN,nt*.85);scene.fog.color.copy(scene.background);hemi.intensity=1.5-k*.2-nt*.42;hemi.color.copy(HD).lerp(HN,nt);sun.color.copy(SD).lerp(SN2,nt);sun.intensity=(2.2-k*1.3)*(1-nt*.42);snowU.t.value=time*(1);snowU.w.value+=dt*k*1.5;snowU.c.value.copy(camAt);if(wind&&every('wind',.2))wind.gain.value=.03+k*.16;
@@ -857,7 +859,7 @@ const hud={};const put=(id,v)=>{if(hud[id]!==v){hud[id]=v;$(id).textContent=v}},
 function showHud(){put('cashn',won(S.cash));put('bagn',me.bag.length+'/'+cap());$('bagc').classList.toggle('full',me.bag.length>=cap());
   const g=goal(),v=goalWait>0?g.n:Math.min(g.n,g.v());put('gt',goalWait>0?'목표 달성':g.t);put('gn',`${v} / ${g.n}`);scale('#gb',v/g.n);
   scale('#hpg i',me.hp/CFG.coat[S.lv.coat]);scale('#wmg i',me.warm);put('rk','등급 '+(S.rank+1));scale('#xpg i',S.xp/CFG.xp(S.rank));put('starn',won(S.meta.star));if(every('dot',1))$('sbtn').classList.toggle('dot',canClaim());scale('#rgg i',me.fury>0?me.fury/FURY:me.rage);$('rgg').classList.toggle('hot',me.fury>0);$('hpg').classList.toggle('low',me.hp<CFG.coat[S.lv.coat]*.3);$('wmg').classList.toggle('low',me.warm<.25);
-  const b=boss(),on=!!(b&&b.angry);$('boss').hidden=!on&&!raid;if(!on&&raid){put('bn',`늑대 습격: ${raidLeft()}마리 남음 · ${Math.ceil(raid.t)}초`);scale('#bb',raidLeft()/raid.n)}if(on){put('bn','흰산'+(S.stat.boss?` ${S.stat.boss+1}단계`:''));scale('#bb',b.hp/b.max)}
+  const b=boss(),on=!!(b&&b.angry);$('boss').hidden=!on&&!raid;$('toast').classList.toggle('low',on||!!raid);if(!on&&raid){put('bn',`늑대 습격: ${raidLeft()}마리 남음 · ${Math.ceil(raid.t)}초`);scale('#bb',raidLeft()/raid.n)}if(on){put('bn','흰산'+(S.stat.boss?` ${S.stat.boss+1}단계`:''));scale('#bb',b.hp/b.max)}
   if(shopOn&&every('shop',.25))drawShop();const h=S.goal===0&&S.stat.bear===0&&moved<3;if($('hint').hidden===h)$('hint').hidden=!h}
 const ROWS=[['axe','도끼',l=>`공격력 ${CFG.axe[l]}`,()=>'axe'+Math.min(3,S.lv.axe/2|0)],['bag','지게',l=>`짐 ${CFG.bag[l]+3*SU('bag')}개`,()=>'bag'],['coat','방한복',l=>`체력 ${CFG.coat[l]}`,()=>'coat'],['boots','설피',l=>`이동 속도 ${Math.round(CFG.boots[l]/CFG.boots[0]*100)}%`,()=>'boots'],
   ['cook','화력',l=>`조리 속도 ${100+28*l}%`,()=>'cook'],['price','손님맞이',l=>`판매가 ${100+12*l}%`,()=>'seller'],['carrier','운반꾼 훈련',l=>`한 번에 ${6+3*l}개`,()=>'carrier','carrier'],['hunter','사냥꾼 훈련',l=>`공격력 ${100+45*l}%`,()=>'hunter','hunter']];
