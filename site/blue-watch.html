@@ -892,15 +892,16 @@ function takePerk(k) { G.perks[k] = (G.perks[k] || 0) + 1; PERKS[k][2]?.(); if (
 
 function hurtBoss(d) { const b = G.boss; if (!b || b.dead) return; d *= G.giant; charge(d / b.max * 1.6); b.hp -= d; b.sum += d; if (b.flash < .05) b.flash = 1; sfx('hit'); if (b.hp <= 0) bossDown() }
 function bossDown() {
-  const b = G.boss; b.dead = .001; b.pop = 0; b.big = false; for (const o of zones) o.on = false; did('giant'); if (G.siege) G.next = 1.9; else { G.won = true; G.over = 2.1 } slow = calm ? 0 : .8; kick(1.3); sfx('slam'); sfx('win'); hitNumber(Math.max(b.sum, 1), b.px, 5, b.pz + 1, 1.5); wave(b.px, b.pz, 7, '#cfe2ff'); for (const f of G.foes) if (!f.dead) hurtFoe(f, 1e9);
+  const b = G.boss; b.dead = .001; b.pop = 0; b.big = false; for (const o of zones) o.on = false; did('giant'); if (G.siege) G.next = 1.9; else { G.won = true; G.over = 2.1 } kick(.5); sfx('slam'); sfx('win'); hitNumber(Math.max(b.sum, 1), b.px, 5, b.pz + 1, 1.5); wave(b.px, b.pz, 7, '#cfe2ff'); G.fell = G.foes.filter(f => !f.dead).sort((p, q) => Math.hypot(q.x - b.px, q.z - b.pz) - Math.hypot(p.x - b.px, p.z - b.pz)); for (const f of G.fell) f.stun = 9; // 한꺼번에 쓰러뜨리지 않고 거인 둘레부터 물결처럼
 }
 function nextWave() { // 사수전: 거인을 쓰러뜨리면 보상을 쌓고 곧바로 다음 파도
   const q = S.siege, g = G; g.prize += Math.round(S.reward.gold * S.reward.grow ** (Math.min(g.n, S.stages) - 1) * q.gold); g.wave++; if (g.wave % q.relic === 0 && !simulating) { const k = giveRelic(); if (k) { g.relics.push(k); pop('유물 · ' + RELICS[k].name, 0, 3, -3, '#ffe28a', 1.2); sfx('jackpot') } }
   g.cf = siegeOf(g.wave); g.n = g.cf.n; g.t = 0; g.sp = 0; g.boss = null; g.picks = g.thieves = 0; bossBar = progBar = -1; look(g.cf.area); if (!quiet()) snd.tense(false); banner('파도 ' + (g.wave + 1)); hud(); keep();
 }
+function fellStep() { const l = G.fell; for (let i = Math.max(2, Math.ceil(l.length / 24)); i > 0 && l.length; i--) { const f = l.pop(); if (!f.dead) hurtFoe(f, 1e9) } if (!l.length) G.fell = null }
 function bossBurst(b, dt) {
-  if ((b.pop -= dt) <= 0 && b.dead < .7) { b.pop = .07; const x = b.px + rnd(-1.8, 1.8), z = b.pz + rnd(-1, 1.4), y = rnd(.8, 4.6); fx('spark', x, y, z, rnd(3, 5), .2); fx('smoke', x, y, z, 2.4, .45); kick(.35); sfx('shot3') }
-  if (!b.big && b.dead > .75) { b.big = true; kick(1.6); sfx('boom'); flash = calm ? 0 : 1; fx('spark', b.px, 2.6, b.pz + 1, 15, .34); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; fx('smoke', b.px + Math.cos(a) * 2.2, 1.6 + rnd(0, 2), b.pz + Math.sin(a) * 1.6, 3.6, .9) } for (const [q, c] of [[14, '#7cc8ff'], [9, '#ffffff'], [5, '#ffc83d']]) wave(b.px, b.pz, q, c); for (let i = 0; i < 90; i++) bit(b.px, 2.4, b.pz, ['#ffc83d', '#7cc8ff', '#eef4ff', BOSS_COLOR[G.cf.area]][i % 4], rnd(.16, .42), 13, 1, 1.6) }
+  if ((b.pop -= dt) <= 0 && b.dead < .7) { b.pop = .13; const x = b.px + rnd(-1.8, 1.8), z = b.pz + rnd(-1, 1.4), y = rnd(.8, 4.6); fx('spark', x, y, z, rnd(3, 5), .2); sfx('shot3') }
+  if (!b.big && b.dead > .75) { b.big = true; kick(.8); sfx('boom'); flash = calm ? 0 : .45; fx('spark', b.px, 2.6, b.pz + 1, 10, .3); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; fx('smoke', b.px + Math.cos(a) * 2.2, 1.6 + rnd(0, 2), b.pz + Math.sin(a) * 1.6, 3.6, .9) } for (const [q, c] of [[11, '#7cc8ff'], [6, '#ffc83d']]) wave(b.px, b.pz, q, c); for (let i = 0; i < 44; i++) bit(b.px, 2.4, b.pz, ['#ffc83d', '#7cc8ff', '#eef4ff', BOSS_COLOR[G.cf.area]][i % 4], rnd(.16, .42), 13, 1, 1.6) }
 }
 function lose(n, x, z) {
   if (G.over) return; if (G.guard > 0 && n >= 1) { G.guard--; sfx('ice'); wave(x, z, 3, '#9fd8ff'); wave(x, z, 2, '#ffffff'); pop('방패!', x, 2, z, '#9fd8ff', 1.1); return } n *= 1 - G.cut; n = Math.min(Math.floor(n) + (Math.random() < n % 1 ? 1 : 0), G.men); if (!n) return; for (let i = 0; i < Math.min(n, 5); i++) { const m = G.squad[Math.random() * G.squad.length | 0]; if (m && G.fallen.length < FALL) G.fallen.push({ x: m.x, y: .1, z: m.z, vx: rnd(-3, 3), vy: rnd(4, 7), vz: rnd(3, 6), a: 0, s: rnd(3, 6), t: 1 }) } G.men -= n; G.lost += n; syncSquad(G.x, 1); sfx('lose1'); kick(.28); pop('-' + n, x, 1.6, z, '#ff7a8c'); hurtGlow = 1;
@@ -978,7 +979,7 @@ function step(dt) {
   if (G.next > 0 && !G.over && (G.next -= dt) <= 0) nextWave();
   const g = G, cf = g.cf; g.t += dt; g.cold = Math.max(0, g.cold - dt); g.x += (g.tx - g.x) * Math.min(1, dt * 16 * (g.cold ? S.moves.ice.slow : 1));
   g.squad.forEach((m, i) => { const sx = SLOTS[i][0], sz = SLOTS[i][1], tx = clamp(g.x + sx, -HALF + .35, HALF - .35), far = Math.hypot(tx - m.x, sz - m.z), sp = far > 3 ? Math.min(1, dt * 14 / far) : Math.min(1, dt * (13 - i * .08)); m.x += (tx - m.x) * sp; m.z += (sz - m.z) * sp; m.kick = Math.max(0, m.kick - dt * 7) });
-  heroes(dt); rainStep(dt); perkStep(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
+  heroes(dt); rainStep(dt); perkStep(dt); if (g.fell) fellStep(); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
   if (!g.over) { g.fire -= dt; let guard = 0; while (g.fire <= 0 && guard++ < 6) g.fire += shoot() || .1 }
   for (const s of shots) {
     if (!s.on) continue; if (s.rain) { s.age += dt; s.y += s.vy * dt; if (s.y < .6) rainHit(s); continue } s.x += s.vx * dt; s.z -= (s.gun === 3 ? 27 : 36) * dt; s.age += dt; s.vy -= s.g * dt; s.y += s.vy * dt; if (s.y < .55) { s.y = .55; s.vy = s.gun === 3 ? Math.abs(s.vy) * .35 : 0 }
@@ -1053,7 +1054,7 @@ function draw(time) {
   const b = g.boss; boss3.g.visible = !!b && b.dead < .86;
   if (b) {
     const w = Math.sin(b.walk * Math.PI / .7), up = b.swing > .5 ? (1 - b.swing) * 2 : b.swing * 2, hit = b.swing > 0 ? (b.swing > .82 ? -2.6 * (1 - b.swing) / .18 : -2.6 + 3.1 * Math.min(1, (.82 - b.swing) / .2)) * (b.swing < .4 ? b.swing / .4 : 1) : 0;
-    boss3.g.position.set(b.px + (b.dead ? rnd(-.12, .12) : 0), b.dead ? 0 : Math.abs(w) * .12, b.pz); boss3.g.rotation.set(b.dead ? -Math.min(.35, b.dead * .5) : b.dash ? (b.dash.t < 0 ? -.18 : .3 * Math.max(0, 1 - b.dash.t)) : 0, 0, w * .05); boss3.g.scale.setScalar((g.cf.chief ? 1.5 : 1.22) * (b.dead ? 1 + Math.min(.75, b.dead) * .22 : 1));
+    boss3.g.position.set(b.px + (b.dead ? Math.sin(time * 38) * .07 : 0), b.dead ? 0 : Math.abs(w) * .12, b.pz); boss3.g.rotation.set(b.dead ? -Math.min(.35, b.dead * .5) : b.dash ? (b.dash.t < 0 ? -.18 : .3 * Math.max(0, 1 - b.dash.t)) : 0, 0, w * .05); boss3.g.scale.setScalar((g.cf.chief ? 1.5 : 1.22) * (b.dead ? 1 + Math.min(.75, b.dead) * .22 : 1));
     const lift = b.wind || b.swing || b.dash ? 1 : 0, roar = Math.max(b.swing, g.t - cf(g) < 1.6 ? 1 : 0, b.dead ? 1 : 0), br = Math.sin(time * 2.2); boss3.legs[0].rotation.x = w * .5; boss3.legs[1].rotation.x = -w * .5; boss3.shin[0].rotation.x = .12 + Math.max(0, w) * .7; boss3.shin[1].rotation.x = .12 + Math.max(0, -w) * .7;
     boss3.armL.rotation.set(-w * .45 - up * .6 - b.flash * .1, 0, -.16 - br * .02); boss3.foreL.rotation.x = -.45 - Math.max(0, w) * .4 - up * .5; boss3.armR.rotation.set(w * .3 + hit - (b.wind ? 1.9 : 0), 0, .16 + br * .02); boss3.foreR.rotation.x = -.5 - lift * .35; boss3.body.scale.set(1 + br * .012, 1 + br * .008, 1 + br * .03); boss3.head.rotation.set(-roar * .28 + b.flash * .06, clamp((g.x - b.px) * .09, -.4, .4), -w * .06); boss3.jaw.rotation.x = roar * .5; boss3.jaw.position.y = -.42 - roar * .07; boss3.mats.forEach(m => b.dead ? m.emissive.setRGB(b.dead * .9, b.dead * .7, b.dead * .5) : m.emissive.setRGB(b.flash * .22, b.flash * .2, b.flash * .2)); if (!b.dead) put(shade, sh++, b.px, .025, b.pz, 0, 0, 0, 4.4);
   }
@@ -1230,7 +1231,7 @@ function loop(now) {
   requestAnimationFrame(loop); const raw = now - prev;
   if (mode === 'castle') { if (raw < 30) return; prev = now; const dt = Math.min(raw, 60) / 1000; time += dt; drawTown(time, dt); if (++odd % 60 === 0 && $('sheet').hidden) refresh(); else placeSpots(); snd.music(); return } // 성 화면은 초당 30번이면 충분하다
   if (raw < (pace.half ? 29 : 10.4)) return; prev = now; if (mode === 'pause' || mode === 'test' || mode === 'tested') return;
-  measure(raw);
+  if (!G.over && !G.boss?.dead) measure(raw); // 마무리 장면에서는 화질을 바꾸지 않는다
   sm += (Math.min(raw, 60) - sm) * (Math.abs(raw - sm) > 12 ? .5 : .15); let dt = sm / 1000; if (slow > 0) { slow -= dt; dt *= .2 } time += dt;
   if (mode === 'play') { if (keys.ArrowLeft || keys.a) dragX -= 9 * dt; if (keys.ArrowRight || keys.d) dragX += 9 * dt; G.tx = dragX = clamp(dragX, -LANE - .2, LANE + .2); snd.music(); dt *= spd }
   const cut = Math.ceil(dt / .02), part = dt / cut; for (let i = 0; i < cut; i++) if (mode !== 'end') step(part); parts(dt);
