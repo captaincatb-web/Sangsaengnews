@@ -167,10 +167,10 @@
   "href": "https://captaincatb-web.github.io/Sangsaengnews/life.html"
  },
  {
-  "label": "게임",
+  "label": "쉼터",
   "items": [
    {
-    "label": "게임 목록",
+    "label": "쉼터 둘러보기",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/games.html"
    },
    {
