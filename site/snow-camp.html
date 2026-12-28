@@ -130,7 +130,7 @@ const CFG={
   coat:[100,140,190,250,330,430],          // 체력
   warm:[80,100,120,145,175,210],           // 밖에서 버티는 초
   cost:{axe:[60,180,520,1500,4200,9500,20000],bag:[50,140,420,1100,3000,7000,15000],boots:[90,300,1000,2800,7000],coat:[70,260,900,2600,7000],
-    cook:[150,500,1600,4500,11000],carrier:[160,550,1800,5000,12000],hunter:[220,750,2400,6500,15000],price:[200,700,2200,6000,14000]},
+    cook:[150,500,1600,4500,11000],carrier:[160,550,1800,5000,12000],hunter:[220,750,2400,6500,15000],price:[200,700,2200,6000,14000],rod:[180,600,1900,5500,15000]},
   animal:{
     bear:{hp:30,dmg:9,speed:2.6,see:4,n:12,back:5,drop:3,r:.95},
     wolf:{hp:60,dmg:12,speed:4.7,see:8,n:9,back:6,drop:2,r:.7},
@@ -139,7 +139,7 @@ const CFG={
   bossGrow:1.55, medal:.1,                 // 우두머리를 잡을 때마다 체력 배율 / 판매가 +10%
   elite:.09, fury:5.5, furyPer:.085,        // 황금 짐승 확률, 회오리 지속 초, 한 마리당 차는 기세
   raidTime:50, chest:[55,90], away:[7200,.3],// 습격 제한 시간, 보급 상자 간격, 자리 비움(최대 초, 벌이 비율)
-  day:260, xp:n=>14+8*n+1.6*n*n, fishing:1.25, dog:.55, // 하루 길이(초), 다음 등급 경험치, 물고기 한 마리 초, 썰매개 공격(도끼 대비)
+  day:260, xp:n=>14+8*n+1.6*n*n, fishing:.85, bigFish:.1, dog:.55, // 하루 길이(초), 다음 등급 경험치, 물고기 한 마리 초, 큰 떼 확률, 썰매개 공격(도끼 대비)
   /* 새 땅으로 떠날 때마다: 짐승 체력, 짐승 공격, 판매가, 비용, 사냥꾼 공격 배율 */
   land:{hp:1.7,dmg:1.22,price:1.6,cost:1.45,crew:1.5,star:10},
   order:{more:1.45,base:8,step:1.4,max:34,share:.55,big:70,wait:12}, // 마을 주문: 값 배율, 처음 개수, 주문마다 느는 개수, 최대, 쌓인 음식 중 주문하는 비율, 그때 최대, 배달꾼이 기다리는 초
@@ -155,7 +155,7 @@ const turn=(a,b,t)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return 
 
 /* ---------------------------------------------------------------- 저장 */
 const KEY='snow-camp',PREF='snow-camp-pref';
-const blank=()=>({v:1,cash:0,pile:0,goal:0,lv:{axe:0,bag:0,boots:0,coat:0,cook:0,carrier:0,hunter:0,price:0},own:{},paid:{},st:{},stock:{steak:0,fish:0,hat:0,stew:0},perk:{},rank:0,xp:0,left:0,ord:null,meta:{star:0,land:0,up:{},ach:{},base:{},day:null},bag:[],
+const blank=()=>({v:1,cash:0,pile:0,goal:0,lv:{axe:0,bag:0,boots:0,coat:0,cook:0,carrier:0,hunter:0,price:0,rod:0},own:{},paid:{},st:{},stock:{steak:0,fish:0,hat:0,stew:0},perk:{},rank:0,xp:0,left:0,ord:null,meta:{star:0,land:0,up:{},ach:{},base:{},day:null},bag:[],
   stat:{bear:0,wolf:0,rhino:0,boss:0,steak:0,hat:0,stew:0,meat:0,grill:0,put:0,cust:0,earn:0,time:0,raid:0,vip:0,chest:0,fury:0,fish:0,order:0},gv:4,ts:0});
 const num=(v,max=1e12)=>Number.isFinite(+v)?clamp(+v,0,max):0;
 function clean(o){const b=blank();if(!o||o.v!==1)return null;
@@ -606,7 +606,7 @@ function updateMe(dt){
   /* 바닥 칸에 돈 넣기 */
   let on=null;for(const p of PADS)if(!S.own[p.id]&&p.need()&&near(p,me,1.55))on=p;payPad(on,dt);
   /* 얼음 낚시: 구멍 앞에 가만히 서 있기 */
-  me.fishing=S.own.hole&&near(FISH,me,1.5)&&me.sp<.2&&me.swing<=0&&room()>0;if(me.fishing){me.yaw=turn(me.yaw,Math.atan2(HOLE.x-me.x,HOLE.z-me.z),dt*8);me.fishT=(me.fishT||0)+dt;if(me.fishT>CFG.fishing){me.fishT=0;catchFish(()=>backPos(me,me.bag.length,cols()),()=>{me.pend--;me.bag.push('fish');sfx.pick()});me.pend++;S.stat.fish++}}else me.fishT=0;
+  me.fishing=S.own.hole&&near(FISH,me,1.5)&&me.sp<.2&&me.swing<=0&&room()>0;if(me.fishing){me.yaw=turn(me.yaw,Math.atan2(HOLE.x-me.x,HOLE.z-me.z),dt*8);me.fishT=(me.fishT||0)+dt;if(me.fishT>CFG.fishing){me.fishT=0;const big=Math.random()<CFG.bigFish,n=Math.min(room(),haul()*(big?3:1));if(big){pop(me.x,3,me.z,`물고기 떼! +${n}`,'#2f6fa8',24);sfx.goal()}for(let i=0;i<n;i++){catchFish(()=>backPos(me,me.bag.length,cols()),()=>{me.pend--;me.bag.push('fish');sfx.pick()},i*.05);me.pend++;S.stat.fish++}}}else me.fishT=0;
   if(z!==0)return void(shopOn&&showShop(false));
   /* 기지 안에서 내려놓기, 집기 */
   if(S.pile>0&&near(PILE,me,2.6)){me.grab=Math.max(me.grab||0,S.pile);const n=billsIn(S.pile),v=Math.min(S.pile,Math.max(3,Math.ceil(me.grab*dt*2.6)));S.pile-=v;S.cash+=v;me.got=(me.got||0)+v;me.gotT=.3;if(every('grab',.03))fly('bill',...billPile(Math.max(0,n-1)),()=>[me.x,1.3,me.z],.2,()=>sfx.cash());if(S.pile<=0)me.grab=0}else me.grab=0;
@@ -625,7 +625,7 @@ function updateMe(dt){
 }
   if(me.gotT>0&&(me.gotT-=dt)<=0){pop(me.x,2.5,me.z,'+'+won(me.got),'#1b6b41',24);me.got=0}
   const atShop=S.own.smith&&near(SMITH,me,1.5);if(!atShop)shopShut=false;if(atShop&&!shopShut&&!shopOn)showShop(true);if(!atShop&&shopOn)showShop(false)}
-const catchFish=(to,done)=>{for(let i=0;i<6;i++)bit(HOLE.x+rnd(-.3,.3),.1,HOLE.z+rnd(-.3,.3),{vy:rnd(2,4),vx:rnd(-1,1),vz:rnd(-1,1),s:.08,c:[.45,.75,.95]});fly('fish',HOLE.x,.1,HOLE.z,to,.5,done)};
+const haul=()=>1+S.lv.rod,catchFish=(to,done,late=0)=>{for(let i=0;i<(late?2:6);i++)bit(HOLE.x+rnd(-.3,.3),.1,HOLE.z+rnd(-.3,.3),{vy:rnd(2,4),vx:rnd(-1,1),vz:rnd(-1,1),s:.08,c:[.45,.75,.95]});fly('fish',HOLE.x+rnd(-.3,.3),.1,HOLE.z+rnd(-.3,.3),to,.45+late,done)};
 const FURY=CFG.fury,reachOf=()=>1.75+.17*Math.min(9,S.lv.axe)+(me.fury>0?.9:0),atCounter=o=>o.x>-8.4&&o.x<.4&&o.z>5.3&&o.z<8;
 function payPad(p,dt){if(!p){me.payT=0;return}me.payT+=dt;if(me.payT<.22)return;const paid=S.paid[p.id]||0,left=p.cost-paid;if(S.cash<1){if(every('poor',3.5)){toast(`돈이 ${won(left)} 더 필요합니다`);sfx.no()}return}
   p.acc=(p.acc||0)+Math.max(40,p.cost/1.1)*dt;const v=Math.min(Math.floor(p.acc),left,Math.floor(S.cash));if(v<=0)return;p.acc-=v;S.cash-=v;S.paid[p.id]=paid+v;if(every('payfly',.045)){fly('bill',me.x,1.3,me.z,()=>[p.x+rnd(-.5,.5),.05,p.z+rnd(-.5,.5)],.26);sfx.cash()}
@@ -704,7 +704,7 @@ function updateCrew(c,dt){c.sq=lerp(c.sq,0,dt*8);c.t-=dt;
   if(c.kind==='seller'){walkTo(c,-2.4,7.05,3,dt);if(c.sp<.2)c.yaw=turn(c.yaw,0,dt*8);return}
   if(c.kind==='carrier'){const max=6+3*S.lv.carrier,v=(4+.45*S.lv.carrier)*(1+.06*SU('crew'));
     if(c.id==='courier'){if(walkTo(c,5.9,7.75,v,dt)){c.yaw=turn(c.yaw,0,dt*6)}return}
-    if(c.id==='fisher'&&c.task!=='drop'){if(c.bag.length>=max+2){c.task='drop';return}if(S.stock.fish>=54&&c.bag.length<1){walkTo(c,FISH.x-1.9,FISH.z,v,dt);return}if(walkTo(c,HOLE.x-1.45,HOLE.z+.5,v,dt,.35)){c.yaw=turn(c.yaw,Math.atan2(HOLE.x-c.x,HOLE.z-c.z),dt*8);c.fishing=1;if(c.t<=0){c.t=2.1;c.bag.push('fish');c.hide=(c.hide||0)+1;catchFish(()=>backPos(c,c.bag.length-1,1),()=>c.hide--)}}else c.fishing=0;return}
+    if(c.id==='fisher'&&c.task!=='drop'){const hold=max+4+5*S.lv.rod;if(c.bag.length>=hold){c.task='drop';return}if(S.stock.fish>=54&&c.bag.length<1){walkTo(c,FISH.x-1.9,FISH.z,v,dt);return}if(walkTo(c,HOLE.x-1.45,HOLE.z+.5,v,dt,.35)){c.yaw=turn(c.yaw,Math.atan2(HOLE.x-c.x,HOLE.z-c.z),dt*8);c.fishing=1;if(c.t<=0){c.t=1.5;for(let i=0;i<haul()&&c.bag.length<hold;i++){c.bag.push('fish');c.hide=(c.hide||0)+1;catchFish(()=>backPos(c,c.bag.length-1,1),()=>c.hide--,i*.05)}}}else c.fishing=0;return}
     if(c.task==='drop'){if(walkTo(c,clamp(SLOT[c.bag.at(-1)]??-4,-7,-1),6.5,v,dt,.3)&&c.t<=0){c.t=.07;const t=c.bag.at(-1);if(!t)c.task=null;else if(S.stock[t]<60){c.bag.pop();fly(t,...backPos(c,c.bag.length,1),()=>sellPile(t,S.stock[t]),.24,()=>{S.stock[t]++})}else{const j=c.bag.findIndex(q=>S.stock[q]<60);if(j>=0)c.bag.push(...c.bag.splice(j,1))}}return}
     if(!c.task){let b=null,bv=0;for(const s of stations)if(s.own()&&s.out>0&&S.stock[s.to]<55&&!crew.some(o=>o!==c&&o.task===s)){const w=s.out*(CFG.price[s.to]);if(w>bv){bv=w;b=s}}if(b)c.task=b;else{if(c.bag.length)c.task='drop';else walkTo(c,c.id==='carrier'?-2.6:-1.6,3.4,v*.6,dt);return}}
     const s=c.task;if(walkTo(c,s.x+(s.x<0?1.75:-.3),s.z+1.45,v,dt,.3)){c.yaw=turn(c.yaw,Math.atan2(s.x+1.75-c.x,s.z-c.z),dt*8);if(c.t<=0){c.t=.09;if(s.out>0&&c.bag.length<max){s.out--;const t=s.to;c.bag.push(t);c.hide=(c.hide||0)+1;fly(t,...outPile(s,s.out),()=>backPos(c,c.bag.length-1,1),.2,()=>c.hide--)}else if(c.bag.length)c.task='drop';else c.task=null}}return}
@@ -862,7 +862,7 @@ function showHud(){put('cashn',won(S.cash));put('bagn',me.bag.length+'/'+cap());
   const b=boss(),on=!!(b&&b.angry);$('boss').hidden=!on&&!raid;$('toast').classList.toggle('low',on||!!raid);if(!on&&raid){put('bn',`늑대 습격: ${raidLeft()}마리 남음 · ${Math.ceil(raid.t)}초`);scale('#bb',raidLeft()/raid.n)}if(on){put('bn','흰산'+(S.stat.boss?` ${S.stat.boss+1}단계`:''));scale('#bb',b.hp/b.max)}
   if(shopOn&&every('shop',.25))drawShop();const h=S.goal===0&&S.stat.bear===0&&moved<3;if($('hint').hidden===h)$('hint').hidden=!h}
 const ROWS=[['axe','도끼',l=>`공격력 ${CFG.axe[l]}`,()=>'axe'+Math.min(3,S.lv.axe/2|0)],['bag','지게',l=>`짐 ${CFG.bag[l]+3*SU('bag')}개`,()=>'bag'],['coat','방한복',l=>`체력 ${CFG.coat[l]}`,()=>'coat'],['boots','설피',l=>`이동 속도 ${Math.round(CFG.boots[l]/CFG.boots[0]*100)}%`,()=>'boots'],
-  ['cook','화력',l=>`조리 속도 ${100+28*l}%`,()=>'cook'],['price','손님맞이',l=>`판매가 ${100+12*l}%`,()=>'seller'],['carrier','운반꾼 훈련',l=>`한 번에 ${6+3*l}개`,()=>'carrier','carrier'],['hunter','사냥꾼 훈련',l=>`공격력 ${100+45*l}%`,()=>'hunter','hunter']];
+  ['rod','낚싯대',l=>`한 번에 ${l+1}마리`,()=>'fish','hole'],['cook','화력',l=>`조리 속도 ${100+28*l}%`,()=>'cook'],['price','손님맞이',l=>`판매가 ${100+12*l}%`,()=>'seller'],['carrier','운반꾼 훈련',l=>`한 번에 ${6+3*l}개`,()=>'carrier','carrier'],['hunter','사냥꾼 훈련',l=>`공격력 ${100+45*l}%`,()=>'hunter','hunter']];
 let shopKey='';
 function drawShop(){const key=ROWS.map(r=>S.lv[r[0]]+(S.cash>=(costOf(r[0])||1e15)?'y':'n')+(!r[4]||S.own[r[4]]?1:0)).join();if(key===shopKey)return;shopKey=key;const box=$('rows'),top=$('rows').scrollTop;box.textContent='';
   for(const[k,name,tx,ic,need]of ROWS){if(need&&!S.own[need])continue;const l=S.lv[k],c=costOf(k),d=document.createElement('div');d.className='row';d.append(icon(ic()));const m=document.createElement('div');m.innerHTML=`<b>${name}</b><small>${l+1}단계</small><p>${c?`${tx(l)} → ${tx(l+1).replace(/^[^\d]*/,'')}`:tx(l)}${k==='coat'?`<br>추위 ${CFG.warm[l]}${c?` → ${CFG.warm[l+1]}`:''}초`:''}</p>`;d.append(m);
