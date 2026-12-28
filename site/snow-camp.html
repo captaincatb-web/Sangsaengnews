@@ -218,7 +218,7 @@ const PADS=[
   {id:'gate3',x:0,z:-32.2,cost:2400,name:'얼음 벌판',need:()=>S.own.stove2,say:'얼음 벌판이 열렸습니다. 털코뿔소가 삽니다'},
   {id:'pot',x:6.8,z:.2,cost:1800,name:'전골 솥',need:()=>S.own.gate3,say:'털코뿔소 고기로 전골을 끓입니다'},
   {id:'carrier2',x:3.6,z:2.6,cost:2600,name:'운반꾼 둘째',need:()=>S.own.pot,say:'운반꾼이 한 명 더 왔습니다'},
-  {id:'courier',x:3.6,z:2.6,cost:3600,name:'배달꾼',need:()=>S.own.carrier2&&S.own.sled,say:'배달꾼이 쌓인 음식을 알아서 썰매로 보냅니다'},
+  {id:'courier',x:3.6,z:2.6,cost:3600,name:'배달꾼',need:()=>S.own.carrier2&&S.own.sled,say:'배달꾼이 음식을 썰매로 보내고 받은 돈도 챙겨 줍니다'},
   {id:'stove3',x:0,z:3.6,cost:5000,name:'가마 난로',need:()=>S.own.pot,say:'한겨울에도 끄떡없는 난로입니다'},
   {id:'hunter3',x:4.4,z:-6.8,cost:6000,name:'벌판 사냥꾼',need:()=>S.own.pot,say:'벌판 사냥꾼이 털코뿔소를 잡아 옵니다'},
   {id:'gate4',x:12.2,z:-49,cost:12000,name:'우두머리 굴',need:()=>S.own.pot,say:'굴이 열렸습니다. 흰산이 깨어납니다'}];
@@ -565,9 +565,9 @@ const RAWS=new Set(['meat','hide','haunch']);
 const inPile=(s,i)=>[s.x-1.75+((i%4)%2?.24:-.24),.12+(i/4|0)*IH[s.from],s.z+.2+((i%4)>1?.26:-.26)],outPile=(s,i)=>[s.x+1.75+((i%4)%2?.24:-.24),.12+(i/4|0)*IH[s.to],s.z+.2+((i%4)>1?.26:-.26)];
 const SLOT={steak:-6.85,fish:-4.95,hat:-3.05,stew:-1.15},sellPile=(t,i)=>[SLOT[t]+((i%6)%3-1)*.55,1.02+(i/6|0)*IH[t],COUNTER.z+((i%6)>2?.24:-.24)];
 const billPile=i=>[PILE.x+((i%12)%4-1.5)*.48,.2+(i/12|0)*.055,PILE.z+(((i%12)/4|0)-1)*.42];
-const billsIn=v=>v<=0?0:Math.min(420,v<=300?Math.ceil(v/3):100+Math.floor((v-300)/14));
-function backPos(o,i,cols){const L=i/cols|0,h=.78+L*.2,c=cols>1?(i%2?.28:-.28):0,k=o.lean?Math.min(1.6,L*L*.0035):0,s=Math.sin(o.yaw),q=Math.cos(o.yaw);return[o.x-s*.62+q*c-(o.lean?o.lean[0]*k:0),h+(o.y||0),o.z-q*.62-s*c-(o.lean?o.lean[1]*k:0)]}
-const cols=()=>cap()>16?2:1;
+const billsIn=v=>v<=0?0:Math.min(120,v<=300?Math.ceil(v/6):50+Math.floor((v-300)/90));
+function backPos(o,i,cols){const L=i/cols|0,h=.78+(L<9?L*.2:1.8+(L-9)*.055),c=cols>2?(i%3-1)*.5:cols>1?(i%2?.28:-.28):0,k=o.lean?Math.min(1.6,L*L*.0035):0,s=Math.sin(o.yaw),q=Math.cos(o.yaw);return[o.x-s*.62+q*c-(o.lean?o.lean[0]*k:0),h+(o.y||0),o.z-q*.62-s*c-(o.lean?o.lean[1]*k:0)]}
+const cols=()=>cap()>40?3:cap()>16?2:1;
 const addDrop=(type,x,z,n,y=.8)=>{for(let i=0;i<n&&drops.length<220;i++){const a=rnd(2*PI),v=rnd(1.2,3);drops.push({type,x,y,z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:rnd(4,6.5),t:0,yaw:rnd(6)})}};
 function dropFor(a){const c=CFG.animal[a.type];if(a.type==='wolf'&&S.own.bench)return['hide',c.drop];if(a.type==='rhino'&&S.own.pot)return['haunch',c.drop];return['meat',c.drop+(a.type==='rhino'?4:0)]}
 
@@ -609,6 +609,7 @@ function updateMe(dt){
   me.fishing=S.own.hole&&near(FISH,me,1.5)&&me.sp<.2&&me.swing<=0&&room()>0;if(me.fishing){me.yaw=turn(me.yaw,Math.atan2(HOLE.x-me.x,HOLE.z-me.z),dt*8);me.fishT=(me.fishT||0)+dt;if(me.fishT>CFG.fishing){me.fishT=0;catchFish(()=>backPos(me,me.bag.length,cols()),()=>{me.pend--;me.bag.push('fish');sfx.pick()});me.pend++;S.stat.fish++}}else me.fishT=0;
   if(z!==0)return void(shopOn&&showShop(false));
   /* 기지 안에서 내려놓기, 집기 */
+  if(S.pile>0&&near(PILE,me,2.6)){me.grab=Math.max(me.grab||0,S.pile);const n=billsIn(S.pile),v=Math.min(S.pile,Math.max(3,Math.ceil(me.grab*dt*2.6)));S.pile-=v;S.cash+=v;me.got=(me.got||0)+v;me.gotT=.3;if(every('grab',.03))fly('bill',...billPile(Math.max(0,n-1)),()=>[me.x,1.3,me.z],.2,()=>sfx.cash());if(S.pile<=0)me.grab=0}else me.grab=0;
   me.takeT-=dt;
   if(me.takeT<=0){me.takeT=Math.max(.028,.075-me.bag.length*.0008);
     const give=(pred,to,done)=>{for(let i=me.bag.length-1;i>=0;i--)if(pred(me.bag[i])){const t=me.bag[i],p=backPos(me,i,cols());me.bag.splice(i,1);fly(t,...p,to(t),.26,()=>{done(t);sfx.put()});return true}return false};
@@ -621,7 +622,7 @@ function updateMe(dt){
     if(!done&&atCounter(me)&&!give(t=>!RAWS.has(t)&&S.stock[t]<60,t=>()=>sellPile(t,S.stock[t]),t=>{S.stock[t]++;S.stat.put++})){
       /* 쌓을 곳이 없는 짐은 헐값에 넘긴다 */
       give(full,()=>()=>[me.x,.6,8.6],dump)}
-    if(S.pile>0&&near(PILE,me,1.75)){const n=billsIn(S.pile),v=Math.min(S.pile,Math.max(3,Math.ceil(S.pile*.09)));S.pile-=v;S.cash+=v;fly('bill',...billPile(Math.max(0,n-1)),()=>[me.x,1.3,me.z],.24,()=>sfx.cash());me.got=(me.got||0)+v;me.gotT=.35}}
+}
   if(me.gotT>0&&(me.gotT-=dt)<=0){pop(me.x,2.5,me.z,'+'+won(me.got),'#1b6b41',24);me.got=0}
   const atShop=S.own.smith&&near(SMITH,me,1.5);if(!atShop)shopShut=false;if(atShop&&!shopShut&&!shopOn)showShop(true);if(!atShop&&shopOn)showShop(false)}
 const catchFish=(to,done)=>{for(let i=0;i<6;i++)bit(HOLE.x+rnd(-.3,.3),.1,HOLE.z+rnd(-.3,.3),{vy:rnd(2,4),vx:rnd(-1,1),vz:rnd(-1,1),s:.08,c:[.45,.75,.95]});fly('fish',HOLE.x,.1,HOLE.z,to,.5,done)};
@@ -729,13 +730,14 @@ function updateCamp(dt){
     const sx=-6.9+i*1.3,sz=10.15;i++;const far=Math.abs(c.x-sx)>1.6;if(walkTo(c,sx,far?12.2:sz,3.1,dt,.12)||hyp(c.x-sx,c.z-sz)<.3){if(c.st==='in')c.st='wait';c.yaw=turn(c.yaw,PI,dt*9);c.wait+=dt}
     if(c.wait>CFG.patience*(S.own.stove2?1.25:1)*(c.vip?1.8:1)){c.st='go';c.off=rnd(1.2);c.mood='angry'}}
   custs=custs.filter(c=>!c.gone);
+  if(S.own.courier&&S.pile>0&&(S.idle=(S.idle||0)+dt)>6){S.idle=0;const v=S.pile;S.pile=0;S.cash+=v;pop(PILE.x,1.6,PILE.z,'+'+won(v),'#1b6b41',20);if(near(PILE,me,14))sfx.cash()}
   sellT-=dt;if(sellT<=0&&(S.own.seller||atCounter(me)&&!me.down)){const c=custs.find(c=>c.st==='wait'&&S.stock[c.want]>0);if(c){sellT=.2/(1+.1*S.lv.price);S.stock[c.want]--;c.got++;const t=c.want;fly(t,...sellPile(t,S.stock[t]),()=>[c.x,1.1,c.z],.26,()=>{c.sq=.16;sfx.put()});
-      if(c.got>=c.n){const v=Math.round(CFG.price[t]*c.n*priceK()*(c.wait<8?1.15:1)*(c.vip?2:1));if(c.vip)S.stat.vip++;c.st='go';c.off=rnd(1.2);c.mood='ok';c.holds=t;S.stat.cust++;S.stat[t]+=c.n;gain(c.vip?4:1);S.stat.earn+=v;const n=billsIn(S.pile);S.pile+=v;for(let k=0;k<Math.min(6,billsIn(v));k++)fly('bill',c.x,1.3,c.z,()=>billPile(n+k),.3+k*.05,k?null:()=>sfx.cash());pop(c.x,2.4,c.z,'+'+won(v),'#1b6b41')}}else sellT=.15}
+      if(c.got>=c.n){const v=Math.round(CFG.price[t]*c.n*priceK()*(c.wait<8?1.15:1)*(c.vip?2:1));if(c.vip)S.stat.vip++;c.st='go';c.off=rnd(1.2);c.mood='ok';c.holds=t;S.stat.cust++;S.stat[t]+=c.n;gain(c.vip?4:1);S.stat.earn+=v;const n=billsIn(S.pile);S.pile+=v;for(let k=0;k<Math.min(6,billsIn(v));k++)fly('bill',c.x,1.3,c.z,()=>billPile(n+k),.3+k*.05,k?null:()=>sfx.cash());soldSum+=v;if(every('sale',.7)){pop(c.x,2.4,c.z,'+'+won(soldSum),'#1b6b41');soldSum=0}}}else sellT=.15}
   /* 눈보라 */
   if(S.goal>=9){storm.t-=dt;if(storm.t<=0){storm.on=!storm.on;storm.t=storm.on?CFG.storm.last:CFG.storm.every;toast(storm.on?'눈보라가 몰아칩니다. 음식값 1.5배, 밖은 훨씬 춥습니다':'눈보라가 잦아들었습니다');if(storm.on&&S.own.bench&&!raid)raidT=5}
     if(raidT>0&&(raidT-=dt)<=0)startRaid();if(!raid&&!storm.on&&goal().key==='raid')storm.t=Math.min(storm.t,14)}
   storm.k=lerp(storm.k,storm.on?1:0,dt*1.2)}
-let sellT=0,raidT=0;
+let sellT=0,raidT=0,soldSum=0;
 
 /* ---------------------------------------------------------------- 목표 */
 const alive=t=>()=>{let b=null,q=1e9;for(const a of animals)if((t==='raid'?a.raid:a.type===t)&&!a.dead){const d=hyp(a.x-me.x,a.z-me.z);if(d<q){q=d;b=a}}return b||ZC[t]},ZC={raid:{x:0,z:-14},bear:{x:0,z:-20},wolf:{x:27,z:-22},rhino:{x:0,z:-50},boss:{x:30,z:-49}};
@@ -811,7 +813,7 @@ function draw(dt){
   if(u<=0)arc.visible=false;ring.position.x=me.x;ring.position.z=me.z;ring.visible=!me.down;
   const cc=cols();for(let i=0;i<me.bag.length;i++){const p=backPos(me,i,cc);items[me.bag[i]].at(p[0],p[1],p[2],me.yaw)}
   /* 가진 돈은 지게 옆에 지폐 기둥으로 보인다 */
-  const bn=Math.min(56,Math.ceil(Math.pow(S.cash,.44)));if(!me.down)for(let i=0;i<bn;i++){const s=Math.sin(me.yaw),q=Math.cos(me.yaw),k=i*i*.00025,side=cc>1?.82:.56;items.bill.at(me.x-s*.5-q*side-me.lean[0]*k,.75+i*.055,me.z-q*.5+s*side-me.lean[1]*k,me.yaw+PI/2)}
+  const bn=Math.min(14,Math.ceil(Math.pow(S.cash,.27)));if(!me.down)for(let i=0;i<bn;i++){const s=Math.sin(me.yaw),q=Math.cos(me.yaw),k=i*i*.00025,side=cc>2?1.05:cc>1?.82:.56;items.bill.at(me.x-s*.5-q*side-me.lean[0]*k,.75+i*.055,me.z-q*.5+s*side-me.lean[1]*k,me.yaw+PI/2)}
   for(const a of animals)if(!hide(a))drawBeast(a);
   if(S.own.dog)drawBeast(dog);
   if(S.own.sled){builds.sled.position.x=sled.x;const o=S.ord,k=o&&!sled.out?JSON.stringify(o.need):'';ordS.visible=!!k&&mode==='play';if(k){if(ordK!==k){ordK=k;drawOrder(o)}ordS.position.set(sled.x+1.3,.9+(sled.ready?Math.abs(Math.sin(time*4))*.3:0),12)}loadM.visible=!!k;}else ordS.visible=loadM.visible=false;
