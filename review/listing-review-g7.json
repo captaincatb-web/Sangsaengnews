@@ -1,6 +1,6 @@
 {
  "group": "g7",
- "checked_at": "2026-12-21T16:14:03+09:00",
+ "checked_at": "2026-12-28T17:03:32+09:00",
  "dart": {
   "status": "OK",
   "calls": 117,
@@ -11,7 +11,7 @@
  },
  "kind": {
   "listed_status": "OK",
-  "listed_codes": 2775,
+  "listed_codes": 2778,
   "delisted_status": "OK",
   "delisted_codes": 1700
  },
@@ -604,7 +604,7 @@
    },
    "kind_name_only": null,
    "status": "DELISTED_CONFIRMED",
-   "filings_365d": 36,
+   "filings_365d": 35,
    "keep_in_supply_chain": "유지(최근 공시 있음)"
   },
   {
