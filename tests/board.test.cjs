@@ -45,7 +45,7 @@ test("쓰기 → 관리자 확인 → 공개 → 답변 → 본인 삭제", asyn
   await w.page.getByLabel("내용").fill('지도 글자가 겹쳐요 <img src=x onerror="window.hacked=1">');
   await w.page.getByRole("button", { name: "의견 올리기" }).click();
   await w.page.getByText("운영자가 확인하면 공개됩니다.").waitFor();
-  assert.match(await w.page.locator("#bd-mine").innerText(), /확인 대기/);
+  await w.page.locator("#bd-mine").getByText("확인 대기").first().waitFor(); // 안내문이 먼저 뜨고 내 글 목록은 뒤따라 그려진다
   const r = await open(reader);
   await r.page.getByText("아직 공개된 글이 없습니다.").waitFor();
 
