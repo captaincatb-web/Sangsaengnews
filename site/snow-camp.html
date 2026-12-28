@@ -220,14 +220,14 @@ const PADS=[
   {id:'sled',x:4.4,z:7.3,cost:380,name:'배달 썰매',need:()=>S.own.gate2,say:'마을 주문이 옵니다. 옆에 서면 판매대에 쌓인 음식까지 실어 보냅니다'},
   {id:'bench',x:6.8,z:-4.4,cost:420,name:'모자 작업대',need:()=>S.own.gate2,say:'늑대 가죽으로 털모자를 만듭니다'},
   {id:'dog',x:3.8,z:-2.4,cost:600,name:'썰매개',need:()=>S.own.bench,say:'썰매개가 함께 사냥하고 물건을 물어 옵니다'},
-  {id:'stove2',x:0,z:3.6,cost:700,name:'큰 난로',need:()=>S.own.bench,say:'난로가 커져 체온이 천천히 떨어집니다'},
+  {id:'stove2',x:11.8,z:2.2,cost:700,name:'큰 난로',need:()=>S.own.bench,say:'난로가 커져 체온이 천천히 떨어집니다'},
   {id:'hunter2',x:-3.6,z:-6.8,cost:1200,name:'늑대 사냥꾼',need:()=>S.own.bench,say:'늑대 사냥꾼이 가죽을 가져옵니다'},
   {id:'fisher',x:3.8,z:-26.2,cost:1500,name:'낚시꾼',need:()=>S.own.hole&&S.own.hunter2,say:'낚시꾼이 생선을 판매대로 나릅니다'},
   {id:'gate3',x:0,z:-32.2,cost:2400,name:'얼음 벌판',need:()=>S.own.stove2,say:'얼음 벌판이 열렸습니다. 털코뿔소가 삽니다'},
   {id:'pot',x:6.8,z:.2,cost:1800,name:'전골 솥',need:()=>S.own.gate3,say:'털코뿔소 고기로 전골을 끓입니다'},
   {id:'carrier2',x:3.6,z:2.6,cost:2600,name:'운반꾼 둘째',need:()=>S.own.pot,say:'운반꾼이 한 명 더 왔습니다'},
   {id:'courier',x:3.6,z:2.6,cost:3600,name:'배달꾼',need:()=>S.own.carrier2&&S.own.sled,say:'배달꾼이 음식을 썰매로 보내고 받은 돈도 챙겨 줍니다'},
-  {id:'stove3',x:0,z:3.6,cost:5000,name:'가마 난로',need:()=>S.own.pot,say:'한겨울에도 끄떡없는 난로입니다'},
+  {id:'stove3',x:11.8,z:2.2,cost:5000,name:'가마 난로',need:()=>S.own.pot,say:'한겨울에도 끄떡없는 난로입니다'},
   {id:'hunter3',x:4.4,z:-6.8,cost:6000,name:'벌판 사냥꾼',need:()=>S.own.pot,say:'벌판 사냥꾼이 털코뿔소를 잡아 옵니다'},
   {id:'gate4',x:12.2,z:-49,cost:12000,name:'우두머리 굴',need:()=>S.own.pot,say:'굴이 열렸습니다. 흰산이 깨어납니다'}];
 /* 본부: 한 단계 올릴 때마다 기지 전체가 좋아지고 능력도 하나 고른다 */
@@ -240,7 +240,7 @@ const stations=[
   {id:'grill2',x:-6.8,z:.2,from:'meat',to:'steak',time:1.25,own:()=>S.own.grill2},
   {id:'bench',x:6.8,z:-4.4,from:'hide',to:'hat',time:1.9,own:()=>S.own.bench},
   {id:'pot',x:6.8,z:.2,from:'haunch',to:'stew',time:2.4,own:()=>S.own.pot}].map(s=>({...s,in:0,out:0,t:0,busy:0}));
-const COUNTER={x:-4,z:8.3},PILE={x:1.6,z:7.1},SMITH={x:6.3,z:5.6},STOVE={x:0,z:.2},HOLE={x:7.5,z:-28.6},FISH={x:7.5,z:-27},LOAD={x:4.4,z:7.3};
+const COUNTER={x:-4,z:8.3},PILE={x:1.6,z:7.1},SMITH={x:6.3,z:5.6},STOVE={x:11.4,z:-1},HOLE={x:7.5,z:-28.6},FISH={x:7.5,z:-27},LOAD={x:4.4,z:7.3};
 const walls=[],posts=[];
 const wall=(x0,x1,z0,z1,own)=>walls.push({x0,x1,z0,z1,own});
 {const h=.45;
@@ -443,10 +443,10 @@ const pine=(x,z,s)=>{const p=[[cyl(.14,.18,.7,6),0x6d4a35,0,.3,0]];for(let i=0;i
  const m=solid(p);m.position.set(COUNTER.x,0,COUNTER.z)}
 {/* 지폐 받침 */const m=solid([[rbox(2,.14,1.6,.05,1),0x8a5a30,0,.07,0],...[0,1,2,3].map(i=>[rbox(.44,.06,1.7,.02,1),WOOD[i%3],-.72+i*.48,.16,0])]);m.position.set(PILE.x,0,PILE.z)}
 {/* 살림살이 */
- const p=[];for(let i=0;i<9;i++)p.push([cyl(.17,.17,1.1,7),WOOD[i%3],-2.2+(i%3)*.36+(i>5?.18:0),.18+(i/3|0)*.31,-1.4,PI/2],[cyl(.13,.13,1.11,7),0xe2bd84,-2.2+(i%3)*.36+(i>5?.18:0),.18+(i/3|0)*.31,-1.4,PI/2]);
+ const p=[];for(let i=0;i<9;i++)p.push([cyl(.17,.17,1.1,7),WOOD[i%3],12.6+(i%3)*.36+(i>5?.18:0),.18+(i/3|0)*.31,-4.1,PI/2],[cyl(.13,.13,1.11,7),0xe2bd84,12.6+(i%3)*.36+(i>5?.18:0),.18+(i/3|0)*.31,-4.1,PI/2]);
  for(const[x,z]of[[16,-8],[12.6,-8],[-9.9,-7.8],[-8.8,-8],[-16,7.8]])p.push([cyl(.36,.32,.8,10),0x98643a,x,.4,z],[tor(.36,.035,5,12),0x4b5568,x,.22,z,PI/2],[tor(.375,.035,5,12),0x4b5568,x,.6,z,PI/2],[ball(.34,8,5),SNOW,x,.8,z,0,0,0,1,.4,1]);
  for(const[x,z,s]of[[-7.4,-8,.7],[-9.9,7.9,.6],[9.8,8,.8],[8.8,8.1,.6],[16,7.9,.8],[15,8.1,.6]])p.push([rbox(s,s,s,.05,1),0xb67f48,x,s/2,z,0,sr()],[rbox(s*1.04,.1,s*1.04,.04,1),SNOW,x,s,z]);
- solid(p);posts.push({x:-1.85,z:-1.4,r:.75})}
+ solid(p);posts.push({x:12.95,z:-4.1,r:.7})}
 /* 단계별로 바뀌는 건물 */
 const builds={},build=(id,parts,x,z)=>{const m=solid(parts);m.position.set(x,0,z);builds[id]=m;return m};
 const stoveParts=(k)=>{const s=1+k*.18,M=0x465067,D=0x343c50;return[[cyl(1.15*s,1.3*s,.3,14),0x9aa7b8,0,.15,0],[cyl(.85*s,.95*s,1.25*s,14),M,0,.3+.62*s,0],[tor(.92*s,.07,6,18),D,0,.55,0,PI/2],[tor(.87*s,.07,6,18),k?0xf0bb38:D,0,.3+1.15*s,0,PI/2],[ball(.86*s,14,7),M,0,.3+1.22*s,0,0,0,0,1,.4,1],[cyl(.24*s,.24*s,1.6+k*.5,10),D,0,2.2+k*.5,0],[cyl(.34*s,.3*s,.2,10),k>1?0xf0bb38:M,0,3+k*.75,0],[rbox(.8*s,.72*s,.14,.06),D,0,.35+.5*s,.88*s],...(k>0?[-1,1].flatMap(e=>[[cyl(.16,.16,.9*s,8),0xc07a35,e*1.05*s,.9*s,0],[ball(.17,8,6),0xc07a35,e*1.05*s,1.35*s,0]]):[]),...(k>1?[0,1,2,3,4,5].map(i=>[cone(.12,.4,5),0xf0bb38,Math.cos(i*PI/3)*.8*s,.3+1.5*s,Math.sin(i*PI/3)*.8*s]):[])]};
@@ -613,7 +613,10 @@ function updateMe(dt){
   const m=Math.min(1,hyp(ix,iy)),dx=RIGHT[0]*ix+UP[0]*iy,dz=RIGHT[1]*ix+UP[1]*iy,v=CFG.boots[S.lv.boots]*(me.fury>0?1.12:me.swing>0?.82:1)*(1+.05*PK('swift'))*(me.warm<=0?.8:1);
   if(m>.08){me.x+=dx*v*dt;me.z+=dz*v*dt;me.yaw=turn(me.yaw,Math.atan2(dx,dz),dt*13);me.walk+=dt*v*2;me.sp=lerp(me.sp,m,dt*12);moved+=v*dt*m}else me.sp=lerp(me.sp,0,dt*12);
   me.lean[0]=lerp(me.lean[0],m>.08?dx*m:0,dt*5);me.lean[1]=lerp(me.lean[1],m>.08?dz*m:0,dt*5);
-  collide(me,.42);me.step=(me.step||0)+m*v*dt;if(me.step>.62&&z>0){me.step=0;me.foot=!me.foot;const c=Math.cos(me.yaw)*(me.foot?.17:-.17),s=-Math.sin(me.yaw)*(me.foot?.17:-.17);stepPrint(me.x+c,me.z+s,me.yaw);if(m>.7)bit(me.x+c,.08,me.z+s,{vy:1.4,vx:rnd(-.6,.6),vz:rnd(-.6,.6),s:.07,life:.4,c:[1,1,1]})}
+  const bx=me.x,bz=me.z;collide(me,.42);
+  if(m>.3&&(me.x-bx)*dx+(me.z-bz)*dz<-v*dt*m*.45){let q=null,qd=9;for(const p of posts){if(p.st&&!p.st.own()||p.x===9&&!S.own.smith)continue;const d=hyp(p.x-me.x,p.z-me.z)-p.r;if(d<qd){qd=d;q=p}}
+    if(q&&qd<.6){const px=q.x-me.x,pz=q.z-me.z,c=dx*pz-dz*px,L=hyp(px,pz)||1;if(Math.abs(c)>.12*L||!me.side)me.side=c>0?1:-1;const k=v*dt*.85*me.side;me.x+=pz/L*k;me.z-=px/L*k;collide(me,.42)}}else me.side=0;
+  me.step=(me.step||0)+m*v*dt;if(me.step>.62&&z>0){me.step=0;me.foot=!me.foot;const c=Math.cos(me.yaw)*(me.foot?.17:-.17),s=-Math.sin(me.yaw)*(me.foot?.17:-.17);stepPrint(me.x+c,me.z+s,me.yaw);if(m>.7)bit(me.x+c,.08,me.z+s,{vy:1.4,vx:rnd(-.6,.6),vz:rnd(-.6,.6),s:.07,life:.4,c:[1,1,1]})}
   /* 체온과 체력 */
   const stove=S.own.stove3?.5:S.own.stove2?.72:1;
   if(z>0)me.warm=Math.max(0,me.warm-dt/CFG.warm[S.lv.coat]*(storm.on?CFG.storm.cold:1)*stove*(1-.12*PK('warm')));else{me.warm=Math.min(1,me.warm+dt*.35);me.hp=Math.min(max,me.hp+dt*max*.16)}
@@ -819,7 +822,7 @@ function updateGoal(dt){const g=goal();if(goalWait>0){goalWait-=dt;if(goalWait<=
 function update(dt){time+=dt;S.stat.time+=dt;
   updateMe(dt);for(const a of animals)updateBeast(a,dt);animals=animals.filter(a=>!(a.dead>1.05)&&!a.rm);
   for(const t in respawn){respawn[t]=respawn[t].map(v=>v-dt);while(respawn[t].some(v=>v<=0)){respawn[t].splice(respawn[t].findIndex(v=>v<=0),1);spawn(t);if(t==='boss')toast('흰산이 더 강해져 돌아왔습니다')}}
-  for(const c of crew)updateCrew(c,dt);updateCamp(dt);updateDog(dt);updateSled(dt);if(S.left&&mode==='play'&&!me.down&&!shopOn&&zoneOf(me.x,me.z)===0&&me.z<7.5&&near(STOVE,me,9))askPerk();updateRaid(dt);updateShots(dt);updateCombo(dt);updateHerd(dt);updateChest(dt);updateGoal(dt);
+  for(const c of crew)updateCrew(c,dt);updateCamp(dt);updateDog(dt);updateSled(dt);if(S.left&&mode==='play'&&!me.down&&!shopOn&&zoneOf(me.x,me.z)===0&&me.z<7.5&&near({x:0,z:0},me,10))askPerk();updateRaid(dt);updateShots(dt);updateCombo(dt);updateHerd(dt);updateChest(dt);updateGoal(dt);
   for(const d of drops){d.t+=dt;if(d.y>.02||d.vy>0){d.vy-=16*dt;d.x+=d.vx*dt;d.z+=d.vz*dt;d.y+=d.vy*dt;if(d.y<.02){d.y=.02;d.vy=d.vy<-3?-d.vy*.35:0;d.vx*=.5;d.vz*=.5;if(!d.vy)d.vx=d.vz=0}const o={x:d.x,z:d.z};collide(o,.3);d.x=o.x;d.z=o.z}if(d.t>75)d.gone=1}drops=drops.filter(d=>!d.gone);
   for(const f of flying){f.t+=dt;if(f.t>=f.dur){f.end=1;f.done&&f.done()}}flying=flying.filter(f=>!f.end);
   for(const b of bits){b.t+=dt;b.vy-=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.s+=b.grow*dt;if(b.y<.03&&b.g>0){b.y=.03;b.vx*=.8;b.vz*=.8;b.vy=0}}for(let i=bits.length-1;i>=0;i--)if(bits[i].t>bits[i].life)bits.splice(i,1);
