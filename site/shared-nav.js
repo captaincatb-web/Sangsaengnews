@@ -203,6 +203,10 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/guide.html"
    },
    {
+    "label": "의견 게시판",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/board.html"
+   },
+   {
     "label": "방문자 현황",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/visitors.html"
    }

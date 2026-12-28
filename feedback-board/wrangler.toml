@@ -1,0 +1,16 @@
+name = "sobujang-board"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://captaincatb-web.github.io"
+# "1": 관리자가 확인한 글만 공개. "0": 올리면 바로 공개
+REVIEW_FIRST = "1"
+
+[[durable_objects.bindings]]
+name = "BOARD"
+class_name = "Board"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Board"]
