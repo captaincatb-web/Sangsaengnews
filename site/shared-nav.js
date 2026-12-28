@@ -130,12 +130,12 @@
    {
     "label": "학습 경로·용어집",
     "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn"
-   },
-   {
-    "label": "반도체 영상",
-    "href": "https://captaincatb-web.github.io/Sangsaengnews/videos.html"
    }
   ]
+ },
+ {
+  "label": "반도체 영상",
+  "href": "https://captaincatb-web.github.io/Sangsaengnews/videos.html"
  },
  {
   "label": "책장",
@@ -178,15 +178,15 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/moon-rabbit.html"
    },
    {
-    "label": "은월 수비대",
-    "href": "https://captaincatb-web.github.io/Sangsaengnews/silver-moon.html"
+    "label": "눈보라 기지",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/snow-camp.html"
    },
    {
     "label": "푸른 망루",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/blue-watch.html"
    },
    {
-    "label": "푸른 배럴",
+    "label": "서핑 게임",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/blue-barrel.html"
    },
    {

@@ -253,11 +253,12 @@ const signTx={};function signs(scene){if(!CT.sign.length)return;let signTex=sign
 
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_y=V3(0,1,0),_c=new THREE.Color();
 function setTree(m,i,x,u,s,y=G0){_q.setFromAxisAngle(_y,hash(x+u)*6.28);const w=s*(.85+.35*hash(x*3.1));m.setMatrixAt(i,_m.compose(V3(x,y,-u),_q,V3(w,s,w)));const h=hash(x*1.7+u);m.setColorAt(i,_c.setRGB(.062+.055*h,.086+.034*hash(u),.030+.014*h))}
-function treeGeo(q=1){const P=new Prop();P.rod([0,0,0],[0,3.4,0],.21,'#3a322b',0,q?8:5,.15);if(q){let k=0;for(const a of[.4,2.3,4.1,5.4]){P.rod([0,2.6+k*.25,0],[Math.cos(a)*1.5,5.0+k*.3,Math.sin(a)*1.5],.10,'#3a322b',0,5,.03);k++}P.rod([0,3.4,0],[.1,6.6,.1],.15,'#3a322b',0,6,.04)}
- const uv=new Array(P.p.length/3*2).fill(0),lf=new Array(P.p.length/3).fill(0),n=q?46:7,M=new THREE.Matrix4(),E=new THREE.Euler();
- for(let i=0;i<n;i++){const f=(i+.5)/n,t=i*2.39996,yy=1-2*f,rr=Math.sqrt(1-yy*yy),k=q?(i%3===0?.45:.86):.42,x=Math.cos(t)*rr*2.55*k,y=6.0+yy*2.6*k+(yy<0?.5:0),z=Math.sin(t)*rr*2.55*k,s=q?1.25+hash(i)*.55:2.7;
-  M.makeRotationFromEuler(E.set((hash(i*3.1)-.5)*1.5,hash(i*1.7)*6.28,(hash(i*5.3)-.5)*1.2));const b=P.p.length/3;
-  for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const v=V3(a*s,c*s,0).applyMatrix4(M);v.x+=x;v.y+=y;v.z+=z;P.p.push(v.x,v.y,v.z);const N=V3(v.x,(v.y-5.4)*.95,v.z).normalize();P.n.push(N.x,N.y,N.z);const L=.62+.42*Math.min(1,Math.max(0,(v.y-3.4)/5.2));P.c.push(L,L,L,1);uv.push((a+1)/2,(c+1)/2);lf.push(1)}P.i.push(b,b+1,b+2,b,b+2,b+3)}
+function treeGeo(q=1){const P=new Prop();P.rod([0,0,0],[.05,3.0,.03],.20,'#3a322b',0,q?9:5,.14);const lob=[[0,6.9,0,1.55],[1.35,6.0,.5,1.35],[-1.2,6.2,.8,1.30],[.2,5.7,-1.4,1.35],[-.9,5.3,-.9,1.15],[.7,5.0,1.4,1.10],[-1.5,4.9,.0,1.0],[1.5,4.8,-.7,1.0]];
+ if(q)for(const l of lob)P.rod([.05,2.7+l[1]*.05,.03],[l[0]*.75,l[1]-.25,l[2]*.75],.085,'#3a322b',0,5,.022);
+ const uv=new Array(P.p.length/3*2).fill(0),lf=new Array(P.p.length/3).fill(0),M=new THREE.Matrix4(),E=new THREE.Euler(),m=q?10:1;let i=0;
+ for(const l of lob)for(let j=0;j<m;j++,i++){const f=(j+.5)/m,t=j*2.39996+l[0]*3,yy=1-2*f,rr=Math.sqrt(1-yy*yy),k=q?(j%4===0?.35:.78):0,x=l[0]+Math.cos(t)*rr*l[3]*k,y=l[1]+yy*l[3]*.82*k,z=l[2]+Math.sin(t)*rr*l[3]*k,s=q?.72+hash(i)*.38:l[3]*1.35;
+  M.makeRotationFromEuler(E.set((hash(i*3.1)-.5)*1.7,hash(i*1.7)*6.28,(hash(i*5.3)-.5)*1.4));const b=P.p.length/3;
+  for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const v=V3(a*s,c*s,0).applyMatrix4(M);v.x+=x;v.y+=y;v.z+=z;P.p.push(v.x,v.y,v.z);const N=V3(v.x-l[0]*.6,(v.y-l[1])*.9+(l[1]-5.6)*.45,v.z-l[2]*.6).normalize();P.n.push(N.x,N.y,N.z);const L=.50+.52*Math.min(1,Math.max(0,(v.y-3.6)/4.4))*(.8+.4*hash(l[0]*7));P.c.push(L,L,L,1);uv.push((a+1)/2,(c+1)/2);lf.push(1)}P.i.push(b,b+1,b+2,b,b+2,b+3)}
  const g=P.geo();g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('lf',new THREE.Float32BufferAttribute(lf,1));return g}
 
 const L=(r,r2,y0,y1,sd,ty,cap=true)=>{const c=chunk(r[0],r[1]);loft(c,r,r2,G0+y0,G0+y1,sd,ty,G0+y1,cap)};

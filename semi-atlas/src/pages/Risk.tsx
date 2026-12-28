@@ -49,7 +49,7 @@ export default function Risk() {
   const nConc = rows.filter((r) => flags(r).some((f) => f.startsWith("국가 집중"))).length;
   return (
     <div>
-      <PageHead no="08 RISK INTELLIGENCE" title="공급망 위험 신호"
+      <PageHead title="공급망 위험 신호"
         desc="CSET 점유율 자료로 국가·기업 집중도를 봅니다. 위험 신호와 데이터 부족은 따로 표시합니다. 기업 점유율 합계가 95% 미만이면 HHI를 계산하지 않습니다(시장 전체 자료가 아니므로)."
         right={<Seg label="보기" value={tab} onChange={setTab} options={[["conc", "집중도(CSET)"], ["gap", "데이터 부족"]]} />} />
       <div className="mb-4 grid gap-3 md:grid-cols-4">

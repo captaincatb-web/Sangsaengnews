@@ -112,15 +112,17 @@ button[aria-pressed=true]{background:var(--cab);color:#1b1a12}
 <div id="race" hidden><div id="rt"><b>60</b><span>초</span></div><div id="rs"><b>0</b>점 <i>x1</i></div><div id="rb"><i></i></div></div>
 <div id="pop" aria-live="polite"></div>
 <div id="spd"><b id="kmh">0</b> km/h</div>
-<div id="opts" hidden><p>날씨</p><div id="wxs"></div><p>시간</p><div id="tods"></div><p>화면과 소리</p><div><button id="snd" aria-pressed="false">소리 켜기</button><button id="clean">화면만 보기</button></div></div>
+<div id="opts" hidden><p>날씨</p><div id="wxs"></div><p>시간</p><div id="tods"></div><p>화질</p><div id="qls"></div><p>화면과 소리</p><div><button id="snd" aria-pressed="false">소리 켜기</button><button id="clean">화면만 보기</button></div></div>
 <div id="sheet" hidden><p id="sheett"></p><div id="places"></div></div>
 <div id="dock"><button id="auto" aria-pressed="false">자동 주행</button><button id="jump">순간 이동</button><button id="fast" aria-pressed="false">가속</button></div>
 </section>
 
+<script>(()=>{const c=document.createElement('canvas');if(!c.getContext('webgl2')&&!c.getContext('webgl'))document.getElementById('gol').textContent='이 브라우저는 3D 화면을 지원하지 않습니다'})()</script>
 <script src="three.min.js"></script>
-<script src="shaders.js"></script>
-<script src="world.js"></script>
-<script src="cities.js"></script>
-<script src="places.js"></script>
-<script src="game.js"></script>
+<script src="shaders.js?v=2"></script>
+<script src="world.js?v=2"></script>
+<script src="cities.js?v=2"></script>
+<script src="places.js?v=2"></script>
+<script src="post.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body></html>

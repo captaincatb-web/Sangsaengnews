@@ -109,6 +109,7 @@
 (() => {
   if (document.getElementById("ask-loader")) return;
   const loader = document.currentScript;
+  if (document.documentElement.dataset.assistant === "off") return; // 하위 폴더 화면(SEMI ATLAS)에서는 띄우지 않는다
   const v = (loader && new URL(loader.src).searchParams.get("v")) || "20261206a";
   const css = document.createElement("link");
   css.rel = "stylesheet"; css.href = "assistant.css?v=" + v; css.id = "ask-loader";

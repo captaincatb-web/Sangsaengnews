@@ -27,7 +27,7 @@ export default function TechnologyAtlas() {
   }, [a, sel, t, targets]);
   return (
     <div>
-      <PageHead no="07 TECHNOLOGY ATLAS" title="기술별 공급망" desc="HBM·EUV·GAA 같은 기술을 고르면 필요한 공정·설비·부품·소재·원자재와 관련 기업을 모아 봅니다. 기술 연관은 일반 지식(GENERAL)입니다." />
+      <PageHead title="기술별 공급망" desc="HBM·EUV·GAA 같은 기술을 고르면 필요한 공정·설비·부품·소재·원자재와 관련 기업을 모아 봅니다. 기술 연관은 일반 지식(GENERAL)입니다." />
       <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="기술 선택">
         {a.db.technologies.map((x) => (
           <button key={x.id} role="tab" aria-selected={sel === x.id} type="button" onClick={() => setSel(x.id)} className={`btn ${sel === x.id ? "btn-on" : ""}`}>{x.name}<span>{x.name_ko}</span></button>

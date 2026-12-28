@@ -28,7 +28,7 @@ export default function EquipmentParts() {
 
   return (
     <div>
-      <PageHead no="02 EQUIPMENT & PARTS" title="설비·부품 공급망"
+      <PageHead title="설비·부품 공급망"
         desc="설비 유형을 고르면 구성 모듈 → 부품 분류 → 생산 기업까지 이어집니다. 부품을 기준으로 거꾸로(어느 설비·공정에 쓰이는지) 볼 수도 있습니다. 점선 = 일반 구성(GENERAL), 점점선 = 후보(CANDIDATE)."
         right={<div className="flex flex-wrap gap-2">
           <Seg label="탐색 기준" value={axis} onChange={(v) => set("axis", v)} options={[["equipment", "설비 기준"], ["part", "부품 기준(역방향)"]]} />

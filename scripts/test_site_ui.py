@@ -11,7 +11,7 @@ SITE = ROOT / "site"
 # These are the six primary pages that expose the shared sidebar navigation.
 PAGES = ["companies.html", "analysis2.html", "dashboard.html", "domestic.html", "compare.html", "pair-compare.html", "management.html", "management-quarters.html", "moafab.html", "guide.html", "growth-comparison.html"]
 AUXILIARY_PAGES = ["profile.html", "analysis.html", "index.html", "semiconductor-map.html", "search.html"]
-EXPECTED_LABELS = ["기업 프로필 목록", "8그룹 · 모아팹 기관", "OpenDART 기업 공시", "프로필 보는 법", "소부장 경영 정보", "경영분석(구분별 비교)", "연도·분기 실적(국내업체)", "성장 분석", "국내 소부장", "해외 비교", "업체 비교", "종목 리포트", "반도체 산업지도", "한국 산업지도", "반도체 공급망 지도", "SEMI ATLAS", "인력 이동 흐름", "지역별 기업 본사 지도", "이번 주 소식", "전체 주차", "올해 대시보드", "수집 품질", "반도체 공정 지도", "기술 백과", "학습 랩", "학습 경로·용어집", "반도체 영상", "실리콘 서재", "기업 서가", "교과서 책장", "통합 탐색", "주간 자료", "생활 통계", "게임 목록", "달토끼 떡 대작전", "은월 수비대", "푸른 망루", "푸른 배럴", "세계 도시 라이딩", "이용안내", "의견 게시판", "방문자 현황"]
+EXPECTED_LABELS = ["기업 프로필 목록", "8그룹 · 모아팹 기관", "OpenDART 기업 공시", "프로필 보는 법", "소부장 경영 정보", "경영분석(구분별 비교)", "연도·분기 실적(국내업체)", "성장 분석", "국내 소부장", "해외 비교", "업체 비교", "종목 리포트", "반도체 산업지도", "한국 산업지도", "반도체 공급망 지도", "SEMI ATLAS", "인력 이동 흐름", "지역별 기업 본사 지도", "이번 주 소식", "전체 주차", "올해 대시보드", "수집 품질", "반도체 공정 지도", "기술 백과", "학습 랩", "학습 경로·용어집", "반도체 영상", "실리콘 서재", "기업 서가", "교과서 책장", "통합 탐색", "주간 자료", "생활 통계", "게임 목록", "달토끼 떡 대작전", "눈보라 기지", "푸른 망루", "서핑 게임", "세계 도시 라이딩", "이용안내", "의견 게시판", "방문자 현황"]
 SCM_LINK = ("scm.html", "SCM 분석")
 LATEST_NEWS_LINK = ("https://captaincatb-web.github.io/sobujang-news/latest.html", "이번 주 소식")
 NEWSLETTER_LINK = ("https://captaincatb-web.github.io/sobujang-news/", "전체 주차")
@@ -140,12 +140,17 @@ assert "--pg-gutter: clamp(20px, 2.2vw, 36px)" in side_css and "1600px - 2 * var
 inspect_page("board.html", require_sidebar=False)
 inspect_page("videos.html", require_sidebar=False)
 videos_html = (SITE / "videos.html").read_text(encoding="utf-8")
-video_files = re.findall(r'(?:src|poster)="(videos/[^"]+)"', videos_html)
+video_files = re.findall(r'(?:src|poster|data-clip)="(videos/[^"]+)"', videos_html)
 assert len(video_files) >= 4 and all((SITE / f).is_file() for f in video_files), f"videos.html: missing video files: {video_files}"
 assert "autoplay" not in videos_html and 'preload="none"' in videos_html, "videos.html: videos must not load or play before the user asks"
 import build_videos  # noqa: E402  (같은 scripts 폴더)
 assert f"<!-- videos -->\n{build_videos.body()}\n    <!-- /videos -->" in videos_html, "videos.html: run python3 scripts/build_videos.py"
 video_ids = [v["id"] for v in build_videos.DATA["videos"]]
+for v in build_videos.DATA["videos"]:
+    marks = [t for t, _ in v.get("chapters", [])]
+    assert marks == sorted(set(marks)) and all(t < v["seconds"] for t in marks), f"videos.html: bad chapter times in {v['id']}"
+study_links = [i[0] for _, items in build_videos.DATA["study"]["steps"] for i in items]
+assert len(study_links) == len(set(study_links)) and all(u.startswith("https://") for u in study_links), "videos.html: bad study links"
 assert len(video_ids) == len(set(video_ids)) and all(f'id="{i}-view"' in videos_html for i in video_ids), "videos.html: duplicate or missing video"
 
 print("PASS: six primary pages, auxiliary GNB, HTML body structure, growth tabs, mobile scrolling and data status")
