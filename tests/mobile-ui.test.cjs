@@ -552,7 +552,7 @@ test("반도체 영상: 위쪽 화면은 단추로 넘어가고 멈출 수 있�
     await page.locator('.v-ctrl [data-go="-1"]').click();
     assert.equal(await title(), first);
     await page.locator('.v-group:has(#g-zhbm) .v-arrow[data-go="1"]').click();
-    await page.waitForFunction(() => document.querySelector(".v-rail").scrollLeft > 100);
+    await page.waitForFunction(() => document.querySelector(".v-group:has(#g-zhbm) .v-rail").scrollLeft > 100);
     await page.locator(".v-slide.is-on .v-play").click();
     assert.equal(await page.locator("dialog[open]").count(), 1);
     assert.deepEqual(errs, []);
