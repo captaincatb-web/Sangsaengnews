@@ -55,3 +55,21 @@
   .zh-part td::before{display:none}
   .zh-table td.ss::before{color:var(--ss)}.zh-table td.sk::before{color:var(--sk)}
 }
+/* 한눈에 보는 비교: 막대, 해설 칸, 바로 가기 */
+.zh-jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.zh-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--input-line);border-radius:12px;background:var(--surface);font-weight:700;text-decoration:none}
+.zh-main :is(h2)[id]{scroll-margin-top:90px}
+.zh-bars{margin:0 0 16px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card)}
+.zh-bars figcaption{font-size:18px;font-weight:700;color:var(--text-strong)}
+.zh-bars dl{margin:12px 0 0}
+.zh-bars dl>div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;align-items:center;min-height:34px}
+.zh-bars dt{font-size:16px;color:var(--text)}
+.zh-bars dd{display:flex;align-items:center;gap:8px;margin:0;padding-right:6.5em}
+.zh-bars i{flex:none;height:16px;border-radius:0 4px 4px 0;background:var(--brand)}
+.zh-bars span{flex:none;font-size:16px;font-weight:700;color:var(--text-strong);white-space:nowrap}
+.zh-bars p{margin:8px 0 0;font-size:15px;color:var(--text-2)}
+.zh-multi col.c0{width:15%}
+.zh-table td.zh-so{background:var(--subtle)}
+@media(max-width:760px){.zh-table td.zh-so{margin-top:12px;padding:12px 14px;border:0;border-radius:12px}.zh-bars dl>div{grid-template-columns:5.5em minmax(0,1fr)}}
+.zh-figs+.zh-table{margin-top:16px}
+@media(max-width:760px){.zh-table.zh-row td{display:flow-root;padding-left:7em}.zh-row td::before{float:left;width:6.3em;margin-left:-7em}.zh-table.zh-row td+td{margin-top:8px;padding-top:8px}}
