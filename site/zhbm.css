@@ -1,0 +1,52 @@
+/* 차세대 HBM 비교(zhbm.html). 색·모양은 theme.page.css 의 토큰을 따른다. */
+.zh-main{--ss:#2f62c4;--sk:#b4502c;width:min(100% - 32px,var(--home-width,1180px));margin:0 auto;padding:clamp(20px,3vw,40px) 0 clamp(40px,6vw,80px)}
+:root[data-theme=dark] .zh-main{--ss:#8fb2ff;--sk:#f0a27f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .zh-main{--ss:#8fb2ff;--sk:#f0a27f}}
+.zh-main h1{margin:clamp(20px,3vw,36px) 0 8px;font-size:clamp(30px,4vw,46px);letter-spacing:-.05em;line-height:1.15}
+.zh-main h2{margin:clamp(40px,5vw,60px) 0 6px;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.03em;color:var(--text-strong)}
+.zh-main h3{margin:0 0 6px;font-size:18px;color:var(--text-strong)}
+.zh-main p,.zh-main li{line-height:1.7;overflow-wrap:break-word;word-break:keep-all}
+.zh-lead,.zh-sub{margin:0 0 18px;max-width:46em;color:var(--text-2)}
+.zh-key{margin:24px 0 0;padding:20px 22px 20px 42px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card)}
+.zh-key li+li{margin-top:8px}
+.zh-ss{color:var(--ss)}.zh-sk{color:var(--sk)}
+.zh-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
+.zh-figs figure{margin:0;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card)}
+.zh-figs svg{display:block;width:100%;height:auto;margin:0 0 12px}
+.zh-figs figcaption{font-size:16px;line-height:1.65;color:var(--text-2);word-break:keep-all}
+.zh-figs figcaption b{display:block;font-size:18px;color:var(--text-strong)}
+.zh-figs text{font:600 13px "Pretendard GOV",sans-serif;fill:var(--text)}
+.f-mem{fill:var(--brand);stroke:var(--surface);stroke-width:1.5}.f-chip{fill:#d9a441}.f-mid{fill:var(--line-2)}.f-path{fill:none;stroke:var(--text-strong);stroke-width:2;stroke-dasharray:4 3}
+.zh-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;table-layout:fixed}
+.zh-table :is(th,td){padding:14px 16px;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-size:16px;line-height:1.65;color:var(--text);word-break:keep-all;overflow-wrap:break-word}
+.zh-table thead th{border-top:0;font-size:17px;color:var(--text-strong)}
+.zh-table thead .zh-ss,.zh-figs .zh-ss{color:var(--ss)}.zh-table thead .zh-sk,.zh-figs .zh-sk{color:var(--sk)}
+.zh-table tbody th{font-weight:700;color:var(--text-strong)}
+.zh-table col.c0{width:19%}
+.zh-kind{display:block;margin-top:4px;font-size:14px;color:var(--text-3)}
+.zh-none{color:var(--text-3)}
+.zh-main sup{font-size:12px;line-height:0}
+.zh-main sup a{padding:6px 2px;color:var(--primary-text);text-decoration:none}
+.zh-main a{color:var(--primary-text)}
+.zh-note{margin:14px 0 0;padding:14px 18px;border-radius:14px;background:var(--subtle);color:var(--text)}
+.zh-plain{margin:0;padding-left:20px;max-width:52em}
+.zh-plain li+li{margin-top:8px}
+.zh-src{margin:0;padding-left:26px;font-size:15px;color:var(--text-2)}
+.zh-src a{display:inline-block;padding:4px 0}
+.zh-src li:target{background:var(--brand-soft);border-radius:8px}
+.zh-more{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.zh-more a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid var(--input-line);border-radius:12px;background:var(--surface);color:var(--text);font-weight:700;text-decoration:none}
+.zh-more a:hover{background:var(--nav-hover)}
+.zh-main a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+@media(max-width:760px){
+  .zh-figs{grid-template-columns:minmax(0,1fr)}
+  .zh-table,.zh-table :is(tbody,tr,th,td){display:block;width:auto}
+  .zh-table{border:0;background:none;border-radius:0;overflow:visible}
+  .zh-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .zh-table tr{margin:0 0 12px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+  .zh-table :is(th,td){padding:0;border:0}
+  .zh-table tbody th{margin:0 0 8px;font-size:18px}
+  .zh-table td+td{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .zh-table td::before{content:attr(data-l);display:block;font-size:14px;font-weight:700;color:var(--text-3)}
+  .zh-table td.ss::before{color:var(--ss)}.zh-table td.sk::before{color:var(--sk)}
+}

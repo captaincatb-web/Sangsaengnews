@@ -130,6 +130,10 @@
    {
     "label": "학습 경로·용어집",
     "href": "https://captaincatb-web.github.io/vibe-coding-lecture/silicon-library/#learn"
+   },
+   {
+    "label": "차세대 HBM 비교",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/zhbm.html"
    }
   ]
  },
