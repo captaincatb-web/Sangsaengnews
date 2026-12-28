@@ -1,4 +1,4 @@
-/* 게임 목록 */
+/* 쉼터(게임 고르기) */
 .games-main{width:min(100% - 32px,var(--home-width,1180px));margin:0 auto;padding:clamp(20px,3vw,40px) 0 clamp(40px,6vw,80px)}
 .games-home{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--primary-text);font-size:15px;font-weight:700;text-decoration:none}
 .games-home:hover{text-decoration:underline}

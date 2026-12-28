@@ -139,7 +139,7 @@ dt{font-size:15px;color:var(--soft)}dd{margin:0;font-size:26px;line-height:1.1}
   <div id="tip" hidden></div>
 
   <section id="home">
-    <div class="head"><a class="ico" id="back" href="games.html" aria-label="게임 목록으로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1 id="title">푸른 망루</h1><div class="purse" id="purse" aria-label="금화">0</div>
+    <div class="head"><a class="ico" id="back" href="games.html" aria-label="쉼터로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1 id="title">푸른 망루</h1><div class="purse" id="purse" aria-label="금화">0</div>
       <button class="ico" id="bSet" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
     <div id="spots"></div>
     <div class="foot">
@@ -1160,7 +1160,7 @@ function hero(id) {
   $('bX').onclick = roster; if ($('bTeam')) $('bTeam').onclick = () => { save.team = inTeam ? save.team.filter(k => k !== id) : [...save.team, id]; keep(); refresh(); roster() }; if ($('bLv')) $('bLv').onclick = () => { snd.wake(); if (heroUp(id)) { snd.play('weapon'); refresh(); hero(id) } };
 }
 function heroUp(id) { if (!canHero(id)) return false; const h = save.heroes[id]; save.gold -= heroCost(h.lv); h.sh -= heroShards(h.lv); h.lv++; keep(); return true }
-const LINKS = '<div class="two"><a class="sub link" href="games.html">게임 목록</a><a class="sub link" href="./">사이트 홈</a></div>';
+const LINKS = '<div class="two"><a class="sub link" href="games.html">쉼터</a><a class="sub link" href="./">사이트 홈</a></div>';
 function toggles() { const e = $('card').querySelector('.togs'); if (!e) return; e.innerHTML = [['music', '배경음악'], ['sound', '효과음']].map(([k, n]) => `<button data-k="${k}" role="switch" aria-checked="${snd.on[k]}">${n}<i></i></button>`).join(''); e.querySelectorAll('button').forEach(b => b.onclick = () => { snd.wake(); snd.set(b.dataset.k, !snd.on[b.dataset.k]); toggles() }) }
 
 /* ---------------------------------------------------------------- 진행 */
