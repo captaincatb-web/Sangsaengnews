@@ -1,6 +1,6 @@
 """금융위원회 기업기본정보(기업개요조회)의 중소기업 여부(smenpYn) → scripts/data/corp-sme.json
 
-- 대상: 경영분석 명단 중 DART 정기보고서로 규모를 확인하지 못한 곳(site/data/biz-size.json 의 none)
+- 대상: 경영분석 명단 전체. DART로 규모를 확인하지 못한 곳부터 받고, 확인된 곳도 받아 값이 맞는지 대조한다
 - 법인등록번호는 배포된 기업 프로필(profiles.js)의 값으로만 찾는다(이름으로 찾지 않는다). 응답의 DART 고유번호가 다르면 쓰지 않는다.
 - 회사마다 기간별 이력이 여러 행 온다. 값이 적힌 행 중 최종개방일자가 가장 늦은 것을 쓴다. 빈 값은 빈 값으로 둔다.
 - 출력에는 법인등록번호를 남기지 않는다. 키는 환경변수 DATA_GO_KR_KEY 로만 받는다.
@@ -59,7 +59,7 @@ def main() -> int:
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"rows": {}}
     rows, noreg, fails, api = dict(old["rows"]), [], 0, DataGoKr()
     try:
-        for n in size["none"]:
+        for n in [*[x for x in size["none"] if (rows.get(cc.get(x)) or {}).get("sme") is None], *sorted(size["rows"])]:
             c = cc.get(n)
             crno = re.sub(r"\D", "", (prof.get(c) or {}).get("jurir_no") or "") if c else ""
             if len(crno) != 13:
@@ -77,6 +77,8 @@ def main() -> int:
                     return 1
     except BudgetExceeded as e:
         print("중단:", e)
+    known = [(rows[cc[n]]["sme"], z["size"]) for n, z in size["rows"].items() if z.get("rcp") and cc.get(n) in rows]
+    print("DART와 대조(금융위 값, DART 규모):", dict(Counter(known)))
     print("결과", dict(Counter(r["sme"] or "값 없음" for r in rows.values())), "· 법인등록번호 모름", len(noreg), noreg[:20], "· 실패", fails)
     OUT.write_text(json.dumps({"source": "금융위원회_기업기본정보(공공데이터포털 15043184) 중소기업 여부", "updated": dt.date.today().isoformat(), "rows": dict(sorted(rows.items()))},
                               ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
