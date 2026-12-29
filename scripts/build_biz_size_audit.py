@@ -99,7 +99,9 @@ def main() -> int:
         return 1
     OUT.write_text(json.dumps({"source": "DART 감사보고서 주석(중소기업기본법상 중소기업 기재)", "updated": dt.date.today().isoformat(), "rows": dict(sorted(rows.items()))},
                               ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
-    print(f"대상 {len(todo)}곳 · 중소 기재 {sum(1 for r in rows.values() if r.get("size"))}곳 · 중소 제외 기재 {sum(1 for r in rows.values() if r.get("outed"))}곳 · 감사보고서 없음 {none}곳 · 실패 {len(fail)}곳", fail[:10])
+    said = sum(1 for r in rows.values() if r.get("size"))
+    outed = len(rows) - said
+    print(f"대상 {len(todo)}곳 · 중소 기재 {said}곳 · 중소 제외 기재 {outed}곳 · 감사보고서 없음 {none}곳 · 실패 {len(fail)}곳", fail[:10])
     return 0
 
 
