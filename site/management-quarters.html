@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="data-status.css?v=202611081000">
   <link rel="stylesheet" href="growth-comparison.css?v=9">
   <link rel="stylesheet" href="pair-compare.css?v=12">
-  <style>#f-co{min-width:0;width:100%;max-width:100%;text-overflow:ellipsis}.db-qwrap{max-width:100%}.db-filters .db-sel{min-width:0;max-width:100%}.db-main,.db-content,.db-card,.db-filters{min-width:0;max-width:100%}.qp-wrap,.bq-tbl-wrap{max-width:100%}.bq-sel{margin-left:auto}.bq-chart svg{width:100%;height:auto;display:block}.bq-tbl-wrap,.qp-wrap{overflow-x:auto}.bq-tbl th,.bq-tbl td,.qp-tbl th,.qp-tbl td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.bq-tbl th[scope=row],.bq-tbl thead th:first-child,.qp-tbl th[scope=row]{text-align:left;position:sticky;left:0;background:var(--card)}.qp-tbl .l{text-align:left}.bq-neg{color:var(--red,#d14343)}.qp-csv{width:auto;margin-left:auto;padding:8px 12px}.qp-tbl thead .qp-g{text-align:center}.db-tbl.qp-tbl thead tr+tr th:nth-child(n){text-align:right;position:static;border-radius:0}.qp-tbl .qp-op{border-left:1px solid var(--line)}.qp-tbl th small{display:block;font-weight:400}.qp-tbl td .qp-o{display:block}.qp-none{color:var(--text-3)}.qp-pick{border:0;background:none;padding:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;text-align:left}.qp-pick:hover{text-decoration:underline}@media(max-width:640px){.qp-tbl th,.qp-tbl td{padding-left:4px;padding-right:4px}.qp-tbl thead th,.qp-tbl th[scope=row],.qp-pick{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}}</style>
+  <style>#f-co{min-width:0;width:100%;max-width:100%;text-overflow:ellipsis}.db-qwrap{max-width:100%}.db-filters .db-sel{min-width:0;max-width:100%}.db-main,.db-content,.db-card,.db-filters{min-width:0;max-width:100%}.qp-wrap,.bq-tbl-wrap{max-width:100%}.bq-sel{margin-left:auto}.bq-chart svg{width:100%;height:auto;display:block}.bq-tbl-wrap,.qp-wrap{overflow-x:auto}.bq-tbl th,.bq-tbl td,.qp-tbl th,.qp-tbl td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.bq-tbl th[scope=row],.bq-tbl thead th:first-child,.qp-tbl th[scope=row]{text-align:left;position:sticky;left:0;background:var(--card)}.qp-tbl .l{text-align:left}.bq-neg{color:var(--red,#d14343)}.qp-csv{width:auto;margin-left:auto;padding:8px 12px}.qp-tbl thead .qp-g{text-align:center}.db-tbl.qp-tbl thead tr+tr th:nth-child(n){text-align:right;position:static;border-radius:0}.qp-tbl .qp-op{border-left:1px solid var(--line)}.qp-tbl th small{display:block;font-weight:400}.qp-tbl td .qp-o{display:block}.qp-sz{margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:6px;font-size:11px;color:var(--text-3)}.qp-none{color:var(--text-3)}.qp-pick{border:0;background:none;padding:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;text-align:left}.qp-pick:hover{text-decoration:underline}@media(max-width:640px){.qp-tbl th,.qp-tbl td{padding-left:4px;padding-right:4px}.qp-tbl thead th,.qp-tbl th[scope=row],.qp-pick{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}}</style>
 </head>
 <body class="db">
   <a class="skip" href="#main">본문 바로가기</a>
@@ -168,7 +168,8 @@
         <label class="db-sel"><i class="ph ph-stack" aria-hidden="true"></i><span>구분1</span><select id="f-grp"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-list-bullets" aria-hidden="true"></i><span>구분2</span><select id="f-item"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-tag" aria-hidden="true"></i><span>구분3</span><select id="f-sub"><option value="">전체</option></select></label>
-        <label class="db-sel"><i class="ph ph-funnel-x" aria-hidden="true"></i><span>대기업</span><select id="f-ex"><option value="">포함</option><option value="1">대기업 제외</option></select></label>
+        <label class="db-sel"><i class="ph ph-coins" aria-hidden="true"></i><span>매출액('25)</span><select id="f-rev"><option value="">전체</option></select></label>
+        <label class="db-sel"><i class="ph ph-factory" aria-hidden="true"></i><span>기업 규모</span><select id="f-size"><option value="">전체</option></select></label>
         <label class="db-sel"><i class="ph ph-buildings" aria-hidden="true"></i><span>업체</span><select id="f-co"><option value="">조건 전체 합계</option></select></label>
       </form>
     </header>
@@ -195,7 +196,7 @@
   <script src="data-status.js?v=202611041200"></script>
   <script src="site-menu.js?v=20261202"></script>
   <script src="combo-chart.js?v=20261202"></script>
-  <script src="quarter-page.js?v=20261229b"></script>
+  <script src="quarter-page.js?v=20261229c"></script>
   <script src="visit.js?v=20261226" defer></script>
 </body>
 </html>

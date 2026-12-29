@@ -10,20 +10,29 @@
   const { won, sg, growth } = C;
   const YRS = [2023, 2024, 2025];
   let DOM = [], Q = { rows: {} }, A = {}, OV = {};
-  // 대기업 제외: '25년 전사 매출이 BIG(억 원) 이상인 업체. 반도체 외 사업이 함께 잡혀 합계를 크게 흔들 수 있어 빼고 볼 수 있게 한다
+  // 매출액 구간: '25년 전사 매출(억 원). BIG 이상은 반도체 외 사업이 함께 잡혀 합계를 크게 흔들 수 있어 따로 빼고 볼 수 있게 한다
   const BIG = 30000;
-  const isBig = (n) => !!A[n] && A[n].r[2] >= BIG;
+  const rev = (n) => (A[n] && Number.isFinite(A[n].r[2]) && A[n].r[2] > 0 ? A[n].r[2] : null);
+  const isBig = (n) => rev(n) != null && rev(n) >= BIG;
   const bigNames = () => [...new Set(DOM.map((x) => x.n))].filter(isBig);
-  const st = () => ({ g: $('f-grp').value, i: $('f-item').value, s: $('f-sub').value, co: $('f-co').value, ex: $('f-ex').value });
-  const vis = () => { const s = st(); return DOM.filter((x) => (!s.g || x.g === s.g) && (!s.i || x.i === s.i) && (!s.s || x.s === s.s) && (!s.ex || !isBig(x.n))); };
+  const band = (a, b) => (n) => rev(n) != null && rev(n) >= a && rev(n) < b;
+  const REV = [['x', '3조 원 이상 제외', (n) => !isBig(n)], ['5', '1조 원 이상', band(10000, Infinity)], ['4', '3,000억~1조 원', band(3000, 10000)],
+    ['3', '1,000억~3,000억 원', band(1000, 3000)], ['2', '500억~1,000억 원', band(500, 1000)], ['1', '500억 원 미만', band(0, 500)], ['0', '매출 미확인', (n) => rev(n) == null]];
+  // 기업 규모: DART 정기보고서 '중소기업 등 해당 여부' 공시 값(data/biz-size.json). 공시가 없는 곳은 추정하지 않고 '규모 미확인'
+  let Z = {};
+  const size = (n) => (Z[n] ? Z[n].size : '');
+  const SIZE = [['대', '대기업', (n) => size(n) === '대기업'], ['견', '중견기업', (n) => size(n) === '중견'], ['소', '중소기업', (n) => size(n) === '중소'],
+    ['견소', '중견·중소기업', (n) => size(n) === '중견' || size(n) === '중소'], ['0', '규모 미확인', (n) => !size(n)]];
+  const pass = (defs, v, n) => { const d = v && defs.find((x) => x[0] === v); return !d || d[2](n); };
+  const st = () => ({ g: $('f-grp').value, i: $('f-item').value, s: $('f-sub').value, co: $('f-co').value, rv: $('f-rev').value, sz: $('f-size').value });
+  const vis = () => { const s = st(); return DOM.filter((x) => (!s.g || x.g === s.g) && (!s.i || x.i === s.i) && (!s.s || x.s === s.s) && pass(REV, s.rv, x.n) && pass(SIZE, s.sz, x.n)); };
   const opts = (el, vals) => { const cur = el.value; el.length = 1; vals.forEach((v) => el.add(new Option(v, v))); el.value = vals.includes(cur) ? cur : ''; };
   const note = (html) => `<p class="db-note"><i class="ph ph-info" aria-hidden="true"></i><span>${html}</span></p>`;
   function fill() {
     const g = $('f-grp').value;
     opts($('f-item'), [...new Set(DOM.filter((x) => !g || x.g === g).map((x) => x.i))]);
     opts($('f-sub'), [...new Set(DOM.filter((x) => (!g || x.g === g) && (!$('f-item').value || x.i === $('f-item').value)).map((x) => x.s))]);
-    const s = st();
-    opts($('f-co'), DOM.filter((x) => (!s.g || x.g === s.g) && (!s.i || x.i === s.i) && (!s.s || x.s === s.s) && (!s.ex || !isBig(x.n))).map((x) => x.n));
+    opts($('f-co'), vis().map((x) => x.n));
   }
 
   // 연간: 3개년 실적이 모두 있는 업체 합계(같은 실적 1회) 또는 선택한 업체
@@ -90,7 +99,7 @@
       ? `<tr><th scope="col">업체</th>${cols.map((l) => `<th scope="col">${esc(l)}<small>매출<br>영업이익</small></th>`).join('')}</tr>`
       : `<tr><th scope="col" rowspan="2">업체</th><th scope="col" rowspan="2" class="l">분류</th><th scope="colgroup" colspan="${N}" class="qp-g">매출</th><th scope="colgroup" colspan="${N}" class="qp-g qp-op">영업이익</th></tr><tr>${[0, 1].map((g) => cols.map((l, k) => `<th scope="col"${g && !k ? ' class="qp-op"' : ''}>${esc(l)}</th>`).join('')).join('')}</tr>`;
     $('qp-tbl').innerHTML = `<thead>${head}</thead><tbody>` + rows.map(({ x, v, o, any }) => {
-      const name = `<tr><th scope="row"><button type="button" class="qp-pick" data-n="${esc(x.n)}">${esc(x.n)}</button></th>` + (nw ? '' : `<td class="l">${esc([x.i, x.s].filter(Boolean).join(' › '))}</td>`);
+      const name = `<tr><th scope="row"><button type="button" class="qp-pick" data-n="${esc(x.n)}">${esc(x.n)}</button></th>` + (nw ? '' : `<td class="l">${esc([x.i, x.s].filter(Boolean).join(' › '))}${size(x.n) ? ` <span class="qp-sz">${esc(size(x.n))}</span>` : ''}</td>`);
       if (!any) return name + `<td colspan="${nw ? N : 2 * N}" class="l qp-none">분기 공시 없음</td></tr>`;
       return name + (nw ? v.map((a, k) => `<td><b>${cm(a)}</b><span class="qp-o${o[k] < 0 ? ' down' : ''}">${cm(o[k])}</span></td>`).join('')
         : v.map((a, k) => cell(a, k, '')).join('') + o.map((a, k) => cell(a, k, k ? '' : 'qp-op')).join('')) + '</tr>';
@@ -101,8 +110,8 @@
   function csv() {
     const cell = (v) => { let t = String(v == null ? '' : v); if (/^[=+@\t\r-]/.test(t) && typeof v !== 'number') t = "'" + t; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const names = (k) => [...TBL.q.map((l) => `20${l.slice(1, 3)}년 ${l[4]}분기 ${k}(억 원)`), `20${YR}년 누적 ${k}(억 원)`];
-    const out = [['업체', '구분1', '구분2', '구분3', ...names('매출'), ...names('영업이익'), '비고']]
-      .concat(TBL.rows.map(({ x, v, o, any }) => [x.n, x.g, x.i, x.s, ...v, ...o, any ? ([...v, ...o].includes(null) ? '일부 분기 공시 없음' : '') : '분기 공시 없음']));
+    const out = [['업체', '구분1', '구분2', '구분3', '기업 규모', '2025년 매출(억 원)', ...names('매출'), ...names('영업이익'), '비고']]
+      .concat(TBL.rows.map(({ x, v, o, any }) => [x.n, x.g, x.i, x.s, size(x.n) || '미확인', rev(x.n), ...v, ...o, any ? ([...v, ...o].includes(null) ? '일부 분기 공시 없음' : '') : '분기 공시 없음']));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + out.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = `업체별_분기실적_20${YR}년_${Q.updated || ''}.csv`;
@@ -111,16 +120,18 @@
 
   function render() {
     const list = vis(), co = $('f-co').value;
-    const exNote = $('f-ex').value ? `<p class="db-mini">대기업 제외: ${bigNames().map(esc).join(', ')}('25년 전사 매출 3조 원 이상 · 반도체 외 사업 포함 실적)</p>` : '';
+    const f = st(), mini = (t) => `<p class="db-mini">${t}</p>`;
+    const exNote = (f.rv === 'x' ? mini(`3조 원 이상 제외: ${bigNames().map(esc).join(', ')}('25년 전사 매출 기준 · 반도체 외 사업 포함 실적)`) : '')
+      + (f.sz ? mini('기업 규모는 DART 정기보고서의 중소·중견기업 해당 여부 공시 값입니다(둘 다 미해당이면 대기업). 정기보고서가 없는 비상장사 등은 규모 미확인입니다.') : '');
     $('year-body').innerHTML = yearly(list, co) + exNote;
     $('q-body').innerHTML = quarterly(list, co) + exNote;
     table(list);
-    try { const s = st(), h = []; ['g', 'i', 's', 'co', 'ex'].forEach((k) => s[k] && h.push(k + '=' + encodeURIComponent(s[k]))); history.replaceState(null, '', h.length ? '#' + h.join('&') : location.pathname); } catch (e) { /* 무시 */ }
+    try { const s = st(), h = []; ['g', 'i', 's', 'co', 'rv', 'sz'].forEach((k) => s[k] && h.push(k + '=' + encodeURIComponent(s[k]))); history.replaceState(null, '', h.length ? '#' + h.join('&') : location.pathname); } catch (e) { /* 무시 */ }
   }
 
   const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
-  Promise.all([get('data/biz-roster.json'), get('data/biz-quarters.json'), get('data/growth-companies.json'), get('data/pair-extra.json').catch(() => ({ rows: [] })), get('data/biz-overrides.json').catch(() => ({ companies: {} })), get('data/biz-profile-fin.json').catch(() => ({ rows: [] }))]).then(([R, q, G, X, O, PF]) => {
-    Q = q; OV = O.companies || {};
+  Promise.all([get('data/biz-roster.json'), get('data/biz-quarters.json'), get('data/growth-companies.json'), get('data/pair-extra.json').catch(() => ({ rows: [] })), get('data/biz-overrides.json').catch(() => ({ companies: {} })), get('data/biz-profile-fin.json').catch(() => ({ rows: [] })), get('data/biz-size.json').catch(() => ({ rows: {} }))]).then(([R, q, G, X, O, PF, SZ]) => {
+    Q = q; Z = SZ.rows || {}; OV = O.companies || {};
     // 경영분석과 같은 규칙: 이름이 같은 행 중 개별(별도) 3개년(공개 성장 비교 자료 우선, 없으면 별도 수집 값)
     const sep = {};
     (G.modes || []).filter((m) => m.id === 'blend' || m.id === 'cons_listed').forEach((m) => m.rows.forEach((r) => { if (r.s !== '연결' && !sep[r.n]) sep[r.n] = r; }));
@@ -134,23 +145,23 @@
       else { const r = sep[e.m || e.n]; if (r) A[e.n] = { r: r.r, o: r.o, basis: '개별(별도)' }; }
     })));
     opts($('f-grp'), [...new Set(DOM.map((x) => x.g))]);
-    try { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('g')) $('f-grp').value = p.get('g'); fill(); if (p.get('i')) $('f-item').value = p.get('i'); fill(); if (p.get('s')) $('f-sub').value = p.get('s'); fill(); if (p.get('ex')) $('f-ex').value = '1'; fill(); if (p.get('co')) $('f-co').value = p.get('co'); } catch (e) { fill(); }
+    [['f-rev', REV], ['f-size', SIZE]].forEach(([id, defs]) => defs.forEach(([v, t, ok]) => $(id).add(new Option(`${t}(${DOM.filter((x) => ok(x.n)).length}곳)`, v))));
+    $('f-rev').title = "'25년 전사 매출(개별) 기준";
+    $('f-size').title = 'DART 정기보고서의 중소·중견기업 해당 여부 공시 기준';
+    try { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('g')) $('f-grp').value = p.get('g'); fill(); if (p.get('i')) $('f-item').value = p.get('i'); fill(); if (p.get('s')) $('f-sub').value = p.get('s'); fill(); if (p.get('ex')) $('f-rev').value = 'x'; [['rv', 'f-rev', REV], ['sz', 'f-size', SIZE]].forEach(([k, id, defs]) => { if (defs.some((d) => d[0] === p.get(k))) $(id).value = p.get(k); }); fill(); if (p.get('co')) $('f-co').value = p.get('co'); } catch (e) { fill(); }
     $('updated').textContent = q.updated || '-';
     const ds = document.querySelector('.site-data-status__date'); if (ds && q.updated) ds.textContent = `${q.updated} 기준 · 분기 ${Object.keys(q.rows).length}곳`;
     $('f-grp').addEventListener('change', () => { $('f-item').value = ''; $('f-sub').value = ''; $('f-co').value = ''; fill(); render(); });
     $('f-item').addEventListener('change', () => { $('f-sub').value = ''; $('f-co').value = ''; fill(); render(); });
     $('f-sub').addEventListener('change', () => { $('f-co').value = ''; fill(); render(); });
-    $('f-ex').addEventListener('change', () => { fill(); render(); });
-    const bn = bigNames();
-    $('f-ex').options[1].textContent = `대기업 제외(${bn.length}곳)`;
-    $('f-ex').title = `'25년 전사 매출 3조 원 이상: ${bn.join(', ')}`;
+    ['f-rev', 'f-size'].forEach((id) => $(id).addEventListener('change', () => { fill(); render(); }));
     $('f-co').addEventListener('change', render);
     $('qp-csv').addEventListener('click', csv);
     $('qp-tbl').addEventListener('click', (e) => { const b = e.target.closest('.qp-pick'); if (!b) return; $('f-co').value = b.dataset.n; render(); $('year-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     let lastW = C.width();
     window.addEventListener('resize', () => { if (C.width() !== lastW) { lastW = C.width(); render(); } });
     // 좁은 화면: 대시보드처럼 '필터' 버튼으로 조건을 펼친다(고른 조건 수 표시)
-    const tg = $('filter-toggle'), tgLabel = () => { const k = ['f-grp', 'f-item', 'f-sub', 'f-co', 'f-ex'].filter((id) => $(id).value).length; tg.innerHTML = `<i class="ph ph-sliders-horizontal" aria-hidden="true"></i>필터${k ? ` <b>${k}</b>` : ''}`; };
+    const tg = $('filter-toggle'), tgLabel = () => { const k = ['f-grp', 'f-item', 'f-sub', 'f-co', 'f-rev', 'f-size'].filter((id) => $(id).value).length; tg.innerHTML = `<i class="ph ph-sliders-horizontal" aria-hidden="true"></i>필터${k ? ` <b>${k}</b>` : ''}`; };
     tg.addEventListener('click', () => tg.setAttribute('aria-expanded', $('filters').classList.toggle('open')));
     $('filters').addEventListener('change', tgLabel); tgLabel();
     render();
