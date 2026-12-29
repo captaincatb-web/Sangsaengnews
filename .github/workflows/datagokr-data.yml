@@ -4,6 +4,11 @@ on:
     branches: ["claude/datagokr-data"]
     paths: ["scripts/datagokr/**", "scripts/public_api/**", ".github/workflows/datagokr-data.yml"]
   workflow_dispatch:
+    inputs:
+      only:
+        description: "corp-size = 기업 규모(중소기업 여부)만 받기"
+        type: string
+        default: ""
   schedule:
     - cron: "41 18 * * *"   # 매일 03:41 KST, 무료 일일 트래픽 안에서 조금씩 채운다
 permissions:
@@ -18,23 +23,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 아파트 실거래가 (시군구·월 집계)
+        if: inputs.only == ''
         run: python3 scripts/datagokr/collect_apt.py
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 기업 재무정보 (금융위원회)
-        if: always()
+        if: always() && inputs.only == ''
         run: python3 scripts/datagokr/collect_fsc_fin.py
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 생활 통계 다시 만들기
-        if: always()
+        if: always() && inputs.only == ''
         run: python3 scripts/kosis/build_life.py
+      - name: 기업 규모 (금융위원회 중소기업 여부)
+        if: inputs.only == 'corp-size'
+        run: python3 scripts/datagokr/collect_corp_size.py
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: Commit data
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/life-raw/apt-trade.json site/data/fsc-fin.js site/data/life || true
+          if [ -f scripts/data/corp-sme.json ]; then git add scripts/data/corp-sme.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "공공데이터포털 데이터 갱신(실거래가·재무정보)"
           for i in 1 2 3; do git pull --rebase -q origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done
