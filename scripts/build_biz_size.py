@@ -6,7 +6,7 @@
   ① 공정위: 상호출자제한기업집단 계열회사 → 대기업, 그 밖의 공시대상기업집단 계열회사 → 중견 (scripts/data/corp-ftc.json, import_ftc_groups.py)
   ② DART 감사보고서 주석에 중소기업기본법상 중소기업이라고 적은 곳 → 중소 (scripts/data/corp-audit-size.json, build_biz_size_audit.py)
   ③ 이노비즈(기술혁신형 중소기업) 확인서 유효기간이 남은 곳 → 중소 (scripts/data/corp-innobiz.json, import_innobiz.py)
-  ④ 금융위 기업기본정보의 중소기업 여부 Y → 중소 (scripts/data/corp-sme.json, datagokr/collect_corp_size.py). N 은 대기업·중견을 가를 수 없어 쓰지 않는다.
+  ④ 금융위 기업기본정보의 최근 2년 안에 개방된 중소기업 여부 Y → 중소 (scripts/data/corp-sme.json, datagokr/collect_corp_size.py). N 은 대기업·중견을 가를 수 없어 쓰지 않는다.
 - 이름·매출로 추정하지 않는다. 어느 자료에도 없는 곳은 규모 없이 사유만 남긴다.
 - 조회 실패(fail)와 공시 없음(none)을 구분한다. 실패한 곳은 이전 값이 있으면 그대로 둔다.
 - API 키는 환경변수 DART_API_KEY 로만 받는다.
@@ -71,7 +71,7 @@ def supplement(name: str, code: str | None, ftc: dict, sme: dict, audit: dict | 
     if i and i["until"] >= today:
         return {"size": "중소", "src": "이노비즈", "until": i["until"]}
     s = sme.get(code or "") or {}
-    if s.get("sme") == "Y":
+    if s.get("sme") == "Y" and (not today or s.get("at", "") >= f"{int(today[:4]) - 2}{today[5:7]}{today[8:]}"):  # 오래된 값은 쓰지 않는다
         return {"size": "중소", "src": "금융위", "at": s.get("at", "")}
     return None
 

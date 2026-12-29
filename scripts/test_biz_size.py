@@ -26,6 +26,7 @@ assert supplement("나", "1", F, S) == {"size": "중소", "src": "금융위", "a
 assert supplement("나", "2", F, S) is None and supplement("나", "3", F, S) is None and supplement("나", None, F, S) is None
 A = {"2": {"size": "중소", "rcp": "2", "rpt": "감사보고서"}}
 assert supplement("나", "2", F, S, A)["src"] == "감사보고서" and supplement("가", "2", F, S, A)["size"] == "대기업"
+assert supplement("나", "1", F, S, today="2026-12-29")["src"] == "금융위" and supplement("나", "1", F, S, today="2028-01-02") is None
 N = {"나": {"until": "2027-01-01"}}
 assert supplement("나", "3", F, S, A, N, "2026-12-29")["src"] == "이노비즈"
 assert supplement("나", "3", F, S, A, N, "2027-02-01") is None            # 유효기간이 지난 인증은 쓰지 않는다
