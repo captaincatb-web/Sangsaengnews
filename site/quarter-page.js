@@ -18,7 +18,7 @@
   const band = (a, b) => (n) => rev(n) != null && rev(n) >= a && rev(n) < b;
   const REV = [['x', '3조 원 이상 제외', (n) => !isBig(n)], ['5', '1조 원 이상', band(10000, Infinity)], ['4', '3,000억~1조 원', band(3000, 10000)],
     ['3', '1,000억~3,000억 원', band(1000, 3000)], ['2', '500억~1,000억 원', band(500, 1000)], ['1', '500억 원 미만', band(0, 500)], ['0', '매출 미확인', (n) => rev(n) == null]];
-  // 기업 규모(data/biz-size.json): DART 정기보고서 '중소기업 등 해당 여부', 없으면 공정위 기업집단 명단·금융위 기업기본정보. 확인되지 않은 곳은 추정하지 않고 '규모 미확인'
+  // 기업 규모(data/biz-size.json): DART 정기보고서 '중소기업 등 해당 여부', 없으면 공정위 기업집단 명단·감사보고서 주석·이노비즈 명단·금융위 기업기본정보. 확인되지 않은 곳은 추정하지 않고 '규모 미확인'
   let Z = {};
   let RG = {};  // 사업자등록번호: DART 기업개황 공시 값(data/biz-regno.json)
   const size = (n) => (Z[n] ? Z[n].size : '');
@@ -123,7 +123,7 @@
     const list = vis(), co = $('f-co').value;
     const f = st(), mini = (t) => `<p class="db-mini">${t}</p>`;
     const exNote = (f.rv === 'x' ? mini(`3조 원 이상 제외: ${bigNames().map(esc).join(', ')}('25년 전사 매출 기준 · 반도체 외 사업 포함 실적)`) : '')
-      + (f.sz ? mini('기업 규모는 DART 정기보고서의 중소·중견기업 해당 여부 공시 값입니다(둘 다 미해당이면 대기업). 정기보고서가 없는 곳은 공정위 기업집단 계열회사 명단과 금융위 기업기본정보로 확인했고, 그래도 확인되지 않으면 규모 미확인입니다.') : '');
+      + (f.sz ? mini('기업 규모는 DART 정기보고서의 중소·중견기업 해당 여부 공시 값입니다(둘 다 미해당이면 대기업). 정기보고서가 없는 곳은 공정위 기업집단 계열회사 명단, 감사보고서 주석, 이노비즈(중소기업 인증) 명단, 금융위 기업기본정보로 확인했고, 그래도 확인되지 않으면 규모 미확인입니다.') : '');
     $('year-body').innerHTML = yearly(list, co) + exNote;
     $('q-body').innerHTML = quarterly(list, co) + exNote;
     table(list);
@@ -148,7 +148,7 @@
     opts($('f-grp'), [...new Set(DOM.map((x) => x.g))]);
     [['f-rev', REV], ['f-size', SIZE]].forEach(([id, defs]) => defs.forEach(([v, t, ok]) => $(id).add(new Option(`${t}(${DOM.filter((x) => ok(x.n)).length}곳)`, v))));
     $('f-rev').title = "'25년 전사 매출(개별) 기준";
-    $('f-size').title = 'DART 공시·공정위 기업집단 명단·금융위 기업기본정보 기준';
+    $('f-size').title = 'DART 공시·공정위 기업집단 명단·감사보고서·이노비즈 명단·금융위 기업기본정보 기준';
     try { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('g')) $('f-grp').value = p.get('g'); fill(); if (p.get('i')) $('f-item').value = p.get('i'); fill(); if (p.get('s')) $('f-sub').value = p.get('s'); fill(); if (p.get('ex')) $('f-rev').value = 'x'; [['rv', 'f-rev', REV], ['sz', 'f-size', SIZE]].forEach(([k, id, defs]) => { if (defs.some((d) => d[0] === p.get(k))) $(id).value = p.get(k); }); fill(); if (p.get('co')) $('f-co').value = p.get('co'); } catch (e) { fill(); }
     $('updated').textContent = q.updated || '-';
     const ds = document.querySelector('.site-data-status__date'); if (ds && q.updated) ds.textContent = `${q.updated} 기준 · 분기 ${Object.keys(q.rows).length}곳`;
