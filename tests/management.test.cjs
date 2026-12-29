@@ -84,6 +84,9 @@ test("경영분석: 기존 화면 유지 + 한화비전 동일 사업 기준 실
 
 test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 · '24.1Q~'26.3Q, 대시보드와 같은 차트", async () => {
   const q = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-quarters.json"), "utf8"));
+  const size = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-size.json"), "utf8"));
+  assert.ok(Object.keys(size.rows).length >= 250);
+  for (const z of Object.values(size.rows)) { assert.match(z.size, /^(대기업|중견|중소)$/); assert.match(z.rcp, /^\d{14}$/); }
   assert.ok(Object.keys(q.rows).length >= 111);  // 기업 목록이 늘면 함께 늘어난다
   for (const r of Object.values(q.rows)) { assert.equal(r.labels.length, r.sales.length); assert.ok(r.sales.every(Number.isFinite)); assert.ok(r.labels[0] >= "'24.1Q"); assert.notEqual(r.sales[0], 0); }
   const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
@@ -117,20 +120,44 @@ test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 �
       const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#qp-csv")]);
       assert.match(dl.suggestedFilename(), /^업체별_분기실적_2026년_.*\.csv$/);
       const csv = fs.readFileSync(await dl.path(), "utf8").split("\r\n");
-      assert.ok(csv[0].startsWith("\ufeff업체,구분1,구분2,구분3,2026년 1분기 매출(억 원)"));
-      assert.ok(!/202[345]년/.test(csv[0]));
+      assert.ok(csv[0].startsWith("\ufeff업체,구분1,구분2,구분3,기업 규모,2025년 매출(억 원),2026년 1분기 매출(억 원)"));
+      assert.ok(!/202[345]년 \d분기/.test(csv[0]));
       assert.equal(csv.length - 1, all);
       assert.ok(csv.some((x) => x.startsWith("AP시스템,") && x.includes([...s26, ...o26].join(","))));
       // 대시보드와 같은 배치: 넓은 화면은 연도·분기 카드 2열, 좁은 화면은 '필터' 버튼으로 조건을 펼침
       const [yb, qb] = await Promise.all(["#year-card", "#quarter-card"].map((s) => page.locator(s).boundingBox()));
       if (w > 900) assert.ok(Math.abs(yb.y - qb.y) < 2 && qb.x > yb.x + yb.width - 1); else assert.ok(qb.y > yb.y + yb.height - 1);
       if (!(await page.locator("#f-grp").isVisible())) await page.click("#filter-toggle");
-      // 대기업 제외('25년 전사 매출 3조 원 이상): 표 업체 수가 줄고 이름이 안내된다
-      await page.selectOption("#f-ex", "1");
-      const kept = parseInt(await page.locator("#qp-count").innerText(), 10);
-      assert.ok(kept > 0 && kept < all, `대기업 제외 후 ${kept}/${all}`);
-      assert.match(await page.locator("#q-body").innerText(), /대기업 제외: 에이에스엠엘코리아, 삼성전기, 고려아연, 엘지이노텍, 엘지화학/);
-      await page.selectOption("#f-ex", "");
+      const cnt = async () => parseInt(await page.locator("#qp-count").innerText(), 10);
+      const names = () => page.locator("#qp-tbl .qp-pick").evaluateAll((b) => b.map((x) => x.dataset.n));
+      const everyone = await names();
+      // 매출액 필터: 3조 원 이상('25년 전사)을 빼면 업체 수가 줄고 이름이 안내된다
+      await page.selectOption("#f-rev", "x");
+      const kept = await cnt();
+      assert.ok(kept > 0 && kept < all, `3조 원 이상 제외 후 ${kept}/${all}`);
+      assert.match(await page.locator("#q-body").innerText(), /3조 원 이상 제외: 에이에스엠엘코리아, 삼성전기, 고려아연, 엘지이노텍, 엘지화학/);
+      // 구간은 서로 겹치지 않고 합치면 전체가 된다
+      const bands = [];
+      for (const v of ["5", "4", "3", "2", "1", "0"]) { await page.selectOption("#f-rev", v); bands.push(...await names()); }
+      assert.deepEqual([...bands].sort(), [...everyone].sort());
+      await page.selectOption("#f-rev", "");
+      // 기업 규모 필터: 공시 값과 같고, 대·중견·중소·미확인을 합치면 전체가 된다
+      const sizes = [];
+      for (const [v, z] of [["대", "대기업"], ["견", "중견"], ["소", "중소"], ["0", undefined]]) {
+        await page.selectOption("#f-size", v);
+        const ns = await names();
+        assert.ok(ns.length > 0, z || "미확인");
+        assert.ok(ns.every((n) => (size.rows[n] || {}).size === z), z || "미확인");
+        sizes.push(...ns);
+      }
+      assert.deepEqual([...sizes].sort(), [...everyone].sort());
+      // 두 조건을 함께 고르면 내려받기에도 함께 적용된다
+      await page.selectOption("#f-size", "소"); await page.selectOption("#f-rev", "3");
+      const [dl2] = await Promise.all([page.waitForEvent("download"), page.click("#qp-csv")]);
+      const csv2 = fs.readFileSync(await dl2.path(), "utf8").split("\r\n").slice(1).map((x) => x.split(","));
+      assert.equal(csv2.length, await cnt());
+      assert.ok(csv2.length > 0 && csv2.every((c) => c[4] === "중소" && +c[5] >= 1000 && +c[5] < 3000));
+      await page.selectOption("#f-size", ""); await page.selectOption("#f-rev", "");
       await page.selectOption("#f-grp", "부품");
       await page.selectOption("#f-item", "설비부품");
       await page.click('.qp-pick[data-n="한화비전"]');

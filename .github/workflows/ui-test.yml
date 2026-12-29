@@ -40,6 +40,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/listing-review-venv"
           "$RUNNER_TEMP/listing-review-venv/bin/python" -m pip install requests
           "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_listing_review.py
+          "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_biz_size.py
       - name: Node unit tests
         run: |
           node --test tests/regional-map.test.cjs tests/pair-insight.test.cjs

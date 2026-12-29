@@ -1,0 +1,39 @@
+name: Company size (DART)
+
+# 연도·분기 실적(국내업체) 화면의 '기업 규모' 자료(site/data/biz-size.json)를 정기보고서 제출 시기 뒤에 갱신한다.
+# 바뀐 것이 있을 때만 커밋하며, 그날 밤 정기 사이트 배포(pages.yml)가 반영한다.
+on:
+  schedule:
+    - cron: "23 9 20 4,6,9,12 *"  # 4·6·9·12월 20일 18:23 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: biz-size
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Update company size
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python scripts/build_biz_size.py
+      - name: Save if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/biz-size.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "국내업체 기업 규모 자동 갱신"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
