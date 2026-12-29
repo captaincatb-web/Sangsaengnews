@@ -68,16 +68,45 @@
       + `<p class="db-mini">자료: 금융감독원 전자공시(DART) 분기·반기·사업보고서, 개별(별도) 재무제표. 4분기 = 연간 − 3분기 누적. ${esc(Q.updated || '')} 기준.</p>`;
   }
 
+  // 업체별 표·내려받기: 올해(YR) 분기 매출·영업이익만. 새 분기가 자료에 들어오면 열이 자동으로 늘어난다
+  const YR = 26, cm = (v) => (v == null ? '-' : Math.round(v).toLocaleString('ko-KR'));
+  const TBL = { q: [], rows: [] };
+  const narrow = () => window.matchMedia('(max-width: 640px)').matches;
   function table(list) {
-    const rows = list.map((x) => ({ x, r: Q.rows[x.n] })).filter((o) => o.r || A[o.x.n]);  // 분기 공시가 없는(비상장) 곳도 연간 실적이 있으면 표에 둔다
-    $('qp-tbl').innerHTML = `<thead><tr><th scope="col">업체</th><th scope="col" class="l">분류</th><th scope="col">'25년 매출</th><th scope="col">'25년 영업이익률</th><th scope="col">최근 분기</th><th scope="col">매출</th><th scope="col">영업이익</th><th scope="col">영업이익률</th><th scope="col">매출 전년 동기 대비</th></tr></thead><tbody>`
-      + rows.map(({ x, r }) => {
-        const a = A[x.n], pick = `<tr><th scope="row"><button type="button" class="qp-pick" data-n="${esc(x.n)}">${esc(x.n)}</button></th><td class="l">${esc([x.i, x.s].join(' › '))}</td><td>${a ? won(a.r[2]) : '-'}</td><td>${a && a.r[2] > 0 && a.o[2] != null ? (a.o[2] / a.r[2] * 100).toFixed(1) + '%' : '-'}</td>`;
-        if (!r) return pick + '<td colspan="5" class="l">분기 공시 없음</td></tr>';
-        const n = r.labels.length - 1, s = r.sales[n], o = r.op[n];
-        return pick + `<td>${esc(r.labels[n])}</td><td>${won(s)}</td><td${o < 0 ? ' class="down"' : ''}>${won(o)}</td><td>${s > 0 ? (o / s * 100).toFixed(1) + '%' : '-'}</td><td>${sg(n >= 4 ? growth(s, r.sales[n - 4]) : null)}</td></tr>`;
-      }).join('') + '</tbody>';
-    $('qp-count').textContent = `${rows.length}곳`;
+    const seen = new Set(Object.values(Q.rows).flatMap((r) => r.labels));
+    const q = [1, 2, 3, 4].map((k) => `'${YR}.${k}Q`).filter((l) => seen.has(l));
+    const total = (v) => (v.length && v.every((a) => a != null) ? v.reduce((a, b) => a + b, 0) : null);
+    const rows = list.filter((x) => Q.rows[x.n] || A[x.n]).map((x) => {  // 분기 공시가 없는(비상장) 곳도 연간 실적이 있으면 표에 둔다
+      const r = Q.rows[x.n], pick = (f) => q.map((l) => { const k = r ? r.labels.indexOf(l) : -1, v = k < 0 ? null : r[f][k]; return Number.isFinite(v) ? v : null; });
+      const v = pick('sales'), o = pick('op');
+      return { x, v: [...v, total(v)], o: [...o, total(o)], any: v.some((a) => a != null) };
+    });
+    rows.sort((a, b) => b.any - a.any);  // 분기 실적이 있는 곳을 먼저(그 안에서는 명단 순서 유지)
+    TBL.q = q; TBL.rows = rows;
+    const cols = [...q, `'${YR}년 누적`], N = cols.length, nw = narrow();
+    const cell = (a, k, c) => { const t = k === N - 1 ? `<b>${cm(a)}</b>` : cm(a), cls = [c, a < 0 ? 'down' : ''].filter(Boolean).join(' '); return `<td${cls ? ` class="${cls}"` : ''}>${t}</td>`; };
+    // 넓은 화면: 매출 열 묶음 + 영업이익 열 묶음 / 좁은 화면: 분기마다 한 칸(위 매출, 아래 영업이익)
+    const head = nw
+      ? `<tr><th scope="col">업체</th>${cols.map((l) => `<th scope="col">${esc(l)}<small>매출<br>영업이익</small></th>`).join('')}</tr>`
+      : `<tr><th scope="col" rowspan="2">업체</th><th scope="col" rowspan="2" class="l">분류</th><th scope="colgroup" colspan="${N}" class="qp-g">매출</th><th scope="colgroup" colspan="${N}" class="qp-g qp-op">영업이익</th></tr><tr>${[0, 1].map((g) => cols.map((l, k) => `<th scope="col"${g && !k ? ' class="qp-op"' : ''}>${esc(l)}</th>`).join('')).join('')}</tr>`;
+    $('qp-tbl').innerHTML = `<thead>${head}</thead><tbody>` + rows.map(({ x, v, o, any }) => {
+      const name = `<tr><th scope="row"><button type="button" class="qp-pick" data-n="${esc(x.n)}">${esc(x.n)}</button></th>` + (nw ? '' : `<td class="l">${esc([x.i, x.s].filter(Boolean).join(' › '))}</td>`);
+      if (!any) return name + `<td colspan="${nw ? N : 2 * N}" class="l qp-none">분기 공시 없음</td></tr>`;
+      return name + (nw ? v.map((a, k) => `<td><b>${cm(a)}</b><span class="qp-o${o[k] < 0 ? ' down' : ''}">${cm(o[k])}</span></td>`).join('')
+        : v.map((a, k) => cell(a, k, '')).join('') + o.map((a, k) => cell(a, k, k ? '' : 'qp-op')).join('')) + '</tr>';
+    }).join('') + '</tbody>';
+    $('qp-count').textContent = `${rows.length}곳 · 분기 실적 있음 ${rows.filter((r) => r.any).length}곳`;
+    $('qp-csv').disabled = !rows.length;
+  }
+  function csv() {
+    const cell = (v) => { let t = String(v == null ? '' : v); if (/^[=+@\t\r-]/.test(t) && typeof v !== 'number') t = "'" + t; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const names = (k) => [...TBL.q.map((l) => `20${l.slice(1, 3)}년 ${l[4]}분기 ${k}(억 원)`), `20${YR}년 누적 ${k}(억 원)`];
+    const out = [['업체', '구분1', '구분2', '구분3', ...names('매출'), ...names('영업이익'), '비고']]
+      .concat(TBL.rows.map(({ x, v, o, any }) => [x.n, x.g, x.i, x.s, ...v, ...o, any ? ([...v, ...o].includes(null) ? '일부 분기 공시 없음' : '') : '분기 공시 없음']));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + out.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `업체별_분기실적_20${YR}년_${Q.updated || ''}.csv`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   function render() {
@@ -116,6 +145,7 @@
     $('f-ex').options[1].textContent = `대기업 제외(${bn.length}곳)`;
     $('f-ex').title = `'25년 전사 매출 3조 원 이상: ${bn.join(', ')}`;
     $('f-co').addEventListener('change', render);
+    $('qp-csv').addEventListener('click', csv);
     $('qp-tbl').addEventListener('click', (e) => { const b = e.target.closest('.qp-pick'); if (!b) return; $('f-co').value = b.dataset.n; render(); $('year-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     let lastW = C.width();
     window.addEventListener('resize', () => { if (C.width() !== lastW) { lastW = C.width(); render(); } });

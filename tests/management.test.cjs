@@ -102,6 +102,25 @@ test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 �
       // 분기 공시가 있는 곳 + 연간 실적만 있는 곳(분기 공시 없음)
       const all = parseInt(await page.locator("#qp-count").innerText(), 10);
       assert.ok(all >= 255, `표 업체 수 ${all}`);
+      // 업체별 표와 내려받기: 2026년 분기 매출·영업이익만
+      const head = await page.locator("#qp-tbl thead").textContent();
+      for (const x of ["'26.1Q", "'26.2Q", "'26.3Q", "'26년 누적", "매출", "영업이익"]) assert.ok(head.includes(x), x);
+      assert.doesNotMatch(head, /'2[345]/);
+      const ap = q.rows["AP시스템"], of26 = (k) => { const v = ap.labels.flatMap((l, i) => (l.startsWith("'26") ? [ap[k][i]] : [])); return [...v, v.reduce((x, y) => x + y, 0)]; };
+      const s26 = of26("sales"), o26 = of26("op"), num = (x) => Number(x.replace(/,/g, ""));
+      const row = page.locator('#qp-tbl tr:has(.qp-pick[data-n="AP시스템"])');
+      if (w > 640) assert.deepEqual((await row.locator("td").allTextContents()).slice(1).map(num), [...s26, ...o26]);
+      else { assert.deepEqual((await row.locator("td b").allTextContents()).map(num), s26); assert.deepEqual((await row.locator("td .qp-o").allTextContents()).map(num), o26); }
+      // 휴대폰에서도 분기 매출이 표를 밀지 않고 바로 보인다
+      const wrap = await page.locator(".qp-wrap").evaluate((e) => e.scrollWidth - e.clientWidth);
+      assert.ok(wrap <= 1, `표 가로 넘침 ${wrap}px (${w}px 화면)`);
+      const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#qp-csv")]);
+      assert.match(dl.suggestedFilename(), /^업체별_분기실적_2026년_.*\.csv$/);
+      const csv = fs.readFileSync(await dl.path(), "utf8").split("\r\n");
+      assert.ok(csv[0].startsWith("\ufeff업체,구분1,구분2,구분3,2026년 1분기 매출(억 원)"));
+      assert.ok(!/202[345]년/.test(csv[0]));
+      assert.equal(csv.length - 1, all);
+      assert.ok(csv.some((x) => x.startsWith("AP시스템,") && x.includes([...s26, ...o26].join(","))));
       // 대시보드와 같은 배치: 넓은 화면은 연도·분기 카드 2열, 좁은 화면은 '필터' 버튼으로 조건을 펼침
       const [yb, qb] = await Promise.all(["#year-card", "#quarter-card"].map((s) => page.locator(s).boundingBox()));
       if (w > 900) assert.ok(Math.abs(yb.y - qb.y) < 2 && qb.x > yb.x + yb.width - 1); else assert.ok(qb.y > yb.y + yb.height - 1);
