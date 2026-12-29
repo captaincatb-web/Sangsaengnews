@@ -15,3 +15,10 @@ assert parse_size(doc("N", None)) is None     # 한 항목이 없으면 대기�
 assert parse_size("중소기업은행 차입금") is None
 assert parse_size('<TU AUNITVALUE="Y" AUNIT="SML_YN">해당</TU><TU AUNITVALUE="N" AUNIT="MID_YN">미해당</TU>') == "중소"
 print("PASS: 기업 규모 읽기 규칙")
+
+from build_biz_regno import clean  # noqa: E402
+
+assert clean("1248100998") == clean("124-81-00998") == "124-81-00998"
+assert clean("1248100999") is None   # 검증숫자 불일치
+assert clean("") is None and clean("0000000000") is None and clean("12481") is None
+print("PASS: 사업자등록번호 검증 규칙")

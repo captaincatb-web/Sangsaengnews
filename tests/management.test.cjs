@@ -1,4 +1,4 @@
-// 경영분석(구분별 비교): 명단 수(국내 776 = 지정 111 + 기업 프로필 665 · 글로벌 25)·3단계 필터·기존 업체 비교 화면 유지·모바일 가로 넘침
+// 경영분석(구분별 비교): 명단 수(국내 775 = 지정 111 + 기업 프로필 664 · 글로벌 25)·3단계 필터·기존 업체 비교 화면 유지·모바일 가로 넘침
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
@@ -14,10 +14,16 @@ const launch = () => chromium.launch().catch(() => chromium.launch({ executableP
 test("경영분석: 3단계 구분 명단과 필터", async () => {
   const roster = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-roster.json"), "utf8"));
   const all = roster.groups.flatMap((g) => g.items.flatMap((it) => [...it.dom.map((e) => ["dom", e]), ...it.glo.map((e) => ["glo", e])]));
-  assert.equal(all.filter(([s]) => s === "dom").length, 776);
+  assert.equal(all.filter(([s]) => s === "dom").length, 775);
   // 기업 프로필(companies.js) 전체가 들어간다(고객사 삼성전자·SK하이닉스 제외). 프로필에서 온 행은 DART 고유번호가 있다
   const pf = all.filter(([, e]) => e.pf);
-  assert.equal(pf.length, 665);
+  assert.equal(pf.length, 664);
+  // 이름 표기만 다른 같은 회사가 두 번 들어가지 않는다(분기 자료의 DART 고유번호로 확인)
+  const quarters = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-quarters.json"), "utf8")).rows;
+  const names = all.filter(([s]) => s === "dom").map(([, e]) => e.n), codes = all.filter(([s]) => s === "dom").map(([, e]) => e.cc || (quarters[e.n] || {}).c);
+  assert.ok(codes.every(Boolean), `고유번호를 모르는 곳: ${names.filter((_, i) => !codes[i])}`);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.ok(names.includes("원익아이피에스") && !names.includes("원익IPS"));
   assert.ok(pf.every(([, e]) => /^\d{8}$/.test(e.cc)));
   assert.ok(!all.some(([, e]) => e.n === "삼성전자"));
   assert.ok(all.some(([, e]) => e.n === "유니락"));
@@ -85,6 +91,10 @@ test("경영분석: 기존 화면 유지 + 한화비전 동일 사업 기준 실
 test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 · '24.1Q~'26.3Q, 대시보드와 같은 차트", async () => {
   const q = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-quarters.json"), "utf8"));
   const size = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-size.json"), "utf8"));
+  const regno = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-regno.json"), "utf8"));
+  assert.ok(Object.keys(regno.rows).length >= 700);
+  for (const v of Object.values(regno.rows)) assert.match(v, /^\d{3}-\d{2}-\d{5}$/);
+  assert.equal(new Set(Object.values(regno.rows)).size, Object.keys(regno.rows).length);  // 다른 회사에 같은 번호가 붙지 않는다
   assert.ok(Object.keys(size.rows).length >= 250);
   for (const z of Object.values(size.rows)) { assert.match(z.size, /^(대기업|중견|중소)$/); assert.match(z.rcp, /^\d{14}$/); }
   assert.ok(Object.keys(q.rows).length >= 111);  // 기업 목록이 늘면 함께 늘어난다
@@ -112,18 +122,20 @@ test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 �
       const ap = q.rows["AP시스템"], of26 = (k) => { const v = ap.labels.flatMap((l, i) => (l.startsWith("'26") ? [ap[k][i]] : [])); return [...v, v.reduce((x, y) => x + y, 0)]; };
       const s26 = of26("sales"), o26 = of26("op"), num = (x) => Number(x.replace(/,/g, ""));
       const row = page.locator('#qp-tbl tr:has(.qp-pick[data-n="AP시스템"])');
-      if (w > 640) assert.deepEqual((await row.locator("td").allTextContents()).slice(1).map(num), [...s26, ...o26]);
+      if (w > 640) assert.deepEqual((await row.locator("td").allTextContents()).slice(2).map(num), [...s26, ...o26]);
       else { assert.deepEqual((await row.locator("td b").allTextContents()).map(num), s26); assert.deepEqual((await row.locator("td .qp-o").allTextContents()).map(num), o26); }
       // 휴대폰에서도 분기 매출이 표를 밀지 않고 바로 보인다
       const wrap = await page.locator(".qp-wrap").evaluate((e) => e.scrollWidth - e.clientWidth);
       assert.ok(wrap <= 1, `표 가로 넘침 ${wrap}px (${w}px 화면)`);
+      // 사업자등록번호: 표와 내려받기가 자료 값과 같다
+      assert.ok((await row.textContent()).includes(regno.rows["AP시스템"]));
       const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#qp-csv")]);
       assert.match(dl.suggestedFilename(), /^업체별_분기실적_2026년_.*\.csv$/);
       const csv = fs.readFileSync(await dl.path(), "utf8").split("\r\n");
-      assert.ok(csv[0].startsWith("\ufeff업체,구분1,구분2,구분3,기업 규모,2025년 매출(억 원),2026년 1분기 매출(억 원)"));
+      assert.ok(csv[0].startsWith("\ufeff업체,사업자등록번호,구분1,구분2,구분3,기업 규모,2025년 매출(억 원),2026년 1분기 매출(억 원)"));
       assert.ok(!/202[345]년 \d분기/.test(csv[0]));
       assert.equal(csv.length - 1, all);
-      assert.ok(csv.some((x) => x.startsWith("AP시스템,") && x.includes([...s26, ...o26].join(","))));
+      assert.ok(csv.some((x) => x.startsWith(`AP시스템,${regno.rows["AP시스템"]},`) && x.includes([...s26, ...o26].join(","))));
       // 대시보드와 같은 배치: 넓은 화면은 연도·분기 카드 2열, 좁은 화면은 '필터' 버튼으로 조건을 펼침
       const [yb, qb] = await Promise.all(["#year-card", "#quarter-card"].map((s) => page.locator(s).boundingBox()));
       if (w > 900) assert.ok(Math.abs(yb.y - qb.y) < 2 && qb.x > yb.x + yb.width - 1); else assert.ok(qb.y > yb.y + yb.height - 1);
@@ -156,7 +168,7 @@ test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 �
       const [dl2] = await Promise.all([page.waitForEvent("download"), page.click("#qp-csv")]);
       const csv2 = fs.readFileSync(await dl2.path(), "utf8").split("\r\n").slice(1).map((x) => x.split(","));
       assert.equal(csv2.length, await cnt());
-      assert.ok(csv2.length > 0 && csv2.every((c) => c[4] === "중소" && +c[5] >= 1000 && +c[5] < 3000));
+      assert.ok(csv2.length > 0 && csv2.every((c) => c[5] === "중소" && +c[6] >= 1000 && +c[6] < 3000));
       await page.selectOption("#f-size", ""); await page.selectOption("#f-rev", "");
       await page.selectOption("#f-grp", "부품");
       await page.selectOption("#f-item", "설비부품");

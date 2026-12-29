@@ -43,6 +43,8 @@ COUNTRY = {
 # 4~6그룹은 구분1(설비·부품·원자재)로, 나머지 그룹은 '기타'로 둔다. 고객사(삼성전자·SK하이닉스)는 비교 대상이 아니라 넣지 않는다
 PROFILE_G1 = {"g4": "설비", "g5": "부품", "g6": "원자재"}
 PROFILE_SKIP = {"00126380", "00164779"}  # 삼성전자, SK하이닉스
+# 지정 명단과 이름 표기가 달라 두 번 들어가던 같은 회사(고유번호 → 지정 명단 이름)
+PROFILE_SAME = {"01135941": "원익아이피에스"}  # 프로필 이름 '원익IPS'(240810)
 
 
 def profile_companies() -> list:
@@ -112,7 +114,7 @@ def main() -> int:
     seen = {key(x) for g in groups for it in g["items"] for e in it["dom"] for x in (e["n"], e.get("f"), e.get("m")) if x}
     added = 0
     for gid, label, n, code, dn in profile_companies():
-        if code in PROFILE_SKIP or key(n) in seen or (dn and key(dn) in seen):
+        if code in PROFILE_SKIP or key(PROFILE_SAME.get(code, n)) in seen or (dn and key(dn) in seen):
             continue
         seen.add(key(n))
         g1 = PROFILE_G1.get(gid, "기타")
