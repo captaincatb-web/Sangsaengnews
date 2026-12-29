@@ -1,4 +1,4 @@
-// 경영분석(구분별 비교): 명단 수(국내 776 = 지정 111 + 기업 프로필 665 · 글로벌 25)·3단계 필터·기존 업체 비교 화면 유지·모바일 가로 넘침
+// 경영분석(구분별 비교): 명단 수(국내 775 = 지정 111 + 기업 프로필 664 · 글로벌 25)·3단계 필터·기존 업체 비교 화면 유지·모바일 가로 넘침
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
@@ -14,10 +14,16 @@ const launch = () => chromium.launch().catch(() => chromium.launch({ executableP
 test("경영분석: 3단계 구분 명단과 필터", async () => {
   const roster = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-roster.json"), "utf8"));
   const all = roster.groups.flatMap((g) => g.items.flatMap((it) => [...it.dom.map((e) => ["dom", e]), ...it.glo.map((e) => ["glo", e])]));
-  assert.equal(all.filter(([s]) => s === "dom").length, 776);
+  assert.equal(all.filter(([s]) => s === "dom").length, 775);
   // 기업 프로필(companies.js) 전체가 들어간다(고객사 삼성전자·SK하이닉스 제외). 프로필에서 온 행은 DART 고유번호가 있다
   const pf = all.filter(([, e]) => e.pf);
-  assert.equal(pf.length, 665);
+  assert.equal(pf.length, 664);
+  // 이름 표기만 다른 같은 회사가 두 번 들어가지 않는다(분기 자료의 DART 고유번호로 확인)
+  const quarters = JSON.parse(fs.readFileSync(path.join(SITE, "data/biz-quarters.json"), "utf8")).rows;
+  const names = all.filter(([s]) => s === "dom").map(([, e]) => e.n), codes = all.filter(([s]) => s === "dom").map(([, e]) => e.cc || (quarters[e.n] || {}).c);
+  assert.ok(codes.every(Boolean), `고유번호를 모르는 곳: ${names.filter((_, i) => !codes[i])}`);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.ok(names.includes("원익아이피에스") && !names.includes("원익IPS"));
   assert.ok(pf.every(([, e]) => /^\d{8}$/.test(e.cc)));
   assert.ok(!all.some(([, e]) => e.n === "삼성전자"));
   assert.ok(all.some(([, e]) => e.n === "유니락"));

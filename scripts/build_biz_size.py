@@ -27,8 +27,6 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site" / "data" / "biz-size.json"
 CACHE = Path(os.environ.get("BIZ_SIZE_CACHE", "/tmp/biz-size-cache"))
 API = "https://opendart.fss.or.kr/api/"
-# 명단 이름이 DART 회사 목록과 달라 자동으로 못 찾는 곳(고유번호로 확인)
-ALIAS = {"원익아이피에스": "01135941"}  # DART 약칭 '원익IPS'(240810)
 # '둘 다 미해당'으로 적었지만 대기업이라는 근거가 없는 곳: 원문을 확인해 규모 미확인으로 둔다
 HOLD = {"엘티씨": "공시 엇갈림(2025 사업보고서 중소기업 해당, 2026 반기보고서 둘 다 미해당)",
         "테라뷰": "해외 법인(기업집단에 해당하지 않는다고 공시)"}
@@ -86,7 +84,7 @@ def codes() -> tuple:
     quarters = json.loads(bq.OUT.read_text(encoding="utf-8"))["rows"]
     out = {n: r["c"] for n, r in quarters.items() if n in names and r.get("c")}
     out.update({e["n"]: e["cc"] for e in dom if e.get("cc")})
-    out.update({n: c for n, c in {**bq.CORP, **ALIAS}.items() if n in names})
+    out.update({n: c for n, c in bq.CORP.items() if n in names})
     rest = [n for n in names if n not in out]
     if rest:
         found, *_ = bf.resolve([[n, n] for n in rest], bq.load_corps(os.environ["DART_API_KEY"]))
