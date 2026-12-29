@@ -29,6 +29,9 @@ CACHE = Path(os.environ.get("BIZ_SIZE_CACHE", "/tmp/biz-size-cache"))
 API = "https://opendart.fss.or.kr/api/"
 # 명단 이름이 DART 회사 목록과 달라 자동으로 못 찾는 곳(고유번호로 확인)
 ALIAS = {"원익아이피에스": "01135941"}  # DART 약칭 '원익IPS'(240810)
+# '둘 다 미해당'으로 적었지만 대기업이라는 근거가 없는 곳: 원문을 확인해 규모 미확인으로 둔다
+HOLD = {"엘티씨": "공시 엇갈림(2025 사업보고서 중소기업 해당, 2026 반기보고서 둘 다 미해당)",
+        "테라뷰": "해외 법인(기업집단에 해당하지 않는다고 공시)"}
 YN = {k: re.compile(r'AUNIT="' + k + r'"[^>]*?AUNITVALUE="([YN])"|AUNITVALUE="([YN])"[^>]*?AUNIT="' + k + '"') for k in ("SML_YN", "MID_YN")}
 
 
@@ -126,11 +129,15 @@ def main() -> int:
     if left:
         print(f"남은 업체 {len(left)}곳 — 다시 실행하면 이어서 받는다")
         return 3
+    res = {n: {"why": HOLD[n]} if n in HOLD and r and r.get("size") == "대기업" else r for n, r in res.items()}
     rows = {n: r for n, r in res.items() if r and r.get("size")}
     none = {n: r["why"] for n, r in res.items() if r and not r.get("size")}
     if len(rows) < 0.9 * len(old):
         print(f"중단: 규모 확인 {len(rows)}곳으로 이전 {len(old)}곳보다 크게 줄었다")
         return 1
+    new_big = sorted(n for n, r in rows.items() if r["size"] == "대기업" and old and old.get(n, {}).get("size") != "대기업")
+    if new_big:
+        print("확인 필요 — 새로 대기업이 된 곳:", ", ".join(new_big))
     same = rows == old
     data = {"version": 1, "updated": datetime.now().strftime("%Y-%m-%d"),
             "basis": "DART 정기보고서 '중소기업 등 해당 여부' 공시 값. 중소·중견 모두 미해당이면 대기업. 정기보고서가 없는 곳은 미확인.",
