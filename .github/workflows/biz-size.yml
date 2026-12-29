@@ -29,12 +29,13 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: |
           python scripts/build_biz_size.py
+          python scripts/build_biz_size_audit.py && python scripts/build_biz_size.py  # 정기보고서가 없는 곳은 감사보고서 주석으로 보충(두 번째는 받아 둔 원문 사용)
           python scripts/build_biz_regno.py || [ $? -eq 2 ]  # 2 = 일부 조회 실패(이전 값 유지)
       - name: Save if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/biz-size.json site/data/biz-regno.json
+          git add scripts/data/corp-audit-size.json site/data/biz-size.json site/data/biz-regno.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "국내업체 기업 규모·사업자등록번호 자동 갱신"
           git pull --rebase origin "$GITHUB_REF_NAME"

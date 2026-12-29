@@ -63,6 +63,10 @@ ALLOWED.update({
                         "/1160100/service/GetFinaStatInfoService_V2/getBs_V2",
                         "/1160100/service/GetFinaStatInfoService_V2/getIncoStat_V2"), None, 450, 0.6,
                        "개발계정 일일 트래픽", "", 1000, 1),
+    # 기업 규모 확인용. 두 API 모두 무료·개발계정 일 10,000건
+    "fsc_corp": FreeApi("금융위원회 기업기본정보", DATA_GO_KR,
+                        ("/1160100/service/GetCorpBasicInfoService_V2/getCorpOutline_V2",), None, 900, 0.3,
+                        "개발계정 일일 트래픽", "", 10_000, 1),
 })
 
 QUOTA_WORDS = ("quota", "limit exceeded", "rate limit", "사용한도", "한도를 초과", "billing", "payment",

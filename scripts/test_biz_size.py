@@ -1,5 +1,5 @@
 """기업 규모(DART '중소기업 등 해당 여부') 원문 읽기 규칙 확인. 사용: python scripts/test_biz_size.py"""
-from build_biz_size import parse_size
+from build_biz_size import parse_size, supplement
 
 
 def doc(sml, mid):
@@ -14,6 +14,25 @@ assert parse_size(doc("Y", "Y")) is None      # 서로 어긋난 공시는 판�
 assert parse_size(doc("N", None)) is None     # 한 항목이 없으면 대기업으로 보지 않는다
 assert parse_size("중소기업은행 차입금") is None
 assert parse_size('<TU AUNITVALUE="Y" AUNIT="SML_YN">해당</TU><TU AUNITVALUE="N" AUNIT="MID_YN">미해당</TU>') == "중소"
+from build_biz_size_audit import stated_sme
+for ok in ("(14) 당사는 중소기업기본법에 의한 중소기업으로서 특례를 적용", "회사는 중소기업기본법 상의 중소기업에 해당하며, 다음", "당사는 중소기업기본법상 중소기업에 해당하여"):
+    assert stated_sme(ok), ok
+for no in ("관계기업이 중소기업 회계처리 특례를 적용하거나", "회사는 일반기업회계기준 제31장 중소기업 회계처리 특례에 따라", "중소기업은행 차입금", "비상장대기업으로서 '중소기업에 대한 적용'",
+           "당사는 전기까지 중소기업기본법상 중소기업에 해당하여 적용하였으나, 당기부터 중소기업에 해당하지 않게 됨", "당사는 중소기업기본법에 의한 중소기업으로서 적용했으나 당기부터 중소기업의 범위에서 제외되어"):
+    assert stated_sme(no) is None, no
+F, S = {"가": {"size": "대기업", "group": "G"}}, {"1": {"sme": "Y", "at": "20260101"}, "2": {"sme": "N"}, "3": {"sme": ""}}
+assert supplement("가", "1", F, S)["size"] == "대기업"   # 기업집단 계열회사가 먼저
+assert supplement("나", "1", F, S) == {"size": "중소", "src": "금융위", "at": "20260101"}
+assert supplement("나", "2", F, S) is None and supplement("나", "3", F, S) is None and supplement("나", None, F, S) is None
+A = {"2": {"size": "중소", "rcp": "2", "rpt": "감사보고서"}}
+assert supplement("나", "2", F, S, A)["src"] == "감사보고서" and supplement("가", "2", F, S, A)["size"] == "대기업"
+assert supplement("나", "1", F, S, today="2026-12-29")["src"] == "금융위" and supplement("나", "1", F, S, today="2028-01-02") is None
+N = {"나": {"until": "2027-01-01"}}
+assert supplement("나", "3", F, S, A, N, "2026-12-29")["src"] == "이노비즈"
+assert supplement("나", "3", F, S, A, N, "2027-02-01") is None            # 유효기간이 지난 인증은 쓰지 않는다
+assert supplement("나", "1", F, S, {"1": {"outed": "제외"}}, N, "2026-12-29") is None
+from import_innobiz import match
+assert match([["업체명", "사업자번호", "확인서유효기간종료일"], ["나", "123-45-67890", "2027-01-01"], ["나", "1234567890", "2025-01-01"]], {"나": "123-45-67890", "다": "999-99-99999"}) == {"나": "2027-01-01"}
 print("PASS: 기업 규모 읽기 규칙")
 
 from build_biz_regno import clean  # noqa: E402
