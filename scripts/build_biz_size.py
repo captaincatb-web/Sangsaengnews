@@ -4,9 +4,10 @@
   중소기업 해당 → 중소 / 중견기업 해당 → 중견 / 둘 다 미해당 → 대기업.
 - DART로 확인되지 않은 곳만 다음 공식 자료로 채운다(확인 근거를 src 에 남긴다).
   ① 공정위: 상호출자제한기업집단 계열회사 → 대기업, 그 밖의 공시대상기업집단 계열회사 → 중견 (scripts/data/corp-ftc.json, import_ftc_groups.py)
-  ② DART 감사보고서 주석에 중소기업기본법상 중소기업이라고 적은 곳 → 중소 (scripts/data/corp-audit-size.json, build_biz_size_audit.py)
-  ③ 이노비즈(기술혁신형 중소기업) 확인서 유효기간이 남은 곳 → 중소 (scripts/data/corp-innobiz.json, import_innobiz.py)
-  ④ 금융위 기업기본정보의 최근 2년 안에 개방된 중소기업 여부 Y → 중소 (scripts/data/corp-sme.json, datagokr/collect_corp_size.py). N 은 대기업·중견을 가를 수 없어 쓰지 않는다.
+  ② 중견기업 확인서가 유효한 곳 → 중견 (scripts/data/corp-mme.json, import_mme.py). 갱신 발급에 몇 달 걸리므로 끝난 뒤 180일까지는 그대로 둔다
+  ③ DART 감사보고서 주석에 중소기업기본법상 중소기업이라고 적은 곳 → 중소 (scripts/data/corp-audit-size.json, build_biz_size_audit.py)
+  ④ 이노비즈(기술혁신형 중소기업) 확인서 유효기간이 남은 곳 → 중소 (scripts/data/corp-innobiz.json, import_innobiz.py)
+  ⑤ 금융위 기업기본정보의 최근 2년 안에 개방된 중소기업 여부 Y → 중소 (scripts/data/corp-sme.json, datagokr/collect_corp_size.py). N 은 대기업·중견을 가를 수 없어 쓰지 않는다.
 - 이름·매출로 추정하지 않는다. 어느 자료에도 없는 곳은 규모 없이 사유만 남긴다.
 - 조회 실패(fail)와 공시 없음(none)을 구분한다. 실패한 곳은 이전 값이 있으면 그대로 둔다.
 - API 키는 환경변수 DART_API_KEY 로만 받는다.
@@ -57,11 +58,14 @@ def load_rows(name: str) -> dict:
 
 
 def supplement(name: str, code: str | None, ftc: dict, sme: dict, audit: dict | None = None,
-               inno: dict | None = None, today: str = "") -> dict | None:
+               inno: dict | None = None, today: str = "", mme: dict | None = None) -> dict | None:
     """DART에 규모가 없는 회사의 보충 값. 공정위 계열회사 여부가 먼저다(계열회사는 중소기업이 될 수 없다)."""
     f = ftc.get(name)
     if f:
         return {"size": f["size"], "src": "공정위", "group": f["group"]}
+    m = (mme or {}).get(name)
+    if m and (not today or m["until"] >= f"{datetime.fromisoformat(today) - timedelta(days=180):%Y-%m-%d}"):
+        return {"size": "중견", "src": "중견기업 확인서", "until": m["until"]}
     a = (audit or {}).get(code or "")
     if a and a.get("outed"):  # 감사보고서에 중소기업에서 제외됐다고 적힌 곳: 다른 명단의 '중소'를 쓰지 않는다
         return None
@@ -160,7 +164,7 @@ def main() -> int:
     res = {n: {"why": HOLD[n]} if n in HOLD and r and r.get("size") == "대기업" else r for n, r in res.items()}
     ftc, sme = load_rows("corp-ftc.json"), load_rows("corp-sme.json")
     audit, inno, today = load_rows("corp-audit-size.json"), load_rows("corp-innobiz.json"), f"{datetime.now():%Y-%m-%d}"
-    res = {n: r if r and r.get("size") else supplement(n, code.get(n), ftc, sme, audit, inno, today) or r for n, r in res.items()}
+    res = {n: r if r and r.get("size") else supplement(n, code.get(n), ftc, sme, audit, inno, today, load_rows("corp-mme.json")) or r for n, r in res.items()}
     rows = {n: r for n, r in res.items() if r and r.get("size")}
     none = {n: r["why"] for n, r in res.items() if r and not r.get("size")}
     if len(rows) < 0.9 * len(old):
@@ -171,7 +175,7 @@ def main() -> int:
         print("확인 필요 — 새로 대기업이 된 곳:", ", ".join(new_big))
     same = rows == old
     data = {"version": 1, "updated": datetime.now().strftime("%Y-%m-%d"),
-            "basis": "DART 정기보고서 '중소기업 등 해당 여부' 공시 값. 중소·중견 모두 미해당이면 대기업. 정기보고서가 없는 곳은 공정위 기업집단 계열회사 명단, 감사보고서 주석, 이노비즈 인증 명단, 금융위 기업기본정보로 확인하고, 그래도 없으면 미확인.",
+            "basis": "DART 정기보고서 '중소기업 등 해당 여부' 공시 값. 중소·중견 모두 미해당이면 대기업. 정기보고서가 없는 곳은 공정위 기업집단 계열회사 명단, 중견기업 확인서 발급 명단, 감사보고서 주석, 이노비즈 인증 명단, 금융위 기업기본정보로 확인하고, 그래도 없으면 미확인.",
             "rows": rows, "none": none, "fail": sorted(set(fail) - set(rows))}
     if not (same and OUT.exists()):
         OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
