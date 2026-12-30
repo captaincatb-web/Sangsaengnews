@@ -96,7 +96,7 @@ test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 �
   for (const v of Object.values(regno.rows)) assert.match(v, /^\d{3}-\d{2}-\d{5}$/);
   assert.equal(new Set(Object.values(regno.rows)).size, Object.keys(regno.rows).length);  // 다른 회사에 같은 번호가 붙지 않는다
   assert.ok(Object.keys(size.rows).length >= 250);
-  for (const z of Object.values(size.rows)) { assert.match(z.size, /^(대기업|중견|중소)$/); assert.ok(/^\d{14}$/.test(z.rcp || "") || ["공정위", "중견기업 확인서", "이노비즈", "금융위"].includes(z.src), JSON.stringify(z)); }
+  for (const z of Object.values(size.rows)) { assert.match(z.size, /^(대기업|중견|중소|외국계)$/); assert.ok(z.size !== "외국계" || (z.parent && z.rcp), JSON.stringify(z)); assert.ok(/^\d{14}$/.test(z.rcp || "") || ["공정위", "중견기업 확인서", "이노비즈", "메인비즈", "벤처기업", "금융위"].includes(z.src), JSON.stringify(z)); }
   assert.ok(Object.keys(q.rows).length >= 111);  // 기업 목록이 늘면 함께 늘어난다
   for (const r of Object.values(q.rows)) { assert.equal(r.labels.length, r.sales.length); assert.ok(r.sales.every(Number.isFinite)); assert.ok(r.labels[0] >= "'24.1Q"); assert.notEqual(r.sales[0], 0); }
   const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
@@ -153,9 +153,9 @@ test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 �
       for (const v of ["5", "4", "3", "2", "1", "0"]) { await page.selectOption("#f-rev", v); bands.push(...await names()); }
       assert.deepEqual([...bands].sort(), [...everyone].sort());
       await page.selectOption("#f-rev", "");
-      // 기업 규모 필터: 공시 값과 같고, 대·중견·중소·미확인을 합치면 전체가 된다
+      // 기업 규모 필터: 공시 값과 같고, 대·중견·중소·외국계·미확인을 합치면 전체가 된다
       const sizes = [];
-      for (const [v, z] of [["대", "대기업"], ["견", "중견"], ["소", "중소"], ["0", undefined]]) {
+      for (const [v, z] of [["대", "대기업"], ["견", "중견"], ["소", "중소"], ["외", "외국계"], ["0", undefined]]) {
         await page.selectOption("#f-size", v);
         const ns = await names();
         assert.ok(ns.length > 0, z || "미확인");
