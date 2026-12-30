@@ -96,7 +96,7 @@ test("연도·분기 실적 화면: 국내 지정·프로필 기업 '23~'25년 �
   for (const v of Object.values(regno.rows)) assert.match(v, /^\d{3}-\d{2}-\d{5}$/);
   assert.equal(new Set(Object.values(regno.rows)).size, Object.keys(regno.rows).length);  // 다른 회사에 같은 번호가 붙지 않는다
   assert.ok(Object.keys(size.rows).length >= 250);
-  for (const z of Object.values(size.rows)) { assert.match(z.size, /^(대기업|중견|중소)$/); assert.ok(/^\d{14}$/.test(z.rcp || "") || ["공정위", "이노비즈", "금융위"].includes(z.src), JSON.stringify(z)); }
+  for (const z of Object.values(size.rows)) { assert.match(z.size, /^(대기업|중견|중소)$/); assert.ok(/^\d{14}$/.test(z.rcp || "") || ["공정위", "중견기업 확인서", "이노비즈", "금융위"].includes(z.src), JSON.stringify(z)); }
   assert.ok(Object.keys(q.rows).length >= 111);  // 기업 목록이 늘면 함께 늘어난다
   for (const r of Object.values(q.rows)) { assert.equal(r.labels.length, r.sales.length); assert.ok(r.sales.every(Number.isFinite)); assert.ok(r.labels[0] >= "'24.1Q"); assert.notEqual(r.sales[0], 0); }
   const srv = await serve(), base = `http://localhost:${srv.address().port}/`, browser = await launch();
