@@ -46,6 +46,9 @@ PROFILE_SKIP = {"00126380", "00164779"}  # 삼성전자, SK하이닉스
 # 지정 명단과 이름 표기가 달라 두 번 들어가던 같은 회사(고유번호 → 지정 명단 이름)
 PROFILE_SAME = {"01135941": "원익아이피에스"}  # 프로필 이름 '원익IPS'(240810)
 
+# 영업이 끝나 실적 비교에서 빼는 곳(기업 프로필에는 남긴다). 고유번호 → 이유
+PROFILE_CLOSED = {"00569992": "원익테라세미콘: 2019-02-01 원익아이피에스에 흡수합병(DART 감사보고서 2018.12)",
+                  "00671437": "파인넥스: 2020-06-18 폐업(운영자 확인), 2020년 3월 상장폐지(DART)"}
 
 def profile_companies() -> list:
     """companies.js → [(그룹id, 그룹 이름, 표시명, 고유번호, DART 법인명 또는 '')]"""
@@ -114,7 +117,7 @@ def main() -> int:
     seen = {key(x) for g in groups for it in g["items"] for e in it["dom"] for x in (e["n"], e.get("f"), e.get("m")) if x}
     added = 0
     for gid, label, n, code, dn in profile_companies():
-        if code in PROFILE_SKIP or key(PROFILE_SAME.get(code, n)) in seen or (dn and key(dn) in seen):
+        if code in PROFILE_SKIP or code in PROFILE_CLOSED or key(PROFILE_SAME.get(code, n)) in seen or (dn and key(dn) in seen):
             continue
         seen.add(key(n))
         g1 = PROFILE_G1.get(gid, "기타")
