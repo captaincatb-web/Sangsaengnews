@@ -40,11 +40,18 @@ jobs:
         run: python3 scripts/datagokr/collect_corp_size.py
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-      - name: 연도 단위 조회 시험 (저장 없음)
-        if: inputs.only == 'probe'
-        run: python3 scripts/datagokr/probe_bulk.py
+      - name: 비상장사 연간 실적 재료 받기
+        if: inputs.only == 'unlisted-raw'
+        run: python3 scripts/datagokr/fetch_unlisted.py "$RUNNER_TEMP/unlisted"
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.only == 'unlisted-raw'
+        with:
+          name: unlisted-raw
+          path: ${{ runner.temp }}/unlisted
+          retention-days: 3
       - name: Commit data
         if: always()
         run: |
