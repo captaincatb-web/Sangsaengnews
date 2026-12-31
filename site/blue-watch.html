@@ -78,6 +78,11 @@ b{font-weight:400}
 .spot small{display:block;font-size:14px;color:var(--soft)}
 .spot.can{background:var(--gold)}.spot.can small{color:#5e4200}
 .foot{position:absolute;inset:auto 0 0;padding:34px 14px 18px;display:grid;gap:11px;background:linear-gradient(#0b143000,#0b1430d9 38%)}
+#tiers{display:grid;grid-template-columns:1fr 1fr 1fr 1.05fr;gap:6px;align-items:center;color:#b9c8ee;font-size:15px;line-height:1.2;text-align:center}
+#tiers button{height:44px;border-radius:10px;background:#26345f;color:#fff;font-size:17px;padding:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px}#tiers button.on{background:#fff;color:var(--ink)}#tiers button:disabled{opacity:.4}
+#tiers svg{width:20px;height:20px;fill:#7d8ab0;stroke:none}#tiers .won svg{fill:#f0a818}
+@media(max-width:375px){#title{font-size:21px!important;white-space:nowrap}#tiers{font-size:14px}}
+@media(max-height:680px){#tiers button{height:36px}.row3 .sub,#pick button{min-height:40px!important;height:40px!important}}
 #pick{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;color:#fff;text-align:center}
 #pick button{height:48px;border-radius:10px;background:#26345f;color:#fff;font-size:24px}#pick button:disabled{opacity:.3}
 #pick b{display:block;font-size:25px;line-height:1.15}#pick small{font-size:16px;color:#b9c8ee}
@@ -144,6 +149,7 @@ dt{font-size:15px;color:var(--soft)}dd{margin:0;font-size:26px;line-height:1.1}
     <div id="spots"></div>
     <div class="foot">
       <div id="pick"><button id="bPrev" aria-label="이전 스테이지">‹</button><div><b id="tPick"></b><small id="tArea"></small></div><button id="bNext" aria-label="다음 스테이지">›</button></div>
+      <div id="tiers"></div>
       <div class="row3"><button class="sub" id="bSiege">사수전</button><button class="sub" id="bQuest">의뢰</button><button class="sub" id="bRelic">유물</button></div>
       <div class="acts"><button class="sub" id="bHero" style="min-height:62px;font-size:23px">영웅</button><button class="go" id="bStart" disabled>불러오는 중</button></div>
     </div>
@@ -234,6 +240,10 @@ const SETTINGS = {
   // 전투 중 사건: twist 전장 변화가 시작되는 스테이지, gift 보급품 간격(초), men·gold·ult·power 보급품 효과(병사 비율, 승리 금화 비율, 총공격 게이지, 공격력), trap 함정이 섞이는 스테이지와 잃는 병사 비율
   //              shell 포격이 시작되는 스테이지, 간격(초), 잃는 병사 비율, champ 적 대장이 나오는 때와 체력 배율(거한의 몇 배)
   fun: { twist: 2, gift: [6.5, 9], men: .1, gold: .1, ult: .35, power: .1, trap: { from: 4, share: .3, loss: .1 }, shell: { from: 3, every: [9, 14], loss: .09 }, champ: { from: 2, at: .5, hp: 5 } },
+  // 난이도: hp·boss 적·보스 체력 배율, barrel 통 내구도 배율, hurt 병사 손실 배율, gold 금화 배율. crown 어려움·악몽 왕관 다섯 개마다 오르는 공격력
+  tiers: [{ name: '보통', hp: 1, boss: 1, barrel: 1, hurt: 1, gold: 1 }, { name: '어려움', hp: 2, boss: 2.2, barrel: 1.6, hurt: 1.2, gold: 1.6 }, { name: '악몽', hp: 3, boss: 3.2, barrel: 2, hurt: 1.4, gold: 2.4 }],
+  crown: .04,
+  half: { from: 2, every: 5, loss: .1, weak: 4 },   // 거인 2단계(체력 절반): 시작 스테이지, 바위 간격(초), 잃는 병사 비율, 약점이 드러나는 시간(초)
   maxMen: 999, drawMen: 60, dragSpeed: 1.25
 };
 /* 영웅 9명: side 진영, role 역할(guard 방어, attack 공격, help 지원), cd 스킬 간격(초) */
@@ -805,7 +815,7 @@ const guests = Object.fromEntries(Object.keys(HEROES).map(k => [k, heroMesh(k, t
 function drawTown(t, dt) {
   save.team.forEach((id, i) => { const m = guests[id]; const a = t * .22 + i * 2.1, x = Math.sin(a) * 2.6, z = 3.2 + Math.sin(a * 2) * .9, dx = Math.cos(a) * 2.6, dz = Math.cos(a * 2) * 1.8; m.position.set(x, 0, z); m.rotation.y = Math.atan2(-dx, -dz); m.scale.setScalar(.95); m.pose(.62, 0, t * 5.2 + i) });
   for (const k in houses) { const m = houses[k]; m.pop = Math.max(0, m.pop - dt * 2); const s = 1 + Math.sin(m.pop * Math.PI) * .18; m.scale.setScalar(s * 1.14) }
-  WATER.sea.offset.set(Math.sin(t * .2) * .05, t * .01); townCam.position.set(Math.sin(t * .15) * .6, 17, 20); townCam.lookAt(0, .2, 1.3); gl.render(town, townCam);
+  WATER.sea.offset.set(Math.sin(t * .2) * .05, t * .01); townCam.position.set(Math.sin(t * .15) * .6, 17, 20); townCam.lookAt(0, .2, 3 + Math.max(0, 1.9 - H / W) * 10); gl.render(town, townCam);
 }
 /* ---------------------------------------------------------------- 저장 기록과 성장 */
 const BUILDS = Object.keys(S.build), IDS = Object.keys(HEROES), HOUR = 3600e3;
@@ -815,7 +825,7 @@ let save = (() => {
   try {
     const o = JSON.parse(store.get('save', '{}')); if (!o.b) return d;
     d.gold = num(o.gold, 0, 1e12); d.open = num(o.open, 1, S.stages + 1); for (const k of BUILDS) d.b[k] = num(o.b[k], 1, S.maxLevel); for (const k of IDS) { const h = o.heroes?.[k]; if (h) d.heroes[k] = { lv: num(h.lv, k === 'garon' ? 1 : 0, S.hero.max), sh: num(h.sh, 0, 1e6) } }
-    d.team = [...new Set(Array.isArray(o.team) ? o.team : [])].filter(k => d.heroes[k]?.lv).slice(0, 3); d.mineAt = num(o.mineAt, 0, Date.now()) || Date.now(); d.seen = num(o.seen, 0, 99); d.wave = num(o.wave, 0, 9999); for (const k in RELICS) d.relic[k] = num(o.relic?.[k], 0, S.relicMax); d.day = String(o.day || ''); for (const k in QUESTS) d.did[k] = num(o.did?.[k], 0, 1e9); d.got = (Array.isArray(o.got) ? o.got : []).filter(k => k in QUESTS || k === 'all');
+    d.team = [...new Set(Array.isArray(o.team) ? o.team : [])].filter(k => d.heroes[k]?.lv).slice(0, 3); d.mineAt = num(o.mineAt, 0, Date.now()) || Date.now(); d.seen = num(o.seen, 0, 99); d.crown = {}; for (let n = 1; n <= S.stages; n++) { const m = num(o.crown?.[n], 0, 3); if (m) d.crown[n] = m } d.wave = num(o.wave, 0, 9999); for (const k in RELICS) d.relic[k] = num(o.relic?.[k], 0, S.relicMax); d.day = String(o.day || ''); for (const k in QUESTS) d.did[k] = num(o.did?.[k], 0, 1e9); d.got = (Array.isArray(o.got) ? o.got : []).filter(k => k in QUESTS || k === 'all');
   } catch {} return d;
 })();
 const keep = () => { if (!simulating) store.set('save', JSON.stringify(save)) };
@@ -876,9 +886,22 @@ function spawn(type, x, z) { if (G.foes.length >= FOE_MAX - 4) return; const e =
 function pickType() { const mix = G.tw?.mix || {}; for (let i = 4; i > 0; i--) if (mix[i] ? Math.random() < mix[i] : G.n >= S.enemies[i].from && Math.random() < S.enemies[i].share) return i; return 0 }
 
 /* ---------------------------------------------------------------- 전투 중 사건: 전장 변화, 보급품, 포격, 적 대장 */
-let twistWas = -1;
+let tier = 0, twistWas = -1; // tier: 0 보통, 1 어려움, 2 악몽
+const crownOf = (n, t) => t ? !!((save.crown || {})[n] & t) : n < save.open, crowns = () => Object.values(save.crown || {}).reduce((a, m) => a + (m & 1) + (m >> 1), 0), crownPower = () => Math.floor(crowns() / 5) * S.crown;
+const maxTier = n => crownOf(n, 0) ? crownOf(n, 1) ? 2 : 1 : 0;
+function earn(n) { if (crownOf(n, tier)) return false; save.crown = { ...save.crown, [n]: ((save.crown || {})[n] || 0) | tier }; return true }
+function tierRow() {
+  tier = Math.min(tier, maxTier(stageNo)); const e = $('tiers');
+  e.innerHTML = S.tiers.map((t, i) => `<button class="${i === tier ? 'on' : ''} ${crownOf(stageNo, i) ? 'won' : ''}" aria-pressed="${i === tier}" ${i > maxTier(stageNo) ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg>${t.name}</button>`).join('') + `<div>왕관 ${crowns()}/${S.stages * 2}<br>공격 +${Math.round(crownPower() * 100)}%</div>`;
+  e.querySelectorAll('button').forEach((b, i) => b.onclick = () => { tier = i; refresh() });
+}
+function halfBoss(dt) { // 거인 2단계: 포효하며 바위를 뿌리고, 잠깐 약점이 드러난다
+  const g = G, b = g.boss, H = S.half; if (!b || b.dead || g.n < H.from) return;
+  if (!b.half) { if (b.hp > b.max / 2) return; b.half = 1; b.rockT = 0; g.mark = Math.max(g.mark, H.weak); banner('약점이 드러났다!'); sfx('roar'); kick(.8); wave(b.px, b.pz, 8, '#ff5a6b'); supply() }
+  if ((b.rockT -= dt) <= 0) { b.rockT = H.every; const free = Math.random() * 3 | 0; [-3.3, 0, 3.3].forEach((x, i) => { if (i !== free) threat('rock', x, 0, 1.75, 1.7, H.loss, { x: b.px, z: b.pz }) }) }
+}
 function setScene(cf, n) { // 배경, 거인의 모습과 기술, 전장 변화를 정한다
-  const a = areaOf(n), v = (n - 1) % 10 % 3, F = S.fun; cf.look = a + 3 * v; if (cf.chief) return null; const o = GIANTS[a][v]; if (o) { cf.boss = o[0]; cf.skin = o[1] }
+  const a = areaOf(n), v = (n - 1) % 10 % 3, F = S.fun; cf.look = a + 3 * v; if (!quiet()) tier = Math.min(tier, maxTier(n)); const D = S.tiers[tier]; cf.hp *= D.hp; cf.bossHp *= D.boss; cf.barrel *= D.barrel; G.hurt = D.hurt; G.power *= 1 + crownPower(); if (cf.chief) return null; const o = GIANTS[a][v]; if (o) { cf.boss = o[0]; cf.skin = o[1] }
   if (n > 3) { const more = Object.keys(S.moves).filter(k => !cf.moves.includes(k)); cf.moves = [...cf.moves, more[Math.random() * more.length | 0]] }
   if (n < F.twist) return null; let i; do i = Math.random() * TWISTS.length | 0; while (i === twistWas); twistWas = i; const t = TWISTS[i]; if (t.rate) cf.rate = cf.rate.map(r => r * t.rate); return t;
 }
@@ -898,7 +921,7 @@ function champDown(f) { sfx('jackpot'); kick(.4); wave(f.x, f.z, 6, '#ffc83d'); 
 function events(dt) {
   const g = G, F = S.fun, C = F.champ, w = (g.wave || 0) + 1;
   for (let i = g.gifts.length - 1; i >= 0; i--) { const o = g.gifts[i]; o.t += dt; if (o.t > .5) o.z += 3.9 * dt; if (!g.over && o.z > -1.8 && o.z < 1.2 && Math.abs(o.x - g.x) < 1.25) { g.gifts.splice(i, 1); take(o) } else if (o.z > 4) g.gifts.splice(i, 1) }
-  if (g.over || g.next > 0) return;
+  if (g.over || g.next > 0) return; halfBoss(dt);
   if (!g.gate && (g.giftT -= dt) <= 0) { g.giftT = rnd(...F.gift) * (g.tw?.gift || 1); supply() }
   if (g.n >= F.shell.from && !g.boss && (g.shellT -= dt) <= 0) { g.shellT = rnd(...F.shell.every) * (g.tw?.shell || 1); threat('rock', clamp(g.x, -3.6, 3.6), 0, 1.8, S.moves.rock.warn, F.shell.loss, { x: rnd(-9, 9), z: -34 }) }
   if (g.n >= C.from && !g.boss && g.champ !== w && g.t > g.cf.time * C.at) { g.champ = w; const n = g.foes.length; spawn(3, 0, -40); if (g.foes.length > n) { const f = g.foes.at(-1); f.elite = 1; f.max = f.hp *= C.hp; f.v *= .85; f.home = 0; banner('적 대장 등장'); sfx('roar') } }
@@ -965,7 +988,7 @@ function bossBurst(b, dt) {
   if (!b.big && b.dead > .75) { b.big = true; kick(.8); sfx('boom'); flash = calm ? 0 : .45; fx('spark', b.px, 2.6, b.pz + 1, 10, .3); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; fx('smoke', b.px + Math.cos(a) * 2.2, 1.6 + rnd(0, 2), b.pz + Math.sin(a) * 1.6, 3.6, .9) } for (const [q, c] of [[11, '#7cc8ff'], [6, '#ffc83d']]) wave(b.px, b.pz, q, c); for (let i = 0; i < 44; i++) bit(b.px, 2.4, b.pz, ['#ffc83d', '#7cc8ff', '#eef4ff', BOSS_COLOR[G.cf.area]][i % 4], rnd(.16, .42), 13, 1, 1.6) }
 }
 function lose(n, x, z) {
-  if (G.over) return; if (G.guard > 0 && n >= 1) { G.guard--; sfx('ice'); wave(x, z, 3, '#9fd8ff'); wave(x, z, 2, '#ffffff'); pop('방패!', x, 2, z, '#9fd8ff', 1.1); return } n *= 1 - G.cut; n = Math.min(Math.floor(n) + (Math.random() < n % 1 ? 1 : 0), G.men); if (!n) return; for (let i = 0; i < Math.min(n, 5); i++) { const m = G.squad[Math.random() * G.squad.length | 0]; if (m && G.fallen.length < FALL) G.fallen.push({ x: m.x, y: .1, z: m.z, vx: rnd(-3, 3), vy: rnd(4, 7), vz: rnd(3, 6), a: 0, s: rnd(3, 6), t: 1 }) } G.men -= n; G.lost += n; syncSquad(G.x, 1); sfx('lose1'); kick(.28); pop('-' + n, x, 1.6, z, '#ff7a8c'); hurtGlow = 1;
+  if (G.over) return; if (G.guard > 0 && n >= 1) { G.guard--; sfx('ice'); wave(x, z, 3, '#9fd8ff'); wave(x, z, 2, '#ffffff'); pop('방패!', x, 2, z, '#9fd8ff', 1.1); return } n *= (1 - G.cut) * (G.hurt || 1); n = Math.min(Math.floor(n) + (Math.random() < n % 1 ? 1 : 0), G.men); if (!n) return; for (let i = 0; i < Math.min(n, 5); i++) { const m = G.squad[Math.random() * G.squad.length | 0]; if (m && G.fallen.length < FALL) G.fallen.push({ x: m.x, y: .1, z: m.z, vx: rnd(-3, 3), vy: rnd(4, 7), vz: rnd(3, 6), a: 0, s: rnd(3, 6), t: 1 }) } G.men -= n; G.lost += n; syncSquad(G.x, 1); sfx('lose1'); kick(.28); pop('-' + n, x, 1.6, z, '#ff7a8c'); hurtGlow = 1;
   for (let i = 0; i < Math.min(12, 3 + n); i++) bit(x, .8, z, i % 2 ? '#3f8fe8' : '#d5deee', .2, 4.5); if (G.men <= 0) { G.over = 1.5; sfx('lose'); kick(.8) } hud();
 }
 function breakCask(sd, b) {
@@ -1177,11 +1200,11 @@ function bars() {
 const won = n => n.toLocaleString('ko-KR'), eul = w => w + ((w.at(-1).charCodeAt(0) - 44032) % 28 ? '을' : '를');
 const face3 = {}, open = html => { $('card').className = 'card'; $('card').innerHTML = html; $('card').scrollTop = 0; $('sheet').hidden = false }, close = () => { $('sheet').hidden = true };
 function castle() {
-  mode = 'castle'; snd.tense(false); $('hud').hidden = $('skills').hidden = $('tip').hidden = $('ult').hidden = $('combo').hidden = true; tipNow = null; $('home').hidden = false; close(); stageNo = Math.min(save.open, S.stages); for (const k of BUILDS) if (!houses[k]) raise(k); refresh();
+  mode = 'castle'; snd.tense(false); $('hud').hidden = $('skills').hidden = $('tip').hidden = $('ult').hidden = $('combo').hidden = true; tipNow = null; $('home').hidden = false; close(); if (!tier) stageNo = Math.min(save.open, S.stages); for (const k of BUILDS) if (!houses[k]) raise(k); refresh();
 }
 function refresh() {
   $('purse').textContent = won(save.gold); $('tPick').textContent = '스테이지 ' + stageNo; const c = stageOf(stageNo); $('tArea').textContent = c.a.name + (c.chief ? ' · ' + c.boss : c.gate ? ' · 관문 전투' : ''); $('bPrev').disabled = stageNo <= 1; $('bNext').disabled = stageNo >= Math.min(save.open, S.stages);
-  $('spots').innerHTML = BUILDS.map(k => `<button class="spot${canBuild(k) ? ' can' : ''}" id="at-${k}">${S.build[k].name}<small>${k === 'mine' && mineGold() > 9 ? '금화 +' + won(mineGold()) : save.b[k] + '레벨'}</small></button>`).join(''); for (const k of BUILDS) $('at-' + k).onclick = () => house(k);
+  tierRow(); $('spots').innerHTML = BUILDS.map(k => `<button class="spot${canBuild(k) ? ' can' : ''}" id="at-${k}">${S.build[k].name}<small>${k === 'mine' && mineGold() > 9 ? '금화 +' + won(mineGold()) : save.b[k] + '레벨'}</small></button>`).join(''); for (const k of BUILDS) $('at-' + k).onclick = () => house(k);
   const up = IDS.some(canHero); $('bHero').style.background = up ? 'var(--gold)' : ''; $('bSiege').disabled = save.open <= S.siege.open; $('bQuest').classList.toggle('hot', questReady()); for (const k in guests) guests[k].visible = save.team.includes(k); placeSpots();
 }
 function placeSpots() { for (const k of BUILDS) { const e = $('at-' + k); if (!e) continue; const [x, , z] = LOTS[k]; V.set(x, 0, z + 2.35).project(townCam); e.style.transform = `translate(${clamp((V.x * .5 + .5) * W, 48, W - 48)}px,${(-V.y * .5 + .5) * H}px) translate(-50%,-50%)` } }
@@ -1228,11 +1251,11 @@ function toggles() { const e = $('card').querySelector('.togs'); if (!e) return;
 
 /* ---------------------------------------------------------------- 진행 */
 function play(n, siege = false) {
-  snd.wake(); mode = 'play'; if (!siege) stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n, siege); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = comboAt = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<div><img src="${face3[h.id]}" alt="${h.name}"></div>`).join(''); banner(siege ? '망루 사수전' : '스테이지 ' + n); const g0 = G; if (G.tw) setTimeout(() => { if (mode === 'play' && G === g0) { banner(g0.tw.name); note = { text: g0.tw.text + (g0.tw.gold ? ' · 금화 +' + Math.round(g0.tw.gold * 100) + '%' : ''), till: time + 3.4 } } }, 1500); if (G.cf.gate) setTimeout(() => { if (mode === 'play' && G === g0) tell('gate') }, 5200);
+  snd.wake(); mode = 'play'; if (!siege) stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n, siege); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = comboAt = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<div><img src="${face3[h.id]}" alt="${h.name}"></div>`).join(''); banner(siege ? '망루 사수전' : '스테이지 ' + n + (tier ? ' · ' + S.tiers[tier].name : '')); const g0 = G; if (G.tw) setTimeout(() => { if (mode === 'play' && G === g0) { banner(g0.tw.name); note = { text: g0.tw.text + (g0.tw.gold ? ' · 금화 +' + Math.round(g0.tw.gold * 100) + '%' : ''), till: time + 3.4 } } }, 1500); if (G.cf.gate) setTimeout(() => { if (mode === 'play' && G === g0) tell('gate') }, 5200);
 }
 function settle(n, win, part, loot = 0) { // 보상: 금화와 영웅 조각
-  const R = S.reward, first = win && n === save.open, base = R.gold * R.grow ** (n - 1), gold = Math.round(win ? base * (first ? R.first : 1) : base * R.lose * part), id = win || part >= .5 ? prize(n) : null, got = R.shard[win ? first ? 0 : 1 : 2]; let fresh = null; if (win) did('win'); save.gold += gold + loot;
-  if (id) { const h = save.heroes[id]; h.sh += got; if (!h.lv && h.sh >= S.hero.unlock) { h.sh -= S.hero.unlock; h.lv = 1; fresh = id; if (save.team.length < 3) save.team.push(id) } } if (first) save.open++; keep(); return { gold, id, got, fresh, first };
+  const R = S.reward, first = win && n === save.open, base = R.gold * S.tiers[tier].gold * R.grow ** (n - 1), crown = win && tier > 0 && earn(n), gold = Math.round(win ? base * (first || crown ? R.first : 1) : base * R.lose * part), id = win || part >= .5 ? prize(n) : null, got = R.shard[win ? first || crown ? 0 : 1 : 2]; let fresh = null; if (win) did('win'); save.gold += gold + loot;
+  if (id) { const h = save.heroes[id]; h.sh += got; if (!h.lv && h.sh >= S.hero.unlock) { h.sh -= S.hero.unlock; h.lv = 1; fresh = id; if (save.team.length < 3) save.team.push(id) } } if (first) save.open++; keep(); return { gold, id, got, fresh, first, crown };
 }
 const share = () => clamp(Math.min(1, G.t / G.cf.time) * .7 + (G.boss ? .3 * (1 - Math.max(0, G.boss.hp) / G.boss.max) : 0), 0, 1);
 const offer = () => { const l = deal(); takePerk(l[Math.random() * l.length | 0]) }; // 전투를 멈추지 않고 강화 하나가 자동으로 붙는다
@@ -1243,9 +1266,9 @@ function siegeResult() {
 }
 function finish() {
   if (mode === 'test') { mode = 'tested'; return } mode = 'end'; snd.tense(false); if (G.won && G.tw?.gold) G.loot += Math.round(baseGold() * G.tw.gold); $('tip').hidden = $('skills').hidden = $('ult').hidden = $('combo').hidden = true; if (G.siege) return siegeResult(); did('combo', G.best); G.loot = Math.round(G.loot * (1 + relic('pouch'))); const n = G.n, extra = Math.round(relic('pouch') * (G.won ? S.reward.gold * S.reward.grow ** (n - 1) : 0)) + (G.won ? Math.round(S.reward.gold * S.reward.grow ** (n - 1) * Math.min(S.combo.max, G.best * S.combo.bonus)) : 0), r = settle(n, G.won, share(), G.loot + extra), sec = Math.round(G.t);
-  const last = r.first && n === S.stages, text = !G.won ? '성과 영웅을 키워서 다시 도전해 보세요.' : last ? '세 지역의 거인왕을 모두 물리쳤어요. 망루에 평화가 돌아왔어요!' : r.fresh ? HEROES[r.fresh].name + ' 영웅이 부대에 합류했어요!' : r.first && n % 10 === 0 ? '새 지역 ' + AREAS[n / 10].name + '의 길이 열렸어요.' : eul(G.cf.boss) + ' 물리쳤어요.' + (G.tw?.gold ? ' ' + G.tw.name + ' 보너스로 금화를 더 받았어요.' : '');
-  open(`<h2>${G.won ? '승리' : '패배'}</h2><p>${text}</p><dl><div><dt>남은 병사</dt><dd>${G.men}</dd></div><div><dt>처치</dt><dd>${G.kills}</dd></div><div><dt>최고 콤보</dt><dd>${G.best}</dd></div></dl><div id="loot"><span class="cost">${won(r.gold + G.loot + extra)}</span>${r.id ? `<span><img src="${face3[r.id]}" alt="${HEROES[r.id].name} 조각">조각 +${r.got}</span>` : ''}</div><button class="go" id="bHome">성으로</button><button class="sub" id="bAgain">${G.won && n < S.stages ? '다음 스테이지' : '다시 도전'}</button>`);
-  $('card').className = 'card ' + (G.won ? 'win' : 'lose'); $('bHome').onclick = castle; $('bAgain').onclick = () => play(G.won && n < S.stages ? n + 1 : n);
+  const last = r.first && n === S.stages, text = !G.won ? '성과 영웅을 키워서 다시 도전해 보세요.' : r.crown ? S.tiers[tier].name + ' 왕관을 얻었어요! 모은 왕관 ' + crowns() + '개, 공격력 +' + Math.round(crownPower() * 100) + '%' : last ? '세 지역의 거인왕을 모두 물리쳤어요. 망루에 평화가 돌아왔어요!' : r.fresh ? HEROES[r.fresh].name + ' 영웅이 부대에 합류했어요!' : r.first && n % 10 === 0 ? '새 지역 ' + AREAS[n / 10].name + '의 길이 열렸어요.' : eul(G.cf.boss) + ' 물리쳤어요.' + (G.tw?.gold ? ' ' + G.tw.name + ' 보너스로 금화를 더 받았어요.' : '');
+  open(`<h2>${G.won ? '승리' : '패배'}</h2><p>${text}</p><dl><div><dt>남은 병사</dt><dd>${G.men}</dd></div><div><dt>처치</dt><dd>${G.kills}</dd></div><div><dt>최고 콤보</dt><dd>${G.best}</dd></div></dl><div id="loot"><span class="cost">${won(r.gold + G.loot + extra)}</span>${r.id ? `<span><img src="${face3[r.id]}" alt="${HEROES[r.id].name} 조각">조각 +${r.got}</span>` : ''}</div><button class="go" id="bHome">성으로</button><button class="sub" id="bAgain">${G.won && n < S.stages ? '다음 스테이지' : '다시 도전'}</button>${G.won && tier < 2 && !crownOf(n, tier + 1) ? `<button class="sub" id="bHard">${S.tiers[tier + 1].name}으로 왕관 도전</button>` : ''}`);
+  $('card').className = 'card ' + (G.won ? 'win' : 'lose'); $('bHome').onclick = castle; if ($('bHard')) $('bHard').onclick = () => { tier++; play(n) }; $('bAgain').onclick = () => play(G.won && n < S.stages ? n + 1 : n);
 }
 function pause() {
   if (mode !== 'play' || G.over) return; mode = 'pause'; open(`<h2>잠깐 멈춤</h2><p style="color:var(--soft)">초당 ${Math.round(1000 / avg)}프레임 · 화질 ${4 - level}/4</p><div class="togs"></div><button class="go" id="bGo">계속하기</button><button class="sub" id="bHome">성으로 돌아가기</button>${LINKS}`); toggles(); $('bGo').onclick = () => { snd.wake(); mode = 'play'; close() }; $('bHome').onclick = () => { did('combo', G.best); if (G.siege) endSiege(); else settle(G.n, false, share() * .5); castle() };
@@ -1322,6 +1345,7 @@ function spend() { // 자동 성장: 살 수 있는 것 중 값이 싼 것부터
 }
 let runs = 0;
 window.tower = {
+  tier: k => tier = k, crowns: () => [crowns(), crownPower()],
   siege: (skill = 4) => { simulating = true; mode = 'test'; newGame(1, true); let T = 0; while (mode === 'test' && T < 900) { T += DT; const x = bot(skill), v = (skill === 4 ? 6 : 9) * DT; if (G.rage >= 1 && (G.boss ? G.boss.z > -26 : near(-12).length > 14)) ult(); G.tx += clamp(x - G.tx, -v, v); step(DT); parts(DT) } return { wave: G.wave + 1, t: Math.round(T), men: G.men, gold: G.prize, loot: G.loot, power: +G.power.toFixed(1) } },
   test: (n, skill = 1, up = null) => { simulating = true; const old = save; if (up) { save = fresh(); for (const k of BUILDS) save.b[k] = up } const r = trial(n, skill); save = old; return r },
   run: (k = 5, skill = 4, reset = false) => { simulating = true; if (reset) { save = fresh(); runs = 0 } const out = []; for (let i = 0; i < k && save.open <= S.stages; i++) { spend(); const n = save.open, r = trial(n, skill); runs++; settle(n, r.won, r.part, r.loot); out.push(`${n}${r.won ? 'O' : 'X'} t${r.t} m${r.men} L${r.L} R${r.R} g${r.gun} k${r.kills}${r.won ? '' : ' b' + r.boss} [${Object.values(save.b).join('/')}] h${save.team.map(k => save.heroes[k].lv).join('/')} $${save.gold}`) } return { runs, open: save.open, out } },
