@@ -92,9 +92,9 @@
     const site = o.name.normalize('NFKC').match(/^(.*(?:\(주\)|주식회사))\s*[^()]{0,15}(?:공장|사업장|지점|연구소|캠퍼스)$/), hq = site ? ix.strict.get(strict(site[1])) || [] : [];
     if (hq.length === 1 && !o.no && !o.stock) return { i: hq[0], how: '이름(공장·지점 이름은 뺌)', cand: [] };
     const c = [], el = eng(o.name) || eng(o.alt);
-    if (l.length >= 2) ix.rows.forEach((r, i) => {
-      const k = [loose(r[0]), loose(r[1])];
-      const w = k.some((x) => x.startsWith(l)) ? 0 : k.some((x) => x.length >= 3 && l.startsWith(x)) ? 1 : k.some((x) => l.length >= 3 && x.includes(l)) ? 2 : el.length >= 4 && r[11] && eng(r[11]).startsWith(el) ? 1 : -1;
+    if (l.length >= 2 && !ix.near) ix.near = ix.rows.map((r) => [[loose(r[0]), loose(r[1])], eng(r[11])]);  // 1,000곳을 찾아도 느려지지 않게 한 번만 다듬어 둔다
+    if (l.length >= 2) ix.near.forEach(([k, en], i) => {
+      const w = k.some((x) => x.startsWith(l)) ? 0 : k.some((x) => x.length >= 3 && l.startsWith(x)) ? 1 : k.some((x) => l.length >= 3 && x.includes(l)) ? 2 : el.length >= 4 && en.startsWith(el) ? 1 : -1;
       if (w >= 0) c.push([w, Math.abs(k[0].length - l.length), i]);
     });
     c.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
