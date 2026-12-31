@@ -44,4 +44,5 @@ def test_holder():
 for n, t in list(globals().items()):
     if n.startswith("test_"):
         t()
+assert [b.biz_no(v) for v in ("123-45-67890", "", None, "000-00-00000", "12345")] == ["1234567890", "", "", "", ""]
 print("lookup 규칙 테스트 통과")

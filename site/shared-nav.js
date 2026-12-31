@@ -29,6 +29,10 @@
   "label": "경영분석",
   "items": [
    {
+    "label": "여러 회사 한꺼번에 조회",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/lookup.html"
+   },
+   {
     "label": "소부장 경영 정보",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/dashboard.html"
    },
@@ -39,10 +43,6 @@
    {
     "label": "연도·분기 실적(국내업체)",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/management-quarters.html"
-   },
-   {
-    "label": "여러 회사 한꺼번에 조회",
-    "href": "https://captaincatb-web.github.io/Sangsaengnews/lookup.html"
    },
    {
     "label": "성장 분석",
