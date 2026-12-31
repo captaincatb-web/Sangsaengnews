@@ -112,6 +112,7 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     assert.match(d2.suggestedFilename(), /_1곳_/); assert.ok(x2.includes('결과 없는 회사 3곳 제외') && x2.includes('마바') && !x2.includes('사아제련'));
     await p.uncheck('#lk-only'); await p.selectOption('#lk-tbl select', '3'); await p.check('#lk-only'); assert.deepEqual(await names(), ['같은이름', '마바']);
     await p.fill('#lk-in', '없는회사'); await p.click('#lk-run'); await p.waitForFunction(() => /실적이 있는 회사가 없습니다/.test(document.getElementById('lk-tbl').textContent)); assert.ok(await p.isDisabled('#lk-xlsx')); await p.uncheck('#lk-only');
+    await p.fill('#lk-in', Array.from({ length: 1001 }, (_, i) => `없는회사${i}`).join('\n')); await p.click('#lk-run'); await p.waitForFunction(() => /입력 1000곳/.test(document.getElementById('lk-count').textContent)); assert.match(await p.textContent('#lk-msg'), /1,?000곳까지/);
     await p.fill('#lk-in', '123-45-67890'); await p.click('#lk-run'); await p.waitForFunction(() => /사업자등록번호로 찾음/.test(document.getElementById('lk-tbl').textContent));
     assert.ok(!sent.some((u) => /엘지가나|1101111111111|같은이름|123-?45-?67890/.test(u)), '입력한 내용이 요청에 들어감'); assert.deepEqual(errs, []);
     await p.fill('#lk-in', '차카서비스'); await p.click('[data-pre=now]'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 1곳/.test(document.getElementById('lk-count').textContent));

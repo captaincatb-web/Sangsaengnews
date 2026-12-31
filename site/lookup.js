@@ -3,7 +3,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id), L = window.LookupCore;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const MK = { Y: '코스피', K: '코스닥', N: '코넥스', E: '비상장·기타', A: '비상장(연간만)' }, DART = 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=', MAX = 500;
+  const MK = { Y: '코스피', K: '코스닥', N: '코넥스', E: '비상장·기타', A: '비상장(연간만)' }, DART = 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=', MAX = 1000;
   const nf = (v) => (v == null ? '-' : Math.round(v).toLocaleString('ko-KR').replace(/^-0$/, '0'));
   const pf = (v) => (v == null ? '-' : `${(v * 100).toFixed(1)}%`);
   const rate = (s, o) => (s > 0 && o != null ? o / s : null);
