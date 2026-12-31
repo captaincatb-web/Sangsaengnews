@@ -81,11 +81,16 @@
     let a = ix.strict.get(s) || ix.loose.get(l) || [];
     if (a.length !== 1) {  // 이름으로 하나를 못 정하면 영문 이름으로 찾는다. 한글 이름과 겹치는 후보가 있으면 그 안에서만 고른다
       const e = [o.name, o.alt].flatMap(engs).map((k) => ix.eng.get(k) || ix.strict.get(ALIAS[k]) || []).find((x) => x.length) || [], b = a.length ? e.filter((i) => a.includes(i)) : e;
-      if (b.length === 1 && !o.no && !o.stock) return { i: b[0], how: '영문 이름', cand: [] };
-      if (!a.length) a = b;
+      // 한글 이름이 목록에 없는데 짧은 영문(HS 등)만 같으면 다른 회사일 수 있어 후보로만 보여 준다
+      const sure = a.length || !o.alt || eng(o.alt).length >= 6;
+      if (b.length === 1 && sure && !o.no && !o.stock) return { i: b[0], how: '영문 이름', cand: [] };
+      if (!a.length && b.length) return { i: -1, how: '영문 이름이 같은 회사', cand: b.slice(0, 8) };
     }
     if (a.length === 1 && !o.no && !o.stock) return { i: a[0], how: o.biz && ix.rows[a[0]][10] ? '이름(사업자번호는 본사와 다름)' : '이름', cand: [] };
     if (a.length) return { i: -1, how: o.no ? '번호가 다름' : a.length > 1 ? '같은 이름 여러 곳' : '코드가 다름', cand: a.slice(0, 8) };
+    // '회사(주)○○공장': 뒤의 공장·지점 이름을 떼면 딱 한 곳일 때만 본사로 찾는다
+    const site = o.name.normalize('NFKC').match(/^(.*(?:\(주\)|주식회사))\s*[^()]{0,15}(?:공장|사업장|지점|연구소|캠퍼스)$/), hq = site ? ix.strict.get(strict(site[1])) || [] : [];
+    if (hq.length === 1 && !o.no && !o.stock) return { i: hq[0], how: '이름(공장·지점 이름은 뺌)', cand: [] };
     const c = [], el = eng(o.name) || eng(o.alt);
     if (l.length >= 2) ix.rows.forEach((r, i) => {
       const k = [loose(r[0]), loose(r[1])];
@@ -94,6 +99,15 @@
     });
     c.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
     return { i: -1, how: c.length ? '비슷한 이름' : '', cand: c.slice(0, 8).map((x) => x[2]) };
+  }
+
+  /* 비상장사(외부감사 대상) 연간 자료를 공시 회사 자료와 같은 모양으로 붙인다.
+     more.rows: [이름, 법인등록번호, 개별 [매출…, 영업이익…] | 0, 연결 | 0, 결산월, 감사보고서 접수번호, …, [8] 영문 이름] · 값은 백만 원, 연도는 more.years 순서 */
+  function merge(d, more) {
+    const at = more.years.map((y) => d.periods.findIndex((p) => p[0] === y && !p[1])), n = more.years.length, m = d.periods.length;
+    const wide = (f) => { if (!f) return null; const o = [Array(m).fill(null), Array(m).fill(null)]; at.forEach((i, k) => { if (i >= 0) { o[0][i] = f[k]; o[1][i] = f[n + k]; } }); return o; };
+    more.rows.forEach((r) => d.rows.push([r[0], r[0], 'A', '', r[1], [wide(r[2]), wide(r[3])], null, '', r[4], r[5], '', r[8] || '']));
+    return d;
   }
 
   // 기간 [연도, 분기]: 분기 0 은 연간. 고른 기간(pick: periods 의 순번)만 억 원으로 돌려준다. basis: 'OFS' 개별 / 'CFS' 연결
@@ -110,7 +124,7 @@
   }
   function parent(r) {
     const h = r[6];
-    if (!h) return { name: '', pct: null, kind: '확인 필요', at: '', rcp: '' };
+    if (!h) return { name: '', pct: null, kind: r[2] === 'A' ? '감사보고서 주석에서 확인' : '확인 필요', at: '', rcp: '' };
     const [n, p, at, rcp] = h;
     if (n === '개인') return { name: '개인', pct: p, kind: '모회사 없음(개인이 최대주주)', at, rcp };
     if (n === '?') return { name: '원문 확인', pct: p, kind: '확인 필요', at, rcp };
@@ -164,6 +178,6 @@
     files.unshift(['[Content_Types].xml', `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}.worksheet+xml"/>`).join('')}</Types>`]);
     return zip(files);
   }
-  const api = { strict, loose, eng, parse, indexer, find, label, values, parent, xlsx, col };
+  const api = { strict, loose, eng, parse, indexer, merge, find, label, values, parent, xlsx, col };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LookupCore = api;
 })(typeof window === 'undefined' ? globalThis : window);
