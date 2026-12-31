@@ -6,11 +6,11 @@ const path = require('node:path');
 const L = require('../site/lookup-core.js');
 const PER = [[2025, 1], [2025, 2], [2025, 3], [2025, 4], [2026, 1], [2026, 2], [2026, 3], [2023, 0], [2024, 0], [2025, 0]];
 const F = [[5000, 5000, 5000, 5000, 10000, 20000, 30000, null, 10000, 20000], [50, 50, 50, 50, 100, -300, 500, null, 100, 200]];
-const mk = (n, full, cls, stock, no, h, q, b) => [n, full, cls, stock, no, q || [F, F.map((a) => a.map((v) => v && v * 2))], h, '00000000', '12', '20260101000001', b || ''];
+const mk = (n, full, cls, stock, no, h, q, b, e) => [n, full, cls, stock, no, q || [F, F.map((a) => a.map((v) => v && v * 2))], h, '00000000', '12', '20260101000001', b || '', e || ''];
 const DATA = { updated: '2026-12-31', periods: PER, rows: [
-  mk('LG가나', '엘지가나(주)', 'Y', '111110', '1101111111111', ['㈜다라', 40.8, '2026.09', '20260101000002'], undefined, '1234567890'),
-  mk('마바', '(주)마바', 'K', '222220', '1101112222222', ['개인', 30, '2026.09', '20260101000003']),
-  mk('같은이름', '(주)같은이름', 'K', '333330', '1101113333333', ['다라홀딩스', 60, '2026.09', '1']),
+  mk('LG가나', '엘지가나(주)', 'Y', '111110', '1101111111111', ['㈜다라', 40.8, '2026.09', '20260101000002'], undefined, '1234567890', 'LG GANA Co.,Ltd.'),
+  mk('마바', '(주)마바', 'K', '222220', '1101112222222', ['개인', 30, '2026.09', '20260101000003'], undefined, '', 'MABA HOLDINGSCO.,LTD.'),
+  mk('같은이름', '(주)같은이름', 'K', '333330', '1101113333333', ['다라홀딩스', 60, '2026.09', '1'], undefined, '', 'SAME NAME CORP'),
   mk('같은이름', '같은이름(주)', 'E', '', '1101114444444', null),
   mk('사아제련', '사아제련(주)', 'Y', '555550', '1101115555555', null, [null, null]),
 ] };
@@ -35,6 +35,11 @@ test('번호·코드·이름으로 찾고 애매하면 고르게 한다', () => 
   const w = one('마바\t9999999999999'); assert.deepEqual([w.i, w.how, w.cand], [-1, '번호가 다름', [1]]);
   assert.deepEqual([one('123-45-67890').i, one('1234567890').how, one('마바\t1234567890').i, one('엘지가나\t999-99-99999').how, one('마바\t999-99-99999').how, one('999-99-99999').i], [0, '사업자등록번호', 0, '이름(사업자번호는 본사와 다름)', '이름', -1]);
   assert.deepEqual(L.parse('123-45-67890, 999-99-99999').map((x) => x.biz), ['1234567890', '9999999999']);
+  // 영문 이름: 법인 형태·띄어쓰기 차이, 한글·영문이 나란한 줄, 같은 한글 이름을 영문으로 구분
+  assert.deepEqual(['Lg Gana', 'MABA HOLDINGS CO,.LTD', 'Maba Holdings Limited'].map((t) => one(t)).map((x) => [x.i, x.how]), [[0, '영문 이름'], [1, '영문 이름'], [1, '영문 이름']]);
+  assert.deepEqual(L.parse('없는표기\tMABA HOLDINGS CO., LTD').map((x) => [x.name, x.alt, L.find(x, ix).i]), [['없는표기', 'MABA HOLDINGS CO., LTD', 1]]);
+  assert.deepEqual([one('같은이름(주)\tSame Name Corp.').i, one('Maba').i, one('Maba').cand], [2, -1, [1]]);
+  assert.deepEqual(L.parse('국문명\t영문명\n가나\tGANA CO.,LTD.\n다라\tDARA').map((x) => x.name), ['가나', '다라']);
   assert.deepEqual([one('없는회사').i, one('없는회사').cand], [-1, []]);
 });
 test('고른 기간의 값·합계·전년 대비와 모기업 구분', () => {
@@ -70,6 +75,9 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     await p.route(/^https:/, (r) => r.abort());
     p.on('pageerror', (e) => errs.push(e.message)); p.on('request', (r) => sent.push(decodeURIComponent(r.url()) + (r.postData() || '')));
     await p.goto(`http://127.0.0.1:${srv.address().port}/lookup.html`);
+    // PC 는 입력과 기간이 좌우 반반, 좁은 화면은 위아래
+    await p.waitForSelector('#lk-per input'); const [bi, bp] = [await p.locator('#lk-in').boundingBox(), await p.locator('.lk-pick').boundingBox()];
+    if (width >= 1000) assert.ok(bp.x >= bi.x + bi.width && Math.abs(bp.width - bi.width) < 40 && Math.abs(bi.y + bi.height - bp.y - bp.height) < 4, '좌우 반반'); else assert.ok(bp.y >= bi.y + bi.height, '위아래');
     await p.fill('#lk-in', '1\t엘지가나(주)\t1101111111111\n2\t같은이름\n3\t<img src=x onerror=alert(1)>'); await p.click('#lk-run');
     await p.waitForSelector('#lk-tbl tbody tr:nth-child(3)');
     assert.match(await p.textContent('#lk-count'), /입력 3곳 · 찾음 1곳 · 확인 필요 2곳/);

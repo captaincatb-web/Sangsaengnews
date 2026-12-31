@@ -233,7 +233,7 @@ def main() -> int:
         h = holder(d, names)
         rows.append([nm, (r.get("corp_name") or "").strip(), cls, stock, re.sub(r"\D", "", r.get("jurir_no") or ""),
                      [table(f.get(k, {}), per) for k in ("OFS", "CFS")],
-                     h + [at, d["list"][0].get("rcept_no") or ""] if h else None, c, (r.get("acc_mt") or "").strip(), rcp, biz_no(r.get("bizr_no"))])
+                     h + [at, d["list"][0].get("rcept_no") or ""] if h else None, c, (r.get("acc_mt") or "").strip(), rcp, biz_no(r.get("bizr_no")), " ".join((r.get("corp_name_eng") or "").split())])
     rows.sort(key=lambda r: r[7])
     if len(rows) < len(keep) * .9:
         print("회사 수가 크게 줄어 저장하지 않습니다", len(keep), "→", len(rows))
