@@ -1,7 +1,7 @@
 """금융위 값의 정확도 점검(개수·예시만 출력, 저장 없음): 정기보고서 회사(lookup.json)의 연간 값과 비교. 중복 행·빈 값·0의 모양도 본다. 인자: 재료 폴더"""
 import gzip,json,csv,sys
 from collections import Counter,defaultdict
-S='/tmp/claude-0/s/046166233962/scratchpad/unl/'
+S=sys.argv[1].rstrip('/')+'/'
 rd=lambda n:csv.reader(gzip.open(S+n,'rt',encoding='utf-8'),delimiter='\t',quoting=csv.QUOTE_NONE)
 D=json.load(open('site/data/lookup.json'));P=D['periods'];L={r[4]:r for r in D['rows'] if len(r[4])==13}
 fin=defaultdict(list);it=rd('fin.tsv.gz');H=next(it);print(H)
