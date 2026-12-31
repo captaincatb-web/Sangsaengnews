@@ -11,7 +11,7 @@
 
   function parse(text) {
     const out = [], lines = String(text || '').split(/\r?\n/).filter((l) => l.trim());
-    const isNo = (c) => /^\d{6}-?\d{7}$/.test(c) || /^[0-9][0-9A-Z]{4}[0-9]$/.test(c), isName = (c) => /[가-힣A-Za-z]/.test(c) && !isNo(c) && !/^\d(\.\d+)?E\+\d+$/i.test(c);
+    const isNo = (c) => /^\d{6}-?\d{7}$/.test(c) || /^\d{3}-?\d{2}-?\d{5}$/.test(c) || /^[0-9][0-9A-Z]{4}[0-9]$/.test(c), isName = (c) => /[가-힣A-Za-z]/.test(c) && !isNo(c) && !/^\d(\.\d+)?E\+\d+$/i.test(c);
     lines.flatMap((line) => {
       const cells = (line.includes('\t') ? line.split('\t') : line.split(/\s{2,}|[,;|](?=\s*\S)(?!\s*(?:co|ltd|inc|llc|corp)\b)/i)).map((c) => c.trim()).filter(Boolean);
       // 한 줄에 여러 회사(쉼표로 나열하거나 엑셀에서 가로로 복사): 이름만 또는 번호만 여럿이면 하나씩 나눈다
@@ -21,18 +21,18 @@
       if (no > 1 && nm === no && cells.length === no * 2 && isName(cells[0])) return Array.from({ length: no }, (_, i) => cells.slice(i * 2, i * 2 + 2)).map((c) => [c.join('\t'), c]);
       return [[line, cells]];
     }).forEach(([line, cells]) => {
-      const o = { raw: line.trim(), name: '', no: '', stock: '', warn: '' };
+      const o = { raw: line.trim(), name: '', no: '', stock: '', biz: '', warn: '' };
       const rest = [];
       cells.forEach((c) => {
         const m = c.match(/(?:^|\D)(\d{6}-?\d{7})(?!\d)/);
         if (m && !o.no) { o.no = m[1].replace('-', ''); const t = c.replace(m[1], '').trim(); if (/[가-힣A-Za-z]/.test(t)) rest.push(t); return; }
         if (/^\d(\.\d+)?E\+\d+$/i.test(c)) { o.warn = '번호가 엑셀에서 줄어든 모양(1.1E+12)으로 복사됐습니다'; return; }
-        if (/^\d{3}-?\d{2}-?\d{5}$/.test(c)) { o.biz = true; return; }
+        if (/^\d{3}-?\d{2}-?\d{5}$/.test(c)) { o.biz = o.biz || c.replace(/-/g, ''); return; }
         if (/^[0-9][0-9A-Z]{4}[0-9]$/.test(c)) { o.stock = c; return; }
         if (/[가-힣A-Za-z]/.test(c)) rest.push(c);
       });
       o.name = (rest[0] || '').replace(/^\d{1,4}[.)]?\s+(?=\S)/, '');
-      const head = /^(no\.?|번호|순번|연번|업체명?|회사명?|기업명?|협력사명?.*|상호|법인등록번호.*|법인번호|법인명)$/i;
+      const head = /^(no\.?|번호|순번|연번|업체명?|회사명?|기업명?|협력사명?.*|상호|법인등록번호.*|법인번호|법인명|사업자(등록)?번호.*)$/i;
       if (!o.no && !o.stock && (!o.name || rest.every((c) => head.test(c)))) { if (!o.warn && !o.biz) return; }
       out.push(o);
     });
@@ -40,10 +40,10 @@
   }
 
   function indexer(rows) {
-    const ix = { no: new Map(), stock: new Map(), strict: new Map(), loose: new Map(), rows };
+    const ix = { no: new Map(), stock: new Map(), biz: new Map(), strict: new Map(), loose: new Map(), rows };
     const add = (m, k, i) => { if (!k) return; const a = m.get(k); if (!a) m.set(k, [i]); else if (!a.includes(i)) a.push(i); };
     rows.forEach((r, i) => {
-      add(ix.no, r[4], i); add(ix.stock, r[3], i);
+      add(ix.no, r[4], i); add(ix.stock, r[3], i); add(ix.biz, r[10], i);
       [r[0], r[1]].forEach((n) => { add(ix.strict, strict(n), i); add(ix.loose, loose(n), i); });
     });
     return ix;
@@ -59,10 +59,14 @@
       const a = ix.stock.get(o.stock);
       if (a) return { i: a[0], how: '종목코드', cand: [] };
     }
+    if (o.biz) {
+      const a = ix.biz.get(o.biz);
+      if (a && a.length === 1) return { i: a[0], how: '사업자등록번호', cand: [] };
+    }
     const s = strict(o.name), l = loose(o.name);
     if (!s) return { i: -1, how: '', cand: [] };
     const a = ix.strict.get(s) || ix.loose.get(l) || [];
-    if (a.length === 1 && !o.no && !o.stock) return { i: a[0], how: '이름', cand: [] };
+    if (a.length === 1 && !o.no && !o.stock) return { i: a[0], how: o.biz && ix.rows[a[0]][10] ? '이름(사업자번호는 본사와 다름)' : '이름', cand: [] };
     if (a.length) return { i: -1, how: o.no ? '번호가 다름' : a.length > 1 ? '같은 이름 여러 곳' : '코드가 다름', cand: a.slice(0, 8) };
     const c = [];
     if (l.length >= 2) ix.rows.forEach((r, i) => {

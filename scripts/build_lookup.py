@@ -5,7 +5,7 @@
 - 최대주주: 최대주주 현황(hyslrSttus)의 최대주주 본인. 개인이면 이름을 남기지 않고 '개인'으로만 적는다.
 - 조회 실패와 자료 없음을 구분한다. 받지 못한 곳은 이전 값을 그대로 두고 다음 실행 때 다시 받는다.
 - 처음 한 번은 전체(1시간 안팎), 그다음부터는 새 보고서·정정 보고서를 낸 곳만 받는다. 전체를 다시 받으려면 --full
-- API 키는 환경변수 DART_API_KEY 로만 받는다. 사업자등록번호는 저장하지 않는다.
+- API 키는 환경변수 DART_API_KEY 로만 받는다. 사업자등록번호는 DART 회사 정보(company.json)의 값만, 회사를 찾는 데 쓰려고 저장한다. 다른 명단에서 가져오지 않는다.
 사용: DART_API_KEY=... python scripts/build_lookup.py [--budget 초]   # 응답을 캐시해 이어서 받는다
 """
 import hashlib
@@ -176,6 +176,11 @@ def holder(d: dict, names: set):
     return best
 
 
+def biz_no(v) -> str:
+    n = re.sub(r"\D", "", v or "")
+    return n if len(n) == 10 and n.strip("0") else ""
+
+
 def main() -> int:
     if "--budget" in sys.argv:
         DEADLINE[0] = time.time() + float(sys.argv[sys.argv.index("--budget") + 1])
@@ -228,7 +233,7 @@ def main() -> int:
         h = holder(d, names)
         rows.append([nm, (r.get("corp_name") or "").strip(), cls, stock, re.sub(r"\D", "", r.get("jurir_no") or ""),
                      [table(f.get(k, {}), per) for k in ("OFS", "CFS")],
-                     h + [at, d["list"][0].get("rcept_no") or ""] if h else None, c, (r.get("acc_mt") or "").strip(), rcp])
+                     h + [at, d["list"][0].get("rcept_no") or ""] if h else None, c, (r.get("acc_mt") or "").strip(), rcp, biz_no(r.get("bizr_no"))])
     rows.sort(key=lambda r: r[7])
     if len(rows) < len(keep) * .9:
         print("회사 수가 크게 줄어 저장하지 않습니다", len(keep), "→", len(rows))

@@ -31,7 +31,7 @@
   const reason = (o) => (o.warn ? `${o.warn}. 엑셀에서 셀 서식을 '텍스트'나 '숫자'로 바꾼 뒤 다시 복사해 주세요.`
     : o.cand.length ? (o.no ? '이 번호의 회사는 정기보고서를 내는 목록에 없습니다. 아래는 이름만 비슷한 다른 회사일 수 있으니 확실할 때만 골라 주세요.'
       : `${o.how}. 맞는 회사가 있으면 골라 주세요. 없으면 분기 실적을 공시하지 않는 회사일 수 있습니다.`)
-      : o.biz && !o.name && !o.no ? '사업자등록번호로는 찾을 수 없습니다. 회사 이름이나 법인등록번호를 함께 넣어 주세요.'
+      : o.biz && !o.name && !o.no ? '이 사업자등록번호의 회사가 목록에 없습니다. 공장·지점은 본사와 번호가 다를 수 있으니 회사 이름이나 법인등록번호를 함께 넣어 주세요.'
         : '정기보고서를 내는 회사 목록에 없습니다. 비상장사는 대부분 분기 실적을 공시하지 않습니다.');
   function status(o) {
     if (o.i < 0) return reason(o);
@@ -53,16 +53,16 @@
     const { cols, sum, yoy } = shape();
     $('lk-tbl').innerHTML = `<thead><tr><th rowspan="2" scope="col">회사</th>${cols.map((c) => `<th colspan="3" scope="colgroup" class="g">${esc(c)}</th>`).join('')}<th rowspan="2" scope="col">${esc(yoy)}<br>전년 대비</th><th rowspan="2" scope="col" class="l">모기업·최대주주</th><th rowspan="2" scope="col">지분율</th><th rowspan="2" scope="col" class="l">구분</th><th rowspan="2" scope="col" class="l">원문</th></tr><tr>${cols.map(() => '<th scope="col" class="s">매출</th><th scope="col">영업이익</th><th scope="col">이익률</th>').join('')}</tr></thead><tbody>`
       + LIST.map((o, k) => {
-        const x = rowOf(o), given = o.name || o.no || o.stock || o.raw;
+        const x = rowOf(o), given = o.name || o.no || o.stock || o.biz || o.raw;
         if (!x) return `<tr class="miss"><th scope="row">${esc(given)}</th><td colspan="${cols.length * 3 + 5}" class="l"><span>${esc(reason(o))}</span>${o.cand.length ? ` <select data-k="${k}" aria-label="${esc(given)}에 맞는 회사 고르기"><option value="">회사 고르기</option>${o.cand.map((i) => `<option value="${i}">${esc(D.rows[i][0])} (${MK[D.rows[i][2]]}${D.rows[i][3] ? ` ${esc(D.rows[i][3])}` : ''})</option>`).join('')}</select>` : ''}</td></tr>`;
         const { r, v, p } = x, two = (s, op) => `<td class="s">${nf(s)}</td><td><span${neg(op)}>${nf(op)}</span></td><td><span${neg(rate(s, op))}>${pf(rate(s, op))}</span></td>`, st = status(o);
-        return `<tr><th scope="row"><b>${esc(r[0])}</b><small>${MK[r[2]]}${r[3] ? ` ${esc(r[3])}` : ''} · ${esc(o.how)}으로 찾음${L.loose(given) !== L.loose(r[0]) && o.name ? `<br>입력: ${esc(o.name)}` : ''}${st ? `<br>${esc(st)}` : ''}</small></th>${v.per.map((q) => two(q.s, q.o)).join('')}${sum ? two(v.total.s, v.total.o) : ''}<td><span${neg(v.g)}>${pf(v.g)}</span></td><td class="l">${esc(p.name || '-')}</td><td>${p.pct == null ? '-' : `${p.pct.toFixed(2)}%`}</td><td class="l">${esc(p.kind)}</td><td class="l">${v.rcp ? `<a href="${DART}${esc(v.rcp)}" target="_blank" rel="noopener">보고서</a>` : ''}${p.rcp ? ` <a href="${DART}${esc(p.rcp)}" target="_blank" rel="noopener">주주</a>` : ''}</td></tr>`;
+        return `<tr><th scope="row"><b>${esc(r[0])}</b><small>${MK[r[2]]}${r[3] ? ` ${esc(r[3])}` : ''} · ${esc(o.how)}${/(번호|코드)$/.test(o.how) ? '로' : '으로'} 찾음${L.loose(given) !== L.loose(r[0]) && o.name ? `<br>입력: ${esc(o.name)}` : ''}${st ? `<br>${esc(st)}` : ''}</small></th>${v.per.map((q) => two(q.s, q.o)).join('')}${sum ? two(v.total.s, v.total.o) : ''}<td><span${neg(v.g)}>${pf(v.g)}</span></td><td class="l">${esc(p.name || '-')}</td><td>${p.pct == null ? '-' : `${p.pct.toFixed(2)}%`}</td><td class="l">${esc(p.kind)}</td><td class="l">${v.rcp ? `<a href="${DART}${esc(v.rcp)}" target="_blank" rel="noopener">보고서</a>` : ''}${p.rcp ? ` <a href="${DART}${esc(p.rcp)}" target="_blank" rel="noopener">주주</a>` : ''}</td></tr>`;
       }).join('') + '</tbody>';
   }
 
   async function run() {
     const items = L.parse($('lk-in').value), msg = $('lk-msg');
-    if (!items.length) { msg.textContent = '회사 이름이나 법인등록번호를 한 줄에 하나씩 넣어 주세요.'; LIST = []; if (D) draw(); return; }
+    if (!items.length) { msg.textContent = '회사 이름이나 번호를 한 줄에 하나씩 넣어 주세요.'; LIST = []; if (D) draw(); return; }
     msg.textContent = '자료를 불러오는 중입니다.'; $('lk-run').disabled = true;
     try {
       await load();
@@ -78,7 +78,7 @@
     const three = (x) => [w(x.s), w(x.o), pc(rate(x.s, x.o))];
     const head = ['No', '입력한 이름', '찾은 회사', '시장', '법인등록번호', ...cols.flatMap((c) => [`${c} 매출`, `${c} 영업이익`, `${c} 영업이익률`]), `${yoy} 전년 대비`, '모기업·최대주주', '지분율(%)', '구분', '지분 기준', '찾은 방법', '비고', '최근 보고서', '주주 원문'];
     const rows = LIST.map((o, k) => {
-      const x = rowOf(o), base = [{ v: k + 1, s: 0 }, t(o.name || o.no || o.stock || o.raw)];
+      const x = rowOf(o), base = [{ v: k + 1, s: 0 }, t(o.name || o.no || o.stock || o.biz || o.raw)];
       if (!x) return [...base, t('못 찾음'), t(''), t(o.no), ...Array(head.length - 8).fill(t('')), t(reason(o)), t(''), t('')];
       const { r, v, p } = x;
       return [...base, t(r[0]), t(MK[r[2]]), t(r[4]), ...v.per.flatMap(three), ...(sum ? three(v.total) : []), pc(v.g), t(p.name), { v: p.pct == null ? '' : p.pct, s: 4 }, t(p.kind), t(p.at), t(o.how), t(status(o)), a('DART', v.rcp), a('DART', p.rcp)];

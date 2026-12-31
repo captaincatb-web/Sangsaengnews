@@ -6,9 +6,9 @@ const path = require('node:path');
 const L = require('../site/lookup-core.js');
 const PER = [[2025, 1], [2025, 2], [2025, 3], [2025, 4], [2026, 1], [2026, 2], [2026, 3], [2023, 0], [2024, 0], [2025, 0]];
 const F = [[5000, 5000, 5000, 5000, 10000, 20000, 30000, null, 10000, 20000], [50, 50, 50, 50, 100, -300, 500, null, 100, 200]];
-const mk = (n, full, cls, stock, no, h, q) => [n, full, cls, stock, no, q || [F, F.map((a) => a.map((v) => v && v * 2))], h, '00000000', '12', '20260101000001'];
+const mk = (n, full, cls, stock, no, h, q, b) => [n, full, cls, stock, no, q || [F, F.map((a) => a.map((v) => v && v * 2))], h, '00000000', '12', '20260101000001', b || ''];
 const DATA = { updated: '2026-12-31', periods: PER, rows: [
-  mk('LG가나', '엘지가나(주)', 'Y', '111110', '1101111111111', ['㈜다라', 40.8, '2026.09', '20260101000002']),
+  mk('LG가나', '엘지가나(주)', 'Y', '111110', '1101111111111', ['㈜다라', 40.8, '2026.09', '20260101000002'], undefined, '1234567890'),
   mk('마바', '(주)마바', 'K', '222220', '1101112222222', ['개인', 30, '2026.09', '20260101000003']),
   mk('같은이름', '(주)같은이름', 'K', '333330', '1101113333333', ['다라홀딩스', 60, '2026.09', '1']),
   mk('같은이름', '같은이름(주)', 'E', '', '1101114444444', null),
@@ -33,6 +33,8 @@ test('번호·코드·이름으로 찾고 애매하면 고르게 한다', () => 
   assert.deepEqual([one('같은이름').i, one('같은이름').cand], [-1, [2, 3]]);
   assert.deepEqual([one('사아제련(주) 온산공장').i, one('사아제련(주) 온산공장').cand], [-1, [4]]);
   const w = one('마바\t9999999999999'); assert.deepEqual([w.i, w.how, w.cand], [-1, '번호가 다름', [1]]);
+  assert.deepEqual([one('123-45-67890').i, one('1234567890').how, one('마바\t1234567890').i, one('엘지가나\t999-99-99999').how, one('마바\t999-99-99999').how, one('999-99-99999').i], [0, '사업자등록번호', 0, '이름(사업자번호는 본사와 다름)', '이름', -1]);
+  assert.deepEqual(L.parse('123-45-67890, 999-99-99999').map((x) => x.biz), ['1234567890', '9999999999']);
   assert.deepEqual([one('없는회사').i, one('없는회사').cand], [-1, []]);
 });
 test('고른 기간의 값·합계·전년 대비와 모기업 구분', () => {
@@ -82,7 +84,8 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     const buf = fs.readFileSync(await d.path()); assert.equal(buf.subarray(0, 4).toString('latin1'), 'PK\u0003\u0004'); assert.match(d.suggestedFilename(), /^기업조회_3곳_2026-12-31\.xlsx$/);
     if (process.env.LOOKUP_OUT) fs.writeFileSync(path.join(process.env.LOOKUP_OUT, `t${width}.xlsx`), buf);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px 가로 넘침`);
-    assert.ok(!sent.some((u) => /엘지가나|1101111111111|같은이름/.test(u)), '입력한 내용이 요청에 들어감'); assert.deepEqual(errs, []);
+    await p.fill('#lk-in', '123-45-67890'); await p.click('#lk-run'); await p.waitForFunction(() => /사업자등록번호로 찾음/.test(document.getElementById('lk-tbl').textContent));
+    assert.ok(!sent.some((u) => /엘지가나|1101111111111|같은이름|123-?45-?67890/.test(u)), '입력한 내용이 요청에 들어감'); assert.deepEqual(errs, []);
     await c.close();
   }
 });
