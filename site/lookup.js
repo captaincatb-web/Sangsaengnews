@@ -1,0 +1,102 @@
+/* 여러 회사 한꺼번에 조회 화면. 자료는 data/lookup.json(전체 공시 회사)을 한 번 받고, 붙여 넣은 목록은 이 브라우저 안에서만 맞춰 본다. */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id), L = window.LookupCore;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MK = { Y: '코스피', K: '코스닥', N: '코넥스', E: '비상장·기타' }, DART = 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=', MAX = 500;
+  const nf = (v) => (v == null ? '-' : Math.round(v).toLocaleString('ko-KR').replace(/^-0$/, '0'));
+  const pf = (v) => (v == null ? '-' : `${(v * 100).toFixed(1)}%`);
+  const rate = (s, o) => (s > 0 && o != null ? o / s : null);
+  const neg = (v) => (v < 0 ? ' class="down"' : '');
+  let D = null, IX = null, loading = null, LIST = [];
+  const load = () => loading || (loading = fetch('data/lookup.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { D = d; IX = L.indexer(d.rows); $('updated').textContent = d.updated; $('lk-total').textContent = d.rows.length.toLocaleString('ko-KR'); setPick(PRE.now()); })
+    .catch((e) => { loading = null; throw e; }));
+  const basis = () => (document.querySelector('input[name=lk-basis]:checked') || {}).value || 'OFS';
+  const { label } = L;
+  let PICK = [];  // 고른 기간(D.periods 의 순번)
+  const latest = (n) => D.periods.map((p, i) => (p[1] ? i : -1)).filter((i) => i >= 0).slice(-n);
+  const PRE = { now: () => { const y = Math.max(...D.periods.filter((p) => p[1]).map((p) => p[0])); return latest(20).filter((i) => D.periods[i][0] === y); }, q4: () => latest(4), q8: () => latest(8), yr: () => D.periods.map((p, i) => (p[1] ? -1 : i)).filter((i) => i >= 0) };
+  function drawPick() {
+    const ys = [...new Set(D.periods.map((p) => p[0]))].sort();
+    $('lk-per').innerHTML = ys.map((y) => `<div class="lk-y" role="group" aria-label="${y}년"><b>${y}년</b>${[1, 2, 3, 4, 0].map((q) => { const i = D.periods.findIndex((p) => p[0] === y && p[1] === q); return i < 0 ? '' : `<label><input type="checkbox" value="${i}"${PICK.includes(i) ? ' checked' : ''}><span>${q ? `${q}분기` : '연간'}</span></label>`; }).join('')}</div>`).join('');
+    document.querySelectorAll('[data-pre]').forEach((b) => b.setAttribute('aria-pressed', String(PRE[b.dataset.pre]().join() === PICK.join())));
+  }
+  function setPick(a) { PICK = [...a].sort((x, y) => x - y); drawPick(); if (LIST.length) draw(); }
+
+  function rowOf(o) {
+    const r = o.i < 0 ? null : D.rows[o.i];
+    return r && { r, v: L.values(r, D.periods, PICK, basis()), p: L.parent(r) };
+  }
+  const reason = (o) => (o.warn ? `${o.warn}. 엑셀에서 셀 서식을 '텍스트'나 '숫자'로 바꾼 뒤 다시 복사해 주세요.`
+    : o.cand.length ? `${o.how}. 맞는 회사를 골라 주세요.`
+      : o.biz && !o.name && !o.no ? '사업자등록번호로는 찾을 수 없습니다. 회사 이름이나 법인등록번호를 함께 넣어 주세요.'
+        : '정기보고서를 내는 회사 목록에 없습니다. 비상장사는 대부분 분기 실적을 공시하지 않습니다.');
+  function status(o) {
+    if (o.i < 0) return reason(o);
+    const x = rowOf(o), n = [];
+    if (x.r[8] && x.r[8] !== '12') n.push(`${Number(x.r[8])}월 결산(분기 기간이 다름)`);
+    if (PICK.length && !x.v.any) n.push(basis() === 'CFS' ? '고른 기간의 연결 실적 없음' : '고른 기간의 개별 실적 없음');
+    return n.join(' · ');
+  }
+
+  function shape() {
+    const pp = PICK.map((i) => D.periods[i]), nq = pp.filter((p) => p[1]).length, sum = nq > 1, last = pp[pp.length - 1];
+    return { cols: [...pp.map(label), ...(sum ? [`고른 ${nq}개 분기 합계`] : [])], sum, yoy: last ? `${label(last)} 매출` : '매출' };
+  }
+  function draw() {
+    const ok = LIST.filter((o) => o.i >= 0).length;
+    $('lk-out').hidden = !LIST.length;
+    $('lk-count').textContent = LIST.length ? `입력 ${LIST.length}곳 · 찾음 ${ok}곳${LIST.length - ok ? ` · 확인 필요 ${LIST.length - ok}곳` : ''}` : '';
+    $('lk-xlsx').disabled = !ok || !PICK.length;
+    const { cols, sum, yoy } = shape();
+    $('lk-tbl').innerHTML = `<thead><tr><th rowspan="2" scope="col">회사</th>${cols.map((c) => `<th colspan="3" scope="colgroup" class="g">${esc(c)}</th>`).join('')}<th rowspan="2" scope="col">${esc(yoy)}<br>전년 대비</th><th rowspan="2" scope="col" class="l">모기업·최대주주</th><th rowspan="2" scope="col">지분율</th><th rowspan="2" scope="col" class="l">구분</th><th rowspan="2" scope="col" class="l">원문</th></tr><tr>${cols.map(() => '<th scope="col" class="s">매출</th><th scope="col">영업이익</th><th scope="col">이익률</th>').join('')}</tr></thead><tbody>`
+      + LIST.map((o, k) => {
+        const x = rowOf(o), given = o.name || o.no || o.stock || o.raw;
+        if (!x) return `<tr class="miss"><th scope="row">${esc(given)}</th><td colspan="${cols.length * 3 + 5}" class="l"><span>${esc(reason(o))}</span>${o.cand.length ? ` <select data-k="${k}" aria-label="${esc(given)}에 맞는 회사 고르기"><option value="">회사 고르기</option>${o.cand.map((i) => `<option value="${i}">${esc(D.rows[i][0])} (${MK[D.rows[i][2]]}${D.rows[i][3] ? ` ${esc(D.rows[i][3])}` : ''})</option>`).join('')}</select>` : ''}</td></tr>`;
+        const { r, v, p } = x, two = (s, op) => `<td class="s">${nf(s)}</td><td><span${neg(op)}>${nf(op)}</span></td><td><span${neg(rate(s, op))}>${pf(rate(s, op))}</span></td>`, st = status(o);
+        return `<tr><th scope="row"><b>${esc(r[0])}</b><small>${MK[r[2]]}${r[3] ? ` ${esc(r[3])}` : ''} · ${esc(o.how)}으로 찾음${L.loose(given) !== L.loose(r[0]) && o.name ? `<br>입력: ${esc(o.name)}` : ''}${st ? `<br>${esc(st)}` : ''}</small></th>${v.per.map((q) => two(q.s, q.o)).join('')}${sum ? two(v.total.s, v.total.o) : ''}<td><span${neg(v.g)}>${pf(v.g)}</span></td><td class="l">${esc(p.name || '-')}</td><td>${p.pct == null ? '-' : `${p.pct.toFixed(2)}%`}</td><td class="l">${esc(p.kind)}</td><td class="l">${v.rcp ? `<a href="${DART}${esc(v.rcp)}" target="_blank" rel="noopener">보고서</a>` : ''}${p.rcp ? ` <a href="${DART}${esc(p.rcp)}" target="_blank" rel="noopener">주주</a>` : ''}</td></tr>`;
+      }).join('') + '</tbody>';
+  }
+
+  async function run() {
+    const items = L.parse($('lk-in').value), msg = $('lk-msg');
+    if (!items.length) { msg.textContent = '회사 이름이나 법인등록번호를 한 줄에 하나씩 넣어 주세요.'; LIST = []; if (D) draw(); return; }
+    msg.textContent = '자료를 불러오는 중입니다.'; $('lk-run').disabled = true;
+    try {
+      await load();
+      LIST = items.slice(0, MAX).map((o) => ({ ...o, ...L.find(o, IX) }));
+      msg.textContent = items.length > MAX ? `한 번에 ${MAX}곳까지 조회합니다. 앞의 ${MAX}곳만 보여 드립니다.` : '';
+      draw(); $('lk-out').scrollIntoView({ block: 'start' });
+    } catch (e) { msg.textContent = '자료를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; } finally { $('lk-run').disabled = false; }
+  }
+
+  function download() {
+    const { cols, sum, yoy } = shape(), b = basis() === 'CFS' ? '연결' : '개별(별도)';
+    const h = (v) => ({ v, s: 1 }), w = (v) => ({ v: v == null ? '-' : Math.round(v * 100) / 100, s: 2 }), pc = (v) => ({ v: v == null ? '-' : v, s: 3 }), t = (v) => ({ v: v || '', s: 0 }), a = (v, id) => (id ? { v, s: 6, href: DART + id } : t(''));
+    const three = (x) => [w(x.s), w(x.o), pc(rate(x.s, x.o))];
+    const head = ['No', '입력한 이름', '찾은 회사', '시장', '법인등록번호', ...cols.flatMap((c) => [`${c} 매출`, `${c} 영업이익`, `${c} 영업이익률`]), `${yoy} 전년 대비`, '모기업·최대주주', '지분율(%)', '구분', '지분 기준', '찾은 방법', '비고', '최근 보고서', '주주 원문'];
+    const rows = LIST.map((o, k) => {
+      const x = rowOf(o), base = [{ v: k + 1, s: 0 }, t(o.name || o.no || o.stock || o.raw)];
+      if (!x) return [...base, t('못 찾음'), t(''), t(o.no), ...Array(head.length - 8).fill(t('')), t(reason(o)), t(''), t('')];
+      const { r, v, p } = x;
+      return [...base, t(r[0]), t(MK[r[2]]), t(r[4]), ...v.per.flatMap(three), ...(sum ? three(v.total) : []), pc(v.g), t(p.name), { v: p.pct == null ? '' : p.pct, s: 4 }, t(p.kind), t(p.at), t(o.how), t(status(o)), a('DART', v.rcp), a('DART', p.rcp)];
+    });
+    const wd = [5, 26, 24, 11, 16, ...cols.flatMap(() => [13, 13, 10]), 13, 28, 10, 26, 10, 14, 34, 10, 10];
+    const guide = [[{ v: '기준과 주의할 점', s: 5 }], ...[`단위는 억 원, 실적은 ${b} 재무 기준입니다.`, '"-"는 공시에서 값을 찾지 못한 칸이며 0이 아닙니다.', '4분기는 연간 실적에서 3분기 누적을 뺀 값입니다. 합계는 고른 분기 값이 모두 있을 때만 계산합니다.', '전년 대비는 고른 기간 중 가장 최근 기간의 매출을 전년 같은 기간과 비교한 값입니다.', '재작년 이전 값은 다음 해 보고서의 전년 비교 값이라, 처음 공시한 값과 다를 수 있습니다.', '모기업·최대주주는 최대주주 본인의 의결권 있는(보통주) 지분입니다. 특수관계인 지분은 더하지 않았습니다.', '지분이 50% 이하여도 실제로 지배하는 회사일 수 있습니다. 정확한 관계는 주주 원문에서 확인해 주세요.', '최대주주가 개인이면 이름을 적지 않습니다.', '공장·사업장 이름으로 찾은 경우에도 실적은 법인 전체 기준입니다.', `자료: 금융감독원 전자공시(DART), ${D.updated} 수집`].map((s) => [{ v: s, s: 7 }])];
+    const bytes = L.xlsx([{ name: '조회 결과', widths: wd, freeze: [3, 4], filter: `A4:${L.col(head.length - 1)}${4 + rows.length}`, rows: [[{ v: '여러 회사 분기 실적·모기업 조회 결과', s: 5 }], [{ v: `단위: 억 원 | ${b} 기준 | 자료: DART(${D.updated} 수집)`, s: 7 }], [], head.map(h), ...rows] }, { name: '기준·주의', widths: [110], rows: guide }]);
+    const u = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), el = document.createElement('a');
+    el.href = u; el.download = `기업조회_${LIST.length}곳_${D.updated}.xlsx`; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  }
+
+  $('lk-run').addEventListener('click', run);
+  $('lk-in').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(); });
+  $('lk-ex').addEventListener('click', () => { $('lk-in').value = '삼성전자\nLG이노텍\n에스케이하이닉스\n005380'; run(); });
+  $('lk-clear').addEventListener('click', () => { $('lk-in').value = ''; LIST = []; $('lk-msg').textContent = ''; $('lk-out').hidden = true; $('lk-in').focus(); });
+  $('lk-per').addEventListener('change', () => setPick([...document.querySelectorAll('#lk-per input:checked')].map((e) => Number(e.value))));
+  document.querySelectorAll('[data-pre]').forEach((b) => b.addEventListener('click', () => { if (D) setPick(PRE[b.dataset.pre]()); }));
+  $('lk-xlsx').addEventListener('click', download);
+  document.querySelectorAll('input[name=lk-basis]').forEach((e) => e.addEventListener('change', () => { if (LIST.length) draw(); }));
+  $('lk-tbl').addEventListener('change', (e) => { const k = e.target.dataset.k; if (k && e.target.value) { LIST[k].i = Number(e.target.value); LIST[k].how = '직접 선택'; draw(); } });
+  load().catch(() => { $('lk-per').textContent = '기간 자료를 불러오지 못했습니다. 조회하기를 누르면 다시 받습니다.'; });
+})();

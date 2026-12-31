@@ -1,0 +1,81 @@
+/* 여러 회사 조회(lookup.html): 목록 읽기·회사 찾기 규칙과 화면·엑셀. 실제 업체 명단이 아닌 예시 자료를 쓴다. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const L = require('../site/lookup-core.js');
+const PER = [[2025, 1], [2025, 2], [2025, 3], [2025, 4], [2026, 1], [2026, 2], [2026, 3], [2023, 0], [2024, 0], [2025, 0]];
+const F = [[5000, 5000, 5000, 5000, 10000, 20000, 30000, null, 10000, 20000], [50, 50, 50, 50, 100, -300, 500, null, 100, 200]];
+const mk = (n, full, cls, stock, no, h, q) => [n, full, cls, stock, no, q || [F, F.map((a) => a.map((v) => v && v * 2))], h, '00000000', '12', '20260101000001'];
+const DATA = { updated: '2026-12-31', periods: PER, rows: [
+  mk('LG가나', '엘지가나(주)', 'Y', '111110', '1101111111111', ['㈜다라', 40.8, '2026.09', '20260101000002']),
+  mk('마바', '(주)마바', 'K', '222220', '1101112222222', ['개인', 30, '2026.09', '20260101000003']),
+  mk('같은이름', '(주)같은이름', 'K', '333330', '1101113333333', ['다라홀딩스', 60, '2026.09', '1']),
+  mk('같은이름', '같은이름(주)', 'E', '', '1101114444444', null),
+  mk('사아제련', '사아제련(주)', 'Y', '555550', '1101115555555', null, [null, null]),
+] };
+const ix = L.indexer(DATA.rows), one = (t) => { const o = L.parse(t)[0]; return { ...o, ...L.find(o, ix) }; };
+
+test('엑셀에서 복사한 줄: 번호 칸·이름 칸을 나누고 머리글은 뺀다', () => {
+  const a = L.parse('No\t협력사명(Local)\t법인등록번호\n1\t엘지가나(주)\t110111-1111111\n\n2. (주)마바\n(주)마바 1101112222222');
+  assert.deepEqual(a.map((x) => [x.name, x.no]), [['엘지가나(주)', '1101111111111'], ['(주)마바', ''], ['(주)마바', '1101112222222']]);
+  assert.match(L.parse('가나다\t1.10111E+12')[0].warn, /줄어든/);
+});
+test('번호·코드·이름으로 찾고 애매하면 고르게 한다', () => {
+  assert.deepEqual([one('아무이름\t1101111111111').i, one('222220').i, one('LG 가나').i, one('엘지가나 주식회사').i], [0, 1, 0, 0]);
+  assert.deepEqual([one('같은이름').i, one('같은이름').cand], [-1, [2, 3]]);
+  assert.deepEqual([one('사아제련(주) 온산공장').i, one('사아제련(주) 온산공장').cand], [-1, [4]]);
+  const w = one('마바\t9999999999999'); assert.deepEqual([w.i, w.how, w.cand], [-1, '번호가 다름', [1]]);
+  assert.deepEqual([one('없는회사').i, one('없는회사').cand], [-1, []]);
+});
+test('고른 기간의 값·합계·전년 대비와 모기업 구분', () => {
+  const v = L.values(DATA.rows[0], PER, [4, 5, 6], 'OFS');
+  assert.deepEqual([v.per.map((x) => x.s), v.total], [[100, 200, 300], { s: 600, o: 3 }]); assert.equal(v.g, 5);
+  assert.deepEqual(L.values(DATA.rows[0], PER, [7, 8], 'CFS').per.map((x) => x.s), [null, 200]);
+  assert.equal(L.values(DATA.rows[0], PER, [7, 8], 'CFS').total.s, null);
+  assert.deepEqual([L.values(DATA.rows[4], PER, [4], 'OFS').any, L.label(PER[3]), L.label(PER[7])], [false, '2025년 4분기', '2023년 연간']);
+  assert.deepEqual([0, 1, 2, 3].map((i) => L.parent(DATA.rows[i]).kind), ['최대주주(50% 이하)', '모회사 없음(개인이 최대주주)', '모회사(지분 50% 초과)', '확인 필요']);
+});
+test('붙여 넣은 목록을 저장하거나 보내는 코드가 없다', () => {
+  for (const n of ['lookup.js', 'lookup-core.js']) {
+    const s = fs.readFileSync(path.join(__dirname, '../site', n), 'utf8');
+    assert.doesNotMatch(s, /localStorage|sessionStorage|sendBeacon|XMLHttpRequest|WebSocket|method\s*:/);
+    assert.ok([...s.matchAll(/fetch\(([^)]*)\)/g)].every((m) => /^'data\/lookup\.json'$/.test(m[1])));
+  }
+});
+test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외부 전송 없음', async (t) => {
+  const { chromium } = require('playwright');
+  const http = require('node:http'), root = path.join(__dirname, '../site');
+  const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };
+  const srv = http.createServer((q, s) => {
+    const p = decodeURIComponent(q.url.split('?')[0]);
+    if (p === '/data/lookup.json') { s.setHeader('content-type', T['.json']); return s.end(JSON.stringify(DATA)); }
+    const file = path.join(root, p); if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { s.statusCode = 404; return s.end(); }
+    s.setHeader('content-type', T[path.extname(file)] || 'application/octet-stream'); return s.end(fs.readFileSync(file));
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  t.after(async () => { await b.close(); srv.close(); });
+  for (const width of [360, 768, 1440]) {
+    const c = await b.newContext({ viewport: { width, height: 900 }, acceptDownloads: true }), p = await c.newPage(), errs = [], sent = [];
+    await p.route(/^https:/, (r) => r.abort());
+    p.on('pageerror', (e) => errs.push(e.message)); p.on('request', (r) => sent.push(decodeURIComponent(r.url()) + (r.postData() || '')));
+    await p.goto(`http://127.0.0.1:${srv.address().port}/lookup.html`);
+    await p.fill('#lk-in', '1\t엘지가나(주)\t1101111111111\n2\t같은이름\n3\t<img src=x onerror=alert(1)>'); await p.click('#lk-run');
+    await p.waitForSelector('#lk-tbl tbody tr:nth-child(3)');
+    assert.match(await p.textContent('#lk-count'), /입력 3곳 · 찾음 1곳 · 확인 필요 2곳/);
+    assert.equal(await p.locator('#lk-tbl img').count(), 0);
+    await p.selectOption('#lk-tbl select', '2'); assert.match(await p.textContent('#lk-count'), /찾음 2곳/);
+    const cell = () => p.locator('#lk-tbl tbody tr:first-child td').first().textContent();
+    assert.equal(await cell(), '100'); await p.check('input[value=CFS]'); assert.equal(await cell(), '200');
+    assert.equal(await p.locator('#lk-tbl thead .g').count(), 4);
+    await p.click('[data-pre=yr]'); assert.deepEqual(await p.locator('#lk-tbl thead .g').allTextContents(), ['2023년 연간', '2024년 연간', '2025년 연간']);
+    await p.click('[data-pre=yr]'); await p.locator('#lk-per input').first().uncheck(); await p.locator('#lk-per input').nth(2).check();
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#lk-xlsx')]);
+    const buf = fs.readFileSync(await d.path()); assert.equal(buf.subarray(0, 4).toString('latin1'), 'PK\u0003\u0004'); assert.match(d.suggestedFilename(), /^기업조회_3곳_2026-12-31\.xlsx$/);
+    if (process.env.LOOKUP_OUT) fs.writeFileSync(path.join(process.env.LOOKUP_OUT, `t${width}.xlsx`), buf);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px 가로 넘침`);
+    assert.ok(!sent.some((u) => /엘지가나|1101111111111|같은이름/.test(u)), '입력한 내용이 요청에 들어감'); assert.deepEqual(errs, []);
+    await c.close();
+  }
+});

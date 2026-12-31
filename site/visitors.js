@@ -5,7 +5,7 @@
   const ROOT = "https://captaincatb-web.github.io";
   const NAMES = {
     "/Sangsaengnews/": "소부장 정보 홈", "/Sangsaengnews/companies.html": "기업 프로필 목록", "/Sangsaengnews/profile.html": "기업 프로필 상세", "/Sangsaengnews/moafab.html": "8그룹 · 모아팹 기관",
-    "/Sangsaengnews/management.html": "경영분석(구분별 비교)", "/Sangsaengnews/management-quarters.html": "연도·분기 실적", "/Sangsaengnews/dashboard.html": "소부장 경영 정보", "/Sangsaengnews/growth-comparison.html": "성장 분석",
+    "/Sangsaengnews/management.html": "경영분석(구분별 비교)", "/Sangsaengnews/management-quarters.html": "연도·분기 실적", "/Sangsaengnews/lookup.html": "여러 회사 한꺼번에 조회", "/Sangsaengnews/dashboard.html": "소부장 경영 정보", "/Sangsaengnews/growth-comparison.html": "성장 분석",
     "/Sangsaengnews/domestic.html": "국내 소부장", "/Sangsaengnews/compare.html": "해외 비교", "/Sangsaengnews/pair-compare.html": "업체 비교", "/Sangsaengnews/stock-report.html": "종목 리포트", "/Sangsaengnews/life.html": "생활 통계",
     "/Sangsaengnews/semiconductor-map.html": "반도체 산업지도", "/Sangsaengnews/semi-atlas/": "SEMI ATLAS", "/Sangsaengnews/supply-chain.html": "반도체 공급망 지도", "/Sangsaengnews/workforce.html": "인력 이동 흐름", "/Sangsaengnews/search.html": "통합 검색",
     "/Sangsaengnews/guide.html": "이용안내", "/Sangsaengnews/board.html": "의견 게시판", "/Sangsaengnews/zhbm.html": "차세대 HBM 비교", "/Sangsaengnews/videos.html": "반도체 영상", "/Sangsaengnews/games.html": "쉼터", "/Sangsaengnews/moon-rabbit.html": "달토끼 떡 대작전", "/Sangsaengnews/snow-camp.html": "눈보라 기지", "/Sangsaengnews/blue-watch.html": "푸른 망루",
