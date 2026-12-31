@@ -12,13 +12,15 @@
   const get = (q) => q.then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   let MORE = null;  // 비상장사 연간 자료의 기준일. 이 자료만 못 받으면 나머지로 조회하고 그 사실을 알린다
   const load = () => loading || (loading = Promise.all([get(fetch('data/lookup.json')), get(fetch('data/lookup-more.json')).catch(() => null)])
-    .then(([d, m]) => { const n = d.rows.length; if (m) { L.merge(d, m); MORE = m.updated; } D = d; IX = L.indexer(d.rows); $('updated').textContent = d.updated; $('lk-total').textContent = n.toLocaleString('ko-KR'); if (m) $('lk-total2').textContent = `, 비상장사 연간 ${m.rows.length.toLocaleString('ko-KR')}곳`; setPick(PRE.now()); })
+    .then(([d, m]) => { const n = d.rows.length; if (m) { L.merge(d, m); MORE = m.updated; } D = d; IX = L.indexer(d.rows); $('updated').textContent = d.updated; $('lk-total').textContent = n.toLocaleString('ko-KR'); if (m) $('lk-total2').textContent = `, 비상장사 연간 ${m.rows.length.toLocaleString('ko-KR')}곳`; $('lk-y1').textContent = `${lastYear() === new Date().getFullYear() - 1 ? '작년' : '최근'} 연간(${lastYear()}년)`; setPick(PRE.now()); })
     .catch((e) => { loading = null; throw e; }));
   const basis = () => (document.querySelector('input[name=lk-basis]:checked') || {}).value || 'OFS';
   const { label } = L;
   let PICK = [];  // 고른 기간(D.periods 의 순번)
   const latest = (n) => D.periods.map((p, i) => (p[1] ? i : -1)).filter((i) => i >= 0).slice(-n);
-  const PRE = { now: () => { const y = Math.max(...D.periods.filter((p) => p[1]).map((p) => p[0])); return latest(20).filter((i) => D.periods[i][0] === y); }, q4: () => latest(4), q8: () => latest(8), yr: () => D.periods.map((p, i) => (p[1] ? -1 : i)).filter((i) => i >= 0) };
+  // 실적이 있는 가장 최근 연간. 새해 초에는 작년 사업보고서가 아직 없어 재작년이므로, 단추에 연도를 적고 그때는 '작년'이라고 하지 않는다
+  const lastYear = () => Math.max(...D.periods.filter((p) => !p[1]).map((p) => p[0]));
+  const PRE = { now: () => { const y = Math.max(...D.periods.filter((p) => p[1]).map((p) => p[0])); return latest(20).filter((i) => D.periods[i][0] === y); }, q4: () => latest(4), q8: () => latest(8), y1: () => PRE.yr().filter((i) => D.periods[i][0] === lastYear()), yr: () => D.periods.map((p, i) => (p[1] ? -1 : i)).filter((i) => i >= 0) };
   function drawPick() {
     const ys = [...new Set(D.periods.map((p) => p[0]))].sort();
     $('lk-per').innerHTML = ys.map((y) => `<div class="lk-y" role="group" aria-label="${y}년"><b>${y}년</b>${[1, 2, 3, 4, 0].map((q) => { const i = D.periods.findIndex((p) => p[0] === y && p[1] === q); return i < 0 ? '' : `<label><input type="checkbox" value="${i}"${PICK.includes(i) ? ' checked' : ''}><span>${q ? `${q}분기` : '연간'}</span></label>`; }).join('')}</div>`).join('');
