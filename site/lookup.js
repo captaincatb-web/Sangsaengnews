@@ -46,6 +46,13 @@
 
   const origin = (o) => (o.i < 0 ? '' : L.unread(D.rows[o.i], D.periods, PICK, basis()));
 
+  // 이름으로 찾았거나 직접 고른 회사에만, 이름이 같은 다른 회사가 있다고 알린다. 번호로 찾은 회사는 이미 확실하다
+  const byNo = (o) => /^(법인등록번호|사업자등록번호|종목코드)$/.test(o.how);
+  function twin(o) {
+    const n = o.i < 0 || byNo(o) ? 0 : L.twins(o.i, IX).length;
+    return n ? `이름이 같은 다른 회사 ${n}곳 있음. 법인등록번호 확인: ${D.rows[o.i][4]}` : '';
+  }
+
   function shape() {
     const pp = PICK.map((i) => D.periods[i]), nq = pp.filter((p) => p[1]).length, sum = nq > 1, last = pp[pp.length - 1];
     return { cols: [...pp.map(label), ...(sum ? [`고른 ${nq}개 분기 합계`] : [])], sum, yoy: last ? `${label(last)} 매출` : '매출' };
@@ -56,8 +63,9 @@
   function draw() {
     const ok = LIST.filter((o) => o.i >= 0).length, SHOW = shown();
     $('lk-out').hidden = !LIST.length;
-    $('lk-count').textContent = LIST.length ? `입력 ${LIST.length}곳 · 찾음 ${ok}곳${LIST.length - ok ? ` · 확인 필요 ${LIST.length - ok}곳` : ''}${LIST.length - SHOW.length ? ` · 뺀 회사 ${LIST.length - SHOW.length}곳` : ''}${SHOW.some(origin) ? ` · 원문 확인이 필요한 회사 ${SHOW.filter(origin).length}곳` : ''}` : '';
+    $('lk-count').textContent = LIST.length ? `입력 ${LIST.length}곳 · 찾음 ${ok}곳${LIST.length - ok ? ` · 확인 필요 ${LIST.length - ok}곳` : ''}${LIST.length - SHOW.length ? ` · 뺀 회사 ${LIST.length - SHOW.length}곳` : ''}${SHOW.some(origin) ? ` · 원문 확인이 필요한 회사 ${SHOW.filter(origin).length}곳` : ''}${SHOW.some(twin) ? ` · 같은 이름이 있어 번호 확인이 필요한 회사 ${SHOW.filter(twin).length}곳` : ''}` : '';
     $('lk-xlsx').disabled = !ok || !PICK.length || !SHOW.length;
+    $('lk-miss').hidden = ok === LIST.length; $('lk-miss').textContent = `못 찾은 회사만 내려받기(${LIST.length - ok}곳)`;
     const un = LIST.filter((o) => o.i >= 0 && D.rows[o.i][2] === 'A').length, noYear = !PICK.some((i) => !D.periods[i][1]);
     $('lk-year').hidden = !(un && noYear);
     if (un && noYear) $('lk-year-t').textContent = `비상장사 ${un}곳은 분기 실적을 공시하지 않아 연간 실적만 있습니다.`;
@@ -68,7 +76,7 @@
         const k = LIST.indexOf(o), x = rowOf(o), given = o.name || o.no || o.stock || o.biz || o.raw;
         if (!x) return `<tr class="miss"><th scope="row">${esc(given)}</th><td colspan="${cols.length * 3 + 5}" class="l"><span>${esc(reason(o))}</span>${o.cand.length ? ` <select data-k="${k}" aria-label="${esc(given)}에 맞는 회사 고르기"><option value="">회사 고르기</option>${o.cand.map((i) => `<option value="${i}">${esc(D.rows[i][0])} (${MK[D.rows[i][2]]}${D.rows[i][3] ? ` ${esc(D.rows[i][3])}` : ''}${o.cand.some((j) => j !== i && D.rows[j][0] === D.rows[i][0]) ? ` · 법인번호 ${esc(D.rows[i][4])}` : ''})</option>`).join('')}</select>` : ''}</td></tr>`;
         const { r, v, p } = x, two = (s, op) => `<td class="s">${nf(s)}</td><td><span${neg(op)}>${nf(op)}</span></td><td><span${neg(rate(s, op))}>${pf(rate(s, op))}</span></td>`, st = status(o);
-        return `<tr><th scope="row"><b>${esc(r[0])}</b><small>${MK[r[2]]}${r[3] ? ` ${esc(r[3])}` : ''} · ${esc(o.how)}${/(번호|코드)$/.test(o.how) ? '로' : '으로'} 찾음${L.loose(given) !== L.loose(r[0]) && o.name ? `<br>입력: ${esc(o.name)}` : ''}${st ? `<br>${esc(st)}` : ''}${origin(o) ? `<br><em class="lk-un">${esc(origin(o))}</em>` : ''}</small></th>${v.per.map((q) => two(q.s, q.o)).join('')}${sum ? two(v.total.s, v.total.o) : ''}<td><span${neg(v.g)}>${pf(v.g)}</span></td><td class="l">${esc(p.name || '-')}</td><td>${p.pct == null ? '-' : `${p.pct.toFixed(2)}%`}</td><td class="l">${esc(p.kind)}</td><td class="l">${v.rcp ? `<a href="${DART}${esc(v.rcp)}" target="_blank" rel="noopener">보고서</a>` : ''}${p.rcp ? ` <a href="${DART}${esc(p.rcp)}" target="_blank" rel="noopener">주주</a>` : ''}</td></tr>`;
+        return `<tr><th scope="row"><b>${esc(r[0])}</b><small>${MK[r[2]]}${r[3] ? ` ${esc(r[3])}` : ''} · ${esc(o.how)}${/(번호|코드)$/.test(o.how) ? '로' : '으로'} 찾음${L.loose(given) !== L.loose(r[0]) && o.name ? `<br>입력: ${esc(o.name)}` : ''}${st ? `<br>${esc(st)}` : ''}${twin(o) ? `<br><em class="lk-un">${esc(twin(o))}</em>` : ''}${origin(o) ? `<br><em class="lk-un">${esc(origin(o))}</em>` : ''}</small></th>${v.per.map((q) => two(q.s, q.o)).join('')}${sum ? two(v.total.s, v.total.o) : ''}<td><span${neg(v.g)}>${pf(v.g)}</span></td><td class="l">${esc(p.name || '-')}</td><td>${p.pct == null ? '-' : `${p.pct.toFixed(2)}%`}</td><td class="l">${esc(p.kind)}</td><td class="l">${v.rcp ? `<a href="${DART}${esc(v.rcp)}" target="_blank" rel="noopener">보고서</a>` : ''}${p.rcp ? ` <a href="${DART}${esc(p.rcp)}" target="_blank" rel="noopener">주주</a>` : ''}</td></tr>`;
       }).join('') + '</tbody>';
   }
 
@@ -93,15 +101,26 @@
       const x = rowOf(o), base = [{ v: k + 1, s: 0 }, t(o.name || o.no || o.stock || o.biz || o.raw)];
       if (!x) return [...base, t('못 찾음'), t(''), t(o.no), ...Array(head.length - 8).fill(t('')), t(reason(o)), t(''), t('')];
       const { r, v, p } = x;
-      return [...base, t(r[0]), t(MK[r[2]]), t(r[4]), ...v.per.flatMap(three), ...(sum ? three(v.total) : []), pc(v.g), t(p.name), { v: p.pct == null ? '' : p.pct, s: 4 }, t(p.kind), t(p.at), t(o.how), t([status(o), origin(o)].filter(Boolean).join(' · ')), a('DART', v.rcp), a('DART', p.rcp)];
+      return [...base, t(r[0]), t(MK[r[2]]), t(r[4]), ...v.per.flatMap(three), ...(sum ? three(v.total) : []), pc(v.g), t(p.name), { v: p.pct == null ? '' : p.pct, s: 4 }, t(p.kind), t(p.at), t(o.how), t([status(o), twin(o), origin(o)].filter(Boolean).join(' · ')), a('DART', v.rcp), a('DART', p.rcp)];
     });
     const wd = [5, 26, 24, 11, 16, ...cols.flatMap(() => [13, 13, 10]), 13, 28, 10, 26, 10, 14, 34, 10, 10];
-    const guide = [[{ v: '기준과 주의할 점', s: 5 }], ...[`단위는 억 원, 실적은 ${b} 재무 기준입니다.`, '"-"는 공시에서 값을 찾지 못한 칸이며 0이 아닙니다.', '4분기는 연간 실적에서 3분기 누적을 뺀 값입니다. 합계는 고른 분기 값이 모두 있을 때만 계산합니다.', '비고에 "금융위원회 값, 원문 확인 전"이라고 적힌 비상장사는 감사보고서 원문과 아직 비교하지 않은 숫자입니다. 원문과 다를 수 있으니 보고서로 확인해 주세요.', '전년 대비는 고른 기간 중 가장 최근 기간의 매출을 전년 같은 기간과 비교한 값입니다.', '재작년 이전 값은 다음 해 보고서의 전년 비교 값이라, 처음 공시한 값과 다를 수 있습니다.', '모기업·최대주주는 최대주주 본인의 의결권 있는(보통주) 지분입니다. 특수관계인 지분은 더하지 않았습니다.', '지분이 50% 이하여도 실제로 지배하는 회사일 수 있습니다. 정확한 관계는 주주 원문에서 확인해 주세요.', '최대주주가 개인이면 이름을 적지 않습니다.', '은행·보험·증권사는 매출액 계정이 없어 영업이익만 나올 수 있습니다.', '공장·사업장 이름으로 찾은 경우에도 실적은 법인 전체 기준입니다.', '비상장사(연간만)는 DART 감사보고서 원문에서 읽은 값이고, 원문에서 읽지 못한 연도는 금융위원회 기업 재무정보의 값입니다. 감사보고서가 없는 일부 회사는 대규모기업집단 공시 값입니다. 최근 보고서 링크는 그 회사의 가장 최근 감사보고서(또는 해당 공시)입니다. 중요한 숫자는 보고서와 대조해 주세요.', `자료: 금융감독원 전자공시(DART) ${D.updated} 수집${MORE ? `, 금융위원회 기업 재무정보(공공데이터포털) ${MORE} 수집` : ''}`].map((s) => [{ v: s, s: 7 }])];
+    const guide = [[{ v: '기준과 주의할 점', s: 5 }], ...[`단위는 억 원, 실적은 ${b} 재무 기준입니다.`, '"-"는 공시에서 값을 찾지 못한 칸이며 0이 아닙니다.', '회사는 이름보다 법인등록번호나 사업자등록번호로 찾는 것이 정확합니다. 비고에 "이름이 같은 다른 회사"가 있다고 적힌 회사는 법인등록번호가 맞는지 확인해 주세요.', '4분기는 연간 실적에서 3분기 누적을 뺀 값입니다. 합계는 고른 분기 값이 모두 있을 때만 계산합니다.', '비고에 "금융위원회 값, 원문 확인 전"이라고 적힌 비상장사는 감사보고서 원문과 아직 비교하지 않은 숫자입니다. 원문과 다를 수 있으니 보고서로 확인해 주세요.', '전년 대비는 고른 기간 중 가장 최근 기간의 매출을 전년 같은 기간과 비교한 값입니다.', '재작년 이전 값은 다음 해 보고서의 전년 비교 값이라, 처음 공시한 값과 다를 수 있습니다.', '모기업·최대주주는 최대주주 본인의 의결권 있는(보통주) 지분입니다. 특수관계인 지분은 더하지 않았습니다.', '지분이 50% 이하여도 실제로 지배하는 회사일 수 있습니다. 정확한 관계는 주주 원문에서 확인해 주세요.', '최대주주가 개인이면 이름을 적지 않습니다.', '은행·보험·증권사는 매출액 계정이 없어 영업이익만 나올 수 있습니다.', '공장·사업장 이름으로 찾은 경우에도 실적은 법인 전체 기준입니다.', '비상장사(연간만)는 DART 감사보고서 원문에서 읽은 값이고, 원문에서 읽지 못한 연도는 금융위원회 기업 재무정보의 값입니다. 감사보고서가 없는 일부 회사는 대규모기업집단 공시 값입니다. 최근 보고서 링크는 그 회사의 가장 최근 감사보고서(또는 해당 공시)입니다. 중요한 숫자는 보고서와 대조해 주세요.', `자료: 금융감독원 전자공시(DART) ${D.updated} 수집${MORE ? `, 금융위원회 기업 재무정보(공공데이터포털) ${MORE} 수집` : ''}`].map((s) => [{ v: s, s: 7 }])];
     const bytes = L.xlsx([{ name: '조회 결과', widths: wd, freeze: [3, 4], filter: `A4:${L.col(head.length - 1)}${4 + rows.length}`, rows: [[{ v: '여러 회사 분기 실적·모기업 조회 결과', s: 5 }], [{ v: `단위: 억 원 | ${b} 기준 | 자료: DART(${D.updated} 수집)${MORE ? `, 비상장사 연간은 DART 감사보고서·금융위원회(${MORE} 수집)` : ''}${cut ? ` | 결과 없는 회사 ${cut}곳 제외` : ''}`, s: 7 }], [], head.map(h), ...rows] }, { name: '기준·주의', widths: [110], rows: guide }]);
+    save(bytes, `기업조회_${LS.length}곳_${D.updated}.xlsx`);
+  }
+  function save(bytes, name) {
     const u = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), el = document.createElement('a');
-    el.href = u; el.download = `기업조회_${LS.length}곳_${D.updated}.xlsx`; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    el.href = u; el.download = name; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   }
 
+  // 못 찾은 회사만: 번호를 찾아 채운 뒤 표를 그대로 복사해 다시 조회할 수 있게 입력한 내용과 이유, 후보를 적는다
+  function downloadMiss() {
+    const M = LIST.filter((o) => o.i < 0), t = (v) => ({ v: v || '', s: 0 }), head = ['No', '입력한 이름', '법인등록번호', '사업자등록번호', '종목코드', '못 찾은 이유', '이름이 같거나 비슷한 회사(법인등록번호)'];
+    const rows = M.map((o, k) => [{ v: k + 1, s: 0 }, t(o.name || (o.no || o.biz || o.stock ? '' : o.raw)), t(o.no), t(o.biz), t(o.stock), t(reason(o)), t(o.cand.map((i) => `${D.rows[i][0]}(${D.rows[i][4]})`).join(', '))]);
+    save(L.xlsx([{ name: '못 찾은 회사', widths: [5, 28, 16, 15, 10, 70, 60], freeze: [2, 4], filter: `A4:G${4 + rows.length}`, rows: [[{ v: '못 찾은 회사 목록', s: 5 }], [{ v: `입력 ${LIST.length}곳 중 ${M.length}곳 | 자료: DART(${D.updated} 수집) | 법인등록번호나 사업자등록번호를 채워 다시 조회하면 더 정확합니다.`, s: 7 }], [], head.map((v) => ({ v, s: 1 })), ...rows] }]), `못찾은회사_${M.length}곳_${D.updated}.xlsx`);
+  }
+
+  $('lk-miss').addEventListener('click', downloadMiss);
   $('lk-run').addEventListener('click', run);
   $('lk-in').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(); });
   $('lk-ex').addEventListener('click', () => { $('lk-in').value = '삼성전자\nLG이노텍\n에스케이하이닉스\n005380'; run(); });

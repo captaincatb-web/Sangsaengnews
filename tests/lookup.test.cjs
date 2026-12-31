@@ -45,6 +45,10 @@ test('번호·코드·이름으로 찾고 애매하면 고르게 한다', () => 
   assert.deepEqual(L.parse('국문명\t영문명\n가나\tGANA CO.,LTD.\n다라\tDARA').map((x) => x.name), ['가나', '다라']);
   assert.deepEqual([one('없는회사').i, one('없는회사').cand], [-1, []]);
 });
+test('이름이 같은 다른 회사를 알려 준다', () => {
+  const rows = [...DATA.rows, mk('엘지가나', '엘지가나(주)', 'E', '', '1101118888888', null), mk('엘지앤가나', '엘지앤가나(주)', 'E', '', '1101119999999', null)], jx = L.indexer(rows);
+  assert.deepEqual([0, 1, 2, 3, 5, 6].map((i) => L.twins(i, jx)), [[5], [], [3], [2], [0], []]);  // 한글·영문 표기만 다른 곳은 넣고, '앤'이 더 있는 이름은 뺀다
+});
 test('고른 기간의 값·합계·전년 대비와 모기업 구분', () => {
   const v = L.values(DATA.rows[0], PER, [4, 5, 6], 'OFS');
   assert.deepEqual([v.per.map((x) => x.s), v.total], [[100, 200, 300], { s: 600, o: 3 }]); assert.equal(v.g, 5);
@@ -98,7 +102,9 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     await p.waitForSelector('#lk-tbl tbody tr:nth-child(3)');
     assert.match(await p.textContent('#lk-count'), /입력 3곳 · 찾음 1곳 · 확인 필요 2곳/);
     assert.equal(await p.locator('#lk-tbl img').count(), 0);
-    await p.selectOption('#lk-tbl select', '2'); assert.match(await p.textContent('#lk-count'), /찾음 2곳/);
+    await p.selectOption('#lk-tbl select', '2'); assert.match(await p.textContent('#lk-count'), /찾음 2곳 .*번호 확인이 필요한 회사 1곳/);
+    assert.match(await p.textContent('#lk-tbl tbody tr:nth-child(2) .lk-un'), /이름이 같은 다른 회사 2곳 있음.*1101113333333/); assert.doesNotMatch(await p.textContent('#lk-tbl tbody tr:first-child'), /이름이 같은/);
+    assert.match(await p.textContent('#lk-tip'), /이름보다 법인등록번호나 사업자등록번호가 정확/);
     const cell = () => p.locator('#lk-tbl tbody tr:first-child td').first().textContent();
     assert.equal(await cell(), '100'); await p.check('input[value=CFS]'); assert.equal(await cell(), '200');
     assert.equal(await p.locator('#lk-tbl thead .g').count(), 4);
@@ -115,7 +121,17 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     assert.deepEqual(await names(), ['마바']); assert.match(await p.textContent('#lk-count'), /뺀 회사 3곳/);
     const [d2] = await Promise.all([p.waitForEvent('download'), p.click('#lk-xlsx')]); const x2 = fs.readFileSync(await d2.path()).toString('utf8');
     assert.match(d2.suggestedFilename(), /_1곳_/); assert.ok(x2.includes('결과 없는 회사 3곳 제외') && x2.includes('마바') && !x2.includes('사아제련'));
-    await p.uncheck('#lk-only'); await p.selectOption('#lk-tbl select', '3'); await p.check('#lk-only'); assert.deepEqual(await names(), ['같은이름', '마바']);
+    // 번호로 찾은 회사에는 같은 이름 알림이 나오지 않는다. 모두 찾으면 못 찾은 회사 단추도 없다
+    await p.uncheck('#lk-only'); await p.fill('#lk-in', '1101113333333'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 1곳/.test(document.getElementById('lk-count').textContent));
+    assert.doesNotMatch(await p.textContent('#lk-out'), /이름이 같은|번호 확인/); assert.equal(await p.locator('#lk-miss').isHidden(), true);
+    // 못 찾은 회사만 내려받기: 찾은 회사는 넣지 않고 이유와 후보를 적는다
+    await p.fill('#lk-in', '엘지가나\n없는회사\n같은이름\n999-99-99999'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 4곳/.test(document.getElementById('lk-count').textContent));
+    assert.match(await p.textContent('#lk-miss'), /못 찾은 회사만 내려받기\(3곳\)/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const [d3] = await Promise.all([p.waitForEvent('download'), p.click('#lk-miss')]); const x3 = fs.readFileSync(await d3.path()).toString('utf8');
+    assert.equal(d3.suggestedFilename(), '못찾은회사_3곳_2026-12-31.xlsx'); assert.ok(['없는회사', '9999999999', '같은이름(1101113333333), 같은이름(1101114444444)', '조회 목록에 없습니다'].every((w) => x3.includes(w)) && !/엘지가나|LG가나/.test(x3));
+    if (process.env.LOOKUP_OUT) fs.writeFileSync(path.join(process.env.LOOKUP_OUT, `miss${width}.xlsx`), fs.readFileSync(await d3.path()));
+    await p.fill('#lk-in', '사아제련\n없는회사\n같은이름\n마바'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 4곳/.test(document.getElementById('lk-count').textContent));
+    await p.selectOption('#lk-tbl select', '3'); await p.check('#lk-only'); assert.deepEqual(await names(), ['같은이름', '마바']);
     await p.fill('#lk-in', '없는회사'); await p.click('#lk-run'); await p.waitForFunction(() => /실적이 있는 회사가 없습니다/.test(document.getElementById('lk-tbl').textContent)); assert.ok(await p.isDisabled('#lk-xlsx')); await p.uncheck('#lk-only');
     await p.fill('#lk-in', Array.from({ length: 1001 }, (_, i) => `없는회사${i}`).join('\n')); await p.click('#lk-run'); await p.waitForFunction(() => /입력 1000곳/.test(document.getElementById('lk-count').textContent)); assert.match(await p.textContent('#lk-msg'), /1,?000곳까지/);
     await p.fill('#lk-in', '123-45-67890'); await p.click('#lk-run'); await p.waitForFunction(() => /사업자등록번호로 찾음/.test(document.getElementById('lk-tbl').textContent));
