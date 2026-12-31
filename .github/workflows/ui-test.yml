@@ -42,6 +42,7 @@ jobs:
           "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_listing_review.py
           "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_biz_size.py
           "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_lookup.py
+          "$RUNNER_TEMP/listing-review-venv/bin/python" scripts/test_unlisted.py
       - name: Node unit tests
         run: |
           node --test tests/regional-map.test.cjs tests/pair-insight.test.cjs
