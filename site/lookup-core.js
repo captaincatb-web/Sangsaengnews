@@ -10,10 +10,17 @@
   const loose = (s) => strict(s).replace(RUN, (m) => m.replace(ONE, (k) => LET[k])).replace(/&/g, '');
 
   function parse(text) {
-    const out = [];
-    String(text || '').split(/\r?\n/).forEach((line) => {
-      if (!line.trim()) return;
-      const cells = (line.includes('\t') ? line.split('\t') : line.split(/\s{2,}|[,;|](?=\s*\S)/)).map((c) => c.trim()).filter(Boolean);
+    const out = [], lines = String(text || '').split(/\r?\n/).filter((l) => l.trim());
+    const isNo = (c) => /^\d{6}-?\d{7}$/.test(c) || /^[0-9][0-9A-Z]{4}[0-9]$/.test(c), isName = (c) => /[가-힣A-Za-z]/.test(c) && !isNo(c) && !/^\d(\.\d+)?E\+\d+$/i.test(c);
+    lines.flatMap((line) => {
+      const cells = (line.includes('\t') ? line.split('\t') : line.split(/\s{2,}|[,;|](?=\s*\S)(?!\s*(?:co|ltd|inc|llc|corp)\b)/i)).map((c) => c.trim()).filter(Boolean);
+      // 한 줄에 여러 회사(쉼표로 나열하거나 엑셀에서 가로로 복사): 이름만 또는 번호만 여럿이면 하나씩 나눈다
+      const no = cells.filter(isNo).length, nm = cells.filter(isName).length;
+      const many = (no > 1 && !nm) || (nm > 1 && !no && cells.length === nm && (!line.includes('\t') || lines.length === 1));
+      if (many) return cells.map((c) => [c, [c]]);
+      if (no > 1 && nm === no && cells.length === no * 2 && isName(cells[0])) return Array.from({ length: no }, (_, i) => cells.slice(i * 2, i * 2 + 2)).map((c) => [c.join('\t'), c]);
+      return [[line, cells]];
+    }).forEach(([line, cells]) => {
       const o = { raw: line.trim(), name: '', no: '', stock: '', warn: '' };
       const rest = [];
       cells.forEach((c) => {
