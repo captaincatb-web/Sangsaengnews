@@ -108,6 +108,9 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     const cell = () => p.locator('#lk-tbl tbody tr:first-child td').first().textContent();
     assert.equal(await cell(), '100'); await p.check('input[value=CFS]'); assert.equal(await cell(), '200');
     assert.equal(await p.locator('#lk-tbl thead .g').count(), 4);
+    // 작년 연간: 가장 최근 연간 하나만 고르고, 단추에 연도를 적는다. 해가 바뀌어 작년 실적이 아직 없으면 '최근'으로 적는다
+    assert.equal(await p.textContent('#lk-y1'), `${new Date().getFullYear() === 2026 ? '작년' : '최근'} 연간(2025년)`); await p.click('#lk-y1');
+    assert.deepEqual(await p.locator('#lk-tbl thead .g').allTextContents(), ['2025년 연간']); assert.equal(await p.getAttribute('#lk-y1', 'aria-pressed'), 'true');
     await p.click('[data-pre=yr]'); assert.deepEqual(await p.locator('#lk-tbl thead .g').allTextContents(), ['2023년 연간', '2024년 연간', '2025년 연간']);
     await p.click('[data-pre=yr]'); await p.locator('#lk-per input').first().uncheck(); await p.locator('#lk-per input').nth(2).check();
     const [d] = await Promise.all([p.waitForEvent('download'), p.click('#lk-xlsx')]);
