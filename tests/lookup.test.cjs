@@ -121,10 +121,15 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     assert.deepEqual(await names(), ['마바']); assert.match(await p.textContent('#lk-count'), /뺀 회사 3곳/);
     const [d2] = await Promise.all([p.waitForEvent('download'), p.click('#lk-xlsx')]); const x2 = fs.readFileSync(await d2.path()).toString('utf8');
     assert.match(d2.suggestedFilename(), /_1곳_/); assert.ok(x2.includes('결과 없는 회사 3곳 제외') && x2.includes('마바') && !x2.includes('사아제련'));
-    // 번호로 찾은 회사는 같은 이름이 있다는 사실만 적고, 확인을 권하지 않는다
+    // 번호로 찾은 회사에는 같은 이름 알림이 나오지 않는다. 모두 찾으면 못 찾은 회사 단추도 없다
     await p.uncheck('#lk-only'); await p.fill('#lk-in', '1101113333333'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 1곳/.test(document.getElementById('lk-count').textContent));
-    assert.match(await p.textContent('#lk-tbl tbody th'), /이름이 같은 다른 회사 2곳 있음$/); assert.equal(await p.locator('.lk-un').count(), 0); assert.doesNotMatch(await p.textContent('#lk-count'), /번호 확인/);
-    const [d3] = await Promise.all([p.waitForEvent('download'), p.click('#lk-xlsx')]); assert.ok(fs.readFileSync(await d3.path()).toString('utf8').includes('이름이 같은 다른 회사 2곳 있음'));
+    assert.doesNotMatch(await p.textContent('#lk-out'), /이름이 같은|번호 확인/); assert.equal(await p.locator('#lk-miss').isHidden(), true);
+    // 못 찾은 회사만 내려받기: 찾은 회사는 넣지 않고 이유와 후보를 적는다
+    await p.fill('#lk-in', '엘지가나\n없는회사\n같은이름\n999-99-99999'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 4곳/.test(document.getElementById('lk-count').textContent));
+    assert.match(await p.textContent('#lk-miss'), /못 찾은 회사만 내려받기\(3곳\)/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const [d3] = await Promise.all([p.waitForEvent('download'), p.click('#lk-miss')]); const x3 = fs.readFileSync(await d3.path()).toString('utf8');
+    assert.equal(d3.suggestedFilename(), '못찾은회사_3곳_2026-12-31.xlsx'); assert.ok(['없는회사', '9999999999', '같은이름(1101113333333), 같은이름(1101114444444)', '조회 목록에 없습니다'].every((w) => x3.includes(w)) && !/엘지가나|LG가나/.test(x3));
+    if (process.env.LOOKUP_OUT) fs.writeFileSync(path.join(process.env.LOOKUP_OUT, `miss${width}.xlsx`), fs.readFileSync(await d3.path()));
     await p.fill('#lk-in', '사아제련\n없는회사\n같은이름\n마바'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 4곳/.test(document.getElementById('lk-count').textContent));
     await p.selectOption('#lk-tbl select', '3'); await p.check('#lk-only'); assert.deepEqual(await names(), ['같은이름', '마바']);
     await p.fill('#lk-in', '없는회사'); await p.click('#lk-run'); await p.waitForFunction(() => /실적이 있는 회사가 없습니다/.test(document.getElementById('lk-tbl').textContent)); assert.ok(await p.isDisabled('#lk-xlsx')); await p.uncheck('#lk-only');
