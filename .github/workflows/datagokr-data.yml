@@ -67,6 +67,9 @@ jobs:
       - name: 비상장사 연간 실적 점검
         if: inputs.only == 'unlisted-build'
         run: python3 scripts/datagokr/check_unlisted.py "$RUNNER_TEMP/unlisted"
+      - name: 비상장사 연간 실적 만들기
+        if: inputs.only == 'unlisted-build'
+        run: python3 scripts/datagokr/build_unlisted.py "$RUNNER_TEMP/unlisted"
       - name: Commit data
         if: always()
         run: |
@@ -74,6 +77,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/life-raw/apt-trade.json site/data/fsc-fin.js site/data/life || true
           if [ -f scripts/data/corp-sme.json ]; then git add scripts/data/corp-sme.json; fi
+          if [ -f site/data/lookup-more.json ]; then git add site/data/lookup-more.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "공공데이터포털 데이터 갱신(실거래가·재무정보)"
           for i in 1 2 3; do git pull --rebase -q origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done
