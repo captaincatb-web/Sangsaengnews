@@ -102,11 +102,11 @@
   }
 
   /* 비상장사(외부감사 대상) 연간 자료를 공시 회사 자료와 같은 모양으로 붙인다.
-     more.rows: [이름, 법인등록번호, 개별 [매출…, 영업이익…] | 0, 연결 | 0, 결산월, 감사보고서 접수번호, …, [8] 영문 이름, [9] 사업자등록번호] · 값은 백만 원, 연도는 more.years 순서 */
+     more.rows: [이름, 법인등록번호, 개별 [매출…, 영업이익…] | 0, 연결 | 0, 결산월, 감사보고서 접수번호, [6] 원문을 읽은 결산 연도(음수·0 = 아직 안 읽음, 1 = 원문에서 표를 읽지 못함), …, [8] 영문 이름, [9] 사업자등록번호] · 값은 백만 원, 연도는 more.years 순서 */
   function merge(d, more) {
     const at = more.years.map((y) => d.periods.findIndex((p) => p[0] === y && !p[1])), n = more.years.length, m = d.periods.length;
     const wide = (f) => { if (!f) return null; const o = [Array(m).fill(null), Array(m).fill(null)]; at.forEach((i, k) => { if (i >= 0) { o[0][i] = f[k]; o[1][i] = f[n + k]; } }); return o; };
-    more.rows.forEach((r) => d.rows.push([r[0], r[0], 'A', '', r[1], [wide(r[2]), wide(r[3])], null, '', r[4], r[5], r[9] || '', r[8] || '']));
+    more.rows.forEach((r) => d.rows.push([r[0], r[0], 'A', '', r[1], [wide(r[2]), wide(r[3])], null, '', r[4], r[5], r[9] || '', r[8] || '', r[6] || 0]));
     return d;
   }
 
@@ -121,6 +121,14 @@
     const last = pick.length ? pick[pick.length - 1] : -1, lp = periods[last];
     const prev = lp ? periods.findIndex((p) => p[0] === lp[0] - 1 && p[1] === lp[1]) : -1, a = at(0, last), b = at(0, prev);
     return { per, total, g: a != null && b > 0 ? a / b - 1 : null, any: per.some((x) => x.s != null || x.o != null), rcp: r[9] || '' };
+  }
+  /* 비상장사 값 중 감사보고서 원문과 맞춰 보지 않은 금융위원회 값의 안내문. 감사보고서 한 건에는 그해와 전년 값이 있다 */
+  function unread(r, periods, pick, basis) {
+    if (r[2] !== 'A') return '';
+    const f = r[5][basis === 'CFS' ? 1 : 0], at = r[12] || 0, has = pick.filter((i) => f && !periods[i][1] && (f[0][i] != null || f[1][i] != null)).map((i) => periods[i][0]);
+    const no = has.filter((y) => !(at > 1 && (y === at || y === at - 1)));
+    if (!no.length) return '';
+    return `${no.length < has.length ? `${no.join('·')}년은 ` : ''}금융위원회 값, ${at === 1 ? '원문에서 읽지 못함(보고서 확인)' : '원문 확인 전'}`;
   }
   function parent(r) {
     const h = r[6];
@@ -178,6 +186,6 @@
     files.unshift(['[Content_Types].xml', `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}.worksheet+xml"/>`).join('')}</Types>`]);
     return zip(files);
   }
-  const api = { strict, loose, eng, parse, indexer, merge, find, label, values, parent, xlsx, col };
+  const api = { strict, loose, eng, parse, indexer, merge, find, label, values, unread, parent, xlsx, col };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LookupCore = api;
 })(typeof window === 'undefined' ? globalThis : window);

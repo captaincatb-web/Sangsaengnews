@@ -59,6 +59,10 @@ test('비상장사 연간 자료를 붙이면 연간만 나오고 빈 값은 비
   const v = L.values(d.rows[5], PER, [6, 7, 8, 9], 'OFS'); assert.deepEqual([v.per.map((x) => x.s), v.per.map((x) => x.o), v.g], [[null, 10, 20, 30], [null, 0.1, null, -0.3], 0.5]);
   assert.equal(L.values(d.rows[5], PER, [9], 'CFS').any, false); assert.match(L.parent(d.rows[5]).kind, /^보고서에서 확인$/);
   assert.deepEqual(L.find(L.parse('같은이름')[0], jx).cand, [2, 3, 6]);
+  // 원문과 비교하지 않은 금융위원회 값에는 표시를 붙인다. 감사보고서 한 건(2025)은 2025·2024년만 확인된 것이다
+  const u = (at, pick, r = d.rows[5]) => { const x = [...r]; x[12] = at; return L.unread(x, PER, pick, 'OFS'); };
+  assert.deepEqual([u(-2025, [7, 8, 9]), u(2025, [8, 9]), u(2025, [7, 8, 9]), u(1, [9]), u(0, [9]), u(-2025, [0, 1])], ['금융위원회 값, 원문 확인 전', '', '2023년은 금융위원회 값, 원문 확인 전', '금융위원회 값, 원문에서 읽지 못함(보고서 확인)', '금융위원회 값, 원문 확인 전', '']);
+  assert.deepEqual([u(-2025, [9], d.rows[6]), L.unread(d.rows[0], PER, [9], 'OFS'), d.rows[5][12]], ['', '', 2025]);
   assert.deepEqual(['123-45-67891', '1234567891'].map((t) => L.find(L.parse(t)[0], jx)).map((x) => [x.i, x.how]), [[5, '사업자등록번호'], [5, '사업자등록번호']]);
 });
 test('붙여 넣은 목록을 저장하거나 보내는 코드가 없다', () => {
