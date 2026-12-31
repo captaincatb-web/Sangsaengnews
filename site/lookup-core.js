@@ -7,7 +7,8 @@
   const KEYS = Object.keys(LET).sort((a, b) => b.length - a.length).join('|');
   const RUN = new RegExp(`(?:${KEYS}){2,}`, 'g'), ONE = new RegExp(KEYS, 'g');
   const strict = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/\(주\)|\(유\)|주식회사|유한회사|유한책임회사/g, '').replace(/[\s.,()'"·\-_/]/g, '');
-  const loose = (s) => strict(s).replace(RUN, (m) => m.replace(ONE, (k) => LET[k])).replace(/&/g, '');
+  const spell = (s) => strict(s).replace(RUN, (m) => m.replace(ONE, (k) => LET[k]));
+  const loose = (s) => spell(s).replace(/&/g, '');
 
   // 영문 이름: 띄어쓰기·문장부호와 Co., Ltd. 같은 법인 형태를 떼고 맞춘다
   const FORM = /^(co|company|ltd|limited|inc|incorporated|incorporation|corp|corporation|llc|plc|yh|yuhan|hoesa|the|coltd)$/;
@@ -87,7 +88,7 @@
       if (!a.length && b.length) return { i: -1, how: '영문 이름이 같은 회사', cand: b.slice(0, 8) };
     }
     if (a.length === 1 && !o.no && !o.stock) return { i: a[0], how: o.biz && ix.rows[a[0]][10] ? '이름(사업자번호는 본사와 다름)' : '이름', cand: [] };
-    if (a.length) return { i: -1, how: o.no ? '번호가 다름' : a.length > 1 ? '같은 이름 여러 곳' : '코드가 다름', cand: a.slice(0, 8) };
+    if (a.length) return { i: -1, how: o.no ? '번호가 다름' : a.length > 1 ? '같은 이름 여러 곳' : '코드가 다름', cand: a.slice(0, 20) };
     // '회사(주)○○공장': 뒤의 공장·지점 이름을 떼면 딱 한 곳일 때만 본사로 찾는다
     const site = o.name.normalize('NFKC').match(/^(.*(?:\(주\)|주식회사))\s*[^()]{0,15}(?:공장|사업장|지점|연구소|캠퍼스)$/), hq = site ? ix.strict.get(strict(site[1])) || [] : [];
     if (hq.length === 1 && !o.no && !o.stock) return { i: hq[0], how: '이름(공장·지점 이름은 뺌)', cand: [] };
@@ -99,6 +100,12 @@
     });
     c.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
     return { i: -1, how: c.length ? '비슷한 이름' : '', cand: c.slice(0, 8).map((x) => x[2]) };
+  }
+
+  /* 이름이 같은 다른 회사의 순번. 'SKC'와 '에스케이씨'처럼 한글·영문 표기만 다른 곳도 넣는다 */
+  function twins(i, ix) {
+    const r = ix.rows[i], k = spell(r[0]);
+    return (ix.loose.get(loose(r[0])) || []).filter((j) => j !== i && ix.rows[j][4] !== r[4] && spell(ix.rows[j][0]) === k);
   }
 
   /* 비상장사(외부감사 대상) 연간 자료를 공시 회사 자료와 같은 모양으로 붙인다.
@@ -186,6 +193,6 @@
     files.unshift(['[Content_Types].xml', `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}.worksheet+xml"/>`).join('')}</Types>`]);
     return zip(files);
   }
-  const api = { strict, loose, eng, parse, indexer, merge, find, label, values, unread, parent, xlsx, col };
+  const api = { strict, loose, eng, parse, indexer, merge, find, twins, label, values, unread, parent, xlsx, col };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LookupCore = api;
 })(typeof window === 'undefined' ? globalThis : window);
