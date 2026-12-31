@@ -29,14 +29,15 @@
     return r && { r, v: L.values(r, D.periods, PICK, basis()), p: L.parent(r) };
   }
   const reason = (o) => (o.warn ? `${o.warn}. 엑셀에서 셀 서식을 '텍스트'나 '숫자'로 바꾼 뒤 다시 복사해 주세요.`
-    : o.cand.length ? `${o.how}. 맞는 회사를 골라 주세요.`
+    : o.cand.length ? (o.no ? '이 번호의 회사는 정기보고서를 내는 목록에 없습니다. 아래는 이름만 비슷한 다른 회사일 수 있으니 확실할 때만 골라 주세요.'
+      : `${o.how}. 맞는 회사가 있으면 골라 주세요. 없으면 분기 실적을 공시하지 않는 회사일 수 있습니다.`)
       : o.biz && !o.name && !o.no ? '사업자등록번호로는 찾을 수 없습니다. 회사 이름이나 법인등록번호를 함께 넣어 주세요.'
         : '정기보고서를 내는 회사 목록에 없습니다. 비상장사는 대부분 분기 실적을 공시하지 않습니다.');
   function status(o) {
     if (o.i < 0) return reason(o);
     const x = rowOf(o), n = [];
     if (x.r[8] && x.r[8] !== '12') n.push(`${Number(x.r[8])}월 결산(분기 기간이 다름)`);
-    if (PICK.length && !x.v.any) n.push(basis() === 'CFS' ? '고른 기간의 연결 실적 없음' : '고른 기간의 개별 실적 없음');
+    if (PICK.length && !x.v.any) n.push(basis() === 'CFS' ? '고른 기간의 연결 실적이 DART 자료에 없음(원문 확인)' : '고른 기간의 개별 실적이 DART 자료에 없음(원문 확인)');
     return n.join(' · ');
   }
 
@@ -83,7 +84,7 @@
       return [...base, t(r[0]), t(MK[r[2]]), t(r[4]), ...v.per.flatMap(three), ...(sum ? three(v.total) : []), pc(v.g), t(p.name), { v: p.pct == null ? '' : p.pct, s: 4 }, t(p.kind), t(p.at), t(o.how), t(status(o)), a('DART', v.rcp), a('DART', p.rcp)];
     });
     const wd = [5, 26, 24, 11, 16, ...cols.flatMap(() => [13, 13, 10]), 13, 28, 10, 26, 10, 14, 34, 10, 10];
-    const guide = [[{ v: '기준과 주의할 점', s: 5 }], ...[`단위는 억 원, 실적은 ${b} 재무 기준입니다.`, '"-"는 공시에서 값을 찾지 못한 칸이며 0이 아닙니다.', '4분기는 연간 실적에서 3분기 누적을 뺀 값입니다. 합계는 고른 분기 값이 모두 있을 때만 계산합니다.', '전년 대비는 고른 기간 중 가장 최근 기간의 매출을 전년 같은 기간과 비교한 값입니다.', '재작년 이전 값은 다음 해 보고서의 전년 비교 값이라, 처음 공시한 값과 다를 수 있습니다.', '모기업·최대주주는 최대주주 본인의 의결권 있는(보통주) 지분입니다. 특수관계인 지분은 더하지 않았습니다.', '지분이 50% 이하여도 실제로 지배하는 회사일 수 있습니다. 정확한 관계는 주주 원문에서 확인해 주세요.', '최대주주가 개인이면 이름을 적지 않습니다.', '공장·사업장 이름으로 찾은 경우에도 실적은 법인 전체 기준입니다.', `자료: 금융감독원 전자공시(DART), ${D.updated} 수집`].map((s) => [{ v: s, s: 7 }])];
+    const guide = [[{ v: '기준과 주의할 점', s: 5 }], ...[`단위는 억 원, 실적은 ${b} 재무 기준입니다.`, '"-"는 공시에서 값을 찾지 못한 칸이며 0이 아닙니다.', '4분기는 연간 실적에서 3분기 누적을 뺀 값입니다. 합계는 고른 분기 값이 모두 있을 때만 계산합니다.', '전년 대비는 고른 기간 중 가장 최근 기간의 매출을 전년 같은 기간과 비교한 값입니다.', '재작년 이전 값은 다음 해 보고서의 전년 비교 값이라, 처음 공시한 값과 다를 수 있습니다.', '모기업·최대주주는 최대주주 본인의 의결권 있는(보통주) 지분입니다. 특수관계인 지분은 더하지 않았습니다.', '지분이 50% 이하여도 실제로 지배하는 회사일 수 있습니다. 정확한 관계는 주주 원문에서 확인해 주세요.', '최대주주가 개인이면 이름을 적지 않습니다.', '은행·보험·증권사는 매출액 계정이 없어 영업이익만 나올 수 있습니다.', '공장·사업장 이름으로 찾은 경우에도 실적은 법인 전체 기준입니다.', `자료: 금융감독원 전자공시(DART), ${D.updated} 수집`].map((s) => [{ v: s, s: 7 }])];
     const bytes = L.xlsx([{ name: '조회 결과', widths: wd, freeze: [3, 4], filter: `A4:${L.col(head.length - 1)}${4 + rows.length}`, rows: [[{ v: '여러 회사 분기 실적·모기업 조회 결과', s: 5 }], [{ v: `단위: 억 원 | ${b} 기준 | 자료: DART(${D.updated} 수집)`, s: 7 }], [], head.map(h), ...rows] }, { name: '기준·주의', widths: [110], rows: guide }]);
     const u = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), el = document.createElement('a');
     el.href = u; el.download = `기업조회_${LIST.length}곳_${D.updated}.xlsx`; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
