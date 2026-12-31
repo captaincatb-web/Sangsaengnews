@@ -14,6 +14,8 @@ const DATA = { updated: '2026-12-31', periods: PER, rows: [
   mk('같은이름', '같은이름(주)', 'E', '', '1101114444444', null),
   mk('사아제련', '사아제련(주)', 'Y', '555550', '1101115555555', null, [null, null]),
 ] };
+// 비상장사 연간 자료: [이름, 법인등록번호, 개별 [매출 3년, 영업이익 3년] | 0, 연결 | 0, 결산월, 접수번호]
+const MORE = { updated: '2026-12-30', years: [2023, 2024, 2025], rows: [['차카서비스', '1101116666666', [1000, 2000, 3000, 10, null, -30], 0, '12', '20260401000009'], ['같은이름', '1101117777777', 0, 0, '03', '']] };
 const ix = L.indexer(DATA.rows), one = (t) => { const o = L.parse(t)[0]; return { ...o, ...L.find(o, ix) }; };
 
 test('엑셀에서 복사한 줄: 번호 칸·이름 칸을 나누고 머리글은 뺀다', () => {
@@ -43,11 +45,18 @@ test('고른 기간의 값·합계·전년 대비와 모기업 구분', () => {
   assert.deepEqual([L.values(DATA.rows[4], PER, [4], 'OFS').any, L.label(PER[3]), L.label(PER[7])], [false, '2025년 4분기', '2023년 연간']);
   assert.deepEqual([0, 1, 2, 3].map((i) => L.parent(DATA.rows[i]).kind), ['최대주주(50% 이하)', '모회사 없음(개인이 최대주주)', '모회사(지분 50% 초과)', '확인 필요']);
 });
+test('비상장사 연간 자료를 붙이면 연간만 나오고 빈 값은 비워 둔다', () => {
+  const d = L.merge(JSON.parse(JSON.stringify(DATA)), MORE), jx = L.indexer(d.rows), o = L.parse('(주)차카서비스')[0], f = L.find(o, jx);
+  assert.deepEqual([d.rows.length, f.i, f.how, d.rows[5][2]], [7, 5, '이름', 'A']);
+  const v = L.values(d.rows[5], PER, [6, 7, 8, 9], 'OFS'); assert.deepEqual([v.per.map((x) => x.s), v.per.map((x) => x.o), v.g], [[null, 10, 20, 30], [null, 0.1, null, -0.3], 0.5]);
+  assert.equal(L.values(d.rows[5], PER, [9], 'CFS').any, false); assert.match(L.parent(d.rows[5]).kind, /주석/);
+  assert.deepEqual(L.find(L.parse('같은이름')[0], jx).cand, [2, 3, 6]);
+});
 test('붙여 넣은 목록을 저장하거나 보내는 코드가 없다', () => {
   for (const n of ['lookup.js', 'lookup-core.js']) {
     const s = fs.readFileSync(path.join(__dirname, '../site', n), 'utf8');
     assert.doesNotMatch(s, /localStorage|sessionStorage|sendBeacon|XMLHttpRequest|WebSocket|method\s*:/);
-    assert.ok([...s.matchAll(/fetch\(([^)]*)\)/g)].every((m) => /^'data\/lookup\.json'$/.test(m[1])));
+    assert.ok([...s.matchAll(/fetch\(([^)]*)\)/g)].every((m) => /^'data\/lookup(-more)?\.json'$/.test(m[1])));
   }
 });
 test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외부 전송 없음', async (t) => {
@@ -57,6 +66,7 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
   const srv = http.createServer((q, s) => {
     const p = decodeURIComponent(q.url.split('?')[0]);
     if (p === '/data/lookup.json') { s.setHeader('content-type', T['.json']); return s.end(JSON.stringify(DATA)); }
+    if (p === '/data/lookup-more.json') { if (q.headers.referer.includes('nomore')) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', T['.json']); return s.end(JSON.stringify(MORE)); }
     const file = path.join(root, p); if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { s.statusCode = 404; return s.end(); }
     s.setHeader('content-type', T[path.extname(file)] || 'application/octet-stream'); return s.end(fs.readFileSync(file));
   });
@@ -83,6 +93,13 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     if (process.env.LOOKUP_OUT) fs.writeFileSync(path.join(process.env.LOOKUP_OUT, `t${width}.xlsx`), buf);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px 가로 넘침`);
     assert.ok(!sent.some((u) => /엘지가나|1101111111111|같은이름/.test(u)), '입력한 내용이 요청에 들어감'); assert.deepEqual(errs, []);
+    await p.fill('#lk-in', '차카서비스'); await p.click('[data-pre=now]'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 1곳/.test(document.getElementById('lk-count').textContent));
+    await p.check('input[value=OFS]'); assert.match(await p.textContent('#lk-year'), /비상장사 1곳은 분기 실적을 공시하지 않아/); await p.click('#lk-year-b');
+    assert.equal(await p.locator('#lk-year').isHidden(), true); assert.match(await p.textContent('#lk-tbl tbody tr'), /비상장\(연간만\)/);
+    assert.ok((await p.locator('#lk-tbl tbody tr td.s').allTextContents()).includes('30'));
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px 가로 넘침(비상장)`);
+    await p.goto(`http://127.0.0.1:${srv.address().port}/lookup.html?nomore`); await p.fill('#lk-in', '마바'); await p.click('#lk-run'); await p.waitForSelector('#lk-tbl tbody tr');
+    assert.match(await p.textContent('#lk-msg'), /비상장사 연간 자료를 불러오지 못해/); assert.deepEqual(errs, []);
     await c.close();
   }
 });
