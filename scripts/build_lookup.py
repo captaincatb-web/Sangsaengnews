@@ -133,7 +133,7 @@ def table(b: dict, per: list) -> list | None:
 
 
 CORPY = re.compile(r"㈜|\(주\)|\(유\)|\(재\)|\(사\)|주식회사|유한|합자|합명|홀딩스|지주|그룹|조합|펀드|재단|공사|은행|보험|증권|전자|화학|산업|투자|파트너|캐피탈|"
-                   r"학교|정부|기금|법인|협회|공단|"
+                   r"학교|정부|(재정|경제|교통|자원)부$|기금|법인|협회|공단|"
                    r"(?i:\b(co|ltd|inc|corp|corporation|company|llc|lp|l\.p|limited|gmbh|ag|b\.v|n\.v|s\.a|plc|holdings?|group|fund|partners|pte|investment|kabushiki)\b)")
 
 
@@ -141,24 +141,33 @@ def norm(s: str) -> str:
     return re.sub(r"㈜|\(주\)|\(유\)|주식회사|유한회사|[\s.,()]", "", s or "").lower()
 
 
+SELF = re.compile("본인|本人|최대주주|모회사|지배")
+OTHER = re.compile("^(?!본인).*(특수|특별관계)|친인척|친족|계열|관계사|관계회사|변경전|전최대|최대주주의(?!본인)|자회사|종속")
+
+
 def holder(d: dict, names: set):
     """최대주주 본인 → [이름, 지분율]. 개인은 ['개인', 지분율], 못 읽으면 None."""
-    best = None
+    best = rest = None
     for r in d.get("list") or []:
         nm = re.sub(r"\s+", " ", r.get("nm") or "").strip()
         rel = re.sub(r"\s", "", r.get("relate") or "")
         kind = re.sub(r"\s", "", r.get("stock_knd") or "")
         if not nm or nm in ("계", "합계", "소계", "-") or re.search("우선|없는|무의결", kind):
             continue
-        if not (re.fullmatch(r"(최대주주)?\(?본인\)?|최대주주(\(본인\))?|최대주주등?본인", rel)):
-            continue
         try:
             p = float(re.sub(r"[,%\s]", "", r.get("trmend_posesn_stock_qota_rt") or ""))
         except ValueError:
             continue
-        if best is None or p > best[1]:
+        if not 0 < p <= 100:
+            continue
+        # 보고서마다 표현이 달라 '본인·최대주주·모회사'로 적힌 줄을 먼저 보고, 없으면 지분이 가장 많은 줄을 쓴다
+        own = SELF.search(rel) and not OTHER.search(rel)
+        if own and (best is None or p > best[1]):
             best = [nm, p]
-    if not best or not 0 < best[1] <= 100:
+        if rest is None or p > rest[1]:
+            rest = [nm, p]
+    best = best or rest
+    if not best:
         return None
     person = re.fullmatch(r"[가-힣]{2,3}", best[0])
     if not CORPY.search(best[0]) and (person or norm(best[0]) not in names):
@@ -189,10 +198,12 @@ def main() -> int:
         reg = dict(zip(ids, pool.map(lambda c: call("company.json", 90, corp_code=c), ids)))
         print("번호", sum(d["status"] != "FAIL" for d in reg.values()), flush=True)
 
-        def hold(c):
+        names = {norm(v[0]) for v in uni.values()}
+
+        def hold(c):  # 최근 보고서에 주주 칸이 비어 있으면 그 전 보고서를 본다
             for y, code in ((top, "11014"), (top, "11012"), (top - 1, "11011")):
                 d = call("hyslrSttus.json", ttl, corp_code=c, bsns_year=str(y), reprt_code=code)
-                if d["status"] != "013":
+                if d["status"] == "FAIL" or holder(d, names):
                     return d, f"{y}.{dict(CODES)[code] * 3:02d}"
             return d, ""
         hol = dict(zip(ids, pool.map(hold, ids)))
@@ -207,7 +218,6 @@ def main() -> int:
     if keep and not ids:
         print("새로 저장할 공시 없음")
         return 1 if bad else 0
-    names = {norm(v[0]) for v in uni.values()}
     fin = {}
     for (y, _, q, _), d in zip(jobs, fin_res):
         finance(d.get("list") or [], y, q, fin)
