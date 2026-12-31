@@ -40,6 +40,11 @@ jobs:
         run: python3 scripts/datagokr/collect_corp_size.py
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 연도 단위 조회 시험 (저장 없음)
+        if: inputs.only == 'probe'
+        run: python3 scripts/datagokr/probe_bulk.py
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: Commit data
         if: always()
         run: |
