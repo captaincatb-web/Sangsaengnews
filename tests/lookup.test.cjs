@@ -57,7 +57,7 @@ test('비상장사 연간 자료를 붙이면 연간만 나오고 빈 값은 비
   const d = L.merge(JSON.parse(JSON.stringify(DATA)), MORE), jx = L.indexer(d.rows), o = L.parse('(주)차카서비스')[0], f = L.find(o, jx);
   assert.deepEqual([d.rows.length, f.i, f.how, d.rows[5][2]], [7, 5, '이름', 'A']);
   const v = L.values(d.rows[5], PER, [6, 7, 8, 9], 'OFS'); assert.deepEqual([v.per.map((x) => x.s), v.per.map((x) => x.o), v.g], [[null, 10, 20, 30], [null, 0.1, null, -0.3], 0.5]);
-  assert.equal(L.values(d.rows[5], PER, [9], 'CFS').any, false); assert.match(L.parent(d.rows[5]).kind, /주석/);
+  assert.equal(L.values(d.rows[5], PER, [9], 'CFS').any, false); assert.match(L.parent(d.rows[5]).kind, /^보고서에서 확인$/);
   assert.deepEqual(L.find(L.parse('같은이름')[0], jx).cand, [2, 3, 6]);
 });
 test('붙여 넣은 목록을 저장하거나 보내는 코드가 없다', () => {

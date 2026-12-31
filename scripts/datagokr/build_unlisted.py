@@ -18,6 +18,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site/data/lookup-more.json"
+EXTRA = Path(__file__).with_name("extra_unlisted.json")
+
+
+def add_extra(rows, extra, years, periodic):
+    """감사보고서가 없는 회사를 직접 확인한 값으로 붙인다. 다른 자료에 이미 있으면 넣지 않는다."""
+    have = {r[1] for r in rows} | {r[4] for r in periodic}
+    for r in extra["rows"]:
+        if r[1] in have:
+            continue
+        r = list(r)
+        for i in (2, 3):
+            if r[i]:
+                at = {(k, y): r[i][k * len(extra["years"]) + j] for k in (0, 1) for j, y in enumerate(extra["years"])}
+                r[i] = [at.get((k, y)) for k in (0, 1) for y in years]
+                r[i] = r[i] if any(v is not None for v in r[i]) else 0
+        rows.append(r)
+    return sorted(rows, key=lambda r: (r[0], r[1]))
 
 
 def read(path: Path):
@@ -93,6 +110,7 @@ def main() -> int:
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     rows = build(read(src / "audit.tsv.gz"), read(src / "corp.tsv.gz"), read(src / "fin.tsv.gz"), periodic["rows"], years,
                  old["rows"] if old.get("years") == years else [], dict(read(src / "eng.tsv.gz")) if (src / "eng.tsv.gz").exists() else {})
+    rows = add_extra(rows, json.loads(EXTRA.read_text(encoding="utf-8")), years, periodic["rows"])
     if len(rows) < max(30000, 0.9 * len(old.get("rows") or [])):
         print("회사 수가 너무 적어 저장하지 않음", len(rows))
         return 1

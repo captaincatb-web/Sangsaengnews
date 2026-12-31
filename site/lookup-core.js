@@ -124,7 +124,7 @@
   }
   function parent(r) {
     const h = r[6];
-    if (!h) return { name: '', pct: null, kind: r[2] === 'A' ? '감사보고서 주석에서 확인' : '확인 필요', at: '', rcp: '' };
+    if (!h) return { name: '', pct: null, kind: r[2] === 'A' ? '보고서에서 확인' : '확인 필요', at: '', rcp: '' };
     const [n, p, at, rcp] = h;
     if (n === '개인') return { name: '개인', pct: p, kind: '모회사 없음(개인이 최대주주)', at, rcp };
     if (n === '?') return { name: '원문 확인', pct: p, kind: '확인 필요', at, rcp };
