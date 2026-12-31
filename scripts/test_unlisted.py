@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "datagokr"))
 from fill_unlisted import apply  # noqa: E402
 from read_audit import read, consolidated  # noqa: E402
-from build_unlisted import build, choose, crno_of, mil  # noqa: E402
+from build_unlisted import add_extra, build, choose, crno_of, mil  # noqa: E402
 
 F = lambda no, y, d, at, s, o, cur="KRW": [no, y, d, at, cur, s, o, "0"]  # noqa: E731
 A, B = "1101111111111", "1101112222222"
@@ -26,6 +26,9 @@ def main():
     assert set(got) == {"가나", "다라", "번호없음"}
     assert got["가나"] == ["가나", A, [None, 1000, None, None, -50, None], 0, "03", "R1", -2026, "R9", "GANA CO., LTD."]
     assert got["다라"][2:] == [[None, 7, 8, None, 1, 2], 0, "12", "R2", 2025, "", "DARA INC"] and got["번호없음"][1:4] == ["", 0, 0]
+    ex = {"years": [2023, 2024, 2025], "rows": [["마바", "1101113333333", [None, None, 5, None, None, -1], 0, "12", "R5", 2025, "", ""], ["다라", B, 0, 0, "12", "R6", 2025, "", ""]]}
+    more = add_extra(list(got.values()), ex, [2024, 2025, 2026], [])
+    assert [r[2] for r in more if r[0] == "마바"] == [[None, 5, None, None, -1, None]] and sum(r[1] == B for r in more) == 1
     # 감사보고서 원문 읽기: 칸 번호가 있는 표, 없는 표, 손실 부호, 단위, 주석 번호 칸
     td = lambda t, a="": f"<TE {a}>{t}</TE>"  # noqa: E731
     tr = lambda *c: "<TR>" + "".join(c) + "</TR>"  # noqa: E731
