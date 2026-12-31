@@ -3,9 +3,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "datagokr"))
+import fill_unlisted  # noqa: E402
 from fill_unlisted import apply  # noqa: E402
 from read_audit import read, consolidated  # noqa: E402
-from build_unlisted import add_extra, build, choose, crno_of, mil  # noqa: E402
+from build_unlisted import add_extra, biz_of, build, choose, crno_of, mil  # noqa: E402
 
 F = lambda no, y, d, at, s, o, cur="KRW": [no, y, d, at, cur, s, o, "0"]  # noqa: E731
 A, B = "1101111111111", "1101112222222"
@@ -17,15 +18,18 @@ def main():
     assert choose([F(A, "2025", "120", "20251231", "2000000000", "1000000"), F(A, "2025", "120", "20251231", "3000000000", "1000000")]) is None
     assert choose([F(A, "2025", "120", "20251231", "5", "5", "USD")]) is None
     assert crno_of([["0" * 13, "", "", "", "", "", "20261231"], [A, "", "", "", "", "", "20240101"], [B, "", "", "", "", "", "20250101"]]) == B
-    corp = [[A, "00000001", "가나", "", "12", "E", "20250101"], [B, "00000002", "다라", "", "12", "E", "20250101"]]
+    corp = [[A, "00000001", "가나", "", "12", "E", "20250101", "1234567891"], [B, "00000002", "다라", "", "12", "E", "20250101"]]
     audit = [["00000001", "F001", "가나", "R1", "감사보고서 (2026.03)"], ["00000001", "F002", "가나", "R9", "연결감사보고서 (2026.03)"], ["00000002", "F001", "다라", "R2", "감사보고서 (2025.12)"],
              ["00000003", "F001", "번호없음", "R3", "감사보고서 (2025.12)"], ["00000004", "F001", "정기보고서회사", "R4", "감사보고서 (2025.12)"]]
     fin = [F(A, "2024", "120", "20241231", "1000000000", "-50000000"), F(A, "2024", "999", "20241231", "9", "9")]
     old = [["다라", B, [None, 7, 8, None, 1, 2], 0, "12", "R2", 2025, "", "DARA INC"], ["가나", A, [1, 1, 1, 1, 1, 1], 0, "03", "R0", 2025, "", "OLD"]]
     got = {r[0]: r for r in build(audit, corp, fin, [["", "", "E", "", "", None, None, "00000004", "12", ""]], [2023, 2024, 2025], old, {"00000001": "GANA CO., LTD."})}
     assert set(got) == {"가나", "다라", "번호없음"}
-    assert got["가나"] == ["가나", A, [None, 1000, None, None, -50, None], 0, "03", "R1", -2026, "R9", "GANA CO., LTD."]
-    assert got["다라"][2:] == [[None, 7, 8, None, 1, 2], 0, "12", "R2", 2025, "", "DARA INC"] and got["번호없음"][1:4] == ["", 0, 0]
+    assert got["가나"] == ["가나", A, [None, 1000, None, None, -50, None], 0, "03", "R1", -2026, "R9", "GANA CO., LTD.", "1234567891"]
+    assert got["다라"][2:] == [[None, 7, 8, None, 1, 2], 0, "12", "R2", 2025, "", "DARA INC", ""] and got["번호없음"][1:4] == ["", 0, 0]
+    C = lambda at, b, no=A: [no, "00000001", "가나", "", "12", "E", at, b]  # noqa: E731
+    assert biz_of([C("20250101", "1234567891"), C("20260101", "1234567890"), C("20260101", ""), C("20260101", "2208162517", B)], A) == "1234567891"  # 검증 숫자가 틀린 것·다른 법인 제외
+    assert biz_of([C("20250101", "0000000000")], A) == biz_of([C("20250101", "1234567891", "")], "") == ""
     ex = {"years": [2023, 2024, 2025], "rows": [["마바", "1101113333333", [None, None, 5, None, None, -1], 0, "12", "R5", 2025, "", ""], ["다라", B, 0, 0, "12", "R6", 2025, "", ""]]}
     more = add_extra(list(got.values()), ex, [2024, 2025, 2026], [])
     assert [r[2] for r in more if r[0] == "마바"] == [[None, 5, None, None, -1, None]] and sum(r[1] == B for r in more) == 1
@@ -45,6 +49,9 @@ def main():
     assert row[2] == [1, 40, 50, 1, 4, 1]
     apply(row, [2023, 2024, 2025], 2026, {"sale": (60, 50), "op": (6, 5)}, True)  # 2026년 6월 결산: 전기만 2025년
     assert row[3] == [None, None, 50, None, None, 5]
+    # 정해 둔 횟수를 넘으면 요청을 보내지 않고 멈춘다
+    fill_unlisted.CALLS.update(used=0, max=2)
+    assert [fill_unlisted.spend() for _ in range(3)] == [True, True, False] and fill_unlisted.STOP and fill_unlisted.document("R") is None
     print("비상장사 자료 규칙 테스트 통과")
 
 

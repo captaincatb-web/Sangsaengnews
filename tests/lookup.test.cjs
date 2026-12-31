@@ -15,7 +15,7 @@ const DATA = { updated: '2026-12-31', periods: PER, rows: [
   mk('사아제련', '사아제련(주)', 'Y', '555550', '1101115555555', null, [null, null]),
 ] };
 // 비상장사 연간 자료: [이름, 법인등록번호, 개별 [매출 3년, 영업이익 3년] | 0, 연결 | 0, 결산월, 접수번호]
-const MORE = { updated: '2026-12-30', years: [2023, 2024, 2025], rows: [['차카서비스', '1101116666666', [1000, 2000, 3000, 10, null, -30], 0, '12', '20260401000009'], ['같은이름', '1101117777777', 0, 0, '03', '']] };
+const MORE = { updated: '2026-12-30', years: [2023, 2024, 2025], rows: [['차카서비스', '1101116666666', [1000, 2000, 3000, 10, null, -30], 0, '12', '20260401000009', 2025, '', '', '1234567891'], ['같은이름', '1101117777777', 0, 0, '03', '']] };
 const ix = L.indexer(DATA.rows), one = (t) => { const o = L.parse(t)[0]; return { ...o, ...L.find(o, ix) }; };
 
 test('엑셀에서 복사한 줄: 번호 칸·이름 칸을 나누고 머리글은 뺀다', () => {
@@ -59,6 +59,7 @@ test('비상장사 연간 자료를 붙이면 연간만 나오고 빈 값은 비
   const v = L.values(d.rows[5], PER, [6, 7, 8, 9], 'OFS'); assert.deepEqual([v.per.map((x) => x.s), v.per.map((x) => x.o), v.g], [[null, 10, 20, 30], [null, 0.1, null, -0.3], 0.5]);
   assert.equal(L.values(d.rows[5], PER, [9], 'CFS').any, false); assert.match(L.parent(d.rows[5]).kind, /^보고서에서 확인$/);
   assert.deepEqual(L.find(L.parse('같은이름')[0], jx).cand, [2, 3, 6]);
+  assert.deepEqual(['123-45-67891', '1234567891'].map((t) => L.find(L.parse(t)[0], jx)).map((x) => [x.i, x.how]), [[5, '사업자등록번호'], [5, '사업자등록번호']]);
 });
 test('붙여 넣은 목록을 저장하거나 보내는 코드가 없다', () => {
   for (const n of ['lookup.js', 'lookup-core.js']) {

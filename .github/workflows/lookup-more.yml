@@ -1,6 +1,6 @@
 name: Unlisted company annual data
 # 비상장사 연간 실적(site/data/lookup-more.json). 매일 새벽 감사보고서 원문을 하루 한도 안에서 이어 읽고,
-# 월요일에는 회사 목록과 금융위원회 재무정보도 새로 받는다. 읽을 것이 없으면 아무것도 바꾸지 않는다.
+# 월요일(또는 사업자등록번호가 아직 하나도 없을 때)에는 회사 목록과 금융위원회 재무정보도 새로 받는다. 읽을 것이 없으면 아무것도 바꾸지 않는다.
 on:
   schedule:
     - cron: "19 16 * * *"   # 매일 01:19 KST (DART 하루 한도가 자정에 새로 시작)
@@ -31,12 +31,15 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
-          if [ "${{ inputs.refresh }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Asia/Seoul date +%u)" = 1 ]; }; then
+          if [ "${{ inputs.refresh }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && { [ "$(TZ=Asia/Seoul date +%u)" = 1 ] || ! python3 -c 'import json,sys; sys.exit(not any(len(r) > 9 and r[9] for r in json.load(open("site/data/lookup-more.json"))["rows"]))'; }; }; then
             python3 scripts/datagokr/fetch_unlisted.py "$RUNNER_TEMP/unlisted"
             python3 scripts/datagokr/build_unlisted.py "$RUNNER_TEMP/unlisted"
           fi
       - name: 감사보고서 원문 읽기
-        run: python3 -u scripts/datagokr/fill_unlisted.py --limit 11000 --minutes 140
+        # DART 하루 한도 20,000번 중 일부만 쓴다. 처음 채우는 2027-01-05까지 11,000번, 그 뒤는 7,000번. 늘릴 때는 먼저 사용자에게 묻는다
+        run: |
+          calls=7000; [ "$(TZ=Asia/Seoul date +%Y%m%d)" -le 20270105 ] && calls=11000
+          python3 -u scripts/datagokr/fill_unlisted.py --limit 11000 --calls "$calls" --minutes 140
       - name: Commit data
         if: always()
         run: |
