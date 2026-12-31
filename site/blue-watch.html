@@ -58,7 +58,8 @@ b{font-weight:400}
 @keyframes beat{to{transform:scale(1.07)}}
 #ult,#combo,#banner,#pops>*{will-change:transform}#skills,#ult,#combo,.top{contain:layout}
 #combo{position:absolute;left:12px;top:104px;color:#fff;font-size:17px;line-height:1;pointer-events:none;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}#combo b{display:block;font-size:38px;color:var(--gold)}
-#skills div{width:58px;height:58px;border-radius:50%;padding:4px;background:conic-gradient(var(--gold) var(--p,0%),#26345f 0)}
+#skills button.ready{animation:ready .7s ease-in-out infinite alternate}@keyframes ready{to{transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){#skills button.ready{animation:none}}
+#skills img{pointer-events:none}#skills button{pointer-events:auto;touch-action:none;width:62px;height:62px;border-radius:50%;padding:4px;background:conic-gradient(var(--gold) var(--p,0%),#26345f 0)}
 #skills img{width:100%;height:100%;border-radius:50%;display:block}
 #pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pop{will-change:transform,opacity;position:absolute;left:0;top:0;opacity:0;font-size:30px;line-height:1;white-space:nowrap;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
@@ -244,6 +245,8 @@ const SETTINGS = {
   tiers: [{ name: '보통', hp: 1, boss: 1, barrel: 1, hurt: 1, gold: 1 }, { name: '어려움', hp: 2, boss: 2.2, barrel: 1.6, hurt: 1.2, gold: 1.6 }, { name: '악몽', hp: 3, boss: 3.2, barrel: 2, hurt: 1.4, gold: 2.4 }],
   crown: .04,
   half: { from: 2, every: 5, loss: .1, weak: 4 },   // 거인 2단계(체력 절반): 시작 스테이지, 바위 간격(초), 잃는 병사 비율, 약점이 드러나는 시간(초)
+  // 영웅 직접 조작: wait 누르지 않으면 저절로 쓰기까지(초), power 직접 눌렀을 때 위력 배율, long 돕는 기술 시간 배율, chain 합동 공격으로 이어지는 시간(초), all·boss 합동 공격 위력(영웅 공격력 합의 배율)
+  tap: { wait: 5, power: 1.8, long: 1.5, chain: 6, all: 4, boss: 10 },
   maxMen: 999, drawMen: 60, dragSpeed: 1.25
 };
 /* 영웅 9명: side 진영, role 역할(guard 방어, attack 공격, help 지원), cd 스킬 간격(초) */
@@ -870,7 +873,7 @@ function newGame(n, siege = false) {
   const team = save.team.map((id, i) => ({ id, ...HEROES[id], ...heroStat(id, save.heroes[id].lv, same), lv: save.heroes[id].lv, slot: i, x: 0, z: -2, act: .4 + i * .25, cool: HEROES[id].cd * (.45 + i * .15), kick: 0, wx: 0 }));
   G = { n: cf.n, cf, team, siege, wave: 0, next: 0, prize: 0, relics: [], cut: Math.min(.6, team.reduce((a, h) => a + h.cut, 0) + relic('stone')), t: 0, x: 0, tx: 0, men: relic('horn') + S.startMen + (save.b.barracks - 1) * S.build.barracks.step, squad: [], gun: 0, power: (1 + (save.b.forge - 1) * S.build.forge.step) * (1 + team.reduce((a, h) => a + h.boost, 0)), fire: 0, pick: 0, foes: [], sp: 0, boss: null, kills: 0, lost: 0, healed: 0, over: 0, won: false, cold: 0, haste: 0, mark: 0, gate: null, gates: 0,
     perks: {}, picks: 0, quick: 1, giant: 1 + relic('fang'), wood: 1, guard: 0, heroK: 1 + relic('glass'), bolt: 0, booms: [], fallen: [], rage: 0, rain: 0, drop: 0, combo: 0, best: 0, comboT: 0, loot: 0, thieves: 0 };
-  G.base = G.power; G.gifts = []; G.giftT = 5; G.shellT = 11; G.tw = G.siege ? null : setScene(cf, n); for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
+  G.base = G.power; G.gifts = []; G.chain = []; G.giftT = 5; G.shellT = 11; G.tw = G.siege ? null : setScene(cf, n); for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
   syncSquad(0, 1.5); for (let i = 0; i < 90; i++) spawn(0, rnd(-1.95, 1.95), -19 - i * .25);
   look(cf.look ?? cf.area); boss3.g.visible = false; for (const k in heroes3) heroes3[k].visible = save.team.includes(k); snd.tense(false); hud();
 }
@@ -1023,18 +1026,32 @@ function passGate() {
 }
 
 /* ---------------------------------------------------------------- 영웅 스킬 */
-const near = z => G.foes.filter(f => !f.dead && f.z > z), bossIn = z => G.boss && !G.boss.dead && G.boss.pz > z;
+let reach = 0; // 직접 누른 기술은 다리 끝까지 닿는다
+const near = z => G.foes.filter(f => !f.dead && f.z > z - reach), bossIn = z => G.boss && !G.boss.dead && G.boss.pz > z - reach;
 const SKILL = { // 쓸 필요가 있으면 true를 돌려준다
   garon(h) { const l = near(-7); if (!l.length && !bossIn(-6)) return false; wave(h.x, h.z - 1, 6, '#7cc8ff'); wave(h.x, h.z - 1, 3.5, '#ffffff'); kick(.4); sfx('slam'); for (const f of l) { hurtFoe(f, h.atk * 4); f.kb = 9 } if (bossIn(-7)) hurtBoss(h.atk * 8); return true },
   silva(h) { if (!near(-36).length && !bossIn(-34)) return false; sfx('volley'); const x = clamp(h.x, -1.6, 1.6); for (let i = 0; i < 12; i++) fx('muzzle', x, 1, h.z - 1 - i * 2.6, 2.8 - i * .1, .22 + i * .02); for (const f of near(-36)) if (Math.abs(f.x - x) < 1.2) hurtFoe(f, h.atk * 7); if (bossIn(-36) && Math.abs(G.boss.px - x) < 2.6) hurtBoss(h.atk * 9); return true },
   lumi(h) { if (!near(-30).length && !G.boss) return false; G.haste = 4.5; sfx('men'); wave(G.x, 0, 5, '#ffc83d'); return true },
-  tarkan(h) { const l = near(-17); if (l.length < 5) return false; sfx('slam'); kick(.6); for (const r of [4, 7, 10]) wave(h.x, h.z - 3, r, '#ffc27a'); for (const f of l) { f.stun = 2; hurtFoe(f, h.atk * 2) } if (bossIn(-17)) hurtBoss(h.atk * 5); return true },
-  edel(h) { const l = near(-22); if (l.length < 4 && !bossIn(-22)) return false; sfx('volley'); kick(.3); for (let i = -4; i <= 4; i++) for (const z of [-6, -13]) fx('muzzle', i * .6, 1, z - Math.abs(i) * .35, 2.2, .26); wave(0, -10, 8, '#bfe6ff'); for (const f of l) hurtFoe(f, h.atk * 3.2); if (bossIn(-22)) hurtBoss(h.atk * 7); return true },
-  moss(h) { const n = Math.min(G.lost - G.healed, 4 + Math.floor(h.lv * .7), S.maxMen - G.men); if (n < 1) return false; G.healed += n; G.men += n; syncSquad(h.x, h.z + 1); sfx('men'); wave(G.x, 0, 4, '#8dffb0'); pop('+' + n, h.x, 2.6, h.z, '#8dffb0', 1.4); hud(); return true },
+  tarkan(h) { const l = near(-17); if (l.length < (reach ? 1 : 5)) return false; sfx('slam'); kick(.6); for (const r of [4, 7, 10]) wave(h.x, h.z - 3, r, '#ffc27a'); for (const f of l) { f.stun = 2; hurtFoe(f, h.atk * 2) } if (bossIn(-17)) hurtBoss(h.atk * 5); return true },
+  edel(h) { const l = near(-22); if (l.length < (reach ? 1 : 4) && !bossIn(-22)) return false; sfx('volley'); kick(.3); for (let i = -4; i <= 4; i++) for (const z of [-6, -13]) fx('muzzle', i * .6, 1, z - Math.abs(i) * .35, 2.2, .26); wave(0, -10, 8, '#bfe6ff'); for (const f of l) hurtFoe(f, h.atk * 3.2); if (bossIn(-22)) hurtBoss(h.atk * 7); return true },
+  moss(h) { const n = Math.min(Math.max(G.lost - G.healed, reach ? 3 : 0), 4 + Math.floor(h.lv * .7), S.maxMen - G.men); if (n < 1) return false; G.healed += n; G.men += n; syncSquad(h.x, h.z + 1); sfx('men'); wave(G.x, 0, 4, '#8dffb0'); pop('+' + n, h.x, 2.6, h.z, '#8dffb0', 1.4); hud(); return true },
   jeb(h) { const l = near(-30).sort((a, b) => b.hp - a.hp).slice(0, 3); if (!l.length && !bossIn(-34)) return false; sfx('volley'); if (bossIn(-34)) { hurtBoss(h.atk * 16); fx('spark', G.boss.px, 3, G.boss.pz + 1.4, 5, .25) } for (const f of l) { fx('spark', f.x, 1.2, f.z, 3.2, .25); hurtFoe(f, h.atk * 9) } return true },
-  bram(h) { const l = near(-14); if (l.length < 4) return false; sfx('wood'); wave(0, -6, 7, '#7cc452'); for (const f of l) { f.cold = 3.5; for (let i = 0; i < 2; i++) bit(f.x, .2, f.z, '#5fae4a', .18, 3, 2.4, .7) } for (const f of l) hurtFoe(f, h.atk * 1.5); return true },
+  bram(h) { const l = near(-14); if (l.length < (reach ? 1 : 4)) return false; sfx('wood'); wave(0, -6, 7, '#7cc452'); for (const f of l) { f.cold = 3.5; for (let i = 0; i < 2; i++) bit(f.x, .2, f.z, '#5fae4a', .18, 3, 2.4, .7) } for (const f of l) hurtFoe(f, h.atk * 1.5); return true },
   noara(h) { if (!near(-30).length && !G.boss) return false; G.mark = 5; sfx('gate'); wave(0, -12, 9, '#8ff0e4'); return true }
 };
+function useSkill(h, tap) { // 직접 누르면 더 강하다
+  const T = S.tap, atk = h.atk, lv = h.lv; if (tap) { h.atk *= T.power; h.lv += 8; reach = 50 } const ok = SKILL[h.id](h); reach = 0; h.atk = atk; h.lv = lv; if (!ok) return false;
+  h.cool = h.cd; h.wait = 0; h.kick = 1; h.big = 1; pop(h.skill + (tap ? '!' : ''), h.x, 3, h.z, tap ? '#ffffff' : '#ffe28a', tap ? 1.25 : .95); if (!tap) return true;
+  if (h.id === 'lumi') G.haste *= T.long; if (h.id === 'noara') G.mark *= T.long; kick(.35); wave(h.x, h.z, 3, '#ffffff'); charge(.04);
+  const l = G.chain = G.chain.filter(c => c.id !== h.id && G.t - c.t < T.chain && G.t >= c.t); l.push({ id: h.id, t: G.t }); if (G.team.length < 2) return true;
+  if (l.length < G.team.length) { if (l.length > 1) pop('연계 ' + l.length, 0, 4, -4, '#8fd0ff', 1.3); return true }
+  G.chain = []; const sum = G.team.reduce((a, x) => a + x.atk, 0); banner('합동 공격!'); sfx('boom'); sfx('jackpot'); kick(1); flash = calm ? 0 : .3; for (const [q, c] of [[13, '#ffc83d'], [8, '#ffffff']]) wave(0, -9, q, c); for (let i = 0; i < 6; i++) fx('spark', rnd(-2, 2), 1.4, -5 - i * 4, 6, .3);
+  for (const f of near(-50)) hurtFoe(f, sum * T.all); if (bossIn(-50)) hurtBoss(sum * T.boss); return true;
+}
+function tapHero(i) {
+  const h = G?.team[i]; if (mode !== 'play' || !h || G.over) return; const e = $('skills').children[i];
+  if (h.cool > 0) { e?.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 140); return } if (!useSkill(h, true)) pop('지금은 쓸 곳이 없어요', 0, 2.6, 0, '#d5deee', .9);
+}
 function heroes(dt) {
   G.haste = Math.max(0, G.haste - dt); G.mark = Math.max(0, G.mark - dt);
   for (const h of G.team) {
@@ -1044,7 +1061,7 @@ function heroes(dt) {
       let t = null; for (const f of G.foes) if (!f.dead && f.z > -26 && (!t || f.z > t.z)) t = f; if (!t && bossIn(-30)) t = { x: G.boss.px, z: G.boss.pz };
       if (t) { h.act = S.hero.every; h.kick = .6; const d = Math.max(.1, (h.z - t.z) / 36); Object.assign(shots[shotAt = (shotAt + 1) % shots.length], { on: true, x: h.x, z: h.z - .9, y: 1.1, gun: 1, dmg: h.atk, splash: 0, age: 0, vy: 1.4, g: 5, vx: clamp((t.x - h.x) / d, -9, 9), hero: true, rain: false, crit: false }) } else h.act = .2;
     }
-    if ((h.cool -= dt * G.heroK) <= 0) { if (SKILL[h.id](h)) { h.cool = h.cd; h.kick = 1; h.big = 1; pop(h.skill, h.x, 3, h.z, '#ffe28a', .95) } else h.cool = .4 }
+    h.cool = Math.max(0, h.cool - dt * G.heroK); if (h.cool) h.wait = 0; else { if (!h.wait) tell('skill'); if ((h.wait = (h.wait || 0) + dt) > S.tap.wait && !useSkill(h, false)) h.wait = S.tap.wait - .4 }
   }
 }
 function shoot() {
@@ -1185,7 +1202,7 @@ function banner(t) { if (quiet()) return; const b = $('banner'); b.textContent =
 $('pips').innerHTML = S.weapons.map(() => '<i></i>').join('');
 let ultBar = -1, comboNow = 0, comboAt = 0;
 function hud() { if (quiet()) return; $('lStage').textContent = G.siege ? '파도' : '스테이지'; $('tStage').textContent = G.siege ? G.wave + 1 : G.n; $('tMen').textContent = G.men; $('tWeapon').textContent = S.weapons[G.gun].name; [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i <= G.gun)); $('boss').hidden = !G.boss; $('prog').hidden = !!G.boss; $('tBoss').textContent = G.cf.boss }
-const TELL = { gift: '보급품은 한쪽만! 골라서 주우세요', hit: '빨간 원에서 벗어나세요!', rock: '바위가 떨어져요. 비켜서세요', charge: '돌진! 옆으로 피하세요', ice: '파란 원에 맞으면 느려져요', lava: '타오르는 바닥을 피하세요', gate: '문 하나를 골라 지나가세요', ult: '총공격 준비 완료! 오른쪽 아래를 누르세요', thief: '금화 도둑이에요! 달아나기 전에 잡으세요' };
+const TELL = { skill: '빛나는 영웅을 누르면 기술이 더 강해요', gift: '보급품은 한쪽만! 골라서 주우세요', hit: '빨간 원에서 벗어나세요!', rock: '바위가 떨어져요. 비켜서세요', charge: '돌진! 옆으로 피하세요', ice: '파란 원에 맞으면 느려져요', lava: '타오르는 바닥을 피하세요', gate: '문 하나를 골라 지나가세요', ult: '총공격 준비 완료! 오른쪽 아래를 누르세요', thief: '금화 도둑이에요! 달아나기 전에 잡으세요' };
 const FIRST = [[.6, 6, '손가락으로 좌우로 끌어 움직이세요'], [8, 13, '오른쪽 통은 병사, 왼쪽 통은 황금 무기예요'], [17, 22, '적이 가까우면 가운데에서 막으세요']];
 let tipNow = null, note = null; const told = {};
 function tell(k) { if (quiet() || (told[k] || 0) >= 2) return; told[k] = (told[k] || 0) + 1; note = { text: TELL[k], till: time + 2.6 } }
@@ -1193,7 +1210,7 @@ function bars() {
   if (note && time > note.till) note = null; const tip = G.over ? null : note ? note.text : !G.siege && G.n === 1 && save.open === 1 ? (FIRST.find(t => G.t > t[0] && G.t < t[1]) || [])[2] || null : null; if (tip !== tipNow) { tipNow = tip; $('tip').hidden = !tip; $('tip').textContent = tip || '' }
   const p = Math.round(Math.min(1, G.t / G.cf.time) * 200) / 200; if (p !== progBar) $('prog').firstElementChild.style.transform = `scaleX(${progBar = p})`; if (G.boss) { const h = Math.round(clamp(G.boss.hp / G.boss.max, 0, 1) * 300) / 300; if (h !== bossBar) $('boss').querySelector('i').style.transform = `scaleX(${bossBar = h})` }
   const r = Math.floor(G.rage * 50) * 2; if (r !== ultBar) { ultBar = r; $('ult').style.setProperty('--p', r + '%'); $('ult').classList.toggle('on', r >= 100) } if (G.combo !== comboNow && (time > comboAt || G.combo < comboNow)) { comboAt = time + .12; if (G.combo >= 10 && Math.floor(G.combo / 10) !== Math.floor(comboNow / 10)) $('tCombo').animate([{ transform: 'scale(1.45)' }, { transform: 'scale(1)' }], 180); comboNow = G.combo; $('combo').hidden = G.combo < 10; $('tCombo').textContent = G.combo }
-  G.team.forEach((h, i) => { const v = Math.round((1 - clamp(h.cool / h.cd, 0, 1)) * 50) * 2; if (v !== h.shown) { h.shown = v; $('skills').children[i].style.setProperty('--p', v + '%') } });
+  G.team.forEach((h, i) => { const v = h.cool > 0 ? Math.min(98, Math.round((1 - clamp(h.cool / h.cd, 0, 1)) * 50) * 2) : 100; if (v !== h.shown) { h.shown = v; const e = $('skills').children[i]; e.style.setProperty('--p', v + '%'); e.classList.toggle('ready', v === 100) } });
 }
 
 /* ---------------------------------------------------------------- 화면 */
@@ -1251,7 +1268,7 @@ function toggles() { const e = $('card').querySelector('.togs'); if (!e) return;
 
 /* ---------------------------------------------------------------- 진행 */
 function play(n, siege = false) {
-  snd.wake(); mode = 'play'; if (!siege) stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n, siege); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = comboAt = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<div><img src="${face3[h.id]}" alt="${h.name}"></div>`).join(''); banner(siege ? '망루 사수전' : '스테이지 ' + n + (tier ? ' · ' + S.tiers[tier].name : '')); const g0 = G; if (G.tw) setTimeout(() => { if (mode === 'play' && G === g0) { banner(g0.tw.name); note = { text: g0.tw.text + (g0.tw.gold ? ' · 금화 +' + Math.round(g0.tw.gold * 100) + '%' : ''), till: time + 3.4 } } }, 1500); if (G.cf.gate) setTimeout(() => { if (mode === 'play' && G === g0) tell('gate') }, 5200);
+  snd.wake(); mode = 'play'; if (!siege) stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n, siege); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = comboAt = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<button aria-label="${h.name} 기술"><img src="${face3[h.id]}" alt="" draggable="false"></button>`).join(''); banner(siege ? '망루 사수전' : '스테이지 ' + n + (tier ? ' · ' + S.tiers[tier].name : '')); const g0 = G; if (G.tw) setTimeout(() => { if (mode === 'play' && G === g0) { banner(g0.tw.name); note = { text: g0.tw.text + (g0.tw.gold ? ' · 금화 +' + Math.round(g0.tw.gold * 100) + '%' : ''), till: time + 3.4 } } }, 1500); if (G.cf.gate) setTimeout(() => { if (mode === 'play' && G === g0) tell('gate') }, 5200);
 }
 function settle(n, win, part, loot = 0) { // 보상: 금화와 영웅 조각
   const R = S.reward, first = win && n === save.open, base = R.gold * S.tiers[tier].gold * R.grow ** (n - 1), crown = win && tier > 0 && earn(n), gold = Math.round(win ? base * (first || crown ? R.first : 1) : base * R.lose * part), id = win || part >= .5 ? prize(n) : null, got = R.shard[win ? first || crown ? 0 : 1 : 2]; let fresh = null; if (win) did('win'); save.gold += gold + loot;
@@ -1293,8 +1310,9 @@ const keys = {}; let finger = null, lastX = 0;
 $('frame').addEventListener('pointerdown', e => { if (mode !== 'play' || e.target.closest('button')) return; snd.wake(); finger = e.pointerId; lastX = e.clientX });
 addEventListener('pointermove', e => { if (e.pointerId !== finger) return; dragX = clamp(dragX + (e.clientX - lastX) / W * 11.4 * S.dragSpeed, -LANE - .2, LANE + .2); lastX = e.clientX });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerId === finger) finger = null });
+$('skills').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { snd.wake(); tapHero([...$('skills').children].indexOf(b)) } });
 $('ult').onclick = () => { if (mode === 'play') ult() };
-addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ' && mode === 'play') { e.preventDefault(); ult() } if (e.key.startsWith('Arrow') && mode === 'play') e.preventDefault(); if (e.key === 'Escape' || e.key === 'p') mode === 'pause' ? $('bGo').click() : pause() });
+addEventListener('keydown', e => { keys[e.key] = true; if ('123'.includes(e.key) && !e.repeat) tapHero(e.key - 1); if (e.key === ' ' && mode === 'play') { e.preventDefault(); ult() } if (e.key.startsWith('Arrow') && mode === 'play') e.preventDefault(); if (e.key === 'Escape' || e.key === 'p') mode === 'pause' ? $('bGo').click() : pause() });
 addEventListener('keyup', e => keys[e.key] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (mode === 'castle' && $('sheet').hidden) { refresh(); welcome() } });
 let spd = [1, 1.5, 2].includes(+store.get('spd', 1)) ? +store.get('spd', 1) : 1; $('spd').textContent = spd + '배'; $('spd').onclick = () => { spd = spd === 1 ? 1.5 : spd === 1.5 ? 2 : 1; store.set('spd', spd); $('spd').textContent = spd + '배' };
