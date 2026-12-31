@@ -45,15 +45,19 @@
     const pp = PICK.map((i) => D.periods[i]), nq = pp.filter((p) => p[1]).length, sum = nq > 1, last = pp[pp.length - 1];
     return { cols: [...pp.map(label), ...(sum ? [`고른 ${nq}개 분기 합계`] : [])], sum, yoy: last ? `${label(last)} 매출` : '매출' };
   }
+  // 결과 없는 회사 = 못 찾은 회사 + 고른 기간의 매출·영업이익이 하나도 없는 회사. 화면과 엑셀에 똑같이 적용한다
+  const hasValue = (o) => o.i >= 0 && L.values(D.rows[o.i], D.periods, PICK, basis()).any;
+  const shown = () => ($('lk-only').checked ? LIST.filter(hasValue) : LIST);
   function draw() {
-    const ok = LIST.filter((o) => o.i >= 0).length;
+    const ok = LIST.filter((o) => o.i >= 0).length, SHOW = shown();
     $('lk-out').hidden = !LIST.length;
-    $('lk-count').textContent = LIST.length ? `입력 ${LIST.length}곳 · 찾음 ${ok}곳${LIST.length - ok ? ` · 확인 필요 ${LIST.length - ok}곳` : ''}` : '';
-    $('lk-xlsx').disabled = !ok || !PICK.length;
+    $('lk-count').textContent = LIST.length ? `입력 ${LIST.length}곳 · 찾음 ${ok}곳${LIST.length - ok ? ` · 확인 필요 ${LIST.length - ok}곳` : ''}${LIST.length - SHOW.length ? ` · 뺀 회사 ${LIST.length - SHOW.length}곳` : ''}` : '';
+    $('lk-xlsx').disabled = !ok || !PICK.length || !SHOW.length;
     const { cols, sum, yoy } = shape();
     $('lk-tbl').innerHTML = `<thead><tr><th rowspan="2" scope="col">회사</th>${cols.map((c) => `<th colspan="3" scope="colgroup" class="g">${esc(c)}</th>`).join('')}<th rowspan="2" scope="col">${esc(yoy)}<br>전년 대비</th><th rowspan="2" scope="col" class="l">모기업·최대주주</th><th rowspan="2" scope="col">지분율</th><th rowspan="2" scope="col" class="l">구분</th><th rowspan="2" scope="col" class="l">원문</th></tr><tr>${cols.map(() => '<th scope="col" class="s">매출</th><th scope="col">영업이익</th><th scope="col">이익률</th>').join('')}</tr></thead><tbody>`
-      + LIST.map((o, k) => {
-        const x = rowOf(o), given = o.name || o.no || o.stock || o.biz || o.raw;
+      + (LIST.length && !SHOW.length ? `<tr class="miss"><td colspan="${cols.length * 3 + 6}" class="l"><span>고른 기간에 실적이 있는 회사가 없습니다. '결과 없는 회사 빼기'를 끄거나 기간을 바꿔 보세요.</span></td></tr>` : '')
+      + SHOW.map((o) => {
+        const k = LIST.indexOf(o), x = rowOf(o), given = o.name || o.no || o.stock || o.biz || o.raw;
         if (!x) return `<tr class="miss"><th scope="row">${esc(given)}</th><td colspan="${cols.length * 3 + 5}" class="l"><span>${esc(reason(o))}</span>${o.cand.length ? ` <select data-k="${k}" aria-label="${esc(given)}에 맞는 회사 고르기"><option value="">회사 고르기</option>${o.cand.map((i) => `<option value="${i}">${esc(D.rows[i][0])} (${MK[D.rows[i][2]]}${D.rows[i][3] ? ` ${esc(D.rows[i][3])}` : ''})</option>`).join('')}</select>` : ''}</td></tr>`;
         const { r, v, p } = x, two = (s, op) => `<td class="s">${nf(s)}</td><td><span${neg(op)}>${nf(op)}</span></td><td><span${neg(rate(s, op))}>${pf(rate(s, op))}</span></td>`, st = status(o);
         return `<tr><th scope="row"><b>${esc(r[0])}</b><small>${MK[r[2]]}${r[3] ? ` ${esc(r[3])}` : ''} · ${esc(o.how)}${/(번호|코드)$/.test(o.how) ? '로' : '으로'} 찾음${L.loose(given) !== L.loose(r[0]) && o.name ? `<br>입력: ${esc(o.name)}` : ''}${st ? `<br>${esc(st)}` : ''}</small></th>${v.per.map((q) => two(q.s, q.o)).join('')}${sum ? two(v.total.s, v.total.o) : ''}<td><span${neg(v.g)}>${pf(v.g)}</span></td><td class="l">${esc(p.name || '-')}</td><td>${p.pct == null ? '-' : `${p.pct.toFixed(2)}%`}</td><td class="l">${esc(p.kind)}</td><td class="l">${v.rcp ? `<a href="${DART}${esc(v.rcp)}" target="_blank" rel="noopener">보고서</a>` : ''}${p.rcp ? ` <a href="${DART}${esc(p.rcp)}" target="_blank" rel="noopener">주주</a>` : ''}</td></tr>`;
@@ -73,11 +77,11 @@
   }
 
   function download() {
-    const { cols, sum, yoy } = shape(), b = basis() === 'CFS' ? '연결' : '개별(별도)';
+    const LS = shown(), cut = LIST.length - LS.length, { cols, sum, yoy } = shape(), b = basis() === 'CFS' ? '연결' : '개별(별도)';
     const h = (v) => ({ v, s: 1 }), w = (v) => ({ v: v == null ? '-' : Math.round(v * 100) / 100, s: 2 }), pc = (v) => ({ v: v == null ? '-' : v, s: 3 }), t = (v) => ({ v: v || '', s: 0 }), a = (v, id) => (id ? { v, s: 6, href: DART + id } : t(''));
     const three = (x) => [w(x.s), w(x.o), pc(rate(x.s, x.o))];
     const head = ['No', '입력한 이름', '찾은 회사', '시장', '법인등록번호', ...cols.flatMap((c) => [`${c} 매출`, `${c} 영업이익`, `${c} 영업이익률`]), `${yoy} 전년 대비`, '모기업·최대주주', '지분율(%)', '구분', '지분 기준', '찾은 방법', '비고', '최근 보고서', '주주 원문'];
-    const rows = LIST.map((o, k) => {
+    const rows = LS.map((o, k) => {
       const x = rowOf(o), base = [{ v: k + 1, s: 0 }, t(o.name || o.no || o.stock || o.biz || o.raw)];
       if (!x) return [...base, t('못 찾음'), t(''), t(o.no), ...Array(head.length - 8).fill(t('')), t(reason(o)), t(''), t('')];
       const { r, v, p } = x;
@@ -85,9 +89,9 @@
     });
     const wd = [5, 26, 24, 11, 16, ...cols.flatMap(() => [13, 13, 10]), 13, 28, 10, 26, 10, 14, 34, 10, 10];
     const guide = [[{ v: '기준과 주의할 점', s: 5 }], ...[`단위는 억 원, 실적은 ${b} 재무 기준입니다.`, '"-"는 공시에서 값을 찾지 못한 칸이며 0이 아닙니다.', '4분기는 연간 실적에서 3분기 누적을 뺀 값입니다. 합계는 고른 분기 값이 모두 있을 때만 계산합니다.', '전년 대비는 고른 기간 중 가장 최근 기간의 매출을 전년 같은 기간과 비교한 값입니다.', '재작년 이전 값은 다음 해 보고서의 전년 비교 값이라, 처음 공시한 값과 다를 수 있습니다.', '모기업·최대주주는 최대주주 본인의 의결권 있는(보통주) 지분입니다. 특수관계인 지분은 더하지 않았습니다.', '지분이 50% 이하여도 실제로 지배하는 회사일 수 있습니다. 정확한 관계는 주주 원문에서 확인해 주세요.', '최대주주가 개인이면 이름을 적지 않습니다.', '은행·보험·증권사는 매출액 계정이 없어 영업이익만 나올 수 있습니다.', '공장·사업장 이름으로 찾은 경우에도 실적은 법인 전체 기준입니다.', `자료: 금융감독원 전자공시(DART), ${D.updated} 수집`].map((s) => [{ v: s, s: 7 }])];
-    const bytes = L.xlsx([{ name: '조회 결과', widths: wd, freeze: [3, 4], filter: `A4:${L.col(head.length - 1)}${4 + rows.length}`, rows: [[{ v: '여러 회사 분기 실적·모기업 조회 결과', s: 5 }], [{ v: `단위: 억 원 | ${b} 기준 | 자료: DART(${D.updated} 수집)`, s: 7 }], [], head.map(h), ...rows] }, { name: '기준·주의', widths: [110], rows: guide }]);
+    const bytes = L.xlsx([{ name: '조회 결과', widths: wd, freeze: [3, 4], filter: `A4:${L.col(head.length - 1)}${4 + rows.length}`, rows: [[{ v: '여러 회사 분기 실적·모기업 조회 결과', s: 5 }], [{ v: `단위: 억 원 | ${b} 기준 | 자료: DART(${D.updated} 수집)${cut ? ` | 결과 없는 회사 ${cut}곳 제외` : ''}`, s: 7 }], [], head.map(h), ...rows] }, { name: '기준·주의', widths: [110], rows: guide }]);
     const u = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), el = document.createElement('a');
-    el.href = u; el.download = `기업조회_${LIST.length}곳_${D.updated}.xlsx`; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    el.href = u; el.download = `기업조회_${LS.length}곳_${D.updated}.xlsx`; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   }
 
   $('lk-run').addEventListener('click', run);
@@ -98,6 +102,7 @@
   document.querySelectorAll('[data-pre]').forEach((b) => b.addEventListener('click', () => { if (D) setPick(PRE[b.dataset.pre]()); }));
   $('lk-xlsx').addEventListener('click', download);
   document.querySelectorAll('input[name=lk-basis]').forEach((e) => e.addEventListener('change', () => { if (LIST.length) draw(); }));
+  $('lk-only').addEventListener('change', () => { if (LIST.length) draw(); });
   $('lk-tbl').addEventListener('change', (e) => { const k = e.target.dataset.k; if (k && e.target.value) { LIST[k].i = Number(e.target.value); LIST[k].how = '직접 선택'; draw(); } });
   load().catch(() => { $('lk-per').textContent = '기간 자료를 불러오지 못했습니다. 조회하기를 누르면 다시 받습니다.'; });
 })();

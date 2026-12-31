@@ -84,6 +84,15 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     const buf = fs.readFileSync(await d.path()); assert.equal(buf.subarray(0, 4).toString('latin1'), 'PK\u0003\u0004'); assert.match(d.suggestedFilename(), /^기업조회_3곳_2026-12-31\.xlsx$/);
     if (process.env.LOOKUP_OUT) fs.writeFileSync(path.join(process.env.LOOKUP_OUT, `t${width}.xlsx`), buf);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px 가로 넘침`);
+    // 결과 없는 회사 빼기: 못 찾은 회사와 값이 없는 회사가 표와 엑셀에서 빠지고, 끄면 돌아온다
+    const names = () => p.locator('#lk-tbl tbody th b').allTextContents();
+    await p.check('input[value=OFS]'); await p.fill('#lk-in', '사아제련\n없는회사\n같은이름\n마바'); await p.click('#lk-run'); await p.waitForFunction(() => /입력 4곳/.test(document.getElementById('lk-count').textContent));
+    assert.equal(await p.locator('#lk-tbl tbody tr').count(), 4); await p.check('#lk-only');
+    assert.deepEqual(await names(), ['마바']); assert.match(await p.textContent('#lk-count'), /뺀 회사 3곳/);
+    const [d2] = await Promise.all([p.waitForEvent('download'), p.click('#lk-xlsx')]); const x2 = fs.readFileSync(await d2.path()).toString('utf8');
+    assert.match(d2.suggestedFilename(), /_1곳_/); assert.ok(x2.includes('결과 없는 회사 3곳 제외') && x2.includes('마바') && !x2.includes('사아제련'));
+    await p.uncheck('#lk-only'); await p.selectOption('#lk-tbl select', '3'); await p.check('#lk-only'); assert.deepEqual(await names(), ['같은이름', '마바']);
+    await p.fill('#lk-in', '없는회사'); await p.click('#lk-run'); await p.waitForFunction(() => /실적이 있는 회사가 없습니다/.test(document.getElementById('lk-tbl').textContent)); assert.ok(await p.isDisabled('#lk-xlsx')); await p.uncheck('#lk-only');
     await p.fill('#lk-in', '123-45-67890'); await p.click('#lk-run'); await p.waitForFunction(() => /사업자등록번호로 찾음/.test(document.getElementById('lk-tbl').textContent));
     assert.ok(!sent.some((u) => /엘지가나|1101111111111|같은이름|123-?45-?67890/.test(u)), '입력한 내용이 요청에 들어감'); assert.deepEqual(errs, []);
     await c.close();
