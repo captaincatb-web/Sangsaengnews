@@ -40,3 +40,12 @@ hit=[a for a in au if a in m]; print('감사보고서 회사',len(au),'번호 �
 cr={k[0] for k in fin}; 
 for y in('2023','2024','2025'): print(y,'재무 있음',sum(any((c,y,k) in fin for c in m[a] for k in('110','120')) for a in hit))
 print('기간별 없음',sum(not any(c in cr for c in m[a]) for a in hit)); print(A[:2],C[:2])
+# 재무가 연결되지 않은 회사: 번호 문제인지, 자료 자체에 없는지
+nm={};mk=defaultdict(set)
+for r in C: nm.setdefault(r[0],r[2]); mk[r[0]].add(r[1])
+miss=[a for a in au if not any(c in cr for c in m[a])]; an={r[0]:r[2] for r in A}
+print('못 이은 곳의 번호 모양',Counter(('0' if set(c)=={'0'} else str(len(c))+'자리') for a in miss for c in m[a]).most_common(5))
+fc={k[0] for k in fin}; allc=set(nm); print('재무 회사',len(fc),'기본정보에 DART번호로 있는 곳',len(fc&allc),'그중 감사보고서 회사',len(fc&{c for a in au for c in m[a]}))
+print('못 이은 예',[(an[a],sorted(m[a])) for a in sorted(miss)[::max(1,len(miss)//25)]])
+big=sorted(((float(x[5]),k[0]) for k,v in fin.items() if k[1]=='2024' and k[2]=='120' for x in v if x[5]),reverse=True)
+top=[(round(s/1e8),nm.get(c,'?'+c[:6]),c in L,bool(mk.get(c,set())&au)) for s,c in big[:60]]; print('2024 매출 큰 순',top)
