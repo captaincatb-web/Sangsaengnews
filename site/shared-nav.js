@@ -41,6 +41,10 @@
     "href": "https://captaincatb-web.github.io/Sangsaengnews/management-quarters.html"
    },
    {
+    "label": "여러 회사 한꺼번에 조회",
+    "href": "https://captaincatb-web.github.io/Sangsaengnews/lookup.html"
+   },
+   {
     "label": "성장 분석",
     "href": "https://captaincatb-web.github.io/Sangsaengnews/growth-comparison.html"
    },
