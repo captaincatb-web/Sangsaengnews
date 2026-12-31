@@ -1,8 +1,8 @@
 """비상장사 연간 실적의 재료를 한꺼번에 받는다 → 폴더(인자) 안의 fin.tsv.gz · corp.tsv.gz · audit.tsv.gz
 
 - fin: 금융위원회 기업 재무정보(요약재무제표)를 사업연도 단위로 전체
-- corp: 금융위원회 기업기본정보 중 DART 고유번호가 있는 행의 법인등록번호·DART 고유번호·이름·개방일자
-  (사업자등록번호·대표자·주소·전화는 받는 즉시 버리고 저장하지 않는다)
+- corp: 금융위원회 기업기본정보 중 DART 고유번호가 있는 행의 법인등록번호·사업자등록번호·DART 고유번호·이름·개방일자
+  (대표자·주소·전화는 받는 즉시 버리고 저장하지 않는다)
 - audit: DART에 최근 2년 안에 감사보고서를 낸 비상장사 목록과 접수번호
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ from public_api.free_guard import BudgetExceeded  # noqa: E402
 FIN = "/1160100/service/GetFinaStatInfoService_V2/getSummFinaStat_V2"
 CORP = "/1160100/service/GetCorpBasicInfoService_V2/getCorpOutline_V2"
 FIN_F = ("crno", "bizYear", "fnclDcd", "basDt", "curCd", "enpSaleAmt", "enpBzopPft", "enpCrtmNpf")
-CORP_F = ("crno", "fssCorpUnqNo", "corpNm", "enpPbanCmpyNm", "enpStacMm", "corpRegMrktDcd", "lastOpegDt")
+CORP_F = ("crno", "fssCorpUnqNo", "corpNm", "enpPbanCmpyNm", "enpStacMm", "corpRegMrktDcd", "lastOpegDt", "bzno")
 SIZE = {"fsc_fin": 10000, "fsc_corp": 4000}  # 기업기본정보는 항목이 많아 크게 받으면 상대 서버가 끊는다
 
 

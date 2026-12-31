@@ -1,6 +1,7 @@
 """site/data/lookup-more.json 의 값을 DART 감사보고서 원문에서 읽어 채운다(원문 값이 금융위원회 값보다 우선).
 
-- 하루 호출 한도 안에서 --limit 만큼만 하고, 다음 실행이 이어서 한다. 값이 없는 회사부터 한다.
+- DART 하루 한도(20,000번)를 다 쓰지 않도록 요청을 --calls 번까지만 보낸다. 나머지는 낮 정기 작업과 급한 조회 몫이다. 늘리기 전에 사용자에게 묻는다.
+- --limit 곳까지만 하고, 다음 실행이 이어서 한다. 값이 없는 회사부터 한다.
 - 받기에 실패한 보고서는 표시를 남기지 않아 다음에 다시 받는다. 원문에서 읽지 못한 보고서만 '읽지 못함(1)'으로 적는다.
 """
 from __future__ import annotations
@@ -11,6 +12,7 @@ import io
 import json
 import os
 import sys
+import threading
 import time
 import urllib.request
 import zipfile
@@ -22,13 +24,28 @@ from read_audit import consolidated, read  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "site/data/lookup-more.json"
 STOP: list[str] = []
+CALLS = {"used": 0, "max": 0}
+LOCK = threading.Lock()
+
+
+def spend() -> bool:
+    """요청 한 번을 쓴다. 정해 둔 횟수를 다 썼으면 멈춘다."""
+    with LOCK:
+        if CALLS["used"] >= CALLS["max"]:
+            if not STOP:
+                STOP.append("정해 둔 사용량")
+            return False
+        CALLS["used"] += 1
+        return True
 
 
 def document(rcp: str):
     """보고서 원문. 한도 초과면 모두 멈추고, 원문 파일이 없는 보고서는 빈 문자열, 받기 실패는 None"""
+    if STOP:
+        return None
     url = f"https://opendart.fss.or.kr/api/document.xml?crtfc_key={os.environ['DART_API_KEY']}&rcept_no={rcp}"
     for i in range(3):
-        if STOP:
+        if STOP or not spend():
             return None
         try:
             with urllib.request.urlopen(url, timeout=60) as r:
@@ -86,9 +103,11 @@ def work(row: list):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=13000)
+    ap.add_argument("--calls", type=int, default=7000)
     ap.add_argument("--minutes", type=float, default=140)
     ap.add_argument("--first", help="먼저 채울 법인등록번호 목록 파일(저장소에 넣지 않는다)")
     a = ap.parse_args()
+    CALLS["max"] = a.calls
     d = json.loads(OUT.read_text(encoding="utf-8"))
     years, t0 = d["years"], time.time()
     first = set(Path(a.first).read_text().split()) if a.first else set()
@@ -111,7 +130,7 @@ def main() -> int:
                     row[6], bad = 1, bad + 1
             if i % 2400 == 0:
                 print(f"{i + 240}곳째, 읽음 {ok} · 원문에 표 없음 {bad} · 받기 실패 {fail}, {time.time() - t0:.0f}초", flush=True)
-    print(f"읽음 {ok} · 원문에 표 없음 {bad} · 받기 실패 {fail}{' · DART 응답 ' + STOP[0] + '로 멈춤' if STOP else ''}, 남은 회사 {sum(r[6] < 0 for r in d['rows'])}")
+    print(f"읽음 {ok} · 원문에 표 없음 {bad} · 받기 실패 {fail}{' · ' + STOP[0] + '(으)로 멈춤' if STOP else ''}, DART 요청 {CALLS['used']}번, 남은 회사 {sum(r[6] < 0 for r in d['rows'])}")
     if ok + bad:
         d["updated"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
         OUT.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

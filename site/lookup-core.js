@@ -102,11 +102,11 @@
   }
 
   /* 비상장사(외부감사 대상) 연간 자료를 공시 회사 자료와 같은 모양으로 붙인다.
-     more.rows: [이름, 법인등록번호, 개별 [매출…, 영업이익…] | 0, 연결 | 0, 결산월, 감사보고서 접수번호, …, [8] 영문 이름] · 값은 백만 원, 연도는 more.years 순서 */
+     more.rows: [이름, 법인등록번호, 개별 [매출…, 영업이익…] | 0, 연결 | 0, 결산월, 감사보고서 접수번호, …, [8] 영문 이름, [9] 사업자등록번호] · 값은 백만 원, 연도는 more.years 순서 */
   function merge(d, more) {
     const at = more.years.map((y) => d.periods.findIndex((p) => p[0] === y && !p[1])), n = more.years.length, m = d.periods.length;
     const wide = (f) => { if (!f) return null; const o = [Array(m).fill(null), Array(m).fill(null)]; at.forEach((i, k) => { if (i >= 0) { o[0][i] = f[k]; o[1][i] = f[n + k]; } }); return o; };
-    more.rows.forEach((r) => d.rows.push([r[0], r[0], 'A', '', r[1], [wide(r[2]), wide(r[3])], null, '', r[4], r[5], '', r[8] || '']));
+    more.rows.forEach((r) => d.rows.push([r[0], r[0], 'A', '', r[1], [wide(r[2]), wide(r[3])], null, '', r[4], r[5], r[9] || '', r[8] || '']));
     return d;
   }
 
