@@ -19,12 +19,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from public_api.clients import DataGoKr  # noqa: E402
+from public_api.free_guard import BudgetExceeded  # noqa: E402
 
 FIN = "/1160100/service/GetFinaStatInfoService_V2/getSummFinaStat_V2"
 CORP = "/1160100/service/GetCorpBasicInfoService_V2/getCorpOutline_V2"
 FIN_F = ("crno", "bizYear", "fnclDcd", "basDt", "curCd", "enpSaleAmt", "enpBzopPft", "enpCrtmNpf")
 CORP_F = ("crno", "fssCorpUnqNo", "corpNm", "enpPbanCmpyNm", "enpStacMm", "corpRegMrktDcd", "lastOpegDt")
-SIZE = 10000
+SIZE = {"fsc_fin": 10000, "fsc_corp": 4000}  # 기업기본정보는 항목이 많아 크게 받으면 상대 서버가 끊는다
 
 
 def clean(v) -> str:
@@ -32,23 +33,25 @@ def clean(v) -> str:
 
 
 def page(api, key, path, n, **q):
-    for i in range(3):
+    for i in range(6):
         try:
-            r = json.loads(api.raw(key, path, resultType="json", numOfRows=SIZE, pageNo=n, **q))["response"]
+            r = json.loads(api.raw(key, path, resultType="json", numOfRows=SIZE[key], pageNo=n, **q))["response"]
             if r["header"].get("resultCode") not in ("00", "000"):
                 raise RuntimeError(f"resultCode {r['header'].get('resultCode')}")
             it = (r["body"].get("items") or {}).get("item") or []
             return int(r["body"]["totalCount"]), it if isinstance(it, list) else [it]
-        except (ValueError, KeyError) as e:
+        except BudgetExceeded:
+            raise
+        except (ValueError, KeyError, RuntimeError) as e:  # 연결이 끊기거나 응답이 깨지면 쉬었다 다시 받는다
             print(f"  {key} {q} {n}쪽 다시 받기({type(e).__name__})", flush=True)
-            time.sleep(5 * (i + 1))
+            time.sleep(15 * (i + 1))
     raise RuntimeError(f"{key} {q} {n}쪽을 받지 못함")
 
 
 def whole(api, pool, key, path, pick, **q):
     """전체 쪽을 받아 고른 항목만 돌려준다. 받은 행 수가 전체 건수와 다르면 멈춘다."""
     total, first = page(api, key, path, 1, **q)
-    pages = -(-total // SIZE)
+    pages = -(-total // SIZE[key])
     out, got = pick(first), len(first)
     for _, it in pool.map(lambda n: page(api, key, path, n, **q), range(2, pages + 1)):
         got += len(it)
@@ -103,16 +106,32 @@ def main() -> int:
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     today, api = dt.date.today(), DataGoKr()
-    with ThreadPoolExecutor(5) as pool:
-        save(out / "audit.tsv.gz", ("corp_code", "kind", "name", "rcept_no", "report"), audits(pool, today))
+
+    def get_audit():
+        with ThreadPoolExecutor(5) as pool:
+            save(out / "audit.tsv.gz", ("corp_code", "kind", "name", "rcept_no", "report"), audits(pool, today))
+
+    def get_fin():
         rows = []
-        for y in range(today.year - 3, today.year + 1):
-            rows += whole(api, pool, "fsc_fin", FIN, lambda it: [[r.get(k) for k in FIN_F] for r in it], bizYear=str(y))
+        with ThreadPoolExecutor(3) as pool:
+            for y in range(today.year - 3, today.year + 1):
+                rows += whole(api, pool, "fsc_fin", FIN, lambda it: [[r.get(k) for k in FIN_F] for r in it], bizYear=str(y))
         save(out / "fin.tsv.gz", FIN_F, rows)
-        rows = whole(api, pool, "fsc_corp", CORP, lambda it: [[r.get(k) for k in CORP_F] for r in it if clean(r.get("fssCorpUnqNo"))])
-        save(out / "corp.tsv.gz", CORP_F, rows)
+
+    def get_corp():
+        with ThreadPoolExecutor(4) as pool:
+            save(out / "corp.tsv.gz", CORP_F, whole(api, pool, "fsc_corp", CORP, lambda it: [[r.get(k) for k in CORP_F] for r in it if clean(r.get("fssCorpUnqNo"))]))
+
+    bad = 0
+    with ThreadPoolExecutor(3) as top:  # 서로 다른 자료라 함께 받는다. 하나가 실패해도 나머지는 끝까지 받는다
+        for name, f in [(g.__name__, top.submit(g)) for g in (get_audit, get_fin, get_corp)]:
+            try:
+                f.result()
+            except Exception as e:  # noqa: BLE001
+                bad += 1
+                print(f"{name} 실패: {type(e).__name__} {str(e)[:120]}", flush=True)
     print(" / ".join(g.summary() for g in api.guards.values()))
-    return 0
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
