@@ -41,6 +41,8 @@ def spend() -> bool:
 
 def document(rcp: str):
     """보고서 원문. 한도 초과면 모두 멈추고, 원문 파일이 없는 보고서는 빈 문자열, 받기 실패는 None"""
+    if STOP:
+        return None
     url = f"https://opendart.fss.or.kr/api/document.xml?crtfc_key={os.environ['DART_API_KEY']}&rcept_no={rcp}"
     for i in range(3):
         if STOP or not spend():
