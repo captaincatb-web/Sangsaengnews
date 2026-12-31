@@ -9,10 +9,15 @@ on:
         description: "corp-size = 기업 규모(중소기업 여부)만 받기"
         type: string
         default: ""
+      raw_run:
+        description: "unlisted-build: 재료(unlisted-raw)를 받은 실행 번호"
+        type: string
+        default: ""
   schedule:
     - cron: "41 18 * * *"   # 매일 03:41 KST, 무료 일일 트래픽 안에서 조금씩 채운다
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: datagokr-data
   cancel-in-progress: false
@@ -52,6 +57,16 @@ jobs:
           name: unlisted-raw
           path: ${{ runner.temp }}/unlisted
           retention-days: 3
+      - uses: actions/download-artifact@v4
+        if: inputs.only == 'unlisted-build'
+        with:
+          name: unlisted-raw
+          path: ${{ runner.temp }}/unlisted
+          run-id: ${{ inputs.raw_run }}
+          github-token: ${{ github.token }}
+      - name: 비상장사 연간 실적 점검
+        if: inputs.only == 'unlisted-build'
+        run: python3 scripts/datagokr/check_unlisted.py "$RUNNER_TEMP/unlisted"
       - name: Commit data
         if: always()
         run: |
