@@ -1,9 +1,9 @@
 """받아 둔 재료(fetch_unlisted.py) → site/data/lookup-more.json : 비상장사 연간 매출·영업이익
 
-rows: [이름, 법인등록번호, 개별 [매출 3년, 영업이익 3년] | 0, 연결 | 0, 결산월, 최근 감사보고서 접수번호, 출처(0 금융위원회 · 1 감사보고서 원문)]  값은 백만 원
+rows: [이름, 법인등록번호, 개별 [매출 3년, 영업이익 3년] | 0, 연결 | 0, 결산월, 최근 감사보고서 접수번호, 최근 감사보고서의 결산 연도(음수 = 원문을 아직 안 읽음, 양수 = 읽음, 1 = 원문에서 읽지 못함, 0 = 결산 연도를 모름), 연결감사보고서 접수번호]  값은 백만 원
 - 대상은 최근 2년 안에 감사보고서를 낸 회사 중 정기보고서 자료(lookup.json)에 없는 곳. 값이 없어도 이름과 보고서 링크는 남긴다.
 - 금융위원회 자료의 0은 빠진 값인 경우가 있어(정기보고서 회사와 대조해 확인) 빈칸으로 둔다.
-- 감사보고서 원문에서 읽은 값(출처 1)은 새 감사보고서가 나올 때까지 지킨다.
+- 감사보고서 원문에서 읽은 값은 새 감사보고서가 나올 때까지 지킨다.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def build(audit, corp, fin, periodic, years, old):
     reps = defaultdict(dict)
     for c, kind, name, rcp, title in audit:
         reps[c][kind] = (name, rcp, title)
-    keep = {r[5]: r for r in old if len(r) > 6 and r[6] == 1}
+    keep = {(r[5], r[7]): r for r in old if r[6] > 0}
     rows = []
     for c, k in reps.items():
         name, rcp, title = k.get("F001") or k["F002"]
@@ -73,10 +73,10 @@ def build(audit, corp, fin, periodic, years, old):
         for d in ("120", "110"):
             v = [choose(vals.get((no, str(y), d), [])) or (None, None) for y in years] if no else []
             got[d] = [x[0] for x in v] + [x[1] for x in v] if any(a is not None or b is not None for a, b in v) else 0
-        row = [name, no, got["120"], got["110"], m[2] if m else "12", rcp, 0]
-        o = keep.get(rcp)
+        row = [name, no, got["120"], got["110"], m[2] if m else "12", rcp, -int(m[1]) if m else 0, k["F002"][1] if len(k) > 1 else ""]
+        o = keep.get((rcp, row[7]))
         if o:
-            row[6] = 1
+            row[6] = o[6]
             for i in (2, 3):
                 a, b = o[i] or [None] * 6, row[i] or [None] * 6
                 n = [x if x is not None else y for x, y in zip(a, b)]
