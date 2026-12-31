@@ -70,6 +70,9 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     await p.route(/^https:/, (r) => r.abort());
     p.on('pageerror', (e) => errs.push(e.message)); p.on('request', (r) => sent.push(decodeURIComponent(r.url()) + (r.postData() || '')));
     await p.goto(`http://127.0.0.1:${srv.address().port}/lookup.html`);
+    // PC 는 입력과 기간이 좌우 반반, 좁은 화면은 위아래
+    await p.waitForSelector('#lk-per input'); const [bi, bp] = [await p.locator('#lk-in').boundingBox(), await p.locator('.lk-pick').boundingBox()];
+    if (width >= 1000) assert.ok(bp.x >= bi.x + bi.width && Math.abs(bp.width - bi.width) < 40 && Math.abs(bi.y + bi.height - bp.y - bp.height) < 4, '좌우 반반'); else assert.ok(bp.y >= bi.y + bi.height, '위아래');
     await p.fill('#lk-in', '1\t엘지가나(주)\t1101111111111\n2\t같은이름\n3\t<img src=x onerror=alert(1)>'); await p.click('#lk-run');
     await p.waitForSelector('#lk-tbl tbody tr:nth-child(3)');
     assert.match(await p.textContent('#lk-count'), /입력 3곳 · 찾음 1곳 · 확인 필요 2곳/);
