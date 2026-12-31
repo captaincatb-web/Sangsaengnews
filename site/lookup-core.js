@@ -9,19 +9,31 @@
   const strict = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/\(주\)|\(유\)|주식회사|유한회사|유한책임회사/g, '').replace(/[\s.,()'"·\-_/]/g, '');
   const loose = (s) => strict(s).replace(RUN, (m) => m.replace(ONE, (k) => LET[k])).replace(/&/g, '');
 
+  // 영문 이름: 띄어쓰기·문장부호와 Co., Ltd. 같은 법인 형태를 떼고 맞춘다
+  const FORM = /^(co|company|ltd|limited|inc|incorporated|incorporation|corp|corporation|llc|plc|yh|yuhan|hoesa|the|coltd)$/;
+  const latin = (s) => /[A-Za-z]/.test(s) && !/[가-힣]/.test(s);
+  const eng = (s) => (latin(String(s || '')) ? String(s).normalize('NFKC').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').split(/[^a-z0-9]+/).filter((w) => w && !FORM.test(w)).join('') : '');
+
+  // 'TESCO.,LTD.' 처럼 Co. 가 이름에 붙은 표기는 뗀 이름으로도 찾는다
+  const engs = (s) => { const k = eng(s), m = /[A-Za-z]co\W*\s*(ltd|limited|inc)\b/i.test(String(s || '')) && /..co$/.test(k); return !k ? [] : m ? [k, k.slice(0, -2)] : [k]; };
+  // DART 영문 등록명과 다르게 널리 쓰는 이름: 영문 → 한글 회사명
+  const ALIAS = { semes: '세메스' };
+
   function parse(text) {
     const out = [], lines = String(text || '').split(/\r?\n/).filter((l) => l.trim());
     const isNo = (c) => /^\d{6}-?\d{7}$/.test(c) || /^\d{3}-?\d{2}-?\d{5}$/.test(c) || /^[0-9][0-9A-Z]{4}[0-9]$/.test(c), isName = (c) => /[가-힣A-Za-z]/.test(c) && !isNo(c) && !/^\d(\.\d+)?E\+\d+$/i.test(c);
     lines.flatMap((line) => {
-      const cells = (line.includes('\t') ? line.split('\t') : line.split(/\s{2,}|[,;|](?=\s*\S)(?!\s*(?:co|ltd|inc|llc|corp)\b)/i)).map((c) => c.trim()).filter(Boolean);
+      const cells = (line.includes('\t') ? line.split('\t') : line.split(/\s{2,}|[,;|](?=\s*\S)(?!\s*[.,]*\s*(?:co|ltd|limited|inc|llc|corp)\b)/i)).map((c) => c.trim()).filter(Boolean);
       // 한 줄에 여러 회사(쉼표로 나열하거나 엑셀에서 가로로 복사): 이름만 또는 번호만 여럿이면 하나씩 나눈다
       const no = cells.filter(isNo).length, nm = cells.filter(isName).length;
-      const many = (no > 1 && !nm) || (nm > 1 && !no && cells.length === nm && (!line.includes('\t') || lines.length === 1));
+      // 한글 이름 옆 칸의 영문 이름은 같은 회사다
+      const both = line.includes('\t') && nm === 2 && cells.filter(isName).filter(latin).length === 1;
+      const many = !both && ((no > 1 && !nm) || (nm > 1 && !no && cells.length === nm && (!line.includes('\t') || lines.length === 1)));
       if (many) return cells.map((c) => [c, [c]]);
       if (no > 1 && nm === no && cells.length === no * 2 && isName(cells[0])) return Array.from({ length: no }, (_, i) => cells.slice(i * 2, i * 2 + 2)).map((c) => [c.join('\t'), c]);
       return [[line, cells]];
     }).forEach(([line, cells]) => {
-      const o = { raw: line.trim(), name: '', no: '', stock: '', biz: '', warn: '' };
+      const o = { raw: line.trim(), name: '', no: '', stock: '', biz: '', alt: '', warn: '' };
       const rest = [];
       cells.forEach((c) => {
         const m = c.match(/(?:^|\D)(\d{6}-?\d{7})(?!\d)/);
@@ -32,7 +44,8 @@
         if (/[가-힣A-Za-z]/.test(c)) rest.push(c);
       });
       o.name = (rest[0] || '').replace(/^\d{1,4}[.)]?\s+(?=\S)/, '');
-      const head = /^(no\.?|번호|순번|연번|업체명?|회사명?|기업명?|협력사명?.*|상호|법인등록번호.*|법인번호|법인명|사업자(등록)?번호.*)$/i;
+      o.alt = latin(o.name) ? '' : rest.slice(1).find((c) => latin(c)) || '';
+      const head = /^(no\.?|번호|순번|연번|업체명?|회사명?|기업명?|협력사명?.*|상호|법인등록번호.*|법인번호|법인명|영문.*|국문.*|(company|english|vendor)?\s*name|사업자(등록)?번호.*)$/i;
       if (!o.no && !o.stock && (!o.name || rest.every((c) => head.test(c)))) { if (!o.warn && !o.biz) return; }
       out.push(o);
     });
@@ -40,10 +53,10 @@
   }
 
   function indexer(rows) {
-    const ix = { no: new Map(), stock: new Map(), biz: new Map(), strict: new Map(), loose: new Map(), rows };
+    const ix = { no: new Map(), stock: new Map(), biz: new Map(), strict: new Map(), loose: new Map(), eng: new Map(), rows };
     const add = (m, k, i) => { if (!k) return; const a = m.get(k); if (!a) m.set(k, [i]); else if (!a.includes(i)) a.push(i); };
     rows.forEach((r, i) => {
-      add(ix.no, r[4], i); add(ix.stock, r[3], i); add(ix.biz, r[10], i);
+      add(ix.no, r[4], i); add(ix.stock, r[3], i); add(ix.biz, r[10], i); engs(r[11]).forEach((k) => add(ix.eng, k, i));
       [r[0], r[1]].forEach((n) => { add(ix.strict, strict(n), i); add(ix.loose, loose(n), i); });
     });
     return ix;
@@ -65,13 +78,18 @@
     }
     const s = strict(o.name), l = loose(o.name);
     if (!s) return { i: -1, how: '', cand: [] };
-    const a = ix.strict.get(s) || ix.loose.get(l) || [];
+    let a = ix.strict.get(s) || ix.loose.get(l) || [];
+    if (a.length !== 1) {  // 이름으로 하나를 못 정하면 영문 이름으로 찾는다. 한글 이름과 겹치는 후보가 있으면 그 안에서만 고른다
+      const e = [o.name, o.alt].flatMap(engs).map((k) => ix.eng.get(k) || ix.strict.get(ALIAS[k]) || []).find((x) => x.length) || [], b = a.length ? e.filter((i) => a.includes(i)) : e;
+      if (b.length === 1 && !o.no && !o.stock) return { i: b[0], how: '영문 이름', cand: [] };
+      if (!a.length) a = b;
+    }
     if (a.length === 1 && !o.no && !o.stock) return { i: a[0], how: o.biz && ix.rows[a[0]][10] ? '이름(사업자번호는 본사와 다름)' : '이름', cand: [] };
     if (a.length) return { i: -1, how: o.no ? '번호가 다름' : a.length > 1 ? '같은 이름 여러 곳' : '코드가 다름', cand: a.slice(0, 8) };
-    const c = [];
+    const c = [], el = eng(o.name) || eng(o.alt);
     if (l.length >= 2) ix.rows.forEach((r, i) => {
       const k = [loose(r[0]), loose(r[1])];
-      const w = k.some((x) => x.startsWith(l)) ? 0 : k.some((x) => x.length >= 3 && l.startsWith(x)) ? 1 : k.some((x) => l.length >= 3 && x.includes(l)) ? 2 : -1;
+      const w = k.some((x) => x.startsWith(l)) ? 0 : k.some((x) => x.length >= 3 && l.startsWith(x)) ? 1 : k.some((x) => l.length >= 3 && x.includes(l)) ? 2 : el.length >= 4 && r[11] && eng(r[11]).startsWith(el) ? 1 : -1;
       if (w >= 0) c.push([w, Math.abs(k[0].length - l.length), i]);
     });
     c.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
@@ -146,6 +164,6 @@
     files.unshift(['[Content_Types].xml', `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}.worksheet+xml"/>`).join('')}</Types>`]);
     return zip(files);
   }
-  const api = { strict, loose, parse, indexer, find, label, values, parent, xlsx, col };
+  const api = { strict, loose, eng, parse, indexer, find, label, values, parent, xlsx, col };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LookupCore = api;
 })(typeof window === 'undefined' ? globalThis : window);
