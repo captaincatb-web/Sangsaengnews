@@ -30,6 +30,11 @@ test('엑셀에서 복사한 줄: 번호 칸·이름 칸을 나누고 머리글�
   assert.deepEqual(m('1\t엘지가나\t경기 수원\n2\t마바\t충남 천안'), ['엘지가나', '마바']);
   assert.match(L.parse('가나다\t1.10111E+12')[0].warn, /줄어든/);
 });
+test('정기보고서 자료와 비상장사 자료에 다 있는 회사는 한 줄만 둔다', () => {
+  const both = { ...MORE, rows: [['LG가나', '1101111111111', [1, 1, 1, 1, 1, 1], 0, '12', '9', 2025], ['사아제련', '1101115555555', [1000, 2000, 3000, 1, 2, 3], 0, '12', '8', 2025], ['같은이름', '1101114444444', 0, 0, '12', '7', -2025]] };
+  const d = L.merge(JSON.parse(JSON.stringify(DATA)), both); assert.equal(d.rows.length, DATA.rows.length);
+  assert.deepEqual(d.rows.map((r) => r[2]), ['Y', 'K', 'K', 'E', 'A']); assert.equal(d.rows[4][5][0][0][9], 3000); assert.equal(d.rows[0][9], '20260101000001');
+});
 test('번호·코드·이름으로 찾고 애매하면 고르게 한다', () => {
   assert.deepEqual([one('아무이름\t1101111111111').i, one('222220').i, one('LG 가나').i, one('엘지가나 주식회사').i], [0, 1, 0, 0]);
   assert.deepEqual([one('같은이름').i, one('같은이름').cand], [-1, [2, 3]]);
