@@ -36,10 +36,10 @@ jobs:
             python3 scripts/datagokr/build_unlisted.py "$RUNNER_TEMP/unlisted"
           fi
       - name: 감사보고서 원문 읽기
-        # DART 하루 한도 20,000번 중 일부만 쓴다. 처음 채우는 2027-01-05까지 11,000번, 그 뒤는 7,000번. 늘릴 때는 먼저 사용자에게 묻는다
+        # DART 하루 한도 20,000번 중 일부만 쓴다. 처음 채우는 2027-01-05까지 15,000번(2027-01-01 사용자 승인), 그 뒤는 7,000번. 늘릴 때는 먼저 사용자에게 묻는다
         run: |
-          calls=7000; [ "$(TZ=Asia/Seoul date +%Y%m%d)" -le 20270105 ] && calls=11000
-          python3 -u scripts/datagokr/fill_unlisted.py --limit 11000 --calls "$calls" --minutes 140
+          calls=7000; [ "$(TZ=Asia/Seoul date +%Y%m%d)" -le 20270105 ] && calls=15000
+          python3 -u scripts/datagokr/fill_unlisted.py --limit 15000 --calls "$calls" --minutes 140
       - name: Commit data
         if: always()
         run: |

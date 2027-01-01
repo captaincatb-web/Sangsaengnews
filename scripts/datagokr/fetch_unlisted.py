@@ -47,7 +47,7 @@ def page(api, key, path, n, **q):
         except BudgetExceeded:
             raise
         except (ValueError, KeyError, RuntimeError) as e:  # 연결이 끊기거나 응답이 깨지면 쉬었다 다시 받는다
-            print(f"  {key} {q} {n}쪽 다시 받기({type(e).__name__})", flush=True)
+            print(f"  {key} {q} {n}쪽 다시 받기({type(e).__name__}: {str(e)[:80]})", flush=True)
             time.sleep(15 * (i + 1))
     raise RuntimeError(f"{key} {q} {n}쪽을 받지 못함")
 
