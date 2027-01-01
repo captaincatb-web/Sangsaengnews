@@ -113,7 +113,13 @@
   function merge(d, more) {
     const at = more.years.map((y) => d.periods.findIndex((p) => p[0] === y && !p[1])), n = more.years.length, m = d.periods.length;
     const wide = (f) => { if (!f) return null; const o = [Array(m).fill(null), Array(m).fill(null)]; at.forEach((i, k) => { if (i >= 0) { o[0][i] = f[k]; o[1][i] = f[n + k]; } }); return o; };
-    more.rows.forEach((r) => d.rows.push([r[0], r[0], 'A', '', r[1], [wide(r[2]), wide(r[3])], null, '', r[4], r[5], r[9] || '', r[8] || '', r[6] || 0]));
+    // 두 자료에 다 있는 회사(정기보고서를 그만 낸 곳 등)는 한 줄만 둔다. 정기보고서에 최근 연간 실적이 없고 비상장사 자료에 값이 있으면 비상장사 자료를 쓴다
+    const own = new Map(d.rows.map((r, i) => [r[4], i])), ly = at[n - 1], year = (r) => r[5].some((t) => t && ly >= 0 && (t[0][ly] != null || t[1][ly] != null));
+    more.rows.forEach((r) => {
+      const j = r[1] ? own.get(r[1]) : undefined;
+      if (j !== undefined && (year(d.rows[j]) || !(r[2] || r[3]))) return;
+      d.rows[j === undefined ? d.rows.length : j] = [r[0], r[0], 'A', '', r[1], [wide(r[2]), wide(r[3])], null, '', r[4], r[5], r[9] || '', r[8] || '', r[6] || 0];
+    });
     return d;
   }
 

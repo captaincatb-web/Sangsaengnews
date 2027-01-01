@@ -30,6 +30,11 @@ test('엑셀에서 복사한 줄: 번호 칸·이름 칸을 나누고 머리글�
   assert.deepEqual(m('1\t엘지가나\t경기 수원\n2\t마바\t충남 천안'), ['엘지가나', '마바']);
   assert.match(L.parse('가나다\t1.10111E+12')[0].warn, /줄어든/);
 });
+test('정기보고서 자료와 비상장사 자료에 다 있는 회사는 한 줄만 둔다', () => {
+  const both = { ...MORE, rows: [['LG가나', '1101111111111', [1, 1, 1, 1, 1, 1], 0, '12', '9', 2025], ['사아제련', '1101115555555', [1000, 2000, 3000, 1, 2, 3], 0, '12', '8', 2025], ['같은이름', '1101114444444', 0, 0, '12', '7', -2025]] };
+  const d = L.merge(JSON.parse(JSON.stringify(DATA)), both); assert.equal(d.rows.length, DATA.rows.length);
+  assert.deepEqual(d.rows.map((r) => r[2]), ['Y', 'K', 'K', 'E', 'A']); assert.equal(d.rows[4][5][0][0][9], 3000); assert.equal(d.rows[0][9], '20260101000001');
+});
 test('번호·코드·이름으로 찾고 애매하면 고르게 한다', () => {
   assert.deepEqual([one('아무이름\t1101111111111').i, one('222220').i, one('LG 가나').i, one('엘지가나 주식회사').i], [0, 1, 0, 0]);
   assert.deepEqual([one('같은이름').i, one('같은이름').cand], [-1, [2, 3]]);
@@ -144,6 +149,11 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     assert.equal(await p.locator('#lk-year').isHidden(), true); assert.match(await p.textContent('#lk-tbl tbody tr'), /비상장\(연간만\)/);
     assert.ok((await p.locator('#lk-tbl tbody tr td.s').allTextContents()).includes('30'));
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px 가로 넘침(비상장)`);
+    // 6개월마다 결산하는 회사: 연간 칸은 비우고 이유를 적는다. 분기를 달력 기준으로 넣으므로 결산월 안내는 적지 않는다
+    DATA.rows[1][8] = '03'; DATA.rows[1][12] = 6; DATA.rows[1][5] = [F.map((a) => a.map((v, i) => (i > 6 ? null : v))), null]; await p.reload(); await p.waitForSelector('#lk-per input');
+    await p.fill('#lk-in', '222220'); await p.click('#lk-y1'); await p.click('#lk-run'); await p.waitForSelector('#lk-tbl tbody tr');
+    const six = await p.textContent('#lk-tbl tbody tr'); assert.match(six, /6개월마다 결산하는 회사\. 1년치 연간 실적은 공시에 없고/); assert.doesNotMatch(six, /3월 결산|원문 확인/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    DATA.rows[1].length = 12; DATA.rows[1][8] = '12'; DATA.rows[1][5] = [F, F.map((a) => a.map((v) => v && v * 2))];
     await p.goto(`http://127.0.0.1:${srv.address().port}/lookup.html?nomore`); await p.fill('#lk-in', '마바'); await p.click('#lk-run'); await p.waitForSelector('#lk-tbl tbody tr');
     assert.match(await p.textContent('#lk-msg'), /비상장사 연간 자료를 불러오지 못해/); assert.deepEqual(errs, []);
     await c.close();

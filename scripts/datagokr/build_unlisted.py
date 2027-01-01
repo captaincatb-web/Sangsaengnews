@@ -121,6 +121,9 @@ def main() -> int:
     src, today = Path(sys.argv[1]), dt.date.today()
     periodic = json.loads((ROOT / "site/data/lookup.json").read_text(encoding="utf-8"))
     years = [p[0] for p in periodic["periods"] if not p[1]]
+    # 정기보고서에 최근 연간 실적이 없는 회사(정기보고서를 그만 낸 곳 등)는 여기서도 채운다. 겹치면 화면에서 한 줄로 합친다
+    last = max((p[0], i) for i, p in enumerate(periodic["periods"]) if not p[1])[1]
+    periodic["rows"] = [r for r in periodic["rows"] if any(t and (t[0][last] is not None or t[1][last] is not None) for t in r[5])]
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     corp = list(read(src / "corp.tsv.gz"))
     rows = build(read(src / "audit.tsv.gz"), corp, read(src / "fin.tsv.gz"), periodic["rows"], years,

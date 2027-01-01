@@ -40,9 +40,11 @@
   function status(o) {
     if (o.i < 0) return reason(o);
     const x = rowOf(o), n = [];
-    if (x.r[8] && x.r[8] !== '12') n.push(`${Number(x.r[8])}월 결산(분기 기간이 다름)`);
+    const term = x.r[2] !== 'A' && x.r[12];
+    if (term) n.push(`${term}개월마다 결산하는 회사. 1년치 연간 실적은 공시에 없고, 분기는 1~3월이 1분기인 달력 기준`);
+    else if (x.r[8] && x.r[8] !== '12') n.push(`${Number(x.r[8])}월 결산(분기 기간이 다름)`);
     if (x.r[2] === 'A' && !PICK.some((i) => !D.periods[i][1])) n.push('분기 실적을 공시하지 않는 회사. 연간을 고르면 나옵니다');
-    else if (PICK.length && !x.v.any) n.push(x.r[2] === 'A' ? `고른 연도의 ${basis() === 'CFS' ? '연결' : '개별'} 실적을 아직 채우지 못했거나 보고서에 없음(보고서 확인)` : basis() === 'CFS' ? '고른 기간의 연결 실적이 DART 자료에 없음(원문 확인)' : '고른 기간의 개별 실적이 DART 자료에 없음(원문 확인)');
+    else if (PICK.length && !x.v.any && !(term && PICK.every((i) => !D.periods[i][1]))) n.push(x.r[2] === 'A' ? `고른 연도의 ${basis() === 'CFS' ? '연결' : '개별'} 실적을 아직 채우지 못했거나 보고서에 없음(보고서 확인)` : basis() === 'CFS' ? '고른 기간의 연결 실적이 DART 자료에 없음(원문 확인)' : '고른 기간의 개별 실적이 DART 자료에 없음(원문 확인)');
     return n.join(' · ');
   }
 
