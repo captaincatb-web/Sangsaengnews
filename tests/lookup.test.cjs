@@ -144,6 +144,11 @@ test('화면: 조회·직접 고르기·연결 전환·엑셀 내려받기, 외�
     assert.equal(await p.locator('#lk-year').isHidden(), true); assert.match(await p.textContent('#lk-tbl tbody tr'), /비상장\(연간만\)/);
     assert.ok((await p.locator('#lk-tbl tbody tr td.s').allTextContents()).includes('30'));
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px 가로 넘침(비상장)`);
+    // 6개월마다 결산하는 회사: 연간 칸은 비우고 이유를 적는다. 분기를 달력 기준으로 넣으므로 결산월 안내는 적지 않는다
+    DATA.rows[1][8] = '03'; DATA.rows[1][12] = 6; DATA.rows[1][5] = [F.map((a) => a.map((v, i) => (i > 6 ? null : v))), null]; await p.reload(); await p.waitForSelector('#lk-per input');
+    await p.fill('#lk-in', '222220'); await p.click('#lk-y1'); await p.click('#lk-run'); await p.waitForSelector('#lk-tbl tbody tr');
+    const six = await p.textContent('#lk-tbl tbody tr'); assert.match(six, /6개월마다 결산하는 회사\. 1년치 연간 실적은 공시에 없고/); assert.doesNotMatch(six, /3월 결산|원문 확인/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    DATA.rows[1].length = 12; DATA.rows[1][8] = '12'; DATA.rows[1][5] = [F, F.map((a) => a.map((v) => v && v * 2))];
     await p.goto(`http://127.0.0.1:${srv.address().port}/lookup.html?nomore`); await p.fill('#lk-in', '마바'); await p.click('#lk-run'); await p.waitForSelector('#lk-tbl tbody tr');
     assert.match(await p.textContent('#lk-msg'), /비상장사 연간 자료를 불러오지 못해/); assert.deepEqual(errs, []);
     await c.close();

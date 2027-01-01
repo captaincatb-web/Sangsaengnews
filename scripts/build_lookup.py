@@ -57,14 +57,15 @@ def call(path: str, ttl_days: float = 1, **params) -> dict:
 def reports(now: datetime) -> list:
     """받을 보고서(연도, 보고서 코드, 분기). 올해와 작년만 받으면 전년 비교 값으로 재작년까지 나온다."""
     y = now.year if (now.month, now.day) >= (5, 1) else now.year - 1
-    return [(y, c, q) for c, q in CODES[:3]] + [(y - 1, c, q) for c, q in CODES]
+    # 올해 사업보고서는 6개월·3개월마다 결산하는 회사(리츠)에만 이미 나와 있다
+    return [(y, c, q) for c, q in CODES] + [(y - 1, c, q) for c, q in CODES]
 
 
 def universe(now: datetime, pool) -> dict:
-    """최근 약 9개월 안에 정기보고서를 낸 회사. 회사 이름·시장·종목코드·가장 최근 접수번호."""
+    """최근 약 14개월 안에 정기보고서를 낸 회사(코넥스처럼 사업보고서만 한 해 한 번 내는 회사도 들어오도록). 회사 이름·시장·종목코드·가장 최근 접수번호."""
     jobs = []
     end = now
-    for _ in range(3):
+    for _ in range(5):
         beg = end - timedelta(days=88)
         jobs += [(t, f"{beg:%Y%m%d}", f"{end:%Y%m%d}") for t in ("A001", "A002", "A003")]
         end = beg - timedelta(days=1)
@@ -96,11 +97,43 @@ def mil(v):
 SALES = {"매출액", "영업수익", "수익(매출액)", "매출", "수익"}
 
 
-def finance(rows: list, y: int, q: int, out: dict) -> None:
+def span(s):
+    """'2026.04.01 ~ 2026.09.30' → (시작 연, 시작 월, 개월 수, 끝 달의 통산 번호). 기간이 아니면 None."""
+    m = re.findall(r"(\d{4})\.(\d{2})\.\d{2}", s or "")
+    if len(m) != 2:
+        return None
+    (a, b), (c, d) = [(int(u), int(v)) for u, v in m]
+    return a, b, (c - a) * 12 + d - b + 1, c * 12 + d
+
+
+def is_sales_row(r: dict) -> bool:
+    return r.get("sj_div") in ("IS", "CIS") and r.get("currency", "KRW") == "KRW"
+
+
+def terms(rows: list, q: int, out: dict) -> None:
+    """한 해보다 짧게 결산하는 회사를 찾는다. 보고서의 전기가 1년 전이 아니면 그런 회사다.
+    out[회사] = 결산 주기(개월). 결산월을 한 번 바꾼 회사는 0(값은 날짜로 넣되 주기는 적지 않는다)."""
+    for r in rows:
+        t, f, g = (span(r.get(k)) for k in ("thstrm_dt", "frmtrm_dt", "bfefrmtrm_dt"))
+        if not is_sales_row(r) or not t or not f or not 0 < t[3] - f[3] < 11:
+            continue
+        n = t[3] - f[3]
+        out[r["corp_code"]] = max(out.get(r["corp_code"], 0), n if q != 4 or (g and f[3] - g[3] == n) else 0)
+
+
+def place(r: dict, field: str):
+    """짧게 결산하는 회사의 값이 들어갈 칸. 달력의 분기(3개월)나 1~12월 한 해와 맞을 때만 쓰고, 6개월 값은 어느 칸에도 넣지 않는다."""
+    t = span(r.get(field + "_dt"))
+    if t and t[2] == 3 and t[1] in (1, 4, 7, 10):
+        return t[0], (t[1] + 2) // 3
+    return (t[0], "y") if t and t[2] == 12 and t[1] == 1 else None
+
+
+def finance(rows: list, y: int, q: int, out: dict, short=()) -> None:
     """한 보고서의 주요계정을 out[회사][기준][(연도, 분기|'9m'|'y')] = [매출, 영업이익] 에 넣는다.
     그 기간 보고서의 값을 먼저 쓰고, 다음 해 보고서의 전년 비교 값은 빈 곳에만 쓴다."""
     for r in rows:
-        if r.get("sj_div") not in ("IS", "CIS") or r.get("currency", "KRW") != "KRW":
+        if not is_sales_row(r):
             continue
         nm = re.sub(r"\s", "", r["account_nm"])
         i = 0 if nm in SALES else 1 if nm in ("영업이익", "영업이익(손실)") else None
@@ -110,6 +143,8 @@ def finance(rows: list, y: int, q: int, out: dict) -> None:
         got = ([((y, "y"), "thstrm_amount", 2), ((y - 1, "y"), "frmtrm_amount", 1), ((y - 2, "y"), "bfefrmtrm_amount", 0)] if q == 4 else
                [((y, q), "thstrm_amount", 2), ((y - 1, q), "frmtrm_amount", 1)]
                + ([((y, "9m"), "thstrm_add_amount", 2), ((y - 1, "9m"), "frmtrm_add_amount", 1)] if q == 3 else []))
+        if r["corp_code"] in short:
+            got = [(k, f + "_amount", n) for f, n in (("thstrm", 2), ("frmtrm", 1), ("bfefrmtrm", 0)) if (k := place(r, f))]
         for key, field, rank in got:
             v = mil(num(r.get(field)))
             cell = b.setdefault(key, [None, None, -1, -1])
@@ -122,7 +157,7 @@ def table(b: dict, per: list) -> list | None:
     out = [[], []]
     for y, q in per:
         for i in (0, 1):
-            if q == 4:
+            if q == 4 and (y, 4) not in b:  # 짧게 결산하는 회사는 10~12월 값이 공시에 바로 있다
                 f, n = b.get((y, "y")), b.get((y, "9m"))
                 ok = f and n and f[i] is not None and n[i] is not None and f[i + 2] == n[i + 2]
                 out[i].append(f[i] - n[i] if ok else None)
@@ -223,9 +258,11 @@ def main() -> int:
     if keep and not ids:
         print("새로 저장할 공시 없음")
         return 1 if bad else 0
-    fin = {}
+    fin, short = {}, {}
+    for (_, _, q, _), d in zip(jobs, fin_res):
+        terms(d.get("list") or [], q, short)
     for (y, _, q, _), d in zip(jobs, fin_res):
-        finance(d.get("list") or [], y, q, fin)
+        finance(d.get("list") or [], y, q, fin, short)
     rows = [r for c, r in keep.items() if c in uni and c not in set(ids)]
     for c in ids:
         nm, cls, stock, rcp = uni[c]
@@ -233,7 +270,8 @@ def main() -> int:
         h = holder(d, names)
         rows.append([nm, (r.get("corp_name") or "").strip(), cls, stock, re.sub(r"\D", "", r.get("jurir_no") or ""),
                      [table(f.get(k, {}), per) for k in ("OFS", "CFS")],
-                     h + [at, d["list"][0].get("rcept_no") or ""] if h else None, c, (r.get("acc_mt") or "").strip(), rcp, biz_no(r.get("bizr_no")), " ".join((r.get("corp_name_eng") or "").split())])
+                     h + [at, d["list"][0].get("rcept_no") or ""] if h else None, c, (r.get("acc_mt") or "").strip(), rcp, biz_no(r.get("bizr_no")), " ".join((r.get("corp_name_eng") or "").split())]
+                    + ([short[c]] if short.get(c) else []))  # 한 해보다 짧게 결산하는 회사만 결산 주기(개월)
     rows.sort(key=lambda r: r[7])
     if len(rows) < len(keep) * .9:
         print("회사 수가 크게 줄어 저장하지 않습니다", len(keep), "→", len(rows))
