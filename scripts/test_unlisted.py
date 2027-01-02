@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "datagokr"))
 import fill_unlisted  # noqa: E402
 from fill_unlisted import apply  # noqa: E402
 from read_audit import read, consolidated  # noqa: E402
-from build_unlisted import add_extra, biz_of, build, choose, crno_of, mil  # noqa: E402
+from build_unlisted import add_extra, biz_of, build, choose, crno_of, doubtful, mil  # noqa: E402
 
 F = lambda no, y, d, at, s, o, cur="KRW": [no, y, d, at, cur, s, o, "0"]  # noqa: E731
 A, B = "1101111111111", "1101112222222"
@@ -46,6 +46,23 @@ def main():
     plain = lambda unit, *r: f"<P>(단위: {unit})</P><TABLE>" + head + "".join(tr(*map(td, x)) for x in r) + "</TABLE>"  # noqa: E731
     assert read(plain("천원", ("매출액", "5,25", "5,000,000", "4,000,000"), ("영업손실", "", "200,000", "100,000"))) == {"sale": (5000, 4000), "op": (-200, -100)}
     assert read(plain("원", ("영업수익", "", "-", "4,000,000,000"), ("영업손실", "", "(200,000,000)", "100,000,000"))) == {"sale": (None, None), "op": (None, None)}
+    # 양수가 적자일 수 있는 이름은 매출총이익 - 판관비로 부호를 정하고, 계산할 수 없으면 비운다
+    won = ("매출액", "", "5,000,000", "4,000,000")
+    assert read(plain("천원", won, ("매출총이익", "", "300,000", "900,000"), ("판매비와관리비", "", "500,000", "800,000"), ("영업손실(이익)", "", "200,000", "(100,000)")))["op"] == (-200, 100)
+    assert read(plain("천원", won, ("영업손실(이익)", "", "200,000", "(100,000)"))) == {"sale": (5000, 4000), "op": (None, None)}
+    assert read(plain("천원", ("영업수익", "", "5,000,000", "4,000,000"), ("영업비용", "", "5,200,000", "3,900,000"), ("영업손실(이익)", "", "200,000", "(100,000)")))["op"] == (-200, 100)
+    # 음수 매출은 계산이 맞을 때만 쓴다
+    assert read(plain("천원", ("매출액", "", "(500,000)", "(400,000)"), ("영업비용", "", "100,000", "900,000"), ("영업이익(손실)", "", "(600,000)", "(200,000)")))["sale"] == (-500, None)
+    # 분양 취소처럼 매출과 원가가 함께 음수인 표
+    assert read(plain("천원", ("매출액", "", "(500,000)", "400,000"), ("매출원가", "", "(300,000)", "100,000"), ("매출총이익", "", "(200,000)", "300,000"), ("영업이익(손실)", "", "(600,000)", "(200,000)")))["sale"] == (-500, 400)
+    # 규칙이 바뀌면: 공공데이터와 같은 회사는 그대로, 확인할 수 없거나 다른 회사만 다시 읽는다
+    Y = [2023, 2024, 2025]
+    row = lambda op, s=100: ["", "", [None, 50, s, None, 5, op], 0, "12", "R", 2025, ""]  # noqa: E731
+    fsc = lambda op: {"120": [None, None, 100, None, None, op], "110": 0}  # noqa: E731
+    assert [doubtful(row(7), fsc(7), Y), doubtful(row(7), fsc(-7), Y), doubtful(row(7), fsc(None), Y), doubtful(row(7, -1), fsc(7), Y)] == [False, True, True, True]
+    r2 = row(7)
+    apply(r2, Y, 2025, {"sale": (100, 50), "op": (None, None)}, False, True)
+    assert r2[2] == [None, 50, 100, None, None, None]
     assert read("<TABLE>" + head + tr(td("매출액"), td("1,000"), td("2,000")) + tr(td("영업이익"), td("1,000"), td("2,000")) + "</TABLE>") is None  # 단위를 모르면 읽지 않는다
     row = ["다라", B, [1, 1, 1, 1, 1, 1], 0, "12", "R", 0, ""]
     apply(row, [2023, 2024, 2025], 2025, {"sale": (50, 40), "op": (None, 4)}, False)

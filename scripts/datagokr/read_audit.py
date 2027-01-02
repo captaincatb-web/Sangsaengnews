@@ -12,7 +12,10 @@ CELL = re.compile(r"<(T[EDHU])\b([^>]*)>(.*?)</\1>", re.S)
 TAG = re.compile(r"<[^>]+>")
 UNIT = {"원": 1, "천원": 1e3, "백만원": 1e6, "억원": 1e8}
 SALE = re.compile(r"^(매출액?|영업수익|수익\(매출액?\)|매출액?\(영업수익\)|영업수익\(매출액?\)|매출및영업수익|순매출액?|총매출액|수익)(합계|계)?$")
-OP = re.compile(r"^(계속)?영업(순)?(이익|손실|손익)(\((순)?(손실|이익|손익)\))?$")
+OP = re.compile(r"^(계속)?영업(순)?(이익|손실|손익)(\((영업)?(순)?(손실|이익|손익)\))?$|^(계속)?영업\(손실\)이익$")
+UNSURE = re.compile(r"영업(순)?손실\(|영업\(손실\)이익")  # '영업손실(이익)'처럼 양수가 적자일 수 있는 이름
+GROSS = re.compile(r"^매출총(이익|손실|손익)(\((손실|이익|손익)\))?$")
+COST = re.compile(r"^(판매비와?(일반)?관리비|판매비및(일반)?관리비|판매관리비|영업비용|매출원가|영업원가)(합계|계)?$")
 
 
 def text(x: str) -> str:
@@ -79,16 +82,54 @@ def signed(lab: str, v):
     return tuple(None if x is None else -abs(x) for x in v) if len(s) < 2 else (None, None)
 
 
+def proved(lab: str, v, sale, gross, costs: dict):
+    """영업이익의 부호를 표 안의 계산(매출총이익 - 판매비와관리비, 영업수익 - 영업비용)으로 확인한다.
+    계산이 맞으면 그 부호를 쓰고, 계산할 수 없으면 이름 그대로 읽되 뜻이 갈리는 이름이면 비운다."""
+    v = signed(lab, v)
+    if not v:
+        return v
+    out = []
+    sg = next((c for k, c in costs.items() if k.startswith("판매")), None)
+    for k, x in enumerate(v):
+        sign = None
+        for base, cost in ((gross, sg), (sale, costs.get("영업비용")), (sale, sg)):
+            if x and base and cost and base[k] is not None and cost[k] is not None:
+                d = base[k] - abs(cost[k])
+                if d and abs(abs(d) - abs(x)) <= max(2, abs(x) * 1e-6):
+                    sign = 1 if d > 0 else -1
+                    break
+        out.append(x if not x else abs(x) * sign if sign else None if UNSURE.search(lab) else x)
+    return tuple(out)
+
+
+def sold(v, gross, costs: dict, op):
+    """매출이 음수면 표 안의 계산(매출 - 원가 = 매출총이익, 영업수익 - 영업비용 = 영업이익)이 맞을 때만 쓴다."""
+    if not v:
+        return v
+    def fine(k, x):
+        if x is None or x >= 0:
+            return True
+        tests = ((costs.get("매출원가") or costs.get("영업원가"), gross), (costs.get("영업비용"), op))
+        return any(c and r and c[k] is not None and r[k] is not None and min(abs(x - c[k] - r[k]), abs(x - abs(c[k]) - r[k])) <= 2 for c, r in tests)
+    return tuple(x if fine(k, x) else None for k, x in enumerate(v))
+
+
 def read(doc: str):
     """→ {"sale": (당기, 전기), "op": (당기, 전기)} 백만 원. 못 읽으면 None"""
     for unit, rows, names in statements(doc):
-        sale = op = None
+        sale = op = gross = None
+        costs = {}
         for r in rows:
             lab = label(r[0][1])
             if sale is None and op is None and SALE.match(lab):
                 sale = pair(r, names)
             elif op is None and OP.match(lab):
-                op = signed(lab, pair(r, names))
+                op = proved(lab, pair(r, names), sale, gross, costs)
+            elif op is None and gross is None and GROSS.match(lab):
+                gross = signed(lab.replace("매출총", "영업"), pair(r, names))
+            elif op is None and COST.match(lab) and not costs.get(re.sub(r"(합계|계)$", "", lab)):
+                costs[re.sub(r"(합계|계)$", "", lab)] = pair(r, names)
+        sale = sold(sale, gross, costs, op)
         if op is None or unit is None:
             continue
         f = lambda v: tuple(None if x is None else round(x * unit / 1e6, 1 if abs(x * unit) < 1e8 else None) for x in (v or (None, None)))  # noqa: E731

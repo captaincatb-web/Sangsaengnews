@@ -77,13 +77,13 @@ def document(rcp: str):
     return None
 
 
-def apply(row: list, years: list, end: int, got: dict, cons: bool) -> None:
-    """당기 = 결산일이 속한 해(end), 전기 = 그 전해"""
+def apply(row: list, years: list, end: int, got: dict, cons: bool, clear: bool = False) -> None:
+    """당기 = 결산일이 속한 해(end), 전기 = 그 전해. clear = 다시 읽은 회사: 새 규칙이 비운 칸은 옛값도 지운다"""
     i, n = (3 if cons else 2), len(years)
     v = list(row[i] or [None] * (2 * n))
     for k, key in enumerate(("sale", "op")):
         for y, x in ((end, got[key][0]), (end - 1, got[key][1])):
-            if y in years and x is not None:
+            if y in years and (x is not None or clear):
                 v[k * n + years.index(y)] = x
     row[i] = v if any(x is not None for x in v) else 0
 
@@ -111,6 +111,7 @@ def main() -> int:
     d = json.loads(OUT.read_text(encoding="utf-8"))
     years, t0 = d["years"], time.time()
     first = set(Path(a.first).read_text().split()) if a.first else set()
+    again = set(d.get("again") or [])
     todo = sorted((r for r in d["rows"] if r[6] < 0), key=lambda r: (r[1] not in first, bool(r[2] and r[2][len(years) - 1] is not None), bool(r[2]), r[5]))
     todo = todo[:a.limit]
     print("이번에 읽을 회사", len(todo), "곳", flush=True)
@@ -124,7 +125,8 @@ def main() -> int:
                     fail += 1
                 elif got:
                     for g, cons in got:
-                        apply(row, years, -row[6], g, cons)
+                        apply(row, years, -row[6], g, cons, row[5] in again)
+                    again.discard(row[5])
                     row[6], ok = -row[6], ok + 1
                 else:
                     row[6], bad = 1, bad + 1
@@ -133,6 +135,8 @@ def main() -> int:
     print(f"읽음 {ok} · 원문에 표 없음 {bad} · 받기 실패 {fail}{' · ' + STOP[0] + '(으)로 멈춤' if STOP else ''}, DART 요청 {CALLS['used']}번, 남은 회사 {sum(r[6] < 0 for r in d['rows'])}")
     if ok + bad:
         d["updated"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+        if "again" in d:
+            d["again"] = sorted(again)
         OUT.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print("값 있음", sum(bool(r[2] or r[3]) for r in d["rows"]), "/", len(d["rows"]))
     return 1 if todo and not ok + bad else 0
