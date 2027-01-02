@@ -92,6 +92,7 @@ def build(audit, corp, fin, periodic, years, old, eng=None):
         reps[c][kind] = (name, rcp, title)
     keep = {(r[5], r[7]): r for r in old if r[6] > 0}
     was = {r[5]: r[8] for r in old if len(r) > 8 and r[8]}  # 영문 이름을 못 받은 날은 전에 받은 것을 지킨다
+    prev = {(r[5], r[7]): r for r in old}
     had = {r[5]: r[9] for r in old if len(r) > 9 and r[9]}
     rows = []
     for c, k in reps.items():
@@ -113,6 +114,10 @@ def build(audit, corp, fin, periodic, years, old, eng=None):
                 a, b = o[i] or [None] * 6, row[i] or [None] * 6
                 n = [x if x is not None else y for x, y in zip(a, b)]
                 row[i] = n if any(x is not None for x in n) else 0
+        o = prev.get((rcp, row[7]))
+        for i in (2, 3) if o else ():  # 금융위원회가 더는 주지 않는 지난 연도 값은 전에 받은 것을 지킨다(보고서가 그대로인 회사만)
+            n = [x if x is not None else y for x, y in zip(row[i] or [None] * (2 * len(years)), o[i] or [None] * (2 * len(years)))]
+            row[i] = n if any(x is not None for x in n) else 0
         rows.append(row)
     return sorted(rows, key=lambda r: (r[0], r[1]))
 

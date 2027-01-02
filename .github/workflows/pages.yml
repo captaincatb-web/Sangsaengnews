@@ -369,6 +369,10 @@ jobs:
           path: .stock-report-cache
           key: stock-report-market-${{ github.run_id }}
 
+      # DART 가 느려 이번에 못 받은 회사는 공개 중인 직전 값을 쓴다
+      - name: Keep published financials for companies missed this time
+        run: python scripts/keep_financials.py
+
       - name: Fill missing new profiles with published financials
         run: python scripts/build_company_profiles.py --fill-dashboard-missing
 

@@ -20,8 +20,11 @@
   const latest = (n) => D.periods.map((p, i) => (p[1] ? i : -1)).filter((i) => i >= 0).slice(-n);
   // 실적이 있는 가장 최근 연간. 새해 초에는 작년 사업보고서가 아직 없어 재작년이므로, 단추에 연도를 적고 그때는 '작년'이라고 하지 않는다
   const lastYear = () => Math.max(...D.periods.filter((p) => !p[1]).map((p) => p[0]));
-  const PRE = { now: () => { const y = Math.max(...D.periods.filter((p) => p[1]).map((p) => p[0])); return latest(20).filter((i) => D.periods[i][0] === y); }, q4: () => latest(4), q8: () => latest(8), y1: () => PRE.yr().filter((i) => D.periods[i][0] === lastYear()), yr: () => D.periods.map((p, i) => (p[1] ? -1 : i)).filter((i) => i >= 0) };
+  const PRE = { now: () => latest(20).filter((i) => D.periods[i][0] === nowYear()), q4: () => latest(4), q8: () => latest(8), y1: () => PRE.yr().filter((i) => D.periods[i][0] === lastYear()), yr: () => D.periods.map((p, i) => (p[1] ? -1 : i)).filter((i) => i >= 0) };
+  // 해가 바뀌어도 새 분기 실적이 나올 때까지는 작년 분기다. 그래서 '올해' 대신 연도를 적는다
+  const nowYear = () => Math.max(...D.periods.filter((p) => p[1]).map((p) => p[0]));
   function drawPick() {
+    $('lk-now').textContent = `${nowYear()}년 분기`;
     const ys = [...new Set(D.periods.map((p) => p[0]))].sort();
     $('lk-per').innerHTML = ys.map((y) => `<div class="lk-y" role="group" aria-label="${y}년"><b>${y}년</b>${[1, 2, 3, 4, 0].map((q) => { const i = D.periods.findIndex((p) => p[0] === y && p[1] === q); return i < 0 ? '' : `<label><input type="checkbox" value="${i}"${PICK.includes(i) ? ' checked' : ''}><span>${q ? `${q}분기` : '연간'}</span></label>`; }).join('')}</div>`).join('');
     document.querySelectorAll('[data-pre]').forEach((b) => b.setAttribute('aria-pressed', String(PRE[b.dataset.pre]().join() === PICK.join())));

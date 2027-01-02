@@ -14,11 +14,14 @@ import os
 import re
 import sys
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
+
+from read_annual import annual
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site" / "data" / "lookup.json"
@@ -80,8 +83,12 @@ def universe(now: datetime, pool) -> dict:
     for d in res:
         for x in d.get("list", []):
             if x["corp_cls"] in "YKNE":
-                v = out.setdefault(x["corp_code"], [x["corp_name"].strip(), x["corp_cls"], x["stock_code"].strip(), ""])
+                v = out.setdefault(x["corp_code"], [x["corp_name"].strip(), x["corp_cls"], x["stock_code"].strip(), "", {}])
                 v[3] = max(v[3], x["rcept_no"])
+                m = re.search(r"사업보고서.*\((\d{4})\.(\d{2})\)", x["report_nm"])
+                if m:
+                    k = (int(m[1]), int(m[2]))
+                    v[4][k] = max(v[4].get(k, ""), x["rcept_no"])  # 결산 연월별 가장 최근 사업보고서(정정 포함)
     return out
 
 
@@ -211,6 +218,72 @@ def holder(d: dict, names: set):
     return best
 
 
+def yearly(reps: dict):
+    """가장 최근 사업보고서 ((결산 연, 월), 접수번호). 한 해에 두 번 이상 결산했으면 1년치가 아닐 수 있어 None."""
+    ks = sorted(reps)
+    if not ks or any((b[0] - a[0]) * 12 + b[1] - a[1] < 11 for a, b in zip(ks, ks[1:])):
+        return None
+    return ks[-1], reps[ks[-1]]
+
+
+def blank(r: list) -> bool:
+    return not any(v is not None for t in r[5] if t for k in t for v in k)
+
+
+def document(rcp: str):
+    """사업보고서 원문 zip. 원문이 없으면 빈 값, 받지 못하면 None."""
+    for i in range(4):
+        if time.time() > DEADLINE[0]:
+            return None
+        try:
+            b = requests.get(API + "document.xml", params={"crtfc_key": os.environ["DART_API_KEY"], "rcept_no": rcp}, timeout=90).content
+        except requests.RequestException:  # 주소에 키가 있어 오류 내용은 적지 않는다
+            time.sleep(2 * (i + 1))
+            continue
+        if b[:2] == b"PK":
+            return b
+        if re.search(rb"<status>01[34]", b[:400]):
+            return b""
+        time.sleep(2 * (i + 1))
+    return None
+
+
+def put(row: list, end: tuple, got: dict, per: list) -> None:
+    """원문에서 읽은 연간 값을 연간 칸에 넣는다. 연도 이름은 DART 자료와 같게 사업연도가 시작한 해로 적는다."""
+    y = end[0] if end[1] == 12 else end[0] - 1
+    for i, fs in enumerate(("OFS", "CFS")):
+        t = [[(got.get(fs, {}).get(p - y) or [None, None])[k] if q == 0 else None for p, q in per] for k in (0, 1)]
+        row[5][i] = t if any(v is not None for k in t for v in k) else None
+
+
+def from_documents(rows: list, uni: dict, old: dict, per: list, pool, most: int = 400) -> int:
+    """DART 주요계정에 값이 하나도 없는 회사의 연간 실적을 사업보고서 원문에서 채운다. 한 번 읽은 보고서는 행 끝에 접수번호를 남겨 다시 받지 않는다."""
+    todo = []
+    for r in rows:
+        a = yearly(uni[r[7]][4])
+        if not a or (len(r) > 12 and r[12]) or (len(r) > 13 and r[13] == a[1]) or not (blank(r) or len(r) > 13):
+            continue
+        o = old.get(r[7])
+        if o and len(o) > 13 and o[13] == a[1]:  # 분기 보고서만 새로 나온 회사: 읽어 둔 연간 값을 그대로 쓴다
+            r[5], r[12:] = o[5], o[12:]
+            continue
+        todo.append((r, a))
+    todo = todo[:most]
+    n = 0
+    for (r, (end, rcp)), b in zip(todo, pool.map(lambda j: document(j[1][1]), todo)):
+        if b is None:
+            continue
+        try:
+            got = annual(b) if b else {}
+        except (ValueError, zipfile.BadZipFile):
+            got = {}
+        put(r, end, got, per)
+        r[12:] = [0, rcp]
+        n += bool(got)
+    print("사업보고서 원문", len(todo), "건 중 읽음", n, flush=True)
+    return len(todo)
+
+
 def biz_no(v) -> str:
     n = re.sub(r"\D", "", v or "")
     return n if len(n) == 10 and n.strip("0") else ""
@@ -255,9 +328,6 @@ def main() -> int:
         if not keep:  # 처음 만들 때는 빠진 곳 없이 모두 받은 뒤에만 저장한다
             return 1
     ids = [c for c in ids if c not in bad]
-    if keep and not ids:
-        print("새로 저장할 공시 없음")
-        return 1 if bad else 0
     fin, short = {}, {}
     for (_, _, q, _), d in zip(jobs, fin_res):
         terms(d.get("list") or [], q, short)
@@ -265,13 +335,18 @@ def main() -> int:
         finance(d.get("list") or [], y, q, fin, short)
     rows = [r for c, r in keep.items() if c in uni and c not in set(ids)]
     for c in ids:
-        nm, cls, stock, rcp = uni[c]
+        nm, cls, stock, rcp = uni[c][:4]
         r, (d, at), f = reg[c], hol[c], fin.get(c, {})
         h = holder(d, names)
         rows.append([nm, (r.get("corp_name") or "").strip(), cls, stock, re.sub(r"\D", "", r.get("jurir_no") or ""),
                      [table(f.get(k, {}), per) for k in ("OFS", "CFS")],
                      h + [at, d["list"][0].get("rcept_no") or ""] if h else None, c, (r.get("acc_mt") or "").strip(), rcp, biz_no(r.get("bizr_no")), " ".join((r.get("corp_name_eng") or "").split())]
                     + ([short[c]] if short.get(c) else []))  # 한 해보다 짧게 결산하는 회사만 결산 주기(개월)
+    with ThreadPoolExecutor(8) as pool:
+        read = from_documents(rows, uni, keep, per, pool)
+    if keep and not ids and not read:
+        print("새로 저장할 공시 없음")
+        return 1 if bad else 0
     rows.sort(key=lambda r: r[7])
     if len(rows) < len(keep) * .9:
         print("회사 수가 크게 줄어 저장하지 않습니다", len(keep), "→", len(rows))
