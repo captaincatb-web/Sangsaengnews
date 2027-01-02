@@ -247,6 +247,9 @@ const SETTINGS = {
   half: { from: 2, every: 5, loss: .1, weak: 4 },   // 거인 2단계(체력 절반): 시작 스테이지, 바위 간격(초), 잃는 병사 비율, 약점이 드러나는 시간(초)
   // 영웅 직접 조작: wait 누르지 않으면 저절로 쓰기까지(초), power 직접 눌렀을 때 위력 배율, long 돕는 기술 시간 배율, chain 합동 공격으로 이어지는 시간(초), all·boss 합동 공격 위력(영웅 공격력 합의 배율)
   tap: { wait: 5, power: 1.8, long: 1.5, chain: 6, all: 4, boss: 10 },
+  // 들판 전투(4, 7, 13, 16스테이지…): hp·boss 적·보스 체력 배율, rate 적 수 배율, every 보급통이 굴러오는 간격(초), cask 통 내구도(부대 화력 몇 초치), speed 통 속도, men 병사 통(지금 병사의 비율), pow 공격력 통, hit 통에 치였을 때 잃는 비율
+  //                                 guns 황금 무기가 나오기 시작하는 순서(놓치면 다시 나온다), big 지원군 +99 통의 순서
+  field: { hp: 1.05, boss: 1.15, rate: 1, every: 4, cask: 1.25, speed: 3.8, men: .13, pow: .1, hit: .1, guns: [1, 5, 9], big: [8] },
   maxMen: 999, drawMen: 60, dragSpeed: 1.25
 };
 /* 영웅 9명: side 진영, role 역할(guard 방어, attack 공격, help 지원), cd 스킬 간격(초) */
@@ -292,6 +295,7 @@ const TWISTS = [
 const GIFTS = { men: ['병사', '#2f78e0'], gold: ['금화', '#e0940c'], ult: ['총공격', '#7a4fd0'], pow: ['공격', '#d8562c'], trap: ['함정', '#2a2233'] };
 // 거인의 모습: 지역마다 셋이 돌아가며 나온다
 const GIANTS = [[null, ['이끼 거인', '#6f9a58'], ['보랏빛 늪 거인', '#8d68b4']], [null, ['푸른 빙벽 거인', '#4f86d0'], ['눈보라 거인', '#d5e2ee']], [null, ['검은 재 거인', '#6a5a62'], ['유황 거인', '#d0a838']]];
+const isField = n => n > 3 && n % 3 === 1 && n % 10 !== 0;
 const AREAS = [
   { name: '밤바다 다리', boss: '붉은 바위 거인', chief: '거인왕 그롬', move: ['rock', 'charge'] },
   { name: '얼음 해협',   boss: '서리 거인',     chief: '빙하왕 스카르', move: ['ice', 'rock'] },
@@ -594,6 +598,7 @@ const LANE = 4.1, HALF = 5.7, BRIDGE = 2.45, GATE = -13.6, STOP = -11.2;
 const deck = new T.MeshBasicMaterial({ map: canvasTex(512, c => {
   c.fillStyle = '#ddd7cb'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 26; i++) { const x = rnd(0, 480), y = rnd(0, 480), w = rnd(26, 62), h = rnd(16, 32); c.fillStyle = ['#cbc4b6', '#d3ccbf', '#e8e3d8', '#c4bdb0'][i % 4]; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill(); if (i % 3 === 0) { c.beginPath(); c.roundRect(x + w + 5, y + 4, w * .5, h * .8, 5); c.fill() } }
 }) }), deckSide = new T.MeshLambertMaterial({ color: 0x6d7588 });
+const partsA = scene.children.length;
 {
   const slab = (w, len, z, ry) => { const g = box(w, 1.6, len), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * ry); const m = new T.Mesh(g, [deckSide, deckSide, deck, deckSide, deckSide, deckSide]); m.position.set(0, -.8, z); scene.add(m) };
   slab(HALF * 2 + 1, 30, GATE + 15, 3); slab(BRIDGE * 2 + .8, 80, GATE - 40, 10);
@@ -609,6 +614,7 @@ const deck = new T.MeshBasicMaterial({ map: canvasTex(512, c => {
   scene.add(new T.Mesh(build(wall), stone));
   const sh = new T.Mesh(build(dark), new T.MeshBasicMaterial({ color: 0x5a5488, transparent: true, opacity: .45, depthWrite: false })); sh.renderOrder = 1; scene.add(sh);
 }
+const bridgeParts = scene.children.slice(partsA);
 const WATER = {
   sea: canvasTex(256, c => { c.fillStyle = '#17427f'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 44; i++) { c.fillStyle = ['#2359a0', '#12366d', '#3a78bd'][i % 3]; c.beginPath(); c.ellipse(rnd(24, 232), rnd(8, 248), rnd(9, 24), rnd(2, 4), 0, 0, 7); c.fill() } }, 16, 16),
   ice: canvasTex(256, c => { c.fillStyle = '#2f6f9c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 22; i++) blob(c, rnd(30, 226), rnd(30, 226), rnd(10, 30), i % 3 ? '#cfe8f6' : '#9fcbe4') }, 13, 13),
@@ -647,6 +653,7 @@ function look(a) {
 /* ---------------------------------------------------------------- 나선 탑과 통 */
 const GAP = 1.5, BR = .62;
 const shelf = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+const partsB = scene.children.length;
 const sides = [-1, 1].map(s => {
   const cx = s * 6, R = 1.9, cz = -18.6, turns = 3, pts = [];
   for (let i = 0; i <= 260; i++) { const th = (i / 260 - 1) * turns * Math.PI * 2; pts.push(new T.Vector3(cx - s * R * Math.cos(th), 1.15 - th / (Math.PI * 2) * 2.3, cz + R * Math.sin(th))) }
@@ -675,6 +682,21 @@ const barrelGeo = (() => {
   for (let i = 0; i < a.count; i += 6) { let x = 0, y = 0, z = 0; for (let k = 0; k < 6; k++) { x += a.getX(i + k); y += a.getY(i + k) / 6; z += a.getZ(i + k) } const an = Math.atan2(x, z), ay = Math.abs(y); const c = ay > .6 ? cap : ay > .33 && ay < .42 ? band : Math.floor((an + 7) / .6283) % 2 ? base : alt; for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b) }
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('limb', new T.Float32BufferAttribute(new Float32Array(a.count), 1)); g.rotateZ(Math.PI / 2); return g;
 })();
+bridgeParts.push(...scene.children.slice(partsB));
+// 들판: 넓은 땅과 가장자리의 나무, 바위, 천막
+const fieldW = z => 4.6 - z * .1, GROUND = { sea: '#8fbf62', ice: '#e9f2f8', lava: '#a8786a' };
+const field = new T.Group(), ground = new T.Mesh(new T.PlaneGeometry(90, 130).rotateX(-R90), new T.MeshBasicMaterial({ map: canvasTex(512, c => {
+  c.fillStyle = '#e6e6e0'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 46; i++) { c.fillStyle = ['#d3d6c8', '#f4f4ee', '#c6cbb8'][i % 3]; c.beginPath(); c.ellipse(rnd(50, 462), rnd(30, 482), rnd(14, 48), rnd(8, 20), 0, 0, 7); c.fill() }
+  c.strokeStyle = '#b4bba4'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 60; i++) { const x = rnd(12, 500), y = rnd(14, 500); c.beginPath(); c.moveTo(x - 5, y - 8); c.lineTo(x, y); c.lineTo(x + 6, y - 9); c.stroke() }
+}, 9, 13) }));
+{
+  const p = [], tree = (x, z, k) => p.push([cone(.9 * k, 1.7 * k, 7), '#3f7d5c', [x, 1.5 * k, z]], [cone(.65 * k, 1.3 * k, 7), '#559a6c', [x, 2.4 * k, z]], [cyl(.16 * k, .2 * k, .8 * k, 6), '#7a5236', [x, .4 * k, z]]), rock = (x, z, k) => p.push([new T.DodecahedronGeometry(.6 * k), '#8b90a0', [x, .2, z], [0, x, 0], [1.3, .9, 1]]), tent = (x, z) => p.push([cone(1.5, 1.9, 4), '#c8463e', [x, .95, z], [0, .78, 0]], [cone(.5, .5, 4), '#f0c34a', [x, 1.9, z], [0, .78, 0]]);
+  for (const s of [-1, 1]) for (let z = -2; z > -72; z -= 3.1) { const x = s * (fieldW(z) + 2.2 + rnd(0, 2.4)), k = rnd(0, 1); if (k < .6) tree(x, z, rnd(.9, 1.5)); else if (k < .85) rock(x, z, rnd(.9, 1.7)); else tent(x + s, z); if (z < -16) tree(x + s * rnd(3, 6), z - 1, rnd(1.1, 1.8)) }
+  ground.position.set(0, -.01, -48); field.add(ground, new T.Mesh(build(p), stone)); field.visible = false; scene.add(field);
+}
+function scenery(on) { // 다리와 들판을 바꿔 보여 준다
+  const o = LOOKS[lookNow]; field.visible = on; water.visible = !on; for (const m of bridgeParts) m.visible = !on; for (const k in DECOR) DECOR[k].visible = !on && k === o.water; if (on) ground.material.color.copy(deck.color).multiply(new T.Color(GROUND[o.water]));
+}
 const CASKS = 72, casks = crowd(barrelGeo, CASKS, true, army, true);
 
 /* 글자판: 모든 표시와 숫자를 그림표 한 장에 미리 그려 두고, 게임 중에는 새로 그리지 않는다 */
@@ -873,9 +895,9 @@ function newGame(n, siege = false) {
   const team = save.team.map((id, i) => ({ id, ...HEROES[id], ...heroStat(id, save.heroes[id].lv, same), lv: save.heroes[id].lv, slot: i, x: 0, z: -2, act: .4 + i * .25, cool: HEROES[id].cd * (.45 + i * .15), kick: 0, wx: 0 }));
   G = { n: cf.n, cf, team, siege, wave: 0, next: 0, prize: 0, relics: [], cut: Math.min(.6, team.reduce((a, h) => a + h.cut, 0) + relic('stone')), t: 0, x: 0, tx: 0, men: relic('horn') + S.startMen + (save.b.barracks - 1) * S.build.barracks.step, squad: [], gun: 0, power: (1 + (save.b.forge - 1) * S.build.forge.step) * (1 + team.reduce((a, h) => a + h.boost, 0)), fire: 0, pick: 0, foes: [], sp: 0, boss: null, kills: 0, lost: 0, healed: 0, over: 0, won: false, cold: 0, haste: 0, mark: 0, gate: null, gates: 0,
     perks: {}, picks: 0, quick: 1, giant: 1 + relic('fang'), wood: 1, guard: 0, heroK: 1 + relic('glass'), bolt: 0, booms: [], fallen: [], rage: 0, rain: 0, drop: 0, combo: 0, best: 0, comboT: 0, loot: 0, thieves: 0 };
-  G.base = G.power; G.gifts = []; G.chain = []; G.giftT = 5; G.shellT = 11; G.tw = G.siege ? null : setScene(cf, n); for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
-  syncSquad(0, 1.5); for (let i = 0; i < 90; i++) spawn(0, rnd(-1.95, 1.95), -19 - i * .25);
-  look(cf.look ?? cf.area); boss3.g.visible = false; for (const k in heroes3) heroes3[k].visible = save.team.includes(k); snd.tense(false); hud();
+  G.base = G.power; G.gifts = []; G.carts = []; G.cartN = 0; G.cartT = 1.2; G.chain = []; G.giftT = 5; G.shellT = 11; G.tw = G.siege ? null : setScene(cf, n); for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
+  syncSquad(0, 1.5); if (cf.field) for (let i = 0; i < 5; i++) formation(14, -17 - i * 5); else for (let i = 0; i < 90; i++) spawn(0, rnd(-1.95, 1.95), -19 - i * .25);
+  look(cf.look ?? cf.area); scenery(!!cf.field); boss3.g.visible = false; for (const k in heroes3) heroes3[k].visible = save.team.includes(k); snd.tense(false); hud();
 }
 function addCask(sd, d) {
   const i = sd.made++, k = G.cf.barrel; let b;
@@ -904,7 +926,7 @@ function halfBoss(dt) { // 거인 2단계: 포효하며 바위를 뿌리고, 잠
   if ((b.rockT -= dt) <= 0) { b.rockT = H.every; const free = Math.random() * 3 | 0; [-3.3, 0, 3.3].forEach((x, i) => { if (i !== free) threat('rock', x, 0, 1.75, 1.7, H.loss, { x: b.px, z: b.pz }) }) }
 }
 function setScene(cf, n) { // 배경, 거인의 모습과 기술, 전장 변화를 정한다
-  const a = areaOf(n), v = (n - 1) % 10 % 3, F = S.fun; cf.look = a + 3 * v; if (!quiet()) tier = Math.min(tier, maxTier(n)); const D = S.tiers[tier]; cf.hp *= D.hp; cf.bossHp *= D.boss; cf.barrel *= D.barrel; G.hurt = D.hurt; G.power *= 1 + crownPower(); if (cf.chief) return null; const o = GIANTS[a][v]; if (o) { cf.boss = o[0]; cf.skin = o[1] }
+  const a = areaOf(n), v = (n - 1) % 10 % 3, F = S.fun; cf.look = a + 3 * v; if (cf.field = isField(n)) { cf.hp *= S.field.hp; cf.bossHp *= S.field.boss; cf.rate = cf.rate.map(r => r * S.field.rate) } if (!quiet()) tier = Math.min(tier, maxTier(n)); const D = S.tiers[tier]; cf.hp *= D.hp; cf.bossHp *= D.boss; cf.barrel *= D.barrel; G.hurt = D.hurt; G.power *= 1 + crownPower(); if (cf.chief) return null; const o = GIANTS[a][v]; if (o) { cf.boss = o[0]; cf.skin = o[1] }
   if (n > 3) { const more = Object.keys(S.moves).filter(k => !cf.moves.includes(k)); cf.moves = [...cf.moves, more[Math.random() * more.length | 0]] }
   if (n < F.twist) return null; let i; do i = Math.random() * TWISTS.length | 0; while (i === twistWas); twistWas = i; const t = TWISTS[i]; if (t.rate) cf.rate = cf.rate.map(r => r * t.rate); return t;
 }
@@ -919,6 +941,28 @@ function take(o) {
   if (k === 'men') { const n = Math.min(S.maxMen - G.men, Math.max(3, Math.round(G.men * F.men))); G.men += n; syncSquad(o.x, o.z); t = '병사 +' + n } else if (k === 'gold') { const n = Math.round(baseGold() * F.gold); G.loot += n; t = '금화 +' + n }
   else if (k === 'ult') { charge(F.ult); t = '총공격 충전' } else { if (G.siege) G.power += G.base * F.power; else G.power *= 1 + F.power; t = '공격 +' + Math.round(F.power * 100) + '%' }
   sfx('jackpot'); wave(o.x, o.z, 3, col); fx('muzzle', o.x, 1.2, o.z + .3, 3, .2); pop(t, o.x, 2.4, o.z, '#ffe28a', 1.2); hud();
+}
+function formation(n, z = -42) { // 들판의 적은 대형을 짜고 넓게 온다: 가로줄, 쐐기, 양쪽 날개, 떼
+  const k = Math.random() * 4 | 0, w = fieldW(z) - 1, c = rnd(-w * .45, w * .45);
+  for (let i = 0; i < n; i++) { const u = (i / (n - 1) - .5) * 2; const [x, d] = k === 0 ? [u * w, 0] : k === 1 ? [c + u * w * .55, Math.abs(u) * 5] : k === 2 ? [(i % 2 ? 1 : -1) * (w - (i >> 1) % 2 * .9), (i >> 2) * 1.1] : [c + rnd(-2.2, 2.2), rnd(0, 3)]; spawn(pickType(), clamp(x, -w, w) + rnd(-.15, .15), z - d) }
+}
+function rollCarts() { // 보급통 둘이 나란히 굴러온다
+  const F = S.field, i = G.cartN++, s = Math.random() < .5 ? 1 : -1, gun = i >= F.guns[G.gun] && !G.carts.some(c => c.gun) ? G.gun + 1 : 0, big = F.big.includes(i), base = Math.max(14 * G.cf.barrel, firepower() * F.cask * Math.sqrt(S.tiers[tier].barrel));
+  const add = (x, kind, k, gun) => { const hp = Math.round(base * k); G.carts.push({ x, z: -40, hp, kind, gun, roll: rnd(0, 6), wob: 0 }) };
+  add(s * rnd(1.7, 3.6), gun ? 'gun' : big ? 'big' : 'men', gun || big ? 2 : 1, gun); add(-s * rnd(1.7, 3.6), i % 2 ? 'men' : 'pow', 1, 0); if (i < 2) tell('field');
+}
+function openCart(c) {
+  const F = S.field, g = G; did('cask'); sfx('crack'); kick(.15); for (let i = 0; i < 12; i++) bit(c.x + rnd(-.5, .5), rnd(.3, 1), c.z, ['#d98a35', '#b9651f', '#f0b565', '#5b6478'][i % 4], rnd(.13, .2), 6, i % 3 ? 3.6 : 1);
+  if (c.kind === 'gun') { g.gun = Math.max(g.gun, c.gun); banner(S.weapons[c.gun].name + '!'); sfx('weapon'); wave(g.x, 0, 4, '#ffd23f') }
+  else if (c.kind === 'pow') { g.power *= 1 + F.pow; pop('공격 +' + Math.round(F.pow * 100) + '%', c.x, 2, c.z, '#ffe28a', 1.1); sfx('men') }
+  else { const n = Math.min(S.maxMen - g.men, c.kind === 'big' ? 99 : Math.max(5, Math.round(g.men * F.men))); g.men += n; syncSquad(c.x, c.z + 1); pop('+' + n, c.x, 2, c.z + 1, c.kind === 'big' ? '#ffd23f' : '#9fd8ff', c.kind === 'big' ? 2 : 1.25); sfx(c.kind === 'big' ? 'jackpot' : 'men'); if (c.kind === 'big') banner('지원군 +99') }
+  hud();
+}
+function hitCart(s) { for (const c of G.carts) if (c.hp > 0 && Math.abs(s.x - c.x) < 1 && s.z < c.z + .8 && s.z > c.z - .9) { c.hp -= s.dmg * G.wood; c.wob = 1; s.on = false; sfx('wood'); fx('muzzle', s.x, 1, c.z + .9, 1.1, .1); return true } return false }
+function carts(dt) {
+  const g = G; if (!g.over && !g.boss && (g.cartT -= dt) <= 0) { g.cartT = S.field.every; rollCarts() }
+  for (let i = g.carts.length - 1; i >= 0; i--) { const c = g.carts[i]; c.z += S.field.speed * dt; c.roll += S.field.speed * dt / BR; c.wob = Math.max(0, c.wob - dt * 9);
+    if (c.hp <= 0) { g.carts.splice(i, 1); if (!g.over) openCart(c) } else if (c.z > -1 && !c.past) { c.past = 1; if (Math.abs(c.x - g.x) < 1.5 && !g.over) { g.carts.splice(i, 1); sfx('crack'); kick(.4); lose(g.men * S.field.hit + 1, c.x, 0) } } else if (c.z > 8) g.carts.splice(i, 1) }
 }
 function champDown(f) { sfx('jackpot'); kick(.4); wave(f.x, f.z, 6, '#ffc83d'); for (let i = 0; i < 12; i++) bit(f.x, 1, f.z, i % 2 ? '#ffc83d' : '#fff2a8', .2, 6); G.loot += Math.round(baseGold() * .15); pop('적 대장 처치!', f.x, 3, f.z, '#ffe28a', 1.2); drop(-2.4, 'men', -13); drop(2.4, 'pow', -13); drop(0, 'ult', -17) }
 function events(dt) {
@@ -1080,7 +1124,7 @@ function step(dt) {
   if (G.next > 0 && !G.over && (G.next -= dt) <= 0) nextWave();
   const g = G, cf = g.cf; g.t += dt; g.cold = Math.max(0, g.cold - dt); g.x += (g.tx - g.x) * Math.min(1, dt * 16 * (g.cold ? S.moves.ice.slow : 1));
   g.squad.forEach((m, i) => { const sx = SLOTS[i][0], sz = SLOTS[i][1], tx = clamp(g.x + sx, -HALF + .35, HALF - .35), far = Math.hypot(tx - m.x, sz - m.z), sp = far > 3 ? Math.min(1, dt * 14 / far) : Math.min(1, dt * (13 - i * .08)); m.x += (tx - m.x) * sp; m.z += (sz - m.z) * sp; m.kick = Math.max(0, m.kick - dt * 7) });
-  heroes(dt); rainStep(dt); perkStep(dt); if (g.fell) fellStep(); events(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
+  heroes(dt); rainStep(dt); perkStep(dt); if (g.fell) fellStep(); events(dt); if (cf.field) carts(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
   if (!g.over) { g.fire -= dt; let guard = 0; while (g.fire <= 0 && guard++ < 6) g.fire += shoot() || .1 }
   for (const s of shots) {
     if (!s.on) continue; if (s.rain) { s.age += dt; s.y += s.vy * dt; if (s.y < .6) rainHit(s); continue } s.x += s.vx * dt; s.z -= (s.gun === 3 ? 27 : 36) * dt; s.age += dt; s.vy -= s.g * dt; s.y += s.vy * dt; if (s.y < .55) { s.y = .55; s.vy = s.gun === 3 ? Math.abs(s.vy) * .35 : 0 }
@@ -1088,13 +1132,14 @@ function step(dt) {
     for (const f of g.foes) { if (f.dead || Math.abs(f.z - s.z) > .5 || Math.abs(f.x - s.x) > (f.type === 3 ? .95 : .56)) continue; if (s.splash) { hurtFoe(f, s.dmg); burst(s, f.x, f.z); s.on = false } else { if (!s.hero) { if (g.perks.fire) { f.burn = 2.4; f.burnD = Math.max(f.burnD, s.dmg * S.perk.fire * g.perks.fire) } if (g.perks.frost && Math.random() < S.perk.frost * g.perks.frost) f.cold = 1.6; if (s.crit && !quiet()) hitNumber(s.dmg, f.x, 2, f.z, .75) } s.dmg = hurtFoe(f, s.dmg); if (s.dmg < .01) s.on = false; fx('muzzle', s.x, 1, s.z + .4, f.dead ? 2 : 1.4, .14) } if (!s.on) break }
     if (!s.on) continue;
     const b = g.boss; if (b && !b.dead && s.z < b.pz + 1 && s.z > b.pz - 1.4 && Math.abs(s.x - b.px) < 1.9) { hurtBoss(s.dmg); fx('muzzle', s.x, rnd(1.2, 3.4), b.pz + 1.5, s.splash ? 2.6 : 1.5, .12); if (s.splash) burst(s, s.x, s.z); s.on = false; continue }
-    if (ax > BRIDGE - .05 && s.z < STOP + .7) {
+    if (cf.field && hitCart(s)) continue;
+    if (!cf.field && ax > BRIDGE - .05 && s.z < STOP + .7) {
       s.on = false; const sd = sides[s.x < 0 ? 0 : 1], c = sd.list[0];
       if (!s.hero && Math.abs(ax - LANE) < 1.2 && c && c.d < 1.3 && !g.over) { c.hp -= s.dmg * g.wood; sd.wob = 1; sfx('wood'); fx('muzzle', s.x, 1, STOP + .9, 1.1, .1); if (Math.random() < .5) bit(s.x, .9, STOP + .7, '#f0b565', .12, 4, 1.8, .4); if (c.hp < .5) breakCask(sd, c) }
     } else if (s.z < -46) s.on = false;
   }
   // 적 등장: 다리를 채우며 쉬지 않고 몰려온다
-  if (!g.over) { const p = Math.min(1, g.t / cf.time); g.sp += lerp(cf.rate[0], cf.rate[1], p) * (g.boss ? .4 : 1) * dt; while (g.sp >= 1) { g.sp--; spawn(pickType(), rnd(-1.95, 1.95), -42 - rnd(0, 1.4)) } }
+  if (!g.over) { const p = Math.min(1, g.t / cf.time); g.sp += lerp(cf.rate[0], cf.rate[1], p) * (g.boss ? .4 : 1) * dt; if (cf.field) { if (g.sp >= 14) { g.sp -= 14; formation(14) } } else while (g.sp >= 1) { g.sp--; spawn(pickType(), rnd(-1.95, 1.95), -42 - rnd(0, 1.4)) } }
   if (!g.over && g.thieves < (g.siege ? 1 : (g.tw?.thief || S.thief.at).length) && g.t >= (g.tw?.thief || S.thief.at)[g.thieves] * cf.time) { g.thieves++; spawn(5, rnd(-1.5, 1.5), -36); if (!quiet()) tell('thief') }
   if (!g.over && g.picks < (g.siege ? 1 : S.picks.at.length) && g.t >= S.picks.at[g.picks] * cf.time) { g.picks++; offer() }
   if (cf.gate && !g.over) { if (!g.gate && g.gates < S.gate.at.length && g.t >= S.gate.at[g.gates] * cf.time) { g.gates++; openGate() } if (g.gate) { g.gate.t += dt; g.gate.z += S.gate.speed * dt * Math.min(1, g.gate.t * 2); if (g.gate.z > 0) passGate() } }
@@ -1104,9 +1149,9 @@ function step(dt) {
   }
   for (let i = g.foes.length - 1; i >= 0; i--) {
     const f = g.foes[i]; f.flash = Math.max(0, f.flash - dt * 8);
-    if (f.dead) { f.dead -= dt; f.vy -= 22 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.spinA += f.spin * dt; if (f.y < .15 && f.vy < 0 && Math.abs(f.x) < (f.z < GATE ? BRIDGE : HALF)) { f.y = .15; f.vy *= -.35; f.vx *= .5; f.vz *= .5; f.spin *= .4 } if (f.dead <= 0) { g.foes[i] = g.foes.at(-1); g.foes.pop() } continue }
+    if (f.dead) { f.dead -= dt; f.vy -= 22 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.spinA += f.spin * dt; if (f.y < .15 && f.vy < 0 && (cf.field || Math.abs(f.x) < (f.z < GATE ? BRIDGE : HALF))) { f.y = .15; f.vy *= -.35; f.vx *= .5; f.vz *= .5; f.spin *= .4 } if (f.dead <= 0) { g.foes[i] = g.foes.at(-1); g.foes.pop() } continue }
     if (f.burn > 0) { f.burn -= dt; f.hp -= f.burnD * dt; if (Math.random() < dt * 5) fx('spark', f.x, rnd(.8, 1.8), f.z + .3, 1, .3); if (f.hp <= 0) { hurtFoe(f, 0); continue } } f.kb = Math.max(0, f.kb - dt * 14); if (f.cold > 0) f.cold -= dt; if (f.stun > 0) f.stun -= dt; const pace = f.stun > 0 ? 0 : f.v * (f.cold > 0 ? .3 : 1); f.z += (pace - f.kb * 2.2) * dt;
-    if (f.z > GATE + .8) f.x += clamp(g.x + f.home - f.x, -1, 1) * pace * .75 * dt * clamp((f.z - GATE) / 5, .2, 1); else f.x = clamp(f.x, -BRIDGE + .35, BRIDGE - .35);
+    const gz = cf.field ? -19 : GATE; if (f.z > gz + .8) f.x += clamp(g.x + f.home - f.x, -1, 1) * pace * .75 * dt * clamp((f.z - gz) / 5, .2, 1); else if (!cf.field) f.x = clamp(f.x, -BRIDGE + .35, BRIDGE - .35);
     if (f.type === 5 && f.z > -2.5 && !f.run) { f.run = f.x > g.x ? 1 : -1; f.v *= 2 } if (f.run) { f.x += f.run * 7 * dt; if (Math.abs(f.x) > HALF + 1) { if (!g.over) pop('도둑이 달아났어요', clamp(f.x, -3, 3), 2, f.z, '#d9b8ff', .9); g.foes[i] = g.foes.at(-1); g.foes.pop(); continue } continue }
     if (f.z > -.9 && !g.over) { if (f.type === 4) blast(f.x, f.z - 1, S.keg.size, 0); hurtFoe(f, 1e9, true); lose(S.enemies[f.type].bite * (f.elite ? 3 : 1), f.x, f.z) }
   }
@@ -1121,7 +1166,7 @@ function step(dt) {
       if (b.dash) { const o = b.dash; o.t += dt; const k = o.t < 0 ? -.06 * Math.min(1, (o.t + 1) * 2) : o.t < .3 ? (o.t / .3) ** 2 : Math.max(0, 1 - (o.t - .45) / .8); b.px = lerp(b.x, o.x, clamp(k, 0, 1)); b.pz = lerp(b.z, Math.max(b.z, -1.8), k); if (o.t > .3 && !o.hit) { o.hit = 1; b.swing = 1 } if (o.t > 1.25) b.dash = null } else { b.px = b.x; b.pz = b.z }
       if (b.z < -4.2) { if (!b.dash) b.z += (b.z < -29 ? 2.6 : S.boss.speed) * dt; b.walk += dt; const s = Math.floor(b.walk / .7); if (s !== b.foot) { b.foot = s; if (b.z > -28) wave(b.x, b.z + .6, 2.2, '#cfd8ea') } }
       else if ((b.slam -= dt) <= 0 && !busy) { b.slam = S.boss.slam; b.wind = S.boss.warn - .28; b.lock = S.boss.warn + .3; threat('hit', clamp(g.x, -3.4, 3.4), 0, 2.5, S.boss.warn, S.boss.loss, 0) }
-      if (b.wind && (b.wind -= dt) <= 0) { b.wind = 0; b.swing = 1 } b.lock = Math.max(0, b.lock - dt); if (b.z > GATE + 1 && !b.lock && !b.dash) b.x += clamp(g.x - b.x, -1, 1) * 1.3 * dt;
+      if (b.wind && (b.wind -= dt) <= 0) { b.wind = 0; b.swing = 1 } b.lock = Math.max(0, b.lock - dt); if (b.z > (cf.field ? -30 : GATE + 1) && !b.lock && !b.dash) b.x += clamp(g.x - b.x, -1, 1) * 1.3 * dt;
     }
   }
   for (const o of zones) if (o.on && (o.t += dt) >= o.warn) {
@@ -1176,7 +1221,8 @@ function draw(time) {
   ammo.forEach((m, i) => flush(m, an[i])); flush(trails, tr);
   const glow = (c, x, y, z) => { if (c.gun || c.add > 50) glints.add1('halo', x, y, z - .2, 3 + Math.sin(time * 4 + x) * .3, 3 + Math.sin(time * 4 + x) * .3) };
   // 통과 표시판: 위층의 황금 보상은 처음부터 빛난다
-  sides.forEach(sd => {
+  for (const c of g.carts) { if (n >= CASKS) break; const hot = c.kind === 'gun' || c.kind === 'big', k = 1 + c.wob * .8, gl = hot ? 1.5 : 1; put(casks, n, c.x, BR * 1.35, c.z, 0, 0, 0, 1.35); M4.multiply(MR.makeRotationX(c.roll)); casks.setMatrixAt(n, M4); casks.instanceColor.setXYZ(n++, k * gl * (hot ? 1.2 : 1), k * gl, k * (hot ? .7 : 1)); put(shade, sh++, c.x, .02, c.z, 0, 0, 0, 2); if (hot) glints.add1('halo', c.x, 2.6, c.z - .2, 3.4, 3.4); if (hot) tags.add1(c.gun ? 'w' + c.gun : 'm99', c.x, 2.9, c.z, 2.5, 1.5); else tags.add1('i' + c.kind, c.x, 2.8, c.z, 1.5, 1.5); number(Math.max(1, Math.ceil(c.hp)), c.x, 1, c.z + 1, .9) } flush(shade, sh);
+  if (!g.cf.field) sides.forEach(sd => {
     for (let i = sd.list.length - 1; i >= 0; i--) {
       const c = sd.list[i]; if (n >= CASKS) break; along(sd, c.d, P); const j = i ? 0 : sd.wob; put(casks, n, P.x + (j ? Math.sin(time * 70) * .05 * j : 0), P.y + BR, P.z - j * .07, 0, P.yaw, 0); M4.multiply(MR.makeRotationX(-c.roll)); casks.setMatrixAt(n, M4);
       const hot = c.gun || c.add > 50, k = 1 + j * .8, gl = hot ? 1.5 + Math.sin(time * 5) * .2 : 1; casks.instanceColor.setXYZ(n++, k * gl * (hot ? 1.2 : 1), k * gl, k * (hot ? .7 : 1));
@@ -1189,7 +1235,7 @@ function draw(time) {
   for (const d of dmgs) if (d.t < 1) number(d.v, d.x, d.y + d.t * 1.7, d.z, (d.t < .15 ? .6 + d.t * 4 : 1.2 - (d.t - .15) * .5) * 1.05 * d.k, 'd');
   let q = 0; for (const p of bits) if (p.life > 0) { const s = p.size * Math.min(1, p.life / p.full * 2.2); put(bitMesh, q, p.x, p.y, p.z, p.a, p.b, p.a * .7, s, s, s * p.long); bitMesh.instanceColor.setXYZ(q++, p.r, p.g, p.bl) } flush(bitMesh, q);
   flush(casks, n); tags.done(); digits.done();
-  const jolt = Math.min(.42, shake * shake * .34); cam.position.set(CAM.x + g.x * .1 + Math.sin(time * 43) * jolt, CAM.y + Math.sin(time * 57 + 1) * jolt, CAM.z); cam.lookAt(LOOK.x + g.x * .1, LOOK.y, LOOK.z); gl.render(scene, cam);
+  const jolt = Math.min(.42, shake * shake * .34); const wide = g.cf.field ? 1 : 0, cx = g.x * (wide ? .3 : .1); cam.position.set(CAM.x + cx + Math.sin(time * 43) * jolt, CAM.y + wide * 1.5 + Math.sin(time * 57 + 1) * jolt, CAM.z + wide * 1.5); cam.lookAt(LOOK.x + cx, LOOK.y, LOOK.z); gl.render(scene, cam);
 }
 let hurtGlow = 0, bossBar = -1, progBar = -1;
 const popEls = Array.from({ length: 12 }, () => { const d = document.createElement('div'); d.className = 'pop'; $('pops').append(d); return d }); let popAt = 0;
@@ -1202,7 +1248,7 @@ function banner(t) { if (quiet()) return; const b = $('banner'); b.textContent =
 $('pips').innerHTML = S.weapons.map(() => '<i></i>').join('');
 let ultBar = -1, comboNow = 0, comboAt = 0;
 function hud() { if (quiet()) return; $('lStage').textContent = G.siege ? '파도' : '스테이지'; $('tStage').textContent = G.siege ? G.wave + 1 : G.n; $('tMen').textContent = G.men; $('tWeapon').textContent = S.weapons[G.gun].name; [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i <= G.gun)); $('boss').hidden = !G.boss; $('prog').hidden = !!G.boss; $('tBoss').textContent = G.cf.boss }
-const TELL = { skill: '빛나는 영웅을 누르면 기술이 더 강해요', gift: '보급품은 한쪽만! 골라서 주우세요', hit: '빨간 원에서 벗어나세요!', rock: '바위가 떨어져요. 비켜서세요', charge: '돌진! 옆으로 피하세요', ice: '파란 원에 맞으면 느려져요', lava: '타오르는 바닥을 피하세요', gate: '문 하나를 골라 지나가세요', ult: '총공격 준비 완료! 오른쪽 아래를 누르세요', thief: '금화 도둑이에요! 달아나기 전에 잡으세요' };
+const TELL = { field: '굴러오는 통을 쏘아 부수면 보상을 얻어요', skill: '빛나는 영웅을 누르면 기술이 더 강해요', gift: '보급품은 한쪽만! 골라서 주우세요', hit: '빨간 원에서 벗어나세요!', rock: '바위가 떨어져요. 비켜서세요', charge: '돌진! 옆으로 피하세요', ice: '파란 원에 맞으면 느려져요', lava: '타오르는 바닥을 피하세요', gate: '문 하나를 골라 지나가세요', ult: '총공격 준비 완료! 오른쪽 아래를 누르세요', thief: '금화 도둑이에요! 달아나기 전에 잡으세요' };
 const FIRST = [[.6, 6, '손가락으로 좌우로 끌어 움직이세요'], [8, 13, '오른쪽 통은 병사, 왼쪽 통은 황금 무기예요'], [17, 22, '적이 가까우면 가운데에서 막으세요']];
 let tipNow = null, note = null; const told = {};
 function tell(k) { if (quiet() || (told[k] || 0) >= 2) return; told[k] = (told[k] || 0) + 1; note = { text: TELL[k], till: time + 2.6 } }
@@ -1220,7 +1266,7 @@ function castle() {
   mode = 'castle'; snd.tense(false); $('hud').hidden = $('skills').hidden = $('tip').hidden = $('ult').hidden = $('combo').hidden = true; tipNow = null; $('home').hidden = false; close(); if (!tier) stageNo = Math.min(save.open, S.stages); for (const k of BUILDS) if (!houses[k]) raise(k); refresh();
 }
 function refresh() {
-  $('purse').textContent = won(save.gold); $('tPick').textContent = '스테이지 ' + stageNo; const c = stageOf(stageNo); $('tArea').textContent = c.a.name + (c.chief ? ' · ' + c.boss : c.gate ? ' · 관문 전투' : ''); $('bPrev').disabled = stageNo <= 1; $('bNext').disabled = stageNo >= Math.min(save.open, S.stages);
+  $('purse').textContent = won(save.gold); $('tPick').textContent = '스테이지 ' + stageNo; const c = stageOf(stageNo); $('tArea').textContent = c.a.name + (c.chief ? ' · ' + c.boss : c.gate ? ' · 관문 전투' : isField(stageNo) ? ' · 들판 전투' : ''); $('bPrev').disabled = stageNo <= 1; $('bNext').disabled = stageNo >= Math.min(save.open, S.stages);
   tierRow(); $('spots').innerHTML = BUILDS.map(k => `<button class="spot${canBuild(k) ? ' can' : ''}" id="at-${k}">${S.build[k].name}<small>${k === 'mine' && mineGold() > 9 ? '금화 +' + won(mineGold()) : save.b[k] + '레벨'}</small></button>`).join(''); for (const k of BUILDS) $('at-' + k).onclick = () => house(k);
   const up = IDS.some(canHero); $('bHero').style.background = up ? 'var(--gold)' : ''; $('bSiege').disabled = save.open <= S.siege.open; $('bQuest').classList.toggle('hot', questReady()); for (const k in guests) guests[k].visible = save.team.includes(k); placeSpots();
 }
@@ -1301,6 +1347,10 @@ function dodge(want) { const live = zones.filter(o => o.on && (o.burn || o.t > .
 function bot(skill = 1) {
   if (skill === 4) { if (Math.abs(G.t - lazyAt) > .9) { lazyAt = G.t; lazyX = Math.random() < .25 ? [-LANE, 0, LANE][Math.random() * 3 | 0] : bot(1) + rnd(-.7, .7) } return lazyX }
   if (G.gate && G.gate.z > -7) { let best = 0, top = -1; G.gate.kinds.forEach((k, i) => { const v = DOORS[k][2](G.men); if (v > top) { top = v; best = i } }); return clamp(DOOR_X[best], -LANE, LANE) }
+  if (G.cf.field) { // 들판: 가까운 적, 굴러오는 통, 거인 차례로 겨눈다
+    let f = null, c = null; for (const e of G.foes) if (!e.dead && (!f || e.z > f.z)) f = e; for (const e of G.carts) if (!e.past && (!c || e.z + (e.gun || e.kind === 'big' ? 8 : 0) > c.z)) c = e; const o = G.gifts.find(o => o.kind !== 'trap' && o.z > -7 && o.z < 0), b = G.boss && !G.boss.dead ? G.boss : null;
+    return dodge(clamp(f && f.z > -7 ? f.x : o ? o.x : c && c.z > -24 ? c.z > -3 ? c.x + (c.x > 0 ? -3 : 3) : c.x : b ? b.x : f ? f.x : 0, -LANE, LANE));
+  }
   let f0 = null; for (const f of G.foes) if (!f.dead && (!f0 || f.z / f.v > f0.z / f0.v)) f0 = f; const b = G.boss && !G.boss.dead ? G.boss : null; let x;
   if (f0 && f0.z > -9.5 || b && b.z > -20) x = f0 && f0.z > -7 ? f0.x : b && b.z > -20 ? b.x : f0.x; else { const L = sides[0], next = L.list[0].hp / firepower(); x = next < 5 && (L.broken < 5 || L.broken < sides[1].broken * .5 || L.list[0].gun) ? -LANE : LANE } const o = G.gifts.find(o => o.kind !== 'trap' && o.z > -7 && o.z < 0); if (o) x = o.x; return dodge(x);
 }
