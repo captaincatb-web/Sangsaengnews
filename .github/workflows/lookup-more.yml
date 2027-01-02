@@ -31,7 +31,7 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
-          if [ "${{ inputs.refresh }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && { [ "$(TZ=Asia/Seoul date +%u)" = 1 ] || ! python3 -c 'import json,sys; sys.exit(not any(len(r) > 9 and r[9] for r in json.load(open("site/data/lookup-more.json"))["rows"]))'; }; }; then
+          if [ "${{ inputs.refresh }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && { [ "$(TZ=Asia/Seoul date +%u)" = 1 ] || ! python3 -c 'import json,sys; d=json.load(open("site/data/lookup-more.json")); sys.exit(d.get("rule", 1) < 2 or not any(len(r) > 9 and r[9] for r in d["rows"]))'; }; }; then
             python3 scripts/datagokr/fetch_unlisted.py "$RUNNER_TEMP/unlisted"
             python3 scripts/datagokr/build_unlisted.py "$RUNNER_TEMP/unlisted"
           fi

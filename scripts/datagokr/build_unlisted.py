@@ -79,7 +79,32 @@ def biz_of(rows: list, no: str) -> str:
     return max(got)[1] if got else ""
 
 
-def build(audit, corp, fin, periodic, years, old, eng=None):
+RULE = 2  # 원문 읽기 규칙의 판. 올리면 공공데이터로 확인되지 않는 회사의 원문을 한 번 더 읽는다
+
+
+def doubtful(o: list, got: dict, years: list) -> bool:
+    """전에 읽은 원문 값을 금융위원회 값으로 확인할 수 없거나 서로 다르면 True. 표를 읽지 못한 회사도 새 규칙으로 다시 읽는다."""
+    if o[6] == 1:
+        return True
+    n, sure = len(years), False
+    for i, d in ((2, "120"), (3, "110")):
+        v = o[i] or [None] * (2 * n)
+        if any(x is not None and x < 0 for x in v[:n]):
+            return True
+        f = got[d] or [None] * (2 * n)
+        for y in (o[6], o[6] - 1):
+            if y not in years:
+                continue
+            a, b = v[n + years.index(y)], f[n + years.index(y)]
+            if a and b:
+                if abs(a - b) <= max(1, abs(a) * 1e-3):
+                    sure = True
+                elif a * b < 0 or y == o[6]:
+                    return True
+    return not sure and any(x for i in (2, 3) for x in (o[i] or [])[n:])
+
+
+def build(audit, corp, fin, periodic, years, old, eng=None, again=None):
     by_corp, vals = defaultdict(list), defaultdict(list)
     for r in corp:
         by_corp[r[1]].append(r)
@@ -108,6 +133,9 @@ def build(audit, corp, fin, periodic, years, old, eng=None):
         row = [name, no, got["120"], got["110"], m[2] if m else "12", rcp, -int(m[1]) if m else 0, k["F002"][1] if len(k) > 1 else "", (eng or {}).get(c) or was.get(rcp, ""),
                biz_of(by_corp.get(c, []), no) or had.get(rcp, "")]
         o = keep.get((rcp, row[7]))
+        if o and again is not None and doubtful(o, got, years):
+            again.append(rcp)  # 값은 두되 '원문 확인 전'으로 돌려 다시 읽는다
+            o = None
         if o:
             row[6] = o[6]
             for i in (2, 3):
@@ -131,8 +159,11 @@ def main() -> int:
     periodic["rows"] = [r for r in periodic["rows"] if any(t and (t[0][last] is not None or t[1][last] is not None) for t in r[5])]
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     corp = list(read(src / "corp.tsv.gz"))
+    again = [] if old.get("rule", 1) < RULE else None
     rows = build(read(src / "audit.tsv.gz"), corp, read(src / "fin.tsv.gz"), periodic["rows"], years,
-                 old["rows"] if old.get("years") == years else [], dict(read(src / "eng.tsv.gz")) if (src / "eng.tsv.gz").exists() else {})
+                 old["rows"] if old.get("years") == years else [], dict(read(src / "eng.tsv.gz")) if (src / "eng.tsv.gz").exists() else {}, again)
+    again = (old.get("again") or []) if again is None else again
+    print("새 규칙으로 다시 읽을 회사", len(again), "곳")
     rows = add_extra(rows, json.loads(EXTRA.read_text(encoding="utf-8")), years, periodic["rows"])
     for r in rows:
         if len(r) < 10:  # 직접 붙인 회사
@@ -140,7 +171,7 @@ def main() -> int:
     if len(rows) < max(30000, 0.9 * len(old.get("rows") or [])):
         print("회사 수가 너무 적어 저장하지 않음", len(rows))
         return 1
-    OUT.write_text(json.dumps({"updated": today.isoformat(), "unit": "백만원", "years": years, "rows": rows}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps({"updated": today.isoformat(), "unit": "백만원", "years": years, "rule": RULE, "again": again, "rows": rows}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print("비상장사", len(rows), "곳, 값 있음", sum(bool(r[2] or r[3]) for r in rows), "곳, 법인등록번호 없음", sum(not r[1] for r in rows), "곳, 사업자등록번호 있음", sum(bool(r[9]) for r in rows), "곳,", OUT.stat().st_size // 1024, "KB")
     for i, y in enumerate(years):
         print(y, "개별 매출", sum(bool(r[2] and r[2][i] is not None) for r in rows), "연결 매출", sum(bool(r[3] and r[3][i] is not None) for r in rows))
