@@ -48,7 +48,7 @@ b{font-weight:400}
 #boss span{position:absolute;inset:0;line-height:28px;z-index:1}#boss .bar{height:28px;border-radius:9px}#boss .bar i{background:#e0334f}
 #spd{justify-self:end;height:44px;font-size:19px;display:block}
 .link{display:grid;place-items:center;color:inherit;text-decoration:none}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3 .sub{min-height:48px}.hot{background:var(--gold)!important}
+.row3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.row3 .sub{padding-left:4px;padding-right:4px}.row3 .sub{min-height:48px}.hot{background:var(--gold)!important}
 .list{display:grid;gap:8px}.item{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;text-align:left;font-size:19px;line-height:1.25}.item small{display:block;color:var(--soft);font-size:15px}.item .go{min-height:46px;width:86px;font-size:19px;border-radius:11px}.item .meter{grid-column:1/-1;height:8px;border-radius:4px;background:#d5def3;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}.stars{color:#b97b12;letter-spacing:1px;white-space:nowrap}.item.off{opacity:.6}
 #skills{position:absolute;left:12px;bottom:22px;display:flex;gap:9px;pointer-events:none}
 #ult{position:absolute;right:12px;bottom:16px;width:84px;height:84px;border-radius:50%;padding:6px;background:conic-gradient(var(--gold) var(--p,0%),#26345f 0);touch-action:manipulation}
@@ -151,7 +151,7 @@ dt{font-size:15px;color:var(--soft)}dd{margin:0;font-size:26px;line-height:1.1}
     <div class="foot">
       <div id="pick"><button id="bPrev" aria-label="이전 스테이지">‹</button><div><b id="tPick"></b><small id="tArea"></small></div><button id="bNext" aria-label="다음 스테이지">›</button></div>
       <div id="tiers"></div>
-      <div class="row3"><button class="sub" id="bSiege">사수전</button><button class="sub" id="bQuest">의뢰</button><button class="sub" id="bRelic">유물</button></div>
+      <div class="row3"><button class="sub" id="bWild">들판</button><button class="sub" id="bSiege">사수전</button><button class="sub" id="bQuest">의뢰</button><button class="sub" id="bRelic">유물</button></div>
       <div class="acts"><button class="sub" id="bHero" style="min-height:62px;font-size:23px">영웅</button><button class="go" id="bStart" disabled>불러오는 중</button></div>
     </div>
   </section>
@@ -250,6 +250,8 @@ const SETTINGS = {
   // 들판 전투(4, 7, 13, 16스테이지…): hp·boss 적·보스 체력 배율, rate 적 수 배율, every 보급통이 굴러오는 간격(초), cask 통 내구도(부대 화력 몇 초치), speed 통 속도, men 병사 통(지금 병사의 비율), pow 공격력 통, hit 통에 치였을 때 잃는 비율
   //                                 guns 황금 무기가 나오기 시작하는 순서(놓치면 다시 나온다), big 지원군 +99 통의 순서
   field: { hp: 1.05, boss: 1.15, rate: 1, every: 4, cask: 1.25, speed: 3.8, men: .13, pow: .1, hit: .1, guns: [1, 5, 9], big: [8] },
+  // 끝없는 들판: open 이 스테이지를 깨면 열린다, time 거인이 오는 간격(초), hp·boss 처음 적·거인 체력, grow 1분마다 곱해지는 체력, rush 갈수록 더 가팔라지는 정도, rate 적 수 [처음, 거인마다 늘어나는 수, 최대], men·many·pow 병사 통·지원군 통·공격력 통(모두 시작할 때의 병사와 공격력에 대한 비율이라 성을 키울수록 오래 버틴다), big 지원군 통 간격, gold 거인 보상(승리 금화의 비율), minute 새로 넘긴 1분마다 받는 금화
+  wild: { open: 4, time: 36, hp: 2, boss: 13000, grow: 2, rush: .05, rate: [7, .8, 13], men: .25, many: 2.5, pow: .07, big: 12, gold: .25, minute: .5 },
   maxMen: 999, drawMen: 60, dragSpeed: 1.25
 };
 /* 영웅 9명: side 진영, role 역할(guard 방어, attack 공격, help 지원), cd 스킬 간격(초) */
@@ -850,7 +852,7 @@ let save = (() => {
   try {
     const o = JSON.parse(store.get('save', '{}')); if (!o.b) return d;
     d.gold = num(o.gold, 0, 1e12); d.open = num(o.open, 1, S.stages + 1); for (const k of BUILDS) d.b[k] = num(o.b[k], 1, S.maxLevel); for (const k of IDS) { const h = o.heroes?.[k]; if (h) d.heroes[k] = { lv: num(h.lv, k === 'garon' ? 1 : 0, S.hero.max), sh: num(h.sh, 0, 1e6) } }
-    d.team = [...new Set(Array.isArray(o.team) ? o.team : [])].filter(k => d.heroes[k]?.lv).slice(0, 3); d.mineAt = num(o.mineAt, 0, Date.now()) || Date.now(); d.seen = num(o.seen, 0, 99); d.crown = {}; for (let n = 1; n <= S.stages; n++) { const m = num(o.crown?.[n], 0, 3); if (m) d.crown[n] = m } d.wave = num(o.wave, 0, 9999); for (const k in RELICS) d.relic[k] = num(o.relic?.[k], 0, S.relicMax); d.day = String(o.day || ''); for (const k in QUESTS) d.did[k] = num(o.did?.[k], 0, 1e9); d.got = (Array.isArray(o.got) ? o.got : []).filter(k => k in QUESTS || k === 'all');
+    d.team = [...new Set(Array.isArray(o.team) ? o.team : [])].filter(k => d.heroes[k]?.lv).slice(0, 3); d.mineAt = num(o.mineAt, 0, Date.now()) || Date.now(); d.seen = num(o.seen, 0, 99); d.wild = num(o.wild, 0, 1e6); d.crown = {}; for (let n = 1; n <= S.stages; n++) { const m = num(o.crown?.[n], 0, 3); if (m) d.crown[n] = m } d.wave = num(o.wave, 0, 9999); for (const k in RELICS) d.relic[k] = num(o.relic?.[k], 0, S.relicMax); d.day = String(o.day || ''); for (const k in QUESTS) d.did[k] = num(o.did?.[k], 0, 1e9); d.got = (Array.isArray(o.got) ? o.got : []).filter(k => k in QUESTS || k === 'all');
   } catch {} return d;
 })();
 const keep = () => { if (!simulating) store.set('save', JSON.stringify(save)) };
@@ -907,10 +909,30 @@ function addCask(sd, d) {
 }
 const SLOTS = Array.from({ length: S.drawMen }, (_, i) => { const r = .365 * Math.sqrt(i + .3), a = i * 2.39996; return [r * Math.cos(a) * 1.05, r * Math.sin(a)] });
 function syncSquad(fx, fz) { const want = Math.min(G.men, S.drawMen); while (G.squad.length < want) G.squad.push({ x: fx + rnd(-.5, .5), z: fz + rnd(-.5, .5), hop: rnd(0, 6), kick: 0 }); G.squad.length = want }
-function spawn(type, x, z) { if (G.foes.length >= FOE_MAX - 4) return; const e = S.enemies[type], hp = e.hp * G.cf.hp * (1 + S.stage.late * Math.min(1, G.t / G.cf.time) ** 1.5); G.foes.push({ type, x, z, y: 0, hp, max: hp, v: e.speed * rnd(.94, 1.06), flash: 0, kb: 0, dead: 0, cold: 0, stun: 0, vx: 0, vy: 0, vz: 0, spin: 0, home: rnd(-1.1, 1.1), burn: 0, burnD: 0, ph: rnd(0, 6.3) }) }
+function spawn(type, x, z) { if (G.foes.length >= FOE_MAX - 4) return; const e = S.enemies[type], hp = e.hp * G.cf.hp * (G.wild ? 1 : 1 + S.stage.late * Math.min(1, G.t / G.cf.time) ** 1.5); G.foes.push({ type, x, z, y: 0, hp, max: hp, v: e.speed * rnd(.94, 1.06), flash: 0, kb: 0, dead: 0, cold: 0, stun: 0, vx: 0, vy: 0, vz: 0, spin: 0, home: rnd(-1.1, 1.1), burn: 0, burnD: 0, ph: rnd(0, 6.3) }) }
 function pickType() { const mix = G.tw?.mix || {}; for (let i = 4; i > 0; i--) if (mix[i] ? Math.random() < mix[i] : G.n >= S.enemies[i].from && Math.random() < S.enemies[i].share) return i; return 0 }
 
 /* ---------------------------------------------------------------- 전투 중 사건: 전장 변화, 보급품, 포격, 적 대장 */
+let wildNext = false;
+const mmss = s => (s / 60 | 0) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function wildRound(cf, r) { // 끝없는 들판의 r번째 거인: 지역과 모습, 기술이 돌아가며 바뀐다
+  const W = S.wild, a = r % 3, v = (r / 3 | 0) % 3, A = AREAS[a], o = GIANTS[a][v], all = Object.keys(S.moves).sort(() => Math.random() - .5);
+  Object.assign(cf, { field: true, gate: false, chief: false, area: a, a: A, look: a + 3 * v, boss: o ? o[0] : A.boss, skin: o ? o[1] : BOSS_COLOR[a], moves: all.slice(0, r > 1 ? 3 : 2), time: W.time, barrel: S.stage.barrel, rate: [Math.min(W.rate[2], W.rate[0] + r * W.rate[1]), Math.min(W.rate[2], W.rate[0] + 2 + r * W.rate[1])] });
+}
+function wildStep(dt) {
+  const g = G, cf = g.cf, W = S.wild; if (g.over) return; const was = g.total / 60 | 0, m = (g.total += dt) / 60, k = W.grow ** (m + W.rush * m * m); cf.hp = W.hp * k; cf.bossHp = W.boss * k; if ((m | 0) > was) { banner((m | 0) + '분 돌파!'); sfx('jackpot') }
+  if (!(g.rest > 0) || (g.rest -= dt) > 0) return; g.round++; const gold = Math.round(baseGold() * W.gold); g.loot += gold; pop('금화 +' + gold, 0, 3, -3, '#ffd23f', 1.4);
+  wildRound(cf, g.round); g.t = g.sp = g.gifts.length = 0; g.boss = null; g.picks = g.round < 5 ? 2 : 3; g.thieves = 1; g.champ = 0; bossBar = progBar = -1; if (quiet()) return; look(cf.look); scenery(true); snd.tense(false); hud();
+}
+function wildCard() {
+  const W = S.wild, ok = save.open > W.open; open(`<h2>끝없는 들판</h2><p>${ok ? '쉬지 않고 몰려오는 적을 막으며 얼마나 오래 버틸 수 있을까요?' : W.open + '스테이지를 깨면 열려요.'}</p><div class="two"><div class="note">최고 기록 <small>${save.wild ? mmss(save.wild) : '아직 없어요'}</small></div><div class="note">보상 <small>거인과 새 기록마다 금화</small></div></div><button class="go" id="bGo" ${ok ? '' : 'disabled'}>시작하기</button><button class="sub" id="bX">닫기</button>`); $('bX').onclick = close; $('bGo').onclick = playWild;
+}
+function playWild() { wildNext = true; play(stageNo) }
+function endWild() { const t = Math.floor(G.total), old = save.wild || 0, more = Math.max(0, (t / 60 | 0) - (old / 60 | 0)), bonus = Math.round(baseGold() * S.wild.minute * more), gold = G.loot + bonus; save.gold += gold; if (t > old) save.wild = t; keep(); return { t, gold, more, best: t > old } }
+function wildResult() {
+  const r = endWild(); open(`<h2>${mmss(r.t)}</h2><p>${r.best ? '새 최고 기록이에요!' + (r.more ? ' 기록 보상으로 금화를 더 받았어요.' : '') : '최고 기록은 ' + mmss(save.wild) + '이에요.'}</p><dl><div><dt>쓰러뜨린 거인</dt><dd>${G.round}</dd></div><div><dt>처치</dt><dd>${G.kills}</dd></div><div><dt>최고 콤보</dt><dd>${G.best}</dd></div></dl><div id="loot"><span class="cost">${won(r.gold)}</span></div><button class="go" id="bHome">성으로</button><button class="sub" id="bAgain">다시 도전</button>`);
+  $('card').className = 'card ' + (r.best ? 'win' : ''); $('bHome').onclick = castle; $('bAgain').onclick = playWild;
+}
 let tier = 0, twistWas = -1; // tier: 0 보통, 1 어려움, 2 악몽
 const crownOf = (n, t) => t ? !!((save.crown || {})[n] & t) : n < save.open, crowns = () => Object.values(save.crown || {}).reduce((a, m) => a + (m & 1) + (m >> 1), 0), crownPower = () => Math.floor(crowns() / 5) * S.crown;
 const maxTier = n => crownOf(n, 0) ? crownOf(n, 1) ? 2 : 1 : 0;
@@ -926,6 +948,7 @@ function halfBoss(dt) { // 거인 2단계: 포효하며 바위를 뿌리고, 잠
   if ((b.rockT -= dt) <= 0) { b.rockT = H.every; const free = Math.random() * 3 | 0; [-3.3, 0, 3.3].forEach((x, i) => { if (i !== free) threat('rock', x, 0, 1.75, 1.7, H.loss, { x: b.px, z: b.pz }) }) }
 }
 function setScene(cf, n) { // 배경, 거인의 모습과 기술, 전장 변화를 정한다
+  if (G.wild = wildNext) { wildNext = false; G.total = G.round = G.rest = 0; G.men0 = G.men; G.picks = 2; G.thieves = 1; G.hurt = 1; G.base0 = G.power *= 1 + crownPower(); G.n = Math.min(save.open, S.stages); wildRound(cf, 0); cf.hp = S.wild.hp; cf.bossHp = S.wild.boss; return null }
   const a = areaOf(n), v = (n - 1) % 10 % 3, F = S.fun; cf.look = a + 3 * v; if (cf.field = isField(n)) { cf.hp *= S.field.hp; cf.bossHp *= S.field.boss; cf.rate = cf.rate.map(r => r * S.field.rate) } if (!quiet()) tier = Math.min(tier, maxTier(n)); const D = S.tiers[tier]; cf.hp *= D.hp; cf.bossHp *= D.boss; cf.barrel *= D.barrel; G.hurt = D.hurt; G.power *= 1 + crownPower(); if (cf.chief) return null; const o = GIANTS[a][v]; if (o) { cf.boss = o[0]; cf.skin = o[1] }
   if (n > 3) { const more = Object.keys(S.moves).filter(k => !cf.moves.includes(k)); cf.moves = [...cf.moves, more[Math.random() * more.length | 0]] }
   if (n < F.twist) return null; let i; do i = Math.random() * TWISTS.length | 0; while (i === twistWas); twistWas = i; const t = TWISTS[i]; if (t.rate) cf.rate = cf.rate.map(r => r * t.rate); return t;
@@ -938,8 +961,8 @@ function supply() { // 둘 중 하나만 고를 수 있게 양쪽에 떨어뜨�
 function take(o) {
   const F = S.fun, k = o.kind, col = GIFTS[k][1]; let t;
   if (k === 'trap') { sfx('boom'); kick(.4); fx('spark', o.x, 1.2, o.z, 4, .25); lose(G.men * F.trap.loss + 1, o.x, 0); return }
-  if (k === 'men') { const n = Math.min(S.maxMen - G.men, Math.max(3, Math.round(G.men * F.men))); G.men += n; syncSquad(o.x, o.z); t = '병사 +' + n } else if (k === 'gold') { const n = Math.round(baseGold() * F.gold); G.loot += n; t = '금화 +' + n }
-  else if (k === 'ult') { charge(F.ult); t = '총공격 충전' } else { if (G.siege) G.power += G.base * F.power; else G.power *= 1 + F.power; t = '공격 +' + Math.round(F.power * 100) + '%' }
+  if (k === 'men') { const n = Math.min(S.maxMen - G.men, Math.max(3, Math.round((G.wild ? G.men0 : G.men) * F.men))); G.men += n; syncSquad(o.x, o.z); t = '병사 +' + n } else if (k === 'gold') { const n = Math.round(baseGold() * F.gold); G.loot += n; t = '금화 +' + n }
+  else if (k === 'ult') { charge(F.ult); t = '총공격 충전' } else { if (G.siege) G.power += G.base * F.power; else if (G.wild) G.power += G.base0 * F.power; else G.power *= 1 + F.power; t = '공격 +' + Math.round(F.power * 100) + '%' }
   sfx('jackpot'); wave(o.x, o.z, 3, col); fx('muzzle', o.x, 1.2, o.z + .3, 3, .2); pop(t, o.x, 2.4, o.z, '#ffe28a', 1.2); hud();
 }
 function formation(n, z = -42) { // 들판의 적은 대형을 짜고 넓게 온다: 가로줄, 쐐기, 양쪽 날개, 떼
@@ -947,15 +970,15 @@ function formation(n, z = -42) { // 들판의 적은 대형을 짜고 넓게 온
   for (let i = 0; i < n; i++) { const u = (i / (n - 1) - .5) * 2; const [x, d] = k === 0 ? [u * w, 0] : k === 1 ? [c + u * w * .55, Math.abs(u) * 5] : k === 2 ? [(i % 2 ? 1 : -1) * (w - (i >> 1) % 2 * .9), (i >> 2) * 1.1] : [c + rnd(-2.2, 2.2), rnd(0, 3)]; spawn(pickType(), clamp(x, -w, w) + rnd(-.15, .15), z - d) }
 }
 function rollCarts() { // 보급통 둘이 나란히 굴러온다
-  const F = S.field, i = G.cartN++, s = Math.random() < .5 ? 1 : -1, gun = i >= F.guns[G.gun] && !G.carts.some(c => c.gun) ? G.gun + 1 : 0, big = F.big.includes(i), base = Math.max(14 * G.cf.barrel, firepower() * F.cask * Math.sqrt(S.tiers[tier].barrel));
+  const F = S.field, i = G.cartN++, s = Math.random() < .5 ? 1 : -1, gun = i >= F.guns[G.gun] && !G.carts.some(c => c.gun) ? G.gun + 1 : 0, big = G.wild ? i % S.wild.big === 8 : F.big.includes(i), base = Math.max(14 * G.cf.barrel, firepower() * F.cask * Math.sqrt(S.tiers[G.wild ? 0 : tier].barrel));
   const add = (x, kind, k, gun) => { const hp = Math.round(base * k); G.carts.push({ x, z: -40, hp, kind, gun, roll: rnd(0, 6), wob: 0 }) };
   add(s * rnd(1.7, 3.6), gun ? 'gun' : big ? 'big' : 'men', gun || big ? 2 : 1, gun); add(-s * rnd(1.7, 3.6), i % 2 ? 'men' : 'pow', 1, 0); if (i < 2) tell('field');
 }
 function openCart(c) {
-  const F = S.field, g = G; did('cask'); sfx('crack'); kick(.15); for (let i = 0; i < 12; i++) bit(c.x + rnd(-.5, .5), rnd(.3, 1), c.z, ['#d98a35', '#b9651f', '#f0b565', '#5b6478'][i % 4], rnd(.13, .2), 6, i % 3 ? 3.6 : 1);
+  const g = G, F = g.wild ? S.wild : S.field; did('cask'); sfx('crack'); kick(.15); for (let i = 0; i < 12; i++) bit(c.x + rnd(-.5, .5), rnd(.3, 1), c.z, ['#d98a35', '#b9651f', '#f0b565', '#5b6478'][i % 4], rnd(.13, .2), 6, i % 3 ? 3.6 : 1);
   if (c.kind === 'gun') { g.gun = Math.max(g.gun, c.gun); banner(S.weapons[c.gun].name + '!'); sfx('weapon'); wave(g.x, 0, 4, '#ffd23f') }
-  else if (c.kind === 'pow') { g.power *= 1 + F.pow; pop('공격 +' + Math.round(F.pow * 100) + '%', c.x, 2, c.z, '#ffe28a', 1.1); sfx('men') }
-  else { const n = Math.min(S.maxMen - g.men, c.kind === 'big' ? 99 : Math.max(5, Math.round(g.men * F.men))); g.men += n; syncSquad(c.x, c.z + 1); pop('+' + n, c.x, 2, c.z + 1, c.kind === 'big' ? '#ffd23f' : '#9fd8ff', c.kind === 'big' ? 2 : 1.25); sfx(c.kind === 'big' ? 'jackpot' : 'men'); if (c.kind === 'big') banner('지원군 +99') }
+  else if (c.kind === 'pow') { if (g.wild) g.power += g.base0 * F.pow; else g.power *= 1 + F.pow; pop('공격 +' + Math.round(F.pow * 100) + '%', c.x, 2, c.z, '#ffe28a', 1.1); sfx('men') }
+  else { const n = Math.min(S.maxMen - g.men, g.wild ? Math.max(2, Math.round(g.men0 * (c.kind === 'big' ? F.many : F.men))) : c.kind === 'big' ? 99 : Math.max(5, Math.round(g.men * F.men))); g.men += n; syncSquad(c.x, c.z + 1); pop('+' + n, c.x, 2, c.z + 1, c.kind === 'big' ? '#ffd23f' : '#9fd8ff', c.kind === 'big' ? 2 : 1.25); sfx(c.kind === 'big' ? 'jackpot' : 'men'); if (c.kind === 'big') banner('지원군 +' + n) }
   hud();
 }
 function hitCart(s) { for (const c of G.carts) if (c.hp > 0 && Math.abs(s.x - c.x) < 1 && s.z < c.z + .8 && s.z > c.z - .9) { c.hp -= s.dmg * G.wood; c.wob = 1; s.on = false; sfx('wood'); fx('muzzle', s.x, 1, c.z + .9, 1.1, .1); return true } return false }
@@ -1023,7 +1046,7 @@ function takePerk(k) { G.perks[k] = (G.perks[k] || 0) + 1; PERKS[k][2]?.(); if (
 
 function hurtBoss(d) { const b = G.boss; if (!b || b.dead) return; d *= G.giant; charge(d / b.max * 1.6); b.hp -= d; b.sum += d; if (b.flash < .05) b.flash = 1; sfx('hit'); if (b.hp <= 0) bossDown() }
 function bossDown() {
-  const b = G.boss; b.dead = .001; b.pop = 0; b.big = false; for (const o of zones) o.on = false; did('giant'); if (G.siege) G.next = 1.9; else { G.won = true; G.over = 2.1 } kick(.5); sfx('slam'); sfx('win'); hitNumber(Math.max(b.sum, 1), b.px, 5, b.pz + 1, 1.5); wave(b.px, b.pz, 7, '#cfe2ff'); G.fell = G.foes.filter(f => !f.dead).sort((p, q) => Math.hypot(q.x - b.px, q.z - b.pz) - Math.hypot(p.x - b.px, p.z - b.pz)); for (const f of G.fell) f.stun = 9; // 한꺼번에 쓰러뜨리지 않고 거인 둘레부터 물결처럼
+  const b = G.boss; b.dead = .001; b.pop = 0; b.big = false; for (const o of zones) o.on = false; did('giant'); if (G.siege) G.next = 1.9; else { if (G.wild) G.rest = 1.9; else { G.won = true; G.over = 2.1 } } kick(.5); sfx('slam'); sfx('win'); hitNumber(Math.max(b.sum, 1), b.px, 5, b.pz + 1, 1.5); wave(b.px, b.pz, 7, '#cfe2ff'); G.fell = G.foes.filter(f => !f.dead).sort((p, q) => Math.hypot(q.x - b.px, q.z - b.pz) - Math.hypot(p.x - b.px, p.z - b.pz)); for (const f of G.fell) f.stun = 9; // 한꺼번에 쓰러뜨리지 않고 거인 둘레부터 물결처럼
 }
 function nextWave() { // 사수전: 거인을 쓰러뜨리면 보상을 쌓고 곧바로 다음 파도
   const q = S.siege, g = G; g.prize += Math.round(S.reward.gold * S.reward.grow ** (Math.min(g.n, S.stages) - 1) * q.gold); g.wave++; if (g.wave % q.relic === 0 && !simulating) { const k = giveRelic(); if (k) { g.relics.push(k); pop('유물 · ' + RELICS[k].name, 0, 3, -3, '#ffe28a', 1.2); sfx('jackpot') } }
@@ -1124,7 +1147,7 @@ function step(dt) {
   if (G.next > 0 && !G.over && (G.next -= dt) <= 0) nextWave();
   const g = G, cf = g.cf; g.t += dt; g.cold = Math.max(0, g.cold - dt); g.x += (g.tx - g.x) * Math.min(1, dt * 16 * (g.cold ? S.moves.ice.slow : 1));
   g.squad.forEach((m, i) => { const sx = SLOTS[i][0], sz = SLOTS[i][1], tx = clamp(g.x + sx, -HALF + .35, HALF - .35), far = Math.hypot(tx - m.x, sz - m.z), sp = far > 3 ? Math.min(1, dt * 14 / far) : Math.min(1, dt * (13 - i * .08)); m.x += (tx - m.x) * sp; m.z += (sz - m.z) * sp; m.kick = Math.max(0, m.kick - dt * 7) });
-  heroes(dt); rainStep(dt); perkStep(dt); if (g.fell) fellStep(); events(dt); if (cf.field) carts(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
+  heroes(dt); rainStep(dt); perkStep(dt); if (g.fell) fellStep(); events(dt); if (cf.field) carts(dt); if (g.wild) wildStep(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
   if (!g.over) { g.fire -= dt; let guard = 0; while (g.fire <= 0 && guard++ < 6) g.fire += shoot() || .1 }
   for (const s of shots) {
     if (!s.on) continue; if (s.rain) { s.age += dt; s.y += s.vy * dt; if (s.y < .6) rainHit(s); continue } s.x += s.vx * dt; s.z -= (s.gun === 3 ? 27 : 36) * dt; s.age += dt; s.vy -= s.g * dt; s.y += s.vy * dt; if (s.y < .55) { s.y = .55; s.vy = s.gun === 3 ? Math.abs(s.vy) * .35 : 0 }
@@ -1253,6 +1276,7 @@ const FIRST = [[.6, 6, '손가락으로 좌우로 끌어 움직이세요'], [8, 
 let tipNow = null, note = null; const told = {};
 function tell(k) { if (quiet() || (told[k] || 0) >= 2) return; told[k] = (told[k] || 0) + 1; note = { text: TELL[k], till: time + 2.6 } }
 function bars() {
+  const st = $('tStage'), lab = G.wild ? '버틴 시간' : G.siege ? '파도' : '스테이지'; if (st.previousElementSibling.textContent !== lab) st.previousElementSibling.textContent = lab; if (G.wild) { const v = mmss(G.total); if (st.textContent !== v) st.textContent = v }
   if (note && time > note.till) note = null; const tip = G.over ? null : note ? note.text : !G.siege && G.n === 1 && save.open === 1 ? (FIRST.find(t => G.t > t[0] && G.t < t[1]) || [])[2] || null : null; if (tip !== tipNow) { tipNow = tip; $('tip').hidden = !tip; $('tip').textContent = tip || '' }
   const p = Math.round(Math.min(1, G.t / G.cf.time) * 200) / 200; if (p !== progBar) $('prog').firstElementChild.style.transform = `scaleX(${progBar = p})`; if (G.boss) { const h = Math.round(clamp(G.boss.hp / G.boss.max, 0, 1) * 300) / 300; if (h !== bossBar) $('boss').querySelector('i').style.transform = `scaleX(${bossBar = h})` }
   const r = Math.floor(G.rage * 50) * 2; if (r !== ultBar) { ultBar = r; $('ult').style.setProperty('--p', r + '%'); $('ult').classList.toggle('on', r >= 100) } if (G.combo !== comboNow && (time > comboAt || G.combo < comboNow)) { comboAt = time + .12; if (G.combo >= 10 && Math.floor(G.combo / 10) !== Math.floor(comboNow / 10)) $('tCombo').animate([{ transform: 'scale(1.45)' }, { transform: 'scale(1)' }], 180); comboNow = G.combo; $('combo').hidden = G.combo < 10; $('tCombo').textContent = G.combo }
@@ -1314,7 +1338,7 @@ function toggles() { const e = $('card').querySelector('.togs'); if (!e) return;
 
 /* ---------------------------------------------------------------- 진행 */
 function play(n, siege = false) {
-  snd.wake(); mode = 'play'; if (!siege) stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n, siege); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = comboAt = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<button aria-label="${h.name} 기술"><img src="${face3[h.id]}" alt="" draggable="false"></button>`).join(''); banner(siege ? '망루 사수전' : '스테이지 ' + n + (tier ? ' · ' + S.tiers[tier].name : '')); const g0 = G; if (G.tw) setTimeout(() => { if (mode === 'play' && G === g0) { banner(g0.tw.name); note = { text: g0.tw.text + (g0.tw.gold ? ' · 금화 +' + Math.round(g0.tw.gold * 100) + '%' : ''), till: time + 3.4 } } }, 1500); if (G.cf.gate) setTimeout(() => { if (mode === 'play' && G === g0) tell('gate') }, 5200);
+  snd.wake(); mode = 'play'; if (!siege) stageNo = n; dragX = 0; note = null; tipNow = null; $('tip').hidden = true; newGame(n, siege); $('home').hidden = true; close(); $('hud').hidden = $('skills').hidden = $('ult').hidden = false; bossBar = progBar = ultBar = -1; comboNow = comboAt = 0; $('combo').hidden = true; $('skills').innerHTML = G.team.map(h => `<button aria-label="${h.name} 기술"><img src="${face3[h.id]}" alt="" draggable="false"></button>`).join(''); banner(siege ? '망루 사수전' : G.wild ? '끝없는 들판' : '스테이지 ' + n + (tier ? ' · ' + S.tiers[tier].name : '')); const g0 = G; if (G.tw) setTimeout(() => { if (mode === 'play' && G === g0) { banner(g0.tw.name); note = { text: g0.tw.text + (g0.tw.gold ? ' · 금화 +' + Math.round(g0.tw.gold * 100) + '%' : ''), till: time + 3.4 } } }, 1500); if (G.cf.gate) setTimeout(() => { if (mode === 'play' && G === g0) tell('gate') }, 5200);
 }
 function settle(n, win, part, loot = 0) { // 보상: 금화와 영웅 조각
   const R = S.reward, first = win && n === save.open, base = R.gold * S.tiers[tier].gold * R.grow ** (n - 1), crown = win && tier > 0 && earn(n), gold = Math.round(win ? base * (first || crown ? R.first : 1) : base * R.lose * part), id = win || part >= .5 ? prize(n) : null, got = R.shard[win ? first || crown ? 0 : 1 : 2]; let fresh = null; if (win) did('win'); save.gold += gold + loot;
@@ -1328,13 +1352,13 @@ function siegeResult() {
   $('card').className = 'card win'; $('bHome').onclick = castle; $('bAgain').onclick = () => play(stageNo, true);
 }
 function finish() {
-  if (mode === 'test') { mode = 'tested'; return } mode = 'end'; snd.tense(false); if (G.won && G.tw?.gold) G.loot += Math.round(baseGold() * G.tw.gold); $('tip').hidden = $('skills').hidden = $('ult').hidden = $('combo').hidden = true; if (G.siege) return siegeResult(); did('combo', G.best); G.loot = Math.round(G.loot * (1 + relic('pouch'))); const n = G.n, extra = Math.round(relic('pouch') * (G.won ? S.reward.gold * S.reward.grow ** (n - 1) : 0)) + (G.won ? Math.round(S.reward.gold * S.reward.grow ** (n - 1) * Math.min(S.combo.max, G.best * S.combo.bonus)) : 0), r = settle(n, G.won, share(), G.loot + extra), sec = Math.round(G.t);
+  if (mode === 'test') { mode = 'tested'; return } mode = 'end'; snd.tense(false); if (G.won && G.tw?.gold) G.loot += Math.round(baseGold() * G.tw.gold); $('tip').hidden = $('skills').hidden = $('ult').hidden = $('combo').hidden = true; if (G.siege) return siegeResult(); did('combo', G.best); G.loot = Math.round(G.loot * (1 + relic('pouch'))); if (G.wild) return wildResult(); const n = G.n, extra = Math.round(relic('pouch') * (G.won ? S.reward.gold * S.reward.grow ** (n - 1) : 0)) + (G.won ? Math.round(S.reward.gold * S.reward.grow ** (n - 1) * Math.min(S.combo.max, G.best * S.combo.bonus)) : 0), r = settle(n, G.won, share(), G.loot + extra), sec = Math.round(G.t);
   const last = r.first && n === S.stages, text = !G.won ? '성과 영웅을 키워서 다시 도전해 보세요.' : r.crown ? S.tiers[tier].name + ' 왕관을 얻었어요! 모은 왕관 ' + crowns() + '개, 공격력 +' + Math.round(crownPower() * 100) + '%' : last ? '세 지역의 거인왕을 모두 물리쳤어요. 망루에 평화가 돌아왔어요!' : r.fresh ? HEROES[r.fresh].name + ' 영웅이 부대에 합류했어요!' : r.first && n % 10 === 0 ? '새 지역 ' + AREAS[n / 10].name + '의 길이 열렸어요.' : eul(G.cf.boss) + ' 물리쳤어요.' + (G.tw?.gold ? ' ' + G.tw.name + ' 보너스로 금화를 더 받았어요.' : '');
   open(`<h2>${G.won ? '승리' : '패배'}</h2><p>${text}</p><dl><div><dt>남은 병사</dt><dd>${G.men}</dd></div><div><dt>처치</dt><dd>${G.kills}</dd></div><div><dt>최고 콤보</dt><dd>${G.best}</dd></div></dl><div id="loot"><span class="cost">${won(r.gold + G.loot + extra)}</span>${r.id ? `<span><img src="${face3[r.id]}" alt="${HEROES[r.id].name} 조각">조각 +${r.got}</span>` : ''}</div><button class="go" id="bHome">성으로</button><button class="sub" id="bAgain">${G.won && n < S.stages ? '다음 스테이지' : '다시 도전'}</button>${G.won && tier < 2 && !crownOf(n, tier + 1) ? `<button class="sub" id="bHard">${S.tiers[tier + 1].name}으로 왕관 도전</button>` : ''}`);
   $('card').className = 'card ' + (G.won ? 'win' : 'lose'); $('bHome').onclick = castle; if ($('bHard')) $('bHard').onclick = () => { tier++; play(n) }; $('bAgain').onclick = () => play(G.won && n < S.stages ? n + 1 : n);
 }
 function pause() {
-  if (mode !== 'play' || G.over) return; mode = 'pause'; open(`<h2>잠깐 멈춤</h2><p style="color:var(--soft)">초당 ${Math.round(1000 / avg)}프레임 · 화질 ${4 - level}/4</p><div class="togs"></div><button class="go" id="bGo">계속하기</button><button class="sub" id="bHome">성으로 돌아가기</button>${LINKS}`); toggles(); $('bGo').onclick = () => { snd.wake(); mode = 'play'; close() }; $('bHome').onclick = () => { did('combo', G.best); if (G.siege) endSiege(); else settle(G.n, false, share() * .5); castle() };
+  if (mode !== 'play' || G.over) return; mode = 'pause'; open(`<h2>잠깐 멈춤</h2><p style="color:var(--soft)">초당 ${Math.round(1000 / avg)}프레임 · 화질 ${4 - level}/4</p><div class="togs"></div><button class="go" id="bGo">계속하기</button><button class="sub" id="bHome">성으로 돌아가기</button>${LINKS}`); toggles(); $('bGo').onclick = () => { snd.wake(); mode = 'play'; close() }; $('bHome').onclick = () => { did('combo', G.best); if (G.siege) endSiege(); else if (G.wild) endWild(); else settle(G.n, false, share() * .5); castle() };
 }
 function welcome() { // 자리를 비운 동안 금광에 쌓인 금화
   if (mode !== 'castle' || Date.now() - save.mineAt < 5 * 60e3 || !mineGold()) return; const h = Math.min(S.mineHours, (Date.now() - save.mineAt) / HOUR), t = h >= 1 ? Math.floor(h) + '시간' : Math.floor(h * 60) + '분';
@@ -1367,7 +1391,7 @@ addEventListener('keyup', e => keys[e.key] = false); addEventListener('blur', ()
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (mode === 'castle' && $('sheet').hidden) { refresh(); welcome() } });
 let spd = [1, 1.5, 2].includes(+store.get('spd', 1)) ? +store.get('spd', 1) : 1; $('spd').textContent = spd + '배'; $('spd').onclick = () => { spd = spd === 1 ? 1.5 : spd === 1.5 ? 2 : 1; store.set('spd', spd); $('spd').textContent = spd + '배' };
 $('bSiege').onclick = siegeCard; $('bQuest').onclick = questCard; $('bRelic').onclick = () => relicCard();
-$('bPause').onclick = pause; $('bStart').onclick = () => play(stageNo); $('bHero').onclick = roster; $('bPrev').onclick = () => { stageNo--; refresh() }; $('bNext').onclick = () => { stageNo++; refresh() };
+$('bWild').onclick = wildCard; $('bPause').onclick = pause; $('bStart').onclick = () => play(stageNo); $('bHero').onclick = roster; $('bPrev').onclick = () => { stageNo--; refresh() }; $('bNext').onclick = () => { stageNo++; refresh() };
 $('bSet').onclick = () => { open('<h2>설정</h2><div class="togs"></div><button class="sub" id="bX">닫기</button>' + LINKS); toggles(); $('bX').onclick = close };
 
 /* ---------------------------------------------------------------- 반복 */
@@ -1413,6 +1437,7 @@ function spend() { // 자동 성장: 살 수 있는 것 중 값이 싼 것부터
 }
 let runs = 0;
 window.tower = {
+  wild: (skill = 4, up = null) => { simulating = true; mode = 'test'; const old = save; if (up) { save = fresh(); save.open = 30; for (const k of BUILDS) save.b[k] = up; save.team = ['garon', 'edel', 'lumi']; for (const k of IDS) save.heroes[k].lv = up } wildNext = true; newGame(1); while (mode === 'test' && G.total < 1500) { const x = bot(skill), v = (skill === 4 ? 6 : 9) * DT; if (G.rage >= 1 && (G.boss ? G.boss.z > -26 : near(-12).length > 14)) ult(); G.tx += clamp(x - G.tx, -v, v); step(DT); parts(DT) } const r = [mmss(G.total), G.round, G.men, G.gun, +G.power.toFixed(1), G.loot, +(baseGold()).toFixed()]; save = old; return r },
   tier: k => tier = k, crowns: () => [crowns(), crownPower()],
   siege: (skill = 4) => { simulating = true; mode = 'test'; newGame(1, true); let T = 0; while (mode === 'test' && T < 900) { T += DT; const x = bot(skill), v = (skill === 4 ? 6 : 9) * DT; if (G.rage >= 1 && (G.boss ? G.boss.z > -26 : near(-12).length > 14)) ult(); G.tx += clamp(x - G.tx, -v, v); step(DT); parts(DT) } return { wave: G.wave + 1, t: Math.round(T), men: G.men, gold: G.prize, loot: G.loot, power: +G.power.toFixed(1) } },
   test: (n, skill = 1, up = null) => { simulating = true; const old = save; if (up) { save = fresh(); for (const k of BUILDS) save.b[k] = up } const r = trial(n, skill); save = old; return r },
