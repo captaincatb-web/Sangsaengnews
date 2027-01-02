@@ -181,8 +181,22 @@ const SETTINGS = {
     { name: '방패병', hp: 6,  speed: 1.8, bite: 2, from: 4, share: .12 },
     { name: '거한',   hp: 32, speed: 1.6, bite: 5, from: 7, share: .018 },
     { name: '화약병', hp: 2,  speed: 2.3, bite: 5, from: 2, share: .035 },
-    { name: '도둑',   hp: 26, speed: 2.7, bite: 0, from: 1, share: 0 }
+    { name: '도둑',   hp: 26, speed: 2.7, bite: 0, from: 1, share: 0 },
+    // 여기부터는 들판에만 나온다. 나오는 때는 아래 troops 에서 정한다
+    { name: '기마병',    hp: 4,  speed: 6, bite: 2, from: 99, share: 0 },
+    { name: '북잡이',    hp: 13, speed: 1.5, bite: 2, from: 99, share: 0 },
+    { name: '투석 수레', hp: 28, speed: 2.4, bite: 6, from: 99, share: 0 }
   ],
+  // 들판에만 나오는 적: from 나오기 시작하는 스테이지, round 끝없는 들판에서 몇 번째 거인부터, first 처음 나오는 때와 every 간격(초), n 한 번에 나오는 수[처음, 30스테이지]
+  //   drum: size 북소리 범위, haste 빨라지는 배율, daze 북잡이를 잡으면 둘레의 적이 멈추는 시간(초)
+  //   stone: stop 수레가 멈추는 곳, every 돌을 던지는 간격(초), warn 피할 시간(초), size 범위, loss 잃는 병사 비율, ult 부수면 차는 총공격
+  troops: [
+    { type: 6, from: 4,  round: 0, first: 6,  every: 12, n: [3, 5] },
+    { type: 7, from: 7,  round: 1, first: 11, every: 17, n: [1, 2] },
+    { type: 8, from: 13, round: 2, first: 15, every: 21, n: [1, 2] }
+  ],
+  drum: { size: 5.5, haste: 1.35, daze: 1.6 },
+  stone: { stop: -18, every: 4.2, warn: 1.6, size: 1.7, loss: .08, ult: .25 },
   // 보스: speed 이동 속도, slam 내려치기 간격(초), warn 피할 시간(초), loss 맞았을 때 잃는 병사 비율, special 고유 공격 간격(초)
   //       rage 이 시간(초) 안에 못 잡으면 화가 나서 피할 수 없이 내려친다, smash 그때마다 잃는 병사 비율
   boss: { speed: 1.2, slam: 2.8, warn: 1, loss: .35, special: 6, rage: 28, smash: .4 },
@@ -249,7 +263,7 @@ const SETTINGS = {
   tap: { wait: 5, power: 1.8, long: 1.5, chain: 6, all: 4, boss: 10 },
   // 들판 전투(4, 7, 13, 16스테이지…): hp·boss 적·보스 체력 배율, rate 적 수 배율, every 보급통이 굴러오는 간격(초), cask 통 내구도(부대 화력 몇 초치), speed 통 속도, men 병사 통(지금 병사의 비율), pow 공격력 통, hit 통에 치였을 때 잃는 비율
   //                                 guns 황금 무기가 나오기 시작하는 순서(놓치면 다시 나온다), big 지원군 +99 통의 순서
-  field: { hp: 1.05, boss: 1.15, rate: 1, every: 4, cask: 1.25, speed: 3.8, men: .13, pow: .1, hit: .1, guns: [1, 5, 9], big: [8] },
+  field: { hp: .92, boss: .98, rate: 1, every: 4, cask: 1.25, speed: 3.8, men: .13, pow: .1, hit: .1, guns: [1, 5, 9], big: [8] },
   // 끝없는 들판: open 이 스테이지를 깨면 열린다, time 거인이 오는 간격(초), hp·boss 처음 적·거인 체력, grow 1분마다 곱해지는 체력, rush 갈수록 더 가팔라지는 정도, rate 적 수 [처음, 거인마다 늘어나는 수, 최대], men·many·pow 병사 통·지원군 통·공격력 통(모두 시작할 때의 병사와 공격력에 대한 비율이라 성을 키울수록 오래 버틴다), big 지원군 통 간격, gold 거인 보상(승리 금화의 비율), minute 새로 넘긴 1분마다 받는 금화
   wild: { open: 4, time: 36, hp: 2, boss: 13000, grow: 2, rush: .05, rate: [7, .8, 13], men: .25, many: 2.5, pow: .07, big: 12, gold: .25, minute: .5 },
   maxMen: 999, drawMen: 60, dragSpeed: 1.25
@@ -555,7 +569,18 @@ const RED = ['#d61f38', '#8f1428'], foeGeo = [
   foe('#c43a22', '#6f2a1c', 1, [...armR(1, [.4, 1.3, .12], [.24, 1.52, .3]), ...armL(1, [-.4, 1.2, -.04], [-.3, 1.24, -.3]), [cyl(.3, .3, .62, 10), '#8a4b22', [0, 1.3, -.46], [0, 0, R90]], ...[-.2, .2].map(x => [cyl(.315, .315, .06, 10), IRON, [x, 1.3, -.46], [0, 0, R90]]), ball([.32, 1.3, -.46], .13, '#ffd23f', 0, [.3, 1, 1]), bone([0, 1.58, -.46], [.08, 1.82, -.42], .02, .015, '#f4e6c8'), ball([.08, 1.85, -.42], .07, '#ffb02e')], { mail: LEATHER, helm: '#4a2c30' }),
   foe('#5a3a78', '#38244e', .92, [...armR(.92, [.4, 1.22, -.1], [.22, 1.46, -.22]), ...armL(.92, [-.4, 1.16, .02], [-.36, 1.1, .3]), ball([.08, 1.36, -.42], .36, '#d9a53a', 0, [1, 1.1, .9], 9, 7), [cone(.13, .2, 7), '#d9a53a', [.1, 1.74, -.36], [Math.PI, 0, 0]], ...[[.1, 1.84, -.36], [.18, 1.8, -.4], [.02, 1.8, -.32]].map(p => [cyl(.07, .07, .02, 8), '#ffe27a', p, [.5, 0, .4]]), [box(.24, .09, .1), '#1f1428', [0, 1.62, .12]]], { mail: '#2f2440', helm: '#38244e' })
 ];
-const KINDS = 6, FOE_SIZE = [1.06, 1.02, 1.12, 1.5, 1.06, 1.08], FOE_MAX = 240;
+// 들판에만 나오는 적: 기마병, 북잡이, 투석 수레
+const lift = (l, y, z = 0) => l.map(q => { const r = [...q], p = r[2] || [0, 0, 0]; while (r.length < 5) r.push(undefined); r[2] = [p[0], p[1] + y, p[2] + z]; if (r[5] === 5 || r[5] === 6) r[5] = 0; return r });
+{
+  const H = '#6a3f28', H2 = '#3a221a', hoof = (x, z, id) => [bone([x, .98, z], [x, .5, z + .04], .13, .08, H, id), bone([x, .53, z + .04], [x, .08, z - .02], .08, .055, H2, id + 1), [box(.13, .12, .17), '#1d1512', [x, .06, z], [0, 0, 0], [1, 1, 1], id + 1]];
+  foeGeo.push(build([...hoof(-.19, .42, 1), ...hoof(.19, .42, 3), ...hoof(-.19, -.42, 3), ...hoof(.19, -.42, 1), ball([0, 1.08, 0], .36, H, 0, [.86, .92, 1.75], 9, 6), bone([0, 1.2, .48], [0, 1.72, .84], .23, .14, H, 0, 7), ball([0, 1.76, .96], .17, H, 0, [.8, .85, 1.15]), bone([0, 1.75, 1], [0, 1.58, 1.3], .125, .085, H, 0, 6), [box(.15, .09, .1), H2, [0, 1.56, 1.3]], [box(.2, .05, .2), '#ffc83d', [0, 1.7, 1.12], [.5, 0, 0]], ...[-1, 1].map(k => [cone(.045, .17, 4), H, [k * .09, 1.97, .9]]), [box(.07, .6, .2), H2, [0, 1.6, .58], [-.6, 0, 0]], bone([0, 1.2, -.62], [0, .62, -.92], .1, .04, H2, 0, 5),
+    [box(.74, .5, .95), '#d61f38', [0, 1.1, -.08]], [box(.76, .08, .97), '#ffc83d', [0, .87, -.08]], ...[-1, 1].map(k => bone([k * .2, 1.4, .05], [k * .42, .84, .16], .12, .08, IRON)),
+    ...lift([...torso(1.08, STEEL2, LEATHER, '#d61f38'), ...headF(null, STEEL), [cone(.07, .36, 5), '#ffc83d', [0, 1.98, -.04], [-.35, 0, 0]], drape(.25, .5, 1.5, .55, .17, '#8f1428', 8, 1), ...pauldron(-1, 1.08, STEEL, IRON), ...pauldron(1, 1.08, STEEL, IRON), ...armR(1, [.44, 1.16, -.02], [.42, 1.02, .28]), ...armL(1, [-.4, 1.14, .04], [-.14, 1.06, .34])], .42, -.06), bone([.42, 1.5, -.5], [.4, 1.34, 1.75], .035, .03, '#e9d8b4'), [cone(.075, .34, 5), '#eef3ff', [.4, 1.32, 1.9], [R90 + .07, 0, 0]], [box(.02, .22, .38), '#ffc83d', [.41, 1.5, 1.35]]], true));
+  foeGeo.push(foe('#e0782a', '#8a3a1c', 1.16, [...armR(1.16, [.5, 1.3, .12], [.34, 1.42, .42]), ...armL(1.16, [-.5, 1.3, .12], [-.34, 1.42, .42]), ...[[.34, 6], [-.34, 5]].map(([x, id]) => bone([x, 1.42, .42], [x * .5, 1.34, .78], .028, .05, '#f4e6c8', id)), [cyl(.44, .44, .5, 12), '#b8233a', [0, .98, .62], [R90 - .25, 0, 0]], ...[-.25, .25].map(k => [cyl(.465, .465, .07, 12), '#ffc83d', [0, .98 - k * .25, .62 + k], [R90 - .25, 0, 0]]), [cyl(.4, .4, .03, 12), '#fff3dc', [0, .9, .9], [R90 - .25, 0, 0]], [cone(.12, .5, 5), '#ffc83d', [0, 2.1, -.05]]], { helm: STEEL }));
+  const W = '#8a5a30', W2 = '#5e3b22', wheel = (x, z) => [[cyl(.42, .42, .12, 10), W2, [x, .42, z], [0, 0, R90]], [cyl(.16, .16, .18, 7), '#ffc83d', [x, .42, z], [0, 0, R90]]];
+  foeGeo.push(build([...[-.68, .68].flatMap(x => [...wheel(x, .6), ...wheel(x, -.6), [box(.16, .2, 1.9), W, [x * .76, .62, 0]], bone([x * .76, .65, .5], [x * .76, 1.62, 0], .08, .08, W), bone([x * .76, .65, -.5], [x * .76, 1.62, 0], .08, .08, W)]), [box(1.1, .16, .2), W, [0, .62, .85]], [box(1.1, .16, .2), W, [0, .62, -.85]], [cyl(.09, .09, 1.2, 7), IRON, [0, 1.6, 0], [0, 0, R90]], bone([0, 1, .75], [0, 2.45, -.75], .1, .08, W2), [box(.5, .45, .4), IRON, [0, .95, .8]], [new T.SphereGeometry(.34, 8, 4, 0, 6.3, R90, R90), W, [0, 2.6, -.85]], [new T.DodecahedronGeometry(.3), '#9aa3b5', [0, 2.66, -.85]], [box(.9, .55, .06), '#d61f38', [0, 1.05, 1.02]], [box(.3, .3, .07), '#ffc83d', [0, 1.05, 1.03], [0, 0, .785]]], true));
+}
+const KINDS = 9, FOE_SIZE = [1.06, 1.02, 1.12, 1.5, 1.06, 1.08, 1.08, 1.25, 1.2], WIDE = [.56, .56, .56, .95, .56, .56, .75, .75, 1.1], FOE_MAX = 240;
 const deadGeo = foe('#b4bac6', '#8b92a1', 1, [...armR(1, [.5, 1.3, .1], [.66, 1.4, .3], '#9aa1b0'), ...armL(1, [-.5, 1.3, .1], [-.66, 1.45, .2], '#9aa1b0')], { pants: '#7b8292', mail: '#9aa1b0' }); { const c = deadGeo.attributes.color; for (let i = 0; i < c.count; i++) { const v = c.getX(i) * .3 + c.getY(i) * .5 + c.getZ(i) * .2; c.setXYZ(i, v * .95 + .06, v + .07, v * 1.08 + .1) } }
 const farGeo = [['#d61f38', '#8f1428'], ['#e8502c', '#a8301c'], ['#b81a3c', '#7a1230'], ['#96182f', '#c08a68'], ['#c43a22', '#8a4b22'], ['#5a3a78', '#d9a53a']].map(([c, d], i) => { const w = i === 3 ? 1.4 : 1; return build([bone([-.12 * w, .9, 0], [-.13 * w, 0, 0], .12 * w, .08 * w, '#2f222c', 1, 4), bone([.12 * w, .9, 0], [.13 * w, 0, 0], .12 * w, .08 * w, '#2f222c', 3, 4), lathe([[.27 * w, .66], [.2 * w, .98], [.3 * w, 1.36], [.1, 1.54]], c, .8, [0, 0, 0], 0, 6), ball([0, 1.68, 0], .22, i === 3 ? IRON : c, 0, [1, 1.15, 1], 6, 4), [box(.2, .16, .06), FL2, [0, 1.65, .18]], drape(.25 * w, .46 * w, 1.5, .25, .17, d === '#c08a68' ? '#5c0f22' : i > 3 ? '#4a2430' : d, 8, 1),
   ...(i === 0 ? [bone([.4, .62, .1], [.4, 2.3, .66], .025, .02, '#d9c8b0', 6, 3)] : i === 2 ? [[box(.76, 1.12, .06), STEEL2, [-.1, .92, .5]], [box(.12, 1.12, .07), '#d9a53a', [-.1, .92, .51]]] : i > 3 ? [ball([0, 1.34, -.42], .33, d, 0, [1, 1, 1], 6, 4)] : i === 3 ? axe(.56, 1.1, .36, 1.15) : [])], true) });
@@ -587,6 +612,7 @@ const heroGeo = Object.fromEntries(Object.entries({
 }).map(([k, p]) => [k, build(p)]));
 const poseOf = (geo, max) => { const g = new T.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const a = new T.InstancedBufferAttribute(new Float32Array(max * 3), 3); a.setUsage(T.DynamicDrawUsage); g.setAttribute('pose', a); return g };
 const setPose = (m, i, go, act, ph) => m.geometry.attributes.pose.setXYZ(i, go, act, ph);
+farGeo.push(...foeGeo.slice(6)); // 몇 안 나오니 멀리서도 같은 모습으로
 const heroMesh = (id, sc) => { const g = poseOf(heroGeo[id], 1), m = new T.InstancedMesh(g, skin, 1), o = new T.InstancedMesh(lineOf(g), ink, 1); for (const x of [m, o]) { x.setMatrixAt(0, M4.identity()); x.frustumCulled = false } m.add(o); m.pose = (go, act, ph) => { setPose(m, 0, go, act, ph); g.attributes.pose.needsUpdate = true }; sc.add(m); return m };
 const FALL = 14, men = crowd(poseOf(manGeo, S.drawMen + FALL), S.drawMen + FALL, true, army, true), guns = wGeo.map(g => crowd(g, S.drawMen, true)), foes3 = foeGeo.map(g => crowd(poseOf(g, FOE_MAX), FOE_MAX, true, army, true)), far3 = farGeo.map(g => crowd(poseOf(g, FOE_MAX), FOE_MAX, false, army, true)), dead3 = crowd(poseOf(deadGeo, 90), 90, true, skin, false);
 far3.forEach(m => m.far = true);
@@ -897,7 +923,7 @@ function newGame(n, siege = false) {
   const team = save.team.map((id, i) => ({ id, ...HEROES[id], ...heroStat(id, save.heroes[id].lv, same), lv: save.heroes[id].lv, slot: i, x: 0, z: -2, act: .4 + i * .25, cool: HEROES[id].cd * (.45 + i * .15), kick: 0, wx: 0 }));
   G = { n: cf.n, cf, team, siege, wave: 0, next: 0, prize: 0, relics: [], cut: Math.min(.6, team.reduce((a, h) => a + h.cut, 0) + relic('stone')), t: 0, x: 0, tx: 0, men: relic('horn') + S.startMen + (save.b.barracks - 1) * S.build.barracks.step, squad: [], gun: 0, power: (1 + (save.b.forge - 1) * S.build.forge.step) * (1 + team.reduce((a, h) => a + h.boost, 0)), fire: 0, pick: 0, foes: [], sp: 0, boss: null, kills: 0, lost: 0, healed: 0, over: 0, won: false, cold: 0, haste: 0, mark: 0, gate: null, gates: 0,
     perks: {}, picks: 0, quick: 1, giant: 1 + relic('fang'), wood: 1, guard: 0, heroK: 1 + relic('glass'), bolt: 0, booms: [], fallen: [], rage: 0, rain: 0, drop: 0, combo: 0, best: 0, comboT: 0, loot: 0, thieves: 0 };
-  G.base = G.power; G.gifts = []; G.carts = []; G.cartN = 0; G.cartT = 1.2; G.chain = []; G.giftT = 5; G.shellT = 11; G.tw = G.siege ? null : setScene(cf, n); for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
+  G.base = G.power; G.gifts = []; G.calls = S.troops.map(o => o.first); G.drums = []; G.carts = []; G.cartN = 0; G.cartT = 1.2; G.chain = []; G.giftT = 5; G.shellT = 11; G.tw = G.siege ? null : setScene(cf, n); for (const sd of sides) { sd.list = []; sd.made = 0; sd.broken = 0; while (sd.list.length < sd.max) addCask(sd, sd.list.length * GAP) }
   syncSquad(0, 1.5); if (cf.field) for (let i = 0; i < 5; i++) formation(14, -17 - i * 5); else for (let i = 0; i < 90; i++) spawn(0, rnd(-1.95, 1.95), -19 - i * .25);
   look(cf.look ?? cf.area); scenery(!!cf.field); boss3.g.visible = false; for (const k in heroes3) heroes3[k].visible = save.team.includes(k); snd.tense(false); hud();
 }
@@ -969,6 +995,22 @@ function formation(n, z = -42) { // 들판의 적은 대형을 짜고 넓게 온
   const k = Math.random() * 4 | 0, w = fieldW(z) - 1, c = rnd(-w * .45, w * .45);
   for (let i = 0; i < n; i++) { const u = (i / (n - 1) - .5) * 2; const [x, d] = k === 0 ? [u * w, 0] : k === 1 ? [c + u * w * .55, Math.abs(u) * 5] : k === 2 ? [(i % 2 ? 1 : -1) * (w - (i >> 1) % 2 * .9), (i >> 2) * 1.1] : [c + rnd(-2.2, 2.2), rnd(0, 3)]; spawn(pickType(), clamp(x, -w, w) + rnd(-.15, .15), z - d) }
 }
+function troops(dt) { // 들판에만 나오는 적을 때맞춰 부른다
+  const g = G, w = fieldW(-42) - 2; if (!g.over) S.troops.forEach((o, i) => {
+    if ((g.calls[i] -= dt) > 0 || (g.wild ? g.round < o.round : g.n < o.from)) return; g.calls[i] = o.every; const k = g.wild ? Math.min(1, g.round / 10) : g.n / S.stages, n = Math.round(lerp(o.n[0], o.n[1], k)), s = Math.random() < .5 ? 1 : -1;
+    for (let j = 0; j < n; j++) spawn(o.type, o.type === 6 ? s * (w - j % 2 * 1.6) : o.type === 7 ? s * (j ? -1 : 1) * rnd(.6, 2.6) : s * (j ? -1 : 1) * rnd(1.6, 3.4), -41 - (o.type === 6 ? (j >> 1) * 2.8 : 0)); if (!quiet()) { tell(['horse', 'drum', 'stone'][i]); if (i === 0) sfx('roar') }
+  });
+  g.drums.length = 0; for (const f of g.foes) if (!f.dead) {
+    if (f.type === 7) { g.drums.push(f); if ((f.beat = (f.beat || 0) - dt) <= 0) { f.beat = 1.1; if (f.z > -36) { wave(f.x, f.z, S.drum.size, '#ff9d3a'); if (!quiet()) sfx('hit') } } }
+    else if (f.type === 8 && f.z > S.stone.stop && f.v) { f.v = 0; f.load = 1 }
+    if (f.type === 8 && !f.v && !(f.stun > 0) && !g.over && (f.load -= dt) <= 0) { f.load = S.stone.every; threat('rock', clamp(g.x + rnd(-.8, .8), -LANE, LANE), rnd(-.2, .8), S.stone.size, S.stone.warn, S.stone.loss, { x: f.x, y: 3, z: f.z }); sfx('wood') }
+  }
+  for (const f of g.foes) { f.fast = 0; if (f.type < 5) for (const d of g.drums) if ((f.x - d.x) ** 2 + (f.z - d.z) ** 2 < S.drum.size ** 2) f.fast = 1 }
+}
+function troopDown(f) { // 북잡이를 잡으면 둘레의 적이 멈추고, 수레를 부수면 총공격이 찬다
+  if (f.type === 7) { for (const e of G.foes) if (!e.dead && (e.x - f.x) ** 2 + (e.z - f.z) ** 2 < S.drum.size ** 2) e.stun = Math.max(e.stun, S.drum.daze); wave(f.x, f.z, S.drum.size, '#9fd8ff'); pop('적이 멈췄어요!', clamp(f.x, -3, 3), 2, f.z, '#9fd8ff', 1.1) }
+  if (f.type === 8) { charge(S.stone.ult); sfx('crack'); kick(.3); pop('총공격 충전', clamp(f.x, -3, 3), 2, f.z, '#d9b8ff', 1.1); for (let i = 0; i < 14; i++) bit(f.x + rnd(-.7, .7), rnd(.4, 1.8), f.z, ['#8a5a30', '#5e3b22', '#c98b4a'][i % 3], rnd(.14, .24), 7, i % 2 ? 3 : 1) }
+}
 function rollCarts() { // 보급통 둘이 나란히 굴러온다
   const F = S.field, i = G.cartN++, s = Math.random() < .5 ? 1 : -1, gun = i >= F.guns[G.gun] && !G.carts.some(c => c.gun) ? G.gun + 1 : 0, big = G.wild ? i % S.wild.big === 8 : F.big.includes(i), base = Math.max(14 * G.cf.barrel, firepower() * F.cask * Math.sqrt(S.tiers[G.wild ? 0 : tier].barrel));
   const add = (x, kind, k, gun) => { const hp = Math.round(base * k); G.carts.push({ x, z: -40, hp, kind, gun, roll: rnd(0, 6), wob: 0 }) };
@@ -999,7 +1041,7 @@ function events(dt) {
 const might = () => G.power * (G.mark > 0 ? 1.3 : 1), rapid = () => S.weapons[G.gun].every / (G.haste > 0 ? 1.45 : 1) / G.quick, firepower = () => G.men * S.weapons[G.gun].dmg * might() / rapid();
 
 /* ---------------------------------------------------------------- 피해 */
-const PUSH = [3.4, 3.4, 2, .9, 3, 2];
+const PUSH = [3.4, 3.4, 2, .9, 3, 2, 1.2, 1.6, 0];
 function hurtFoe(f, dmg, bite = false) { // 남은 피해는 뒤의 적에게 이어진다
   const left = dmg - f.hp; f.hp -= dmg; f.flash = 1; f.kb = Math.min(f.kb + 1.5, PUSH[f.type]);
   if (f.hp <= 0) { f.dead = .95; f.vx = rnd(-3.5, 3.5); f.vy = rnd(5, 9); f.vz = rnd(-9, -4); f.spin = rnd(-8, 8); f.spinA = 0; sfx('kill'); if (!bite) { killed(f); if (f.elite) champDown(f) } for (let i = 0; i < 2; i++) bit(f.x, .9, f.z, i ? '#d9dee8' : '#e0243c', .15, 4, 1, .5) } else sfx('hit');
@@ -1007,7 +1049,7 @@ function hurtFoe(f, dmg, bite = false) { // 남은 피해는 뒤의 적에게 �
 }
 function killed(f) { // 콤보, 총공격 게이지, 폭발, 도둑의 금화
   G.kills++; did('kill'); G.combo++; G.comboT = S.combo.time; G.best = Math.max(G.best, G.combo); if (!G.rain) charge((1 + relic('plume')) / S.ult.kills); if (G.combo % 50 === 0 && !quiet()) { pop(['멋져요!', '굉장해요!', '무시무시해요!', '전설이에요!'][Math.min(3, G.combo / 50 - 1 | 0)], 0, 3, -7, '#ffd23f', 1.5) }
-  if (f.type === 4) G.booms.push([f.x, f.z, S.keg.size, firepower() * S.keg.dmg, .06]); else if (G.perks.burst && Math.random() < S.perk.burst * G.perks.burst) G.booms.push([f.x, f.z, 1.8, firepower() * S.perk.burstDmg, .08]);
+  if (f.type === 4) G.booms.push([f.x, f.z, S.keg.size, firepower() * S.keg.dmg, .06]); else if (f.type > 6) troopDown(f); else if (G.perks.burst && Math.random() < S.perk.burst * G.perks.burst) G.booms.push([f.x, f.z, 1.8, firepower() * S.perk.burstDmg, .08]);
   if (f.type === 5) { const n = Math.round(S.reward.gold * S.reward.grow ** (Math.min(G.n, S.stages) - 1) * S.thief.gold * (G.siege ? .15 : 1)); G.loot += n; did('thief'); pop('금화 +' + n, f.x, 2, f.z, '#ffd23f', 1.6); sfx('jackpot'); for (let i = 0; i < 26; i++) bit(f.x, 1.4, f.z, i % 3 ? '#ffd23f' : '#fff0a0', .2, 8, 1, 1.2) }
 }
 function charge(k) { k *= G.tw?.ult || 1; const full = G.rage >= 1; G.rage = Math.min(1, G.rage + k); if (!full && G.rage >= 1) { sfx('men'); if (!quiet()) tell('ult') } }
@@ -1147,12 +1189,12 @@ function step(dt) {
   if (G.next > 0 && !G.over && (G.next -= dt) <= 0) nextWave();
   const g = G, cf = g.cf; g.t += dt; g.cold = Math.max(0, g.cold - dt); g.x += (g.tx - g.x) * Math.min(1, dt * 16 * (g.cold ? S.moves.ice.slow : 1));
   g.squad.forEach((m, i) => { const sx = SLOTS[i][0], sz = SLOTS[i][1], tx = clamp(g.x + sx, -HALF + .35, HALF - .35), far = Math.hypot(tx - m.x, sz - m.z), sp = far > 3 ? Math.min(1, dt * 14 / far) : Math.min(1, dt * (13 - i * .08)); m.x += (tx - m.x) * sp; m.z += (sz - m.z) * sp; m.kick = Math.max(0, m.kick - dt * 7) });
-  heroes(dt); rainStep(dt); perkStep(dt); if (g.fell) fellStep(); events(dt); if (cf.field) carts(dt); if (g.wild) wildStep(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
+  heroes(dt); rainStep(dt); perkStep(dt); if (g.fell) fellStep(); events(dt); if (cf.field) { carts(dt); troops(dt) } if (g.wild) wildStep(dt); for (let i = g.fallen.length - 1; i >= 0; i--) { const f = g.fallen[i]; f.t -= dt * .9; f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.a = Math.min(R90, f.a + f.s * dt); if (f.y < .12 && f.vy < 0) { f.y = .12; f.vy = 0; f.vx *= .8; f.vz *= .8 } if (f.t <= 0) g.fallen.splice(i, 1) }
   if (!g.over) { g.fire -= dt; let guard = 0; while (g.fire <= 0 && guard++ < 6) g.fire += shoot() || .1 }
   for (const s of shots) {
     if (!s.on) continue; if (s.rain) { s.age += dt; s.y += s.vy * dt; if (s.y < .6) rainHit(s); continue } s.x += s.vx * dt; s.z -= (s.gun === 3 ? 27 : 36) * dt; s.age += dt; s.vy -= s.g * dt; s.y += s.vy * dt; if (s.y < .55) { s.y = .55; s.vy = s.gun === 3 ? Math.abs(s.vy) * .35 : 0 }
     if (s.gun === 3 && Math.random() < dt * 7) fx('smoke', s.x, s.y + .1, s.z + .6, .8, .35); const ax = Math.abs(s.x);
-    for (const f of g.foes) { if (f.dead || Math.abs(f.z - s.z) > .5 || Math.abs(f.x - s.x) > (f.type === 3 ? .95 : .56)) continue; if (s.splash) { hurtFoe(f, s.dmg); burst(s, f.x, f.z); s.on = false } else { if (!s.hero) { if (g.perks.fire) { f.burn = 2.4; f.burnD = Math.max(f.burnD, s.dmg * S.perk.fire * g.perks.fire) } if (g.perks.frost && Math.random() < S.perk.frost * g.perks.frost) f.cold = 1.6; if (s.crit && !quiet()) hitNumber(s.dmg, f.x, 2, f.z, .75) } s.dmg = hurtFoe(f, s.dmg); if (s.dmg < .01) s.on = false; fx('muzzle', s.x, 1, s.z + .4, f.dead ? 2 : 1.4, .14) } if (!s.on) break }
+    for (const f of g.foes) { if (f.dead || Math.abs(f.z - s.z) > .5 || Math.abs(f.x - s.x) > WIDE[f.type]) continue; if (s.splash) { hurtFoe(f, s.dmg); burst(s, f.x, f.z); s.on = false } else { if (!s.hero) { if (g.perks.fire) { f.burn = 2.4; f.burnD = Math.max(f.burnD, s.dmg * S.perk.fire * g.perks.fire) } if (g.perks.frost && Math.random() < S.perk.frost * g.perks.frost) f.cold = 1.6; if (s.crit && !quiet()) hitNumber(s.dmg, f.x, 2, f.z, .75) } s.dmg = hurtFoe(f, s.dmg); if (s.dmg < .01) s.on = false; fx('muzzle', s.x, 1, s.z + .4, f.dead ? 2 : 1.4, .14) } if (!s.on) break }
     if (!s.on) continue;
     const b = g.boss; if (b && !b.dead && s.z < b.pz + 1 && s.z > b.pz - 1.4 && Math.abs(s.x - b.px) < 1.9) { hurtBoss(s.dmg); fx('muzzle', s.x, rnd(1.2, 3.4), b.pz + 1.5, s.splash ? 2.6 : 1.5, .12); if (s.splash) burst(s, s.x, s.z); s.on = false; continue }
     if (cf.field && hitCart(s)) continue;
@@ -1173,7 +1215,7 @@ function step(dt) {
   for (let i = g.foes.length - 1; i >= 0; i--) {
     const f = g.foes[i]; f.flash = Math.max(0, f.flash - dt * 8);
     if (f.dead) { f.dead -= dt; f.vy -= 22 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.spinA += f.spin * dt; if (f.y < .15 && f.vy < 0 && (cf.field || Math.abs(f.x) < (f.z < GATE ? BRIDGE : HALF))) { f.y = .15; f.vy *= -.35; f.vx *= .5; f.vz *= .5; f.spin *= .4 } if (f.dead <= 0) { g.foes[i] = g.foes.at(-1); g.foes.pop() } continue }
-    if (f.burn > 0) { f.burn -= dt; f.hp -= f.burnD * dt; if (Math.random() < dt * 5) fx('spark', f.x, rnd(.8, 1.8), f.z + .3, 1, .3); if (f.hp <= 0) { hurtFoe(f, 0); continue } } f.kb = Math.max(0, f.kb - dt * 14); if (f.cold > 0) f.cold -= dt; if (f.stun > 0) f.stun -= dt; const pace = f.stun > 0 ? 0 : f.v * (f.cold > 0 ? .3 : 1); f.z += (pace - f.kb * 2.2) * dt;
+    if (f.burn > 0) { f.burn -= dt; f.hp -= f.burnD * dt; if (Math.random() < dt * 5) fx('spark', f.x, rnd(.8, 1.8), f.z + .3, 1, .3); if (f.hp <= 0) { hurtFoe(f, 0); continue } } f.kb = Math.max(0, f.kb - dt * 14); if (f.cold > 0) f.cold -= dt; if (f.stun > 0) f.stun -= dt; const pace = f.stun > 0 ? 0 : f.v * (f.cold > 0 ? .3 : 1) * (f.fast ? S.drum.haste : 1); f.z += (pace - f.kb * 2.2) * dt;
     const gz = cf.field ? -19 : GATE; if (f.z > gz + .8) f.x += clamp(g.x + f.home - f.x, -1, 1) * pace * .75 * dt * clamp((f.z - gz) / 5, .2, 1); else if (!cf.field) f.x = clamp(f.x, -BRIDGE + .35, BRIDGE - .35);
     if (f.type === 5 && f.z > -2.5 && !f.run) { f.run = f.x > g.x ? 1 : -1; f.v *= 2 } if (f.run) { f.x += f.run * 7 * dt; if (Math.abs(f.x) > HALF + 1) { if (!g.over) pop('도둑이 달아났어요', clamp(f.x, -3, 3), 2, f.z, '#d9b8ff', .9); g.foes[i] = g.foes.at(-1); g.foes.pop(); continue } continue }
     if (f.z > -.9 && !g.over) { if (f.type === 4) blast(f.x, f.z - 1, S.keg.size, 0); hurtFoe(f, 1e9, true); lose(S.enemies[f.type].bite * (f.elite ? 3 : 1), f.x, f.z) }
@@ -1217,7 +1259,7 @@ function draw(time) {
   for (const f of g.foes) {
     const s = FOE_SIZE[f.type] * (f.elite ? 1.4 : 1); if (f.dead > 0) { if (dn < 90) setPose(dead3, dn, 1, .5, f.spinA * 3 + f.ph); put(dead3, dn++, f.x, f.y, f.z, f.spinA, 0, f.spinA * .5, Math.min(1, f.dead * 4) * s); continue }
     const away = f.z < (level > 1 ? -13 : -17), m = (away ? far3 : foes3)[f.type], i = (away ? cntF : cnt)[f.type]++, hop = 0, hit = f.z > -4.5 ? .35 + Math.sin(time * 11 + f.ph) * .45 : f.type === 1 ? .1 : 0, sq = 1 + f.flash * .14, c = 1 + f.flash * 1.6;
-    put(m, i, f.x, hop, f.z, (f.type === 1 || f.type === 5 ? .2 : .06) - f.kb * .1, f.run ? f.run * 1.4 : f.z > GATE ? clamp((g.x - f.x) * .12, -.5, .5) : 0, 0, s * sq, s / sq, s * sq); setPose(m, i, f.stun > 0 ? 0 : f.type === 1 || f.type > 4 ? 1.25 : 1, hit, f.stun > 0 ? time * 2 : (f.z + (f.run ? time * 6 : 0)) * 3.1 / s + f.ph); if (f.burn > 0) m.instanceColor.setXYZ(i, c * 1.5, c * .85, c * .5); else if (f.cold > 0) m.instanceColor.setXYZ(i, c * .6, c * 1.1, c * 1.7); else m.instanceColor.setXYZ(i, c, c + f.flash * 1.5, c + f.flash * 1.5); put(shade, sh++, f.x, .02, f.z, 0, 0, 0, s);
+    put(m, i, f.x, hop, f.z, (f.type === 1 || f.type === 5 ? .2 : .06) - f.kb * .1, f.run ? f.run * 1.4 : f.z > GATE ? clamp((g.x - f.x) * .12, -.5, .5) : 0, 0, s * sq, s / sq, s * sq); setPose(m, i, f.stun > 0 ? 0 : f.type === 8 ? 0 : f.type === 6 ? .9 : f.type === 1 || f.type === 5 ? 1.25 : 1, f.type === 7 ? .1 + Math.abs(Math.sin(time * 5.7 + f.ph)) * .25 : hit, f.stun > 0 ? time * 2 : (f.z + (f.run ? time * 6 : 0)) * (f.type === 6 ? 1.9 : 3.1) / s + f.ph); if (f.burn > 0) m.instanceColor.setXYZ(i, c * 1.5, c * .85, c * .5); else if (f.cold > 0) m.instanceColor.setXYZ(i, c * .6, c * 1.1, c * 1.7); else m.instanceColor.setXYZ(i, f.fast ? c * 1.35 : c, c + f.flash * 1.5 + f.fast * .25, c + f.flash * 1.5); put(shade, sh++, f.x, .02, f.z, 0, 0, 0, s);
   }
   foes3.forEach((m, i) => flush(m, cnt[i])); far3.forEach((m, i) => flush(m, cntF[i])); flush(dead3, dn);
   const b = g.boss; boss3.g.visible = !!b && b.dead < .86;
@@ -1227,7 +1269,7 @@ function draw(time) {
     const lift = b.wind || b.swing || b.dash ? 1 : 0, roar = Math.max(b.swing, g.t - cf(g) < 1.6 ? 1 : 0, b.dead ? 1 : 0), br = Math.sin(time * 2.2); boss3.legs[0].rotation.x = w * .5; boss3.legs[1].rotation.x = -w * .5; boss3.shin[0].rotation.x = .12 + Math.max(0, w) * .7; boss3.shin[1].rotation.x = .12 + Math.max(0, -w) * .7;
     boss3.armL.rotation.set(-w * .45 - up * .6 - b.flash * .1, 0, -.16 - br * .02); boss3.foreL.rotation.x = -.45 - Math.max(0, w) * .4 - up * .5; boss3.armR.rotation.set(w * .3 + hit - (b.wind ? 1.9 : 0), 0, .16 + br * .02); boss3.foreR.rotation.x = -.5 - lift * .35; boss3.body.scale.set(1 + br * .012, 1 + br * .008, 1 + br * .03); boss3.head.rotation.set(-roar * .28 + b.flash * .06, clamp((g.x - b.px) * .09, -.4, .4), -w * .06); boss3.jaw.rotation.x = roar * .5; boss3.jaw.position.y = -.42 - roar * .07; boss3.mats.forEach(m => b.dead ? m.emissive.setRGB(b.dead * .9, b.dead * .7, b.dead * .5) : m.emissive.setRGB(b.flash * .22, b.flash * .2, b.flash * .2)); if (!b.dead) put(shade, sh++, b.px, .025, b.pz, 0, 0, 0, 4.4);
   }
-  for (const f of g.foes) if (!f.dead && f.z > -34) { if (f.type === 4) glints.add1('spark', f.x + .1, 2.15 * FOE_SIZE[4], f.z + .3, .8 + Math.sin(time * 30 + f.ph) * .3, .8 + Math.sin(time * 30 + f.ph) * .3); else if (f.type === 5) glints.add1('halo', f.x, 1.7, f.z, 3.4, 3.4); else if (f.elite) glints.add1('halo', f.x, 2, f.z - .3, 5.4, 5.4) }
+  for (const f of g.foes) if (!f.dead && f.z > -34) { if (f.type > 6) glints.add1('halo', f.x, f.type === 8 ? 3.1 : 2.6, f.z - .6, 2.2, 2.2); else if (f.type === 4) glints.add1('spark', f.x + .1, 2.15 * FOE_SIZE[4], f.z + .3, .8 + Math.sin(time * 30 + f.ph) * .3, .8 + Math.sin(time * 30 + f.ph) * .3); else if (f.type === 5) glints.add1('halo', f.x, 1.7, f.z, 3.4, 3.4); else if (f.elite) glints.add1('halo', f.x, 2, f.z - .3, 5.4, 5.4) }
   for (const o of g.gifts) { const y = 1.15 + Math.max(0, .5 - o.t) * 16 + Math.sin(time * 4 + o.ph) * .12; tags.add1('i' + o.kind, o.x, y, o.z, 2.2, 2.2) } if (g.guard) glints.add1('muzzle', g.x, 1.2, .2, 6.5 + Math.sin(time * 3) * .3, 5);
   flush(shade, sh);
   for (const o of zones) {
@@ -1271,7 +1313,7 @@ function banner(t) { if (quiet()) return; const b = $('banner'); b.textContent =
 $('pips').innerHTML = S.weapons.map(() => '<i></i>').join('');
 let ultBar = -1, comboNow = 0, comboAt = 0;
 function hud() { if (quiet()) return; $('lStage').textContent = G.siege ? '파도' : '스테이지'; $('tStage').textContent = G.siege ? G.wave + 1 : G.n; $('tMen').textContent = G.men; $('tWeapon').textContent = S.weapons[G.gun].name; [...$('pips').children].forEach((p, i) => p.classList.toggle('on', i <= G.gun)); $('boss').hidden = !G.boss; $('prog').hidden = !!G.boss; $('tBoss').textContent = G.cf.boss }
-const TELL = { field: '굴러오는 통을 쏘아 부수면 보상을 얻어요', skill: '빛나는 영웅을 누르면 기술이 더 강해요', gift: '보급품은 한쪽만! 골라서 주우세요', hit: '빨간 원에서 벗어나세요!', rock: '바위가 떨어져요. 비켜서세요', charge: '돌진! 옆으로 피하세요', ice: '파란 원에 맞으면 느려져요', lava: '타오르는 바닥을 피하세요', gate: '문 하나를 골라 지나가세요', ult: '총공격 준비 완료! 오른쪽 아래를 누르세요', thief: '금화 도둑이에요! 달아나기 전에 잡으세요' };
+const TELL = { horse: '기마병이 옆에서 달려와요. 먼저 쏘세요!', drum: '북소리에 적이 빨라져요. 북잡이를 잡으세요!', stone: '투석 수레가 돌을 던져요. 쏘아 부수세요!', field: '굴러오는 통을 쏘아 부수면 보상을 얻어요', skill: '빛나는 영웅을 누르면 기술이 더 강해요', gift: '보급품은 한쪽만! 골라서 주우세요', hit: '빨간 원에서 벗어나세요!', rock: '바위가 떨어져요. 비켜서세요', charge: '돌진! 옆으로 피하세요', ice: '파란 원에 맞으면 느려져요', lava: '타오르는 바닥을 피하세요', gate: '문 하나를 골라 지나가세요', ult: '총공격 준비 완료! 오른쪽 아래를 누르세요', thief: '금화 도둑이에요! 달아나기 전에 잡으세요' };
 const FIRST = [[.6, 6, '손가락으로 좌우로 끌어 움직이세요'], [8, 13, '오른쪽 통은 병사, 왼쪽 통은 황금 무기예요'], [17, 22, '적이 가까우면 가운데에서 막으세요']];
 let tipNow = null, note = null; const told = {};
 function tell(k) { if (quiet() || (told[k] || 0) >= 2) return; told[k] = (told[k] || 0) + 1; note = { text: TELL[k], till: time + 2.6 } }
@@ -1372,8 +1414,8 @@ function bot(skill = 1) {
   if (skill === 4) { if (Math.abs(G.t - lazyAt) > .9) { lazyAt = G.t; lazyX = Math.random() < .25 ? [-LANE, 0, LANE][Math.random() * 3 | 0] : bot(1) + rnd(-.7, .7) } return lazyX }
   if (G.gate && G.gate.z > -7) { let best = 0, top = -1; G.gate.kinds.forEach((k, i) => { const v = DOORS[k][2](G.men); if (v > top) { top = v; best = i } }); return clamp(DOOR_X[best], -LANE, LANE) }
   if (G.cf.field) { // 들판: 가까운 적, 굴러오는 통, 거인 차례로 겨눈다
-    let f = null, c = null; for (const e of G.foes) if (!e.dead && (!f || e.z > f.z)) f = e; for (const e of G.carts) if (!e.past && (!c || e.z + (e.gun || e.kind === 'big' ? 8 : 0) > c.z)) c = e; const o = G.gifts.find(o => o.kind !== 'trap' && o.z > -7 && o.z < 0), b = G.boss && !G.boss.dead ? G.boss : null;
-    return dodge(clamp(f && f.z > -7 ? f.x : o ? o.x : c && c.z > -24 ? c.z > -3 ? c.x + (c.x > 0 ? -3 : 3) : c.x : b ? b.x : f ? f.x : 0, -LANE, LANE));
+    let f = null, c = null; for (const e of G.foes) if (!e.dead && (!f || e.z > f.z)) f = e; for (const e of G.carts) if (!e.past && (!c || e.z + (e.gun || e.kind === 'big' ? 8 : 0) > c.z)) c = e; const o = G.gifts.find(o => o.kind !== 'trap' && o.z > -7 && o.z < 0), b = G.boss && !G.boss.dead ? G.boss : null, q = G.foes.find(e => e.type > 5 && !e.dead && e.z > (e.type === 6 ? -16 : -24));
+    return dodge(clamp(f && f.z > -7 ? f.x : q ? q.x : o ? o.x : c && c.z > -24 ? c.z > -3 ? c.x + (c.x > 0 ? -3 : 3) : c.x : b ? b.x : f ? f.x : 0, -LANE, LANE));
   }
   let f0 = null; for (const f of G.foes) if (!f.dead && (!f0 || f.z / f.v > f0.z / f0.v)) f0 = f; const b = G.boss && !G.boss.dead ? G.boss : null; let x;
   if (f0 && f0.z > -9.5 || b && b.z > -20) x = f0 && f0.z > -7 ? f0.x : b && b.z > -20 ? b.x : f0.x; else { const L = sides[0], next = L.list[0].hp / firepower(); x = next < 5 && (L.broken < 5 || L.broken < sides[1].broken * .5 || L.list[0].gun) ? -LANE : LANE } const o = G.gifts.find(o => o.kind !== 'trap' && o.z > -7 && o.z < 0); if (o) x = o.x; return dodge(x);
